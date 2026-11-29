@@ -82,7 +82,7 @@
                         android:inputType="textPersonName|textCapWords" />
                     <TextView
                         style="@style/WizHint"
-                        android:text="Hint : If NID Match Name will be verified" />
+                        android:text="Your name will be verified automatically after your NID/BRC is uploaded &amp; verified successfully." />
                 </LinearLayout>
                 <TextView android:id="@+id/starName" style="@style/WizStar" />
             </LinearLayout>
@@ -94,8 +94,7 @@
                 <com.familybook.app.PlainEditText
                     android:id="@+id/etNation"
                     style="@style/WizBox"
-                    android:layout_width="0dp"
-                    android:layout_weight="1"
+                    android:layout_width="140dp"
                     android:inputType="textCapWords" />
                 <TextView android:id="@+id/starNation" style="@style/WizStar" />
             </LinearLayout>
@@ -107,11 +106,12 @@
                 <TextView
                     android:id="@+id/tvGender"
                     style="@style/WizBox"
-                    android:layout_width="96dp"
+                    android:layout_width="100dp"
                     android:clickable="true"
                     android:focusable="true"
-                    android:gravity="center"
-                    android:hint="Select" />
+                    android:gravity="start|center_vertical"
+                    android:hint="Select"
+                    android:textSize="13sp" />
                 <TextView android:id="@+id/starGender" style="@style/WizStar" />
             </LinearLayout>
 
@@ -122,11 +122,12 @@
                 <TextView
                     android:id="@+id/tvBlood"
                     style="@style/WizBox"
-                    android:layout_width="96dp"
+                    android:layout_width="100dp"
                     android:clickable="true"
                     android:focusable="true"
-                    android:gravity="center"
-                    android:hint="Select" />
+                    android:gravity="start|center_vertical"
+                    android:hint="Select"
+                    android:textSize="13sp" />
                 <TextView style="@style/WizOptional" />
             </LinearLayout>
 
@@ -135,21 +136,21 @@
                 <TextView style="@style/WizLabel" android:text="NID /BRC" />
                 <TextView style="@style/WizColon" />
                 <LinearLayout
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
                     android:orientation="vertical">
                     <TextView
                         android:id="@+id/tvUpload"
                         style="@style/WizButton"
-                        android:layout_width="match_parent"
-                        android:minHeight="44dp"
+                        android:layout_width="wrap_content"
+                        android:minWidth="170dp"
+                        android:minHeight="46dp"
                         android:background="@drawable/bg_wiz_upload"
-                        android:text="Upload BRC or NID" />
+                        android:text="Upload NID or BRC" />
                     <TextView
                         style="@style/WizHint"
-                        android:gravity="center"
-                        android:text="All Fields become green, after verification is complete."
+                        android:gravity="start"
+                        android:text="All fields turn green after your NID/BRC is verified successfully."
                         android:textColor="#555555"
                         android:textStyle="normal" />
                 </LinearLayout>
@@ -161,9 +162,8 @@
                 <TextView style="@style/WizLabel" android:text="Birthday" />
                 <TextView style="@style/WizColon" />
                 <LinearLayout
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
                     android:orientation="vertical">
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -172,10 +172,9 @@
                         <com.familybook.app.PlainEditText
                             android:id="@+id/etDay"
                             style="@style/WizBox"
-                            android:layout_width="0dp"
-                            android:layout_weight="1"
+                            android:layout_width="48dp"
                             android:gravity="center"
-                            android:hint="DD"
+                            android:hint="dd"
                             android:inputType="number"
                             android:maxLength="2"
                             android:paddingStart="2dp"
@@ -183,11 +182,10 @@
                         <com.familybook.app.PlainEditText
                             android:id="@+id/etMonth"
                             style="@style/WizBox"
-                            android:layout_width="0dp"
+                            android:layout_width="48dp"
                             android:layout_marginStart="6dp"
-                            android:layout_weight="1"
                             android:gravity="center"
-                            android:hint="MM"
+                            android:hint="mm"
                             android:inputType="number"
                             android:maxLength="2"
                             android:paddingStart="2dp"
@@ -199,7 +197,7 @@
                             android:layout_marginStart="6dp"
                             android:layout_weight="1.4"
                             android:gravity="center"
-                            android:hint="YYYY"
+                            android:hint="yyyy"
                             android:inputType="number"
                             android:maxLength="4"
                             android:paddingStart="2dp"
@@ -207,8 +205,8 @@
                     </LinearLayout>
                     <TextView
                         style="@style/WizHint"
-                        android:gravity="center"
-                        android:text="Birthday become green after NID/BRC verified." />
+                        android:gravity="start"
+                        android:text="Birthday turns green after your NID/BRC is verified successfully." />
                 </LinearLayout>
                 <TextView android:id="@+id/starDob" style="@style/WizStar" />
             </LinearLayout>
@@ -284,9 +282,8 @@
                         <TextView
                             android:id="@+id/tvAguNum"
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
+                            android:layout_height="46dp"
                             android:layout_marginStart="6dp"
-                            android:minHeight="44dp"
                             android:background="#000000"
                             android:gravity="center"
                             android:minWidth="44dp"
@@ -557,6 +554,7 @@
                 android:id="@+id/btnBack"
                 style="@style/WizButton"
                 android:background="@drawable/bg_wiz_back"
+                android:textColor="#555555"
                 android:text="Back" />
             <TextView
                 android:id="@+id/btnSkip"

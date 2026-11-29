@@ -259,6 +259,8 @@ public class RegisterActivity extends AppCompatActivity {
         navRow.setVisibility(review ? View.GONE : View.VISIBLE);
         footerLogin.setVisibility(review ? View.GONE : View.VISIBLE);
         btnSkip.setVisibility(st == STEP_CITY ? View.VISIBLE : View.GONE);
+        // প্রথম পেজে Back লুকানো (GONE); দ্বিতীয় পেজ থেকে দেখা যাবে
+        btnBack.setVisibility(st == STEP_NAME ? View.GONE : View.VISIBLE);
         stepper.setStep(st);
         if (st == STEP_VERIFY) applyVerifyState();
         if (review) { returnToReview = false; buildReview(); }
@@ -337,7 +339,13 @@ public class RegisterActivity extends AppCompatActivity {
                     etEmail.requestFocus();
                     return;
                 }
-                toast("Registration failed: " + error);
+                String low = error.toLowerCase(Locale.ROOT);
+                if (low.contains("sending confirmation email") || low.contains("sending email")
+                        || low.contains("rate limit")) {
+                    toast("We could not send the verification email right now. Please try again in a few minutes.");
+                } else {
+                    toast("Registration failed: " + error);
+                }
                 return;
             }
             signedEmail = email;
