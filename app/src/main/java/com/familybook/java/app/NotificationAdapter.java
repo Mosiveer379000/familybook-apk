@@ -34,7 +34,15 @@ public class NotificationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
     public interface OnItemClick { void onClick(NotificationGroup group); }
     public interface OnDelete { void onDelete(NotificationGroup group); }
 
-    private static final int HEADER = 0, ITEM = 1;
+    public interface OnSeeMore { void onSeeMore(); }
+
+    /** rows-এ এটা থাকলে "See previous notifications" বাটন দেখায় */
+    public static final Object SEE_MORE = new Object();
+
+    private static final int HEADER = 0, ITEM = 1, SEE_MORE_TYPE = 2;
+    private OnSeeMore seeMoreListener;
+
+    public void setOnSeeMore(OnSeeMore l) { seeMoreListener = l; }
 
     private final List<Object> rows = new ArrayList<>(); // String = header, NotificationGroup = item
     private final OnItemClick listener;
@@ -73,13 +81,16 @@ public class NotificationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
     }
 
     @Override public int getItemViewType(int position) {
-        return rows.get(position) instanceof String ? HEADER : ITEM;
+        Object r = rows.get(position);
+        if (r == SEE_MORE) return SEE_MORE_TYPE;
+        return r instanceof String ? HEADER : ITEM;
     }
 
     @NonNull @Override
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int type) {
         LayoutInflater inf = LayoutInflater.from(parent.getContext());
         if (type == HEADER) return new HeaderVH(inf.inflate(R.layout.item_notification_header, parent, false));
+        if (type == SEE_MORE_TYPE) return new SeeMoreVH(inf.inflate(R.layout.item_notification_see_more, parent, false));
         return new ItemVH(inf.inflate(R.layout.item_notification, parent, false));
     }
 
@@ -88,6 +99,19 @@ public class NotificationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         Object row = rows.get(position);
         if (h instanceof HeaderVH) {
             ((HeaderVH) h).title.setText((String) row);
+            return;
+        }
+        if (h instanceof SeeMoreVH) {
+            TextView b = ((SeeMoreVH) h).btn;
+            Context bc = b.getContext();
+            // নীল বাটন, সাদা বোল্ড লেখা
+            GradientDrawable bg = new GradientDrawable();
+            bg.setCornerRadius(dp(bc, 8));
+            bg.setColor(androidx.core.content.ContextCompat.getColor(bc, R.color.n_accent));
+            b.setBackground(bg);
+            b.setTextColor(Color.WHITE);
+            b.setTypeface(null, Typeface.BOLD);
+            b.setOnClickListener(v -> { if (seeMoreListener != null) seeMoreListener.onSeeMore(); });
             return;
         }
         NotificationGroup g = (NotificationGroup) row;
@@ -565,7 +589,19 @@ public class NotificationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
 
     static class HeaderVH extends RecyclerView.ViewHolder {
         TextView title;
-        HeaderVH(View v) { super(v); title = v.findViewById(R.id.tvHeader); }
+        HeaderVH(View v) {
+            super(v);
+            title = v.findViewById(R.id.tvHeader);
+            // New / Today / Earlier: বোল্ড, কালো (n_text), বর্তমান সাইজের চেয়ে ২% ছোট (একবারই, ভিউ বানানোর সময়)
+            title.setTextColor(androidx.core.content.ContextCompat.getColor(v.getContext(), R.color.n_text));
+            title.setTypeface(null, Typeface.BOLD);
+            title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, title.getTextSize() * 0.98f);
+        }
+    }
+
+    static class SeeMoreVH extends RecyclerView.ViewHolder {
+        TextView btn;
+        SeeMoreVH(View v) { super(v); btn = v.findViewById(R.id.tvSeeMore); }
     }
 
     static class ItemVH extends RecyclerView.ViewHolder {

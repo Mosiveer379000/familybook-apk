@@ -13,7 +13,10 @@ import android.widget.TextView;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * প্রোফাইলে জন্মদিনের শুভেচ্ছার স্থির কার্ড (পোস্টের তালিকার ঠিক ওপরে)।
@@ -52,6 +55,9 @@ final class BirthdayWishesCard {
         visible = v;
         if (card != null) card.setVisibility(v ? View.VISIBLE : View.GONE);
     }
+
+    private final Map<String, BirthdayWishSocial.Info> infos = new HashMap<>();   // wishId -> like/কমেন্ট/views
+    private final List<Social> socials = new ArrayList<>();                       // স্ক্রিনে থাকা শুভেচ্ছার সোশ্যাল অংশ
 
     private View prompt;            // "Send your best wishes" কার্ড
     private String ownerName = "";
@@ -107,6 +113,7 @@ final class BirthdayWishesCard {
         if (card != null) { parent.removeView(card); card = null; }
         if (list == null || list.isEmpty()) return;
 
+        socials.clear();
         LinearLayout box = new LinearLayout(act);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(16), dp(12), dp(16), dp(8));
@@ -135,6 +142,17 @@ final class BirthdayWishesCard {
         card.setVisibility(visible ? View.VISIBLE : View.GONE);
         View at = wishAnchor != null && parent.indexOfChild(wishAnchor) >= 0 ? wishAnchor : anchor;
         parent.addView(card, Math.max(0, parent.indexOfChild(at)));
+        loadSocial(list);
+    }
+
+    /** আমার view যোগ করে, তারপর like / কমেন্ট / views এনে সব সারি আপডেট করে */
+    private void loadSocial(final List<BirthdayWishes.Wish> list) {
+        final int g = gen;
+        BirthdayWishSocial.recordViews(list, () -> BirthdayWishSocial.load(list, map -> {
+            if (g != gen || act.isFinishing() || act.isDestroyed()) return;
+            infos.putAll(map);
+            for (Social s : socials) s.bind();
+        }));
     }
 
     /** "See more": সব শুভেচ্ছা একসাথে */
@@ -196,10 +214,151 @@ final class BirthdayWishesCard {
 
         post.setPadding(0, dp(10), 0, dp(10));   // Message বাটন সরানো হয়েছে
 
+        // Like / কমেন্ট / views + নিচে রিপ্লাই বক্স (১ নং ডিজাইনের মতো)
+        if (w.id != null && !w.id.isEmpty()) {
+            Social sc = new Social(w);
+            socials.add(sc);
+            post.addView(sc.build());
+        }
+
         View line = new View(act);
         line.setBackgroundColor(ContextCompat.getColor(act, R.color.p_divider));
         post.addView(line, new LinearLayout.LayoutParams(-1, dp(1)));
         return post;
+    }
+
+
+    /** একটা শুভেচ্ছার নিচের অংশ, পোস্টের বারের মতোই: [👍 4] [💬 1] ............ [👁 14 views] */
+    private final class Social {
+        private static final int GRAY = 0xFF515151;      // item_post.xml এর #515151
+        final BirthdayWishes.Wish w;
+        ImageView like;
+        TextView likeTv, cmtTv, viewsTv;
+
+        Social(BirthdayWishes.Wish w) { this.w = w; }
+
+        private TextView count() {
+            TextView t = new TextView(act);
+            t.setTextSize(13);
+            t.setTypeface(Typeface.DEFAULT_BOLD);
+            t.setTextColor(GRAY);
+            return t;
+        }
+
+        private LinearLayout.LayoutParams gap(int startDp) {
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+            lp.setMarginStart(dp(startDp));
+            return lp;
+        }
+
+        View build() {
+            final int sub = GRAY;
+            LinearLayout bar = new LinearLayout(act);
+            bar.setGravity(Gravity.CENTER_VERTICAL);
+            bar.setOrientation(LinearLayout.HORIZONTAL);
+            bar.setBackgroundResource(R.drawable.bg_post_bar);       // পোস্টের নিচের বারের ব্যাকগ্রাউন্ড
+            bar.setPadding(dp(14), 0, dp(14), 0);
+            LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(-1, dp(46));
+            barLp.topMargin = dp(8);
+            bar.setLayoutParams(barLp);
+
+            like = new ImageView(act);
+            bar.addView(like, new LinearLayout.LayoutParams(dp(20), dp(20)));
+            likeTv = count();
+            bar.addView(likeTv, gap(6));
+
+            ImageView bubble = new ImageView(act);
+            bubble.setImageResource(R.drawable.ic_comment);
+            bubble.setColorFilter(sub);
+            LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(dp(20), dp(20));
+            bl.setMarginStart(dp(24));
+            bar.addView(bubble, bl);
+            cmtTv = count();
+            bar.addView(cmtTv, gap(6));
+
+            bar.addView(new View(act), new LinearLayout.LayoutParams(0, 1, 1f));
+
+            LinearLayout viewsBox = new LinearLayout(act);
+            viewsBox.setGravity(Gravity.CENTER_VERTICAL);
+            ImageView eye = new ImageView(act);
+            eye.setImageResource(R.drawable.ic_views);
+            eye.setColorFilter(sub);
+            viewsBox.addView(eye, new LinearLayout.LayoutParams(dp(20), dp(20)));
+            viewsTv = count();
+            viewsBox.addView(viewsTv, gap(6));
+            bar.addView(viewsBox);
+
+            // টাচ: ট্যাপ = Like / Unlike, চেপে ধরা = রিঅ্যাকশন বার (পোস্টের মতো)
+            like.setOnClickListener(v -> toggleLike());
+            WishReactionBar.attach(act, like, this::pick);
+            likeTv.setOnClickListener(v -> openSheet(WishStatsSheet.TAB_REACTIONS));
+            bubble.setOnClickListener(v -> openSheet(WishStatsSheet.TAB_COMMENTS));
+            cmtTv.setOnClickListener(v -> openSheet(WishStatsSheet.TAB_COMMENTS));
+            viewsBox.setOnClickListener(v -> openSheet(WishStatsSheet.TAB_REACTIONS));
+
+            bind();
+            return bar;
+        }
+
+        private BirthdayWishSocial.Info info() {
+            BirthdayWishSocial.Info f = infos.get(w.id);
+            if (f == null) { f = new BirthdayWishSocial.Info(); infos.put(w.id, f); }
+            return f;
+        }
+
+        void pick(String key) {
+            BirthdayWishSocial.Info f = info();
+            if (!f.liked) f.likes++;
+            f.liked = true;
+            f.myReaction = key;
+            BirthdayWishSocial.react(w.id, key);
+            rebindSame();
+        }
+
+        void toggleLike() {
+            BirthdayWishSocial.Info f = info();
+            if (f.liked) {
+                f.liked = false;
+                f.myReaction = null;
+                f.likes = Math.max(0, f.likes - 1);
+                BirthdayWishSocial.react(w.id, (String) null);
+                rebindSame();
+            } else {
+                pick("like");
+            }
+        }
+
+        private void rebindSame() {
+            for (Social s : socials) if (s.w.id.equals(w.id)) s.bind();
+        }
+
+        /** কমেন্ট / রিঅ্যাকশনের শিট; বন্ধ হলে সংখ্যা নতুন করে আনে */
+        private void openSheet(int tab) {
+            WishStatsSheet.show(act, w.id, tab, () -> {
+                if (act.isFinishing() || act.isDestroyed()) return;
+                List<BirthdayWishes.Wish> one = new ArrayList<>();
+                one.add(w);
+                BirthdayWishSocial.load(one, map -> {
+                    if (act.isFinishing() || act.isDestroyed()) return;
+                    infos.putAll(map);
+                    rebindSame();
+                });
+            });
+        }
+
+        void bind() {
+            BirthdayWishSocial.Info f = infos.get(w.id);
+            int likes = f == null ? 0 : f.likes;
+            int cmts = f == null ? 0 : f.comments.size();
+            int views = f == null ? 0 : f.views;
+            // প্রোফাইলের পোস্টের মতো: ic_like, অন্য রিঅ্যাকশন দিলে তার নিজের আইকন
+            String k = f != null && f.liked && f.myReaction != null ? f.myReaction : "like";
+            like.setImageResource(ReactionKit.icon(act, k));
+            like.clearColorFilter();
+            likeTv.setText(String.valueOf(likes));
+            cmtTv.setText(String.valueOf(cmts));
+            viewsTv.setText(PostAdapter.compact(views) + (views == 1 ? " view" : " views"));
+        }
     }
 
     private TextView text(String s, int sp, int colorRes, boolean bold) {

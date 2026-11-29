@@ -34,6 +34,15 @@ public class NotificationActivity extends BaseActivity {
 
     private static final String BDAY_TYPE = "birthday_today";
     private static final String BDAY_ID = "bday-today";
+    // নোটিফিকেশনের বয়স (ঘণ্টা) অনুযায়ী ভাগ:
+    //  New      = না-পড়া (যত পুরনোই হোক), অথবা পড়া কিন্তু বয়স < NEW_HOURS
+    //  Today    = পড়া, বয়স NEW_HOURS .. TODAY_UNTIL_HOURS
+    //  Earlier  = পড়া, বয়স TODAY_UNTIL_HOURS .. EARLIER_UNTIL_HOURS
+    //  Previous = পড়া, বয়স >= EARLIER_UNTIL_HOURS ("See previous notifications" বাটনের পেছনে)
+    private static final long NEW_HOURS = 2;
+    private static final long TODAY_UNTIL_HOURS = 12;
+    private static final long EARLIER_UNTIL_HOURS = 24;
+    private boolean showPrevious = false;           // "See previous notifications" চাপা হয়েছে কি না
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -44,6 +53,16 @@ public class NotificationActivity extends BaseActivity {
             getSupportActionBar().setTitle(getString(R.string.notif_title));
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
+        // ব্যাক অ্যারো (←) কালো (n_text: লাইটে কালো, ডার্কে সাদা যাতে দেখা যায়)
+        final androidx.appcompat.widget.Toolbar tb = findViewById(R.id.toolbar);
+        if (tb != null) tb.post(() -> {
+            android.graphics.drawable.Drawable nav = tb.getNavigationIcon();
+            if (nav != null) {
+                nav = nav.mutate();
+                nav.setTint(ContextCompat.getColor(this, R.color.n_text));
+                tb.setNavigationIcon(nav);
+            }
+        });
 
         // উপরের ডানের সার্চ আইকন: হোম স্ক্রিনের সার্চের মতোই SearchActivity খোলে
         findViewById(R.id.btnNotifSearch).setOnClickListener(v ->
@@ -54,6 +73,10 @@ public class NotificationActivity extends BaseActivity {
         rv.setLayoutManager(new LinearLayoutManager(this));
         adapter = new NotificationAdapter(this::onGroupClick);
         adapter.setOnDelete(this::deleteGroup);
+        adapter.setOnSeeMore(() -> {
+            showPrevious = true;
+            if (lastBody != null) show(lastBody);
+        });
         rv.setAdapter(adapter);
     }
 
@@ -345,12 +368,17 @@ public class NotificationActivity extends BaseActivity {
             else g.add(n);
         }
 
-        List<NotificationGroup> fresh = new ArrayList<>(), today = new ArrayList<>(), earlier = new ArrayList<>();
+        List<NotificationGroup> fresh = new ArrayList<>(), today = new ArrayList<>(),
+                earlier = new ArrayList<>(), previous = new ArrayList<>();
+        final long now = System.currentTimeMillis();
         for (NotificationGroup g : map.values()) {
             if (!g.read) { fresh.add(g); continue; }
             long ts = g.latest.timestamp;
-            boolean isToday = ts == 0 || DateUtils.isToday(ts);
-            (isToday ? today : earlier).add(g);
+            long ageH = ts == 0 ? 0 : Math.max(0, now - ts) / DateUtils.HOUR_IN_MILLIS;
+            if (ageH < NEW_HOURS) fresh.add(g);
+            else if (ageH < TODAY_UNTIL_HOURS) today.add(g);
+            else if (ageH < EARLIER_UNTIL_HOURS) earlier.add(g);
+            else previous.add(g);
         }
 
         // আজ যাদের জন্মদিন (ফলো করা মানুষ): সবার ওপরে একটাই সারি
@@ -389,6 +417,10 @@ public class NotificationActivity extends BaseActivity {
         if (!fresh.isEmpty()) { rows.add(getString(R.string.notif_new)); rows.addAll(fresh); }
         if (!today.isEmpty()) { rows.add(getString(R.string.notif_today)); rows.addAll(today); }
         if (!earlier.isEmpty()) { rows.add(getString(R.string.notif_earlier)); rows.addAll(earlier); }
+        if (!previous.isEmpty()) {
+            if (showPrevious) rows.addAll(previous);              // বাটনে চাপার পর আগের গুলো নিচে যোগ হয়
+            else rows.add(NotificationAdapter.SEE_MORE);          // "See previous notifications" বাটন
+        }
         adapter.setRows(rows);
         tvEmpty.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
     }

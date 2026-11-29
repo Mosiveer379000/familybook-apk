@@ -298,8 +298,24 @@ public class BirthdayReminderActivity extends AppCompatActivity {
         }
 
         /** একটা শুভেচ্ছার রিঅ্যাকশন + কমেন্ট এনে JS-এর fbWishData(json) ডাকে */
+        private final java.util.Set<String> viewedWishes = new java.util.HashSet<>();
+
         @JavascriptInterface public void wishLoad(final String wishId) {
             if (wishId == null || wishId.isEmpty()) return;
+            // আমার view একবার যোগ হয় (sql/17); তারপর বাকি সব লোড
+            final String meV = SupabaseRest.uid();
+            if (meV != null && viewedWishes.add(wishId)) {
+                try {
+                    String vb = new JSONObject().put("wish_id", wishId).put("user_id", meV).toString();
+                    SupabaseRest.call("POST", "/rest/v1/birthday_wish_views?on_conflict=wish_id,user_id", vb,
+                            "resolution=ignore-duplicates,return=minimal", true, r -> loadWishData(wishId));
+                    return;
+                } catch (Exception ignored) { }
+            }
+            loadWishData(wishId);
+        }
+
+        private void loadWishData(final String wishId) {
             h.post(() -> getArr("/rest/v1/birthday_wish_reactions?wish_id=eq." + wishId + "&select=user_id,reaction", reacts ->
                 getArr("/rest/v1/birthday_wish_comments?wish_id=eq." + wishId
                         + "&select=id,user_id,parent_id,reply_to_uid,body,created_at&order=created_at.asc&limit=300", comments -> {
@@ -314,14 +330,15 @@ public class BirthdayReminderActivity extends AppCompatActivity {
                         if (!rt.isEmpty() && !"null".equals(rt)) uids.add(rt);
                     }
                     final java.util.function.Consumer<JSONArray> afterLikes = likes ->
-                        finishWishData(wishId, reacts, comments, likes, uids);
+                        getArr("/rest/v1/birthday_wish_views?wish_id=eq." + wishId + "&select=user_id", views ->
+                            finishWishData(wishId, reacts, comments, likes, uids, views.length()));
                     if (cids.length() == 0) afterLikes.accept(new JSONArray());
                     else getArr("/rest/v1/birthday_wish_comment_likes?comment_id=in.(" + cids + ")&select=comment_id,user_id", afterLikes);
                 })));
         }
 
         private void finishWishData(final String wishId, final JSONArray reacts, final JSONArray comments,
-                                    final JSONArray likes, java.util.Set<String> uids) {
+                                    final JSONArray likes, java.util.Set<String> uids, final int viewCount) {
             final java.util.Map<String, String> names = new java.util.HashMap<>();
             Runnable push = () -> {
                 if (web == null) return;
@@ -358,7 +375,7 @@ public class BirthdayReminderActivity extends AppCompatActivity {
                                 .put("likes", n).put("liked", liked));
                     }
                     JSONObject out = new JSONObject().put("wish", wishId).put("me", me == null ? "" : me)
-                            .put("reactions", rs).put("comments", cs);
+                            .put("reactions", rs).put("comments", cs).put("views", viewCount);
                     web.evaluateJavascript("window.fbWishData&&fbWishData(" + JSONObject.quote(out.toString()) + ")", null);
                 } catch (Exception ignored) { }
             };
