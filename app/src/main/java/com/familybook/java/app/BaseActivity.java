@@ -194,7 +194,7 @@ public class BaseActivity extends AppCompatActivity {
         if (unreadCount <= 0) {
             badgeView.setVisibility(View.GONE);
         } else {
-            badgeView.setText(unreadCount > 99 ? "99+" : String.valueOf(unreadCount));
+            badgeView.setText(unreadCount > 9 ? "9+" : String.valueOf(unreadCount));
             badgeView.setVisibility(View.VISIBLE);
         }
     }

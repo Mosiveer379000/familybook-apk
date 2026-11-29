@@ -40,6 +40,8 @@ public class HomeActivity extends BaseActivity implements PostOps.Refreshable {
 
     // ClayStore আইকনের ওপর আপডেট সংখ্যার লাল ডট (1, 2 ... 9+)
     private TextView shopBadge;
+    private TextView shortsCountBadge;
+    private long shortsCountAt = 0;
 
     // ইন্টারনেট ব্যানার
     private TextView banner;
@@ -135,7 +137,7 @@ public class HomeActivity extends BaseActivity implements PostOps.Refreshable {
         findViewById(R.id.navHome).setOnClickListener(v -> rv.smoothScrollToPosition(0));
         findViewById(R.id.navGallery).setOnClickListener(v ->
                 ShortViewerActivity.openFeed(this));   // Shorts আইকন → Shorts ভিডিও ফিড
-        ShortBadge.attach(this, findViewById(R.id.navShortsDot));   // নতুন Short এলে লাল ডট
+        shortsCountBadge = findViewById(R.id.navShortsDot);   // আমার আপলোড করা Short-এর সংখ্যা
         // আগের Marketplace/Shop আইকন এখন ClayStore: চাপলে সরাসরি ClayStore (HTML WebView) খোলে
         shopBadge = findViewById(R.id.navShopBadge);
         findViewById(R.id.navShopWrap).setOnClickListener(v ->
@@ -178,6 +180,7 @@ public class HomeActivity extends BaseActivity implements PostOps.Refreshable {
         syncPostBanner();
         ShortUploader.addListener(shortListener);
         syncShortBanner();
+        loadShortsCount(true);
         if (adapter != null) findViewById(R.id.rvPosts).postDelayed(adapter::autoplayNow, 400);   // ভিউয়ার থেকে ফিরে অটো-প্লে
         // Firebase-এর মতো লাইভ আপডেট নেই, তাই অন্য পেজ থেকে ফিরলে নতুন করে আনি
         if (firstResume) {
@@ -709,7 +712,24 @@ public class HomeActivity extends BaseActivity implements PostOps.Refreshable {
     private TextView sbTitle, sbSub, sbClose;
     private RingProgressView sbRing;
     private boolean shortWasActive = false;
-    private final ShortUploader.Listener shortListener = () -> syncShortBanner();
+    private final ShortUploader.Listener shortListener = () -> { syncShortBanner(); loadShortsCount(false); };
+
+    /** Shorts আইকনের লাল ব্লক: আমার মোট আপলোড করা (মুছে না ফেলা) Short; ৯-এর বেশি হলে 9+ */
+    private void loadShortsCount(boolean force) {
+        if (shortsCountBadge == null || myUid == null) return;
+        long now = System.currentTimeMillis();
+        if (!force && now - shortsCountAt < 5000) return;   // আপলোডের অগ্রগতিতে বারবার সার্ভার ডাকে না
+        shortsCountAt = now;
+        SupabaseRest.call("GET", "/rest/v1/shorts?user_id=eq." + myUid
+                + "&status=neq.deleted&select=id&limit=1000", null, null, true, r -> {
+            if (isFinishing() || isDestroyed() || !r.ok()) return;
+            int n = 0;
+            try { n = new JSONArray(r.body).length(); } catch (Exception ignored) { }
+            if (n <= 0) { shortsCountBadge.setVisibility(View.GONE); return; }
+            shortsCountBadge.setText(n > 9 ? "9+" : String.valueOf(n));
+            shortsCountBadge.setVisibility(View.VISIBLE);
+        });
+    }
 
     private void setupShortBanner() {
         float d = getResources().getDisplayMetrics().density;

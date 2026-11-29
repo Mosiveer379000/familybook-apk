@@ -33,6 +33,8 @@ final class BirthdayWishesCard {
     private final boolean isMe;
     private View card;
     private int gen = 0;
+    private View wishAnchor;          // শুভেচ্ছার কার্ড এর ঠিক আগে বসে (All ট্যাবে ২-৩ পোস্টের পরের জায়গা)
+    private boolean visible = true;   // শুধু All ট্যাবে দেখায়
 
     BirthdayWishesCard(Activity act, ViewGroup parent, View anchor, String ownerUid, boolean isMe) {
         this.act = act;
@@ -40,6 +42,15 @@ final class BirthdayWishesCard {
         this.anchor = anchor;
         this.ownerUid = ownerUid;
         this.isMe = isMe;
+    }
+
+    /** কার্ড কোথায় বসবে; না দিলে আগের মতো anchor-এর আগে */
+    void setWishAnchor(View v) { wishAnchor = v; }
+
+    /** ট্যাব বদলালে কার্ড দেখানো/লুকানো (All ট্যাবে true) */
+    void setVisible(boolean v) {
+        visible = v;
+        if (card != null) card.setVisibility(v ? View.VISIBLE : View.GONE);
     }
 
     private View prompt;            // "Send your best wishes" কার্ড
@@ -101,14 +112,7 @@ final class BirthdayWishesCard {
         box.setPadding(dp(16), dp(12), dp(16), dp(8));
         box.setBackgroundColor(ContextCompat.getColor(act, R.color.p_bg));
 
-        LinearLayout head = new LinearLayout(act);
-        head.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title = text(act.getString(R.string.bday_wishes_title), 18, R.color.p_text, true);
-        TextView count = text("  (" + list.size() + ")", 15, R.color.p_sub, false);
-        head.addView(title);
-        head.addView(count);
-        box.addView(head);
-
+        // "Birthday wishes (n)" শিরোনাম সরানো: শুভেচ্ছাগুলো সরাসরি পোস্টের মতো আসে
         int shown = Math.min(PREVIEW, list.size());
         for (int i = 0; i < shown; i++) box.addView(row(list.get(i)));
 
@@ -116,7 +120,8 @@ final class BirthdayWishesCard {
             TextView more = text(act.getString(R.string.bday_see_more), 15, R.color.p_text, true);
             more.setPadding(0, dp(10), 0, dp(6));
             more.setOnClickListener(v -> {
-                if (isMe) SettingsGate.open(act, new android.content.Intent(act, BirthdayReminderActivity.class));
+                if (isMe) SettingsGate.open(act, new android.content.Intent(act, BirthdayReminderActivity.class)
+                        .putExtra(BirthdayReminderActivity.EXTRA_TARGET, "wishes"));   // "Your wishes" অংশে
                 else showAll(list);   // অন্যের প্রোফাইলে: তার সব শুভেচ্ছা
             });
             box.addView(more);
@@ -127,7 +132,9 @@ final class BirthdayWishesCard {
         box.addView(line, new LinearLayout.LayoutParams(-1, dp(1)));
 
         card = box;
-        parent.addView(card, Math.max(0, parent.indexOfChild(anchor)));
+        card.setVisibility(visible ? View.VISIBLE : View.GONE);
+        View at = wishAnchor != null && parent.indexOfChild(wishAnchor) >= 0 ? wishAnchor : anchor;
+        parent.addView(card, Math.max(0, parent.indexOfChild(at)));
     }
 
     /** "See more": সব শুভেচ্ছা একসাথে */
@@ -187,10 +194,7 @@ final class BirthdayWishesCard {
         }
         post.addView(body, bp);
 
-        TextView msg = text("\uD83D\uDCAC  Message", 14, R.color.p_sub, true);
-        msg.setPadding(0, dp(12), dp(16), dp(10));
-        msg.setOnClickListener(v -> FamilyChatOpen.open(act, w.senderUid, w.senderName));
-        if (isMe) post.addView(msg);
+        post.setPadding(0, dp(10), 0, dp(10));   // Message বাটন সরানো হয়েছে
 
         View line = new View(act);
         line.setBackgroundColor(ContextCompat.getColor(act, R.color.p_divider));

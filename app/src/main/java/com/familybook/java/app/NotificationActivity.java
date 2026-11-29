@@ -100,6 +100,21 @@ public class NotificationActivity extends BaseActivity {
             return;
         }
 
+        // "X wishes you on your birthday": Birthday reminder পেজ খুলে সরাসরি "Your wishes" অংশে নামায়
+        if ("birthday_wish".equals(type)) {
+            SettingsGate.open(this, new Intent(this, BirthdayReminderActivity.class)
+                    .putExtra(BirthdayReminderActivity.EXTRA_TARGET, "wishes"));
+            return;
+        }
+
+        // "X started following you": Members পেজের Followers ট্যাবে (সেখানকার Notifications বক্সে ফলোয়ারের অ্যাক্টিভিটি)
+        if (type.contains("follow")) {
+            startActivity(new Intent(this, MembersActivity.class)
+                    .putExtra("tab", "followers")
+                    .putExtra("show_notifications", true));
+            return;
+        }
+
         // গ্রুপ ইনভাইট: Join / Decline; অন্য গ্রুপ নোটিফিকেশনে গ্রুপ খোলে
         if (type.startsWith("group") && n.groupId != null && !n.groupId.isEmpty()) {
             if ("group_invite".equals(type)) openInviteDialog(n);

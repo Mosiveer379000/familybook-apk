@@ -163,6 +163,12 @@ public class MembersActivity extends BaseActivity {
         tabFollowers.setOnClickListener(v -> { tab = TAB_FOLLOWERS; limit = PAGE; refreshList(); });
         tabAll.setOnClickListener(v -> { tab = TAB_ALL; limit = PAGE; refreshList(); });
 
+        // নোটিফিকেশন থেকে এলে ("started following you") নির্দিষ্ট ট্যাবে খোলে; ডিফল্ট Followers
+        String startTab = getIntent() == null ? null : getIntent().getStringExtra("tab");
+        if ("online".equals(startTab)) tab = TAB_ONLINE;
+        else if ("all".equals(startTab)) tab = TAB_ALL;
+        else tab = TAB_FOLLOWERS;
+
         setNotifEmpty(true);
         PostOps.loadMyName(myUid, n -> myName = n);
     }

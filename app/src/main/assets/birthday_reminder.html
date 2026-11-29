@@ -839,11 +839,128 @@
       if (avatars[uid]) node.innerHTML = '<img alt="" class="w-full h-full object-cover" src="' + avatars[uid] + '">';
     }
     let wishJson = null;
+
+    // ---------- শুভেচ্ছার Like / Comment / Share / Reply ----------
+    const REACTS = [['like', '\uD83D\uDC4D', 'Like'], ['love', '\u2764\uFE0F', 'Love'], ['haha', '\uD83D\uDE06', 'Haha'],
+                    ['wow', '\uD83D\uDE2E', 'Wow'], ['angry', '\uD83D\uDE21', 'Angry'], ['check', '\u2714\uFE0F', 'Check'], ['stop', '\u270B', 'Stop']];
+    const REACT_MAP = {}; REACTS.forEach(r => REACT_MAP[r[0]] = r);
+    const wishState = {};     // wishId -> { me, reactions[], comments[] }
+    const wishOpen = {};      // wishId -> comment panel খোলা কিনা
+    const wishDraft = {};     // wishId -> { text, replyTo: {id, parent, uid, name} }
+
+    window.fbWishData = function (json) {
+      let d = null; try { d = JSON.parse(json); } catch (e) {}
+      if (!d || !d.wish) return;
+      wishState[d.wish] = d;
+      renderSocial(d.wish);
+    };
+
+    function renderSocial(wid) {
+      const box = document.querySelector('.wsocial[data-wid="' + wid + '"]');
+      if (!box) return;
+      const d = wishState[wid] || { me: '', reactions: [], comments: [] };
+      const mine = d.reactions.find(r => r.u === d.me);
+      const counts = {}; d.reactions.forEach(r => counts[r.r] = (counts[r.r] || 0) + 1);
+      const top = Object.keys(counts).sort((a, b) => counts[b] - counts[a]).slice(0, 3).map(k => (REACT_MAP[k] || REACT_MAP.like)[1]).join('');
+      const nC = d.comments.length;
+      const dr = wishDraft[wid] || (wishDraft[wid] = { text: '', replyTo: null });
+      const btn = 'flex:1;padding:10px 0;font-size:14px;font-weight:700;background:none;border:0;color:var(--text-sub);';
+      const likeLabel = mine ? (REACT_MAP[mine.r] || REACT_MAP.like) : null;
+
+      let h = '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 2px 4px;font-size:14px;color:var(--text-sub)">' +
+        '<span>' + (d.reactions.length ? top + ' ' + d.reactions.length : '') + '</span>' +
+        '<span class="wc-toggle" style="cursor:pointer">' + (nC ? nC + (nC === 1 ? ' comment' : ' comments') : '') + '</span></div>' +
+        '<div style="display:flex;border-top:1px solid var(--border);position:relative">' +
+        '<button type="button" class="w-like" style="' + btn + (likeLabel ? 'color:var(--fb-blue);' : '') + '">' +
+          (likeLabel ? likeLabel[1] + ' ' + likeLabel[2] : '\uD83D\uDC4D Like') + '</button>' +
+        '<button type="button" class="w-comment" style="' + btn + '">\uD83D\uDCAC Comment</button>' +
+        '<button type="button" class="w-share" style="' + btn + '">\u21AA Share</button>' +
+        '<div class="w-picker" style="display:none;position:absolute;left:0;bottom:46px;background:var(--card-bg);border:1px solid var(--border);border-radius:30px;padding:6px 10px;gap:10px;box-shadow:0 4px 16px rgba(0,0,0,.25);z-index:5">' +
+          REACTS.map(r => '<span data-r="' + r[0] + '" style="font-size:28px;cursor:pointer">' + r[1] + '</span>').join('') + '</div>' +
+        '</div>';
+
+      if (wishOpen[wid]) {
+        h += '<div class="w-panel" style="padding:6px 0 10px">';
+        const tops = d.comments.filter(c => !c.parent);
+        const one = (c, ind) => '<div style="display:flex;gap:8px;margin:8px 0 0 ' + (ind ? 40 : 0) + 'px">' +
+          '<div style="width:' + (ind ? 28 : 34) + 'px;height:' + (ind ? 28 : 34) + 'px;border-radius:50%;background:#E0F2FE;display:flex;align-items:center;justify-content:center;font-weight:700;color:#475569;flex-shrink:0">' + escHtml((c.name || '?').charAt(0)) + '</div>' +
+          '<div style="min-width:0"><div style="background:var(--fb-bg);border-radius:16px;padding:7px 12px;overflow-wrap:anywhere">' +
+          '<div style="font-size:13.5px;font-weight:700">' + escHtml(c.name || 'Friend') + '</div>' +
+          '<div style="font-size:15px">' + (c.replyName ? '<span style="color:#1877F2;font-weight:700">' + escHtml(c.replyName) + '</span> ' : '') + escHtml(c.body) + '</div></div>' +
+          '<div style="display:flex;gap:16px;font-size:12.5px;font-weight:700;color:var(--text-sub);padding:3px 8px">' +
+          '<span>' + escHtml(c.time || '') + '</span>' +
+          '<span class="c-like" data-cid="' + c.id + '" style="cursor:pointer;' + (c.liked ? 'color:var(--fb-blue)' : '') + '">Like' + (c.likes ? ' \u00B7 ' + c.likes : '') + '</span>' +
+          '<span class="c-reply" data-cid="' + c.id + '" style="cursor:pointer">Reply</span></div></div></div>';
+        tops.forEach(c => {
+          h += one(c, false);
+          d.comments.filter(x => x.parent === c.id).forEach(x => { h += one(x, true); });
+        });
+        h += (dr.replyTo ? '<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text-sub);margin-top:10px">' +
+              '<span>Replying to <b style="color:#1877F2">' + escHtml(dr.replyTo.name || 'Friend') + '</b></span><span class="c-cancel" style="cursor:pointer;font-weight:700">\u2715</span></div>' : '') +
+          '<div style="display:flex;gap:8px;align-items:center;margin-top:' + (dr.replyTo ? 4 : 12) + 'px">' +
+          '<input class="c-input" type="text" maxlength="500" placeholder="' + (dr.replyTo ? 'Write a reply\u2026' : 'Write a comment\u2026') + '" ' +
+          'style="flex:1;min-width:0;border:0;outline:0;background:var(--fb-bg);color:var(--text-main);border-radius:20px;padding:10px 14px;font-size:15px">' +
+          '<button type="button" class="c-send" style="border:0;background:none;color:#1877F2;font-weight:800;font-size:15px;padding:6px">Send</button></div></div>';
+      }
+      box.innerHTML = h;
+
+      const inp = box.querySelector('.c-input');
+      if (inp) { inp.value = dr.text || ''; inp.oninput = () => { dr.text = inp.value; }; }
+      const fb = window.FBBirthday || {};
+      const like = box.querySelector('.w-like'), picker = box.querySelector('.w-picker');
+      let pressT = null, longDone = false;
+      const startP = () => { longDone = false; pressT = setTimeout(() => { longDone = true; picker.style.display = 'flex'; }, 450); };
+      const endP = () => { clearTimeout(pressT); };
+      like.addEventListener('touchstart', startP, { passive: true });
+      like.addEventListener('touchend', endP); like.addEventListener('touchmove', endP);
+      like.oncontextmenu = e => { e.preventDefault(); return false; };
+      like.onclick = () => {
+        if (longDone) { longDone = false; return; }
+        picker.style.display = 'none';
+        if (fb.wishReact) fb.wishReact(wid, mine ? '' : 'like');
+      };
+      picker.querySelectorAll('[data-r]').forEach(n => n.onclick = () => {
+        picker.style.display = 'none';
+        if (fb.wishReact) fb.wishReact(wid, n.dataset.r);
+      });
+      const toggle = () => { wishOpen[wid] = !wishOpen[wid]; renderSocial(wid); };
+      box.querySelector('.w-comment').onclick = toggle;
+      box.querySelector('.wc-toggle').onclick = toggle;
+      box.querySelector('.w-share').onclick = () => { if (fb.wishShare) fb.wishShare(box.dataset.text || ''); };
+      box.querySelectorAll('.c-like').forEach(n => n.onclick = () => {
+        const c = d.comments.find(x => x.id === n.dataset.cid);
+        if (c && fb.wishCommentLike) fb.wishCommentLike(wid, c.id, !c.liked);
+      });
+      box.querySelectorAll('.c-reply').forEach(n => n.onclick = () => {
+        const c = d.comments.find(x => x.id === n.dataset.cid); if (!c) return;
+        // রিপ্লাই সবসময় মূল কমেন্টের নিচে; যাকে রিপ্লাই তার নাম নীলে মেনশন হয়
+        dr.replyTo = { id: c.id, parent: c.parent || c.id, uid: c.uid, name: c.name };
+        renderSocial(wid);
+        const i2 = document.querySelector('.wsocial[data-wid="' + wid + '"] .c-input'); if (i2) i2.focus();
+      });
+      const cancel = box.querySelector('.c-cancel');
+      if (cancel) cancel.onclick = () => { dr.replyTo = null; renderSocial(wid); };
+      const send = box.querySelector('.c-send');
+      if (send) send.onclick = () => {
+        const t = (inp.value || '').trim(); if (!t) return;
+        if (fb.wishComment) fb.wishComment(wid, t, dr.replyTo ? dr.replyTo.parent : '', dr.replyTo ? dr.replyTo.uid : '');
+        dr.text = ''; dr.replyTo = null; inp.value = '';
+      };
+    }
+
     window.fbMyWishes = function (json) {
       wishJson = json;
       let list = [];
       try { list = JSON.parse(json) || []; } catch (e) {}
       el('wishes-section').classList.toggle('hidden', !list.length);
+      // নোটিফিকেশন থেকে এলে একবার "Your wishes" অংশে নামো
+      if (list.length && !window.__wishScrolled) {
+        let tg = ''; try { tg = (window.FBBirthday && FBBirthday.target) ? FBBirthday.target() : ''; } catch (e) {}
+        if (tg === 'wishes') {
+          window.__wishScrolled = true;
+          setTimeout(() => el('wishes-section').scrollIntoView({ behavior: 'smooth', block: 'start' }), 250);
+        }
+      }
       el('wishes-list').innerHTML = '';
       wishRows = list.map(p => {
         const name = p.name || 'Friend', w = document.createElement('div');
@@ -857,11 +974,15 @@
           '<div><div class="text-[15px] font-bold">' + escHtml(name) + (me && me.name ? ' &#9656; ' + escHtml(me.name) : '') + '</div>' +
           '<div class="text-[12px] text-[var(--text-sub)]">' + escHtml(p.time || '') + '</div></div></div>' +
           '<div style="' + style + ';white-space:pre-wrap;overflow-wrap:anywhere"><span>' + escHtml(p.text || '') + '</span></div>' +
-          '<button type="button" class="msg py-3 text-[14px] font-bold text-[var(--text-sub)]">&#128172; Message</button>';
+          '<div class="wsocial" data-wid="' + escHtml(p.id || '') + '"></div>';
         w.querySelector('.who').onclick = () => { if (window.FBBirthday) FBBirthday.openProfile(p.uid, name); };
-        w.querySelector('.msg').onclick = () => { if (window.FBBirthday && FBBirthday.message) FBBirthday.message(p.uid, name); };
         el('wishes-list').appendChild(w);
         setAv(w.querySelector('.av'), p.uid);
+        if (p.id) {
+          w.querySelector('.wsocial').dataset.text = (p.name || 'Friend') + ' wished: ' + (p.text || '');
+          renderSocial(p.id);
+          try { if (window.FBBirthday && FBBirthday.wishLoad) FBBirthday.wishLoad(p.id); } catch (e) {}
+        }
         return { uid: p.uid, node: w };
       });
     };

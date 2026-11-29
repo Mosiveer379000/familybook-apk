@@ -195,6 +195,7 @@ public class NotificationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                 || t.equals("tag_request") || t.equals("collab_request")
                 || t.equals("tag_accepted") || t.equals("collab_accepted")
                 || t.equals("short_new") || t.equals("photo_new") || t.equals("birthday_wish")
+                || isStatusType(t)
                 || t.contains("follow") || t.contains("share") || t.contains("mention");
     }
 
@@ -290,6 +291,7 @@ public class NotificationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         else if (t.equals("short_new")) action = c.getString(R.string.notif_short_new);
         else if (t.equals("birthday_wish")) action = "wishes you on your birthday \uD83C\uDF82";
         else if (t.equals("photo_new")) action = c.getString(R.string.notif_photo_new);
+        else if (isStatusType(t)) action = statusAction(t);
         else if (NotificationHelper.isReaction(t) || t.contains("like")) action = c.getString(reactionRes(t), kindStr);
         else if (t.contains("comment")) action = c.getString(R.string.notif_commented, kindStr);
         else if (t.contains("follow")) action = c.getString(R.string.notif_follow);
@@ -322,6 +324,18 @@ public class NotificationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         for (String p : parts)
             if (!p.matches("(?i)(mohammad|mohammed|muhammad|md\\.?|mohd\\.?|mst\\.?)")) return p;
         return parts.length > 0 ? parts[0] : "";
+    }
+
+    /** স্ট্যাটাস আপডেটের ধরন: status_new, status_his, status_her, status_their, post_new */
+    private static boolean isStatusType(String t) {
+        return t.equals("status_new") || t.equals("post_new") || t.startsWith("status_");
+    }
+
+    /** "updated his/her/their status" */
+    private static String statusAction(String t) {
+        String p = t.startsWith("status_") ? t.substring(7) : "";
+        if (!"his".equals(p) && !"her".equals(p)) p = "their";
+        return "updated " + p + " status";
     }
 
     /** his / her / their -> প্রোফাইল বা কভার ছবির লেখা */
@@ -409,8 +423,10 @@ public class NotificationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             case "check": return R.drawable.react_check;
             case "stop":  return R.drawable.react_stop;
             case "short_new": return R.drawable.notify_shorts;
+            case "photo_new": return R.drawable.notify_photo;   // "uploaded a photo"
             default: break;
         }
+        if (isStatusType(t)) return R.drawable.notify_post;     // "updated his/her status"
         if (t.startsWith("birthday_")) return R.drawable.notify_birthday;
         if (t.startsWith("group")) return 0;
         if (t.contains("comment")) return R.drawable.notify_comment;

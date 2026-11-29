@@ -42,6 +42,8 @@ import androidx.appcompat.app.AppCompatActivity;
  */
 public class BirthdayReminderActivity extends AppCompatActivity {
 
+    /** "wishes" দিলে পেজ খুলে সরাসরি "Your wishes" অংশে নামে */
+    public static final String EXTRA_TARGET = "target";
     private static final String PAGE_URL = "file:///android_asset/birthday_reminder.html";
 
     private WebView web;
@@ -109,6 +111,12 @@ public class BirthdayReminderActivity extends AppCompatActivity {
     private class Bridge {
         @JavascriptInterface public void close() { h.post(BirthdayReminderActivity.this::finish); }
         @JavascriptInterface public boolean dark() { return DC.night(); }
+
+        /** কোন অংশে নামতে হবে ("wishes" বা খালি) */
+        @JavascriptInterface public String target() {
+            String t = getIntent() == null ? null : getIntent().getStringExtra(EXTRA_TARGET);
+            return t == null ? "" : t;
+        }
 
         /** সার্ভার থেকে নিজের সেভ করা সেটিং + নাম এনে JS-এর fbBirthdayLoaded(json, name) ডাকে */
         @JavascriptInterface public void load() {
@@ -218,7 +226,7 @@ public class BirthdayReminderActivity extends AppCompatActivity {
                 for (BirthdayWishes.Wish w : list) {
                     if (!"wish".equals(w.kind) || w.senderUid == null) continue;
                     try {
-                        a.put(new JSONObject().put("uid", w.senderUid).put("name", w.senderName).put("text", w.message)
+                        a.put(new JSONObject().put("id", w.id).put("uid", w.senderUid).put("name", w.senderName).put("text", w.message)
                                 .put("time", NotificationAdapter.relTime(BirthdayReminderActivity.this, w.at)));
                     } catch (Exception ignored) { }
                     in.append(in.length() > 0 ? "," : "").append(w.senderUid);
@@ -277,6 +285,156 @@ public class BirthdayReminderActivity extends AppCompatActivity {
 
         @JavascriptInterface public void openProfile(final String uid, final String name) {
             h.post(() -> ProfileActivity.open(BirthdayReminderActivity.this, uid, name));
+        }
+
+        // ---------- শুভেচ্ছার রিঅ্যাকশন / কমেন্ট / রিপ্লাই (sql/16_birthday_wish_social.sql) ----------
+
+        private void getArr(String path, final java.util.function.Consumer<JSONArray> cb) {
+            SupabaseRest.call("GET", path, null, null, true, r -> {
+                JSONArray a = new JSONArray();
+                if (r.ok()) { try { a = new JSONArray(r.body); } catch (Exception ignored) { } }
+                cb.accept(a);
+            });
+        }
+
+        /** একটা শুভেচ্ছার রিঅ্যাকশন + কমেন্ট এনে JS-এর fbWishData(json) ডাকে */
+        @JavascriptInterface public void wishLoad(final String wishId) {
+            if (wishId == null || wishId.isEmpty()) return;
+            h.post(() -> getArr("/rest/v1/birthday_wish_reactions?wish_id=eq." + wishId + "&select=user_id,reaction", reacts ->
+                getArr("/rest/v1/birthday_wish_comments?wish_id=eq." + wishId
+                        + "&select=id,user_id,parent_id,reply_to_uid,body,created_at&order=created_at.asc&limit=300", comments -> {
+                    final StringBuilder cids = new StringBuilder();
+                    final java.util.LinkedHashSet<String> uids = new java.util.LinkedHashSet<>();
+                    for (int i = 0; i < comments.length(); i++) {
+                        JSONObject c = comments.optJSONObject(i);
+                        if (c == null) continue;
+                        cids.append(cids.length() > 0 ? "," : "").append(c.optString("id"));
+                        uids.add(c.optString("user_id"));
+                        String rt = c.optString("reply_to_uid", "");
+                        if (!rt.isEmpty() && !"null".equals(rt)) uids.add(rt);
+                    }
+                    final java.util.function.Consumer<JSONArray> afterLikes = likes ->
+                        finishWishData(wishId, reacts, comments, likes, uids);
+                    if (cids.length() == 0) afterLikes.accept(new JSONArray());
+                    else getArr("/rest/v1/birthday_wish_comment_likes?comment_id=in.(" + cids + ")&select=comment_id,user_id", afterLikes);
+                })));
+        }
+
+        private void finishWishData(final String wishId, final JSONArray reacts, final JSONArray comments,
+                                    final JSONArray likes, java.util.Set<String> uids) {
+            final java.util.Map<String, String> names = new java.util.HashMap<>();
+            Runnable push = () -> {
+                if (web == null) return;
+                try {
+                    String me = SupabaseRest.uid();
+                    JSONArray rs = new JSONArray();
+                    for (int i = 0; i < reacts.length(); i++) {
+                        JSONObject o = reacts.optJSONObject(i);
+                        if (o != null) rs.put(new JSONObject().put("u", o.optString("user_id")).put("r", o.optString("reaction", "like")));
+                    }
+                    JSONArray cs = new JSONArray();
+                    for (int i = 0; i < comments.length(); i++) {
+                        JSONObject c = comments.optJSONObject(i);
+                        if (c == null) continue;
+                        String id = c.optString("id");
+                        int n = 0; boolean liked = false;
+                        for (int k = 0; k < likes.length(); k++) {
+                            JSONObject l = likes.optJSONObject(k);
+                            if (l != null && id.equals(l.optString("comment_id"))) {
+                                n++;
+                                if (me != null && me.equals(l.optString("user_id"))) liked = true;
+                            }
+                        }
+                        String par = c.isNull("parent_id") ? "" : c.optString("parent_id", "");
+                        String rt = c.isNull("reply_to_uid") ? "" : c.optString("reply_to_uid", "");
+                        String uid = c.optString("user_id");
+                        cs.put(new JSONObject().put("id", id).put("uid", uid)
+                                .put("name", names.containsKey(uid) ? names.get(uid) : "")
+                                .put("parent", par).put("replyUid", rt)
+                                .put("replyName", names.containsKey(rt) ? names.get(rt) : "")
+                                .put("body", c.optString("body", ""))
+                                .put("time", NotificationAdapter.relTime(BirthdayReminderActivity.this,
+                                        NotificationItem.parseIso(c.optString("created_at", ""))))
+                                .put("likes", n).put("liked", liked));
+                    }
+                    JSONObject out = new JSONObject().put("wish", wishId).put("me", me == null ? "" : me)
+                            .put("reactions", rs).put("comments", cs);
+                    web.evaluateJavascript("window.fbWishData&&fbWishData(" + JSONObject.quote(out.toString()) + ")", null);
+                } catch (Exception ignored) { }
+            };
+            if (uids.isEmpty()) { push.run(); return; }
+            StringBuilder in = new StringBuilder();
+            for (String u : uids) in.append(in.length() > 0 ? "," : "").append(u);
+            getArr("/rest/v1/profiles?id=in.(" + in + ")&select=id,name", rows -> {
+                for (int i = 0; i < rows.length(); i++) {
+                    JSONObject o = rows.optJSONObject(i);
+                    if (o != null && !o.isNull("name")) names.put(o.optString("id"), o.optString("name"));
+                }
+                push.run();
+            });
+        }
+
+        /** reaction = like / love / haha / wow / angry / check / stop; খালি = রিঅ্যাকশন তুলে নাও */
+        @JavascriptInterface public void wishReact(final String wishId, final String reaction) {
+            h.post(() -> {
+                final String me = SupabaseRest.uid();
+                if (me == null || wishId == null || wishId.isEmpty()) return;
+                if (reaction == null || reaction.isEmpty()) {
+                    SupabaseRest.call("DELETE", "/rest/v1/birthday_wish_reactions?wish_id=eq." + wishId + "&user_id=eq." + me,
+                            null, "return=minimal", true, r -> wishLoad(wishId));
+                    return;
+                }
+                try {
+                    String body = new JSONObject().put("wish_id", wishId).put("user_id", me).put("reaction", reaction).toString();
+                    SupabaseRest.call("POST", "/rest/v1/birthday_wish_reactions?on_conflict=wish_id,user_id", body,
+                            "resolution=merge-duplicates,return=minimal", true, r -> wishLoad(wishId));
+                } catch (Exception ignored) { }
+            });
+        }
+
+        /** কমেন্ট বা রিপ্লাই; parentId খালি হলে সাধারণ কমেন্ট, replyUid = যাকে রিপ্লাই (নাম নীলে দেখাবে) */
+        @JavascriptInterface public void wishComment(final String wishId, final String text,
+                                                     final String parentId, final String replyUid) {
+            h.post(() -> {
+                final String me = SupabaseRest.uid();
+                String t = text == null ? "" : text.trim();
+                if (me == null || wishId == null || wishId.isEmpty() || t.isEmpty()) return;
+                if (t.length() > 500) t = t.substring(0, 500);
+                try {
+                    JSONObject row = new JSONObject().put("wish_id", wishId).put("user_id", me).put("body", t);
+                    if (parentId != null && !parentId.isEmpty()) row.put("parent_id", parentId);
+                    if (replyUid != null && !replyUid.isEmpty()) row.put("reply_to_uid", replyUid);
+                    SupabaseRest.call("POST", "/rest/v1/birthday_wish_comments", row.toString(),
+                            "return=minimal", true, r -> wishLoad(wishId));
+                } catch (Exception ignored) { }
+            });
+        }
+
+        @JavascriptInterface public void wishCommentLike(final String wishId, final String commentId, final boolean on) {
+            h.post(() -> {
+                final String me = SupabaseRest.uid();
+                if (me == null || commentId == null || commentId.isEmpty()) return;
+                if (!on) {
+                    SupabaseRest.call("DELETE", "/rest/v1/birthday_wish_comment_likes?comment_id=eq." + commentId + "&user_id=eq." + me,
+                            null, "return=minimal", true, r -> wishLoad(wishId));
+                    return;
+                }
+                try {
+                    String body = new JSONObject().put("comment_id", commentId).put("user_id", me).toString();
+                    SupabaseRest.call("POST", "/rest/v1/birthday_wish_comment_likes?on_conflict=comment_id,user_id", body,
+                            "resolution=ignore-duplicates,return=minimal", true, r -> wishLoad(wishId));
+                } catch (Exception ignored) { }
+            });
+        }
+
+        /** Share: ফোনের শেয়ার শিট খোলে */
+        @JavascriptInterface public void wishShare(final String text) {
+            h.post(() -> {
+                android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_SEND);
+                i.setType("text/plain");
+                i.putExtra(android.content.Intent.EXTRA_TEXT, text == null ? "" : text);
+                startActivity(android.content.Intent.createChooser(i, null));
+            });
         }
     }
 
