@@ -26,6 +26,7 @@ final class BirthdayWishes {
     static final class Wish {
         String id, senderUid, senderName = "", message, kind;
         long at;
+        int year;          // wish_year: কোন বছরের শুভেচ্ছা (সেকশনের জন্য)
     }
 
     interface Sent { void on(boolean ok, String mode, String error); }
@@ -80,8 +81,8 @@ final class BirthdayWishes {
                 System.currentTimeMillis() - VISIBLE_DAYS * 24L * 3600 * 1000));
         String path = "/rest/v1/birthday_wishes?receiver_id=eq." + ownerUid
                 + (isMe ? "" : "&kind=eq.wish")
-                + "&created_at=gte." + since
-                + "&order=created_at.desc&limit=300&select=id,sender_id,message,kind,created_at";
+                + (isMe ? "" : "&created_at=gte." + since)      // মালিক সব বছরের দেখে, অন্যরা শুধু সাম্প্রতিক ৭ দিনের
+                + "&order=created_at.desc&limit=300&select=id,sender_id,message,kind,created_at,wish_year";
         SupabaseRest.call("GET", path, null, null, true, r -> {
             final List<Wish> out = new ArrayList<>();
             if (r.ok()) {
@@ -96,6 +97,8 @@ final class BirthdayWishes {
                         w.message = o.optString("message", "");
                         w.kind = o.optString("kind", "wish");
                         w.at = NotificationItem.parseIso(o.optString("created_at", ""));
+                        w.year = o.optInt("wish_year", 0);
+                        if (w.year == 0) { Calendar c = Calendar.getInstance(); c.setTimeInMillis(w.at); w.year = c.get(Calendar.YEAR); }
                         out.add(w);
                     }
                 } catch (Exception ignored) { }

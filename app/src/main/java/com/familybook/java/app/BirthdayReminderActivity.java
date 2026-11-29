@@ -35,6 +35,8 @@ import androidx.appcompat.app.AppCompatActivity;
  *   window.FBBirthday.today() : আজ যাদের জন্মদিন (ফলো করা মানুষ) আনে → fbBirthdayTodayLoaded(jsonArray) + fbBirthdayAvatar(uid, dataUri)
  *   window.FBBirthday.wish(uid, text) : শুভেচ্ছা পাঠায় → fbWishResult(uid, "ok"|"already"|"error", mode, error)
  *   window.FBBirthday.openProfile(uid, name) : তার প্রোফাইল খোলে
+ *   window.FBBirthday.icons() : ড্রএবল আইকন data URI ({gear, like, love, haha, wow, angry, check, stop, comment, views})
+ *   window.FBBirthday.wishDelete(idsJson) / wishHide(idsJson) : শুভেচ্ছা মোছা / লুকানো → fbWishesChanged()
  *   window.FBBirthday.message(uid, name) : Family Chat-এ সরাসরি মেসেজ (তার "Wishes from followers" বন্ধ থাকলে)
  *   Java -> HTML: fbBirthdayBack() (হার্ডওয়্যার Back: Settings ট্যাব খোলা থাকলে আগে সেটা বন্ধ, true ফেরায়),
  *                 fbTheme(isDark)
@@ -221,12 +223,13 @@ public class BirthdayReminderActivity extends AppCompatActivity {
         @JavascriptInterface public void myWishes() {
             h.post(() -> BirthdayWishes.forProfile(SupabaseRest.uid(), true, list -> {
                 if (web == null) return;
+                BirthdayWishHide.filter(BirthdayReminderActivity.this, list);   // Hide করা শুভেচ্ছা বাদ
                 JSONArray a = new JSONArray();
                 StringBuilder in = new StringBuilder();
                 for (BirthdayWishes.Wish w : list) {
                     if (!"wish".equals(w.kind) || w.senderUid == null) continue;
                     try {
-                        a.put(new JSONObject().put("id", w.id).put("uid", w.senderUid).put("name", w.senderName).put("text", w.message)
+                        a.put(new JSONObject().put("id", w.id).put("uid", w.senderUid).put("name", w.senderName).put("text", w.message).put("year", w.year)
                                 .put("time", NotificationAdapter.relTime(BirthdayReminderActivity.this, w.at)));
                     } catch (Exception ignored) { }
                     in.append(in.length() > 0 ? "," : "").append(w.senderUid);
@@ -248,6 +251,58 @@ public class BirthdayReminderActivity extends AppCompatActivity {
                     } catch (Exception ignored) { }
                 });
             }));
+        }
+
+        /** ড্রএবল আইকন (gear / like / reactions / comment / views) data URI হিসেবে; JSON { name: uri } */
+        private String iconsJson;
+        @JavascriptInterface public String icons() {
+            if (iconsJson != null) return iconsJson;
+            JSONObject o = new JSONObject();
+            String[][] map = {
+                {"gear", "ic_menu_gear"}, {"like", "ic_like"}, {"love", "react_love"}, {"haha", "react_haha"},
+                {"wow", "react_wow"}, {"angry", "react_angry"}, {"check", "react_check"}, {"stop", "react_stop"},
+                {"comment", "ic_comment"}, {"views", "ic_views"}
+            };
+            for (String[] m : map) {
+                try {
+                    int id = getResources().getIdentifier(m[1], "drawable", getPackageName());
+                    if (id == 0) continue;
+                    Bitmap bm = android.graphics.BitmapFactory.decodeResource(getResources(), id);
+                    if (bm == null) continue;
+                    ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                    bm.compress(Bitmap.CompressFormat.PNG, 100, bo);
+                    o.put(m[0], "data:image/png;base64," + Base64.encodeToString(bo.toByteArray(), Base64.NO_WRAP));
+                } catch (Throwable ignored) { }
+            }
+            iconsJson = o.toString();
+            return iconsJson;
+        }
+
+        /** Select / Delete: ids = JSON array; শেষে fbWishesChanged() ডাকে (তালিকা নতুন করে আনতে) */
+        @JavascriptInterface public void wishDelete(final String idsJson) {
+            final java.util.List<String> ids = parseIds(idsJson);
+            h.post(() -> BirthdayWishHide.delete(ids, ok -> {
+                if (web == null) return;
+                if (!ok) BirthdayWishHide.hide(BirthdayReminderActivity.this, ids);   // সার্ভার না মুছলে অন্তত লুকাও
+                web.evaluateJavascript("window.fbWishesChanged&&fbWishesChanged()", null);
+            }));
+        }
+
+        @JavascriptInterface public void wishHide(final String idsJson) {
+            final java.util.List<String> ids = parseIds(idsJson);
+            h.post(() -> {
+                BirthdayWishHide.hide(BirthdayReminderActivity.this, ids);
+                if (web != null) web.evaluateJavascript("window.fbWishesChanged&&fbWishesChanged()", null);
+            });
+        }
+
+        private java.util.List<String> parseIds(String json) {
+            java.util.List<String> out = new java.util.ArrayList<>();
+            try {
+                JSONArray a = new JSONArray(json);
+                for (int i = 0; i < a.length(); i++) out.add(a.getString(i));
+            } catch (Exception ignored) { }
+            return out;
         }
 
         private void sendAvatar(final BirthdayToday.Person p) {

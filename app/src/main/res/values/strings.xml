@@ -150,6 +150,7 @@
     <string name="bday_notif_text">Tap to send birthday wishes</string>
     <string name="bday_wishes_title">Birthday wishes</string>
     <string name="bday_see_more">See more</string>
+    <string name="bday_see_less">See less</string>
     <string name="bday_close">Close</string>
     <string name="bday_private">Private</string>
 </resources>

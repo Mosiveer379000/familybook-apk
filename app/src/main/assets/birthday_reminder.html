@@ -224,6 +224,13 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+  
+    .wq { background:#EAF2FD; color:#1D5FC4; border-left:4px solid #1877F2; border-radius:6px 14px 14px 6px; padding:14px 16px; font-size:16.5px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .wcard { background:#673AB7; color:#fff; border-radius:16px; min-height:170px; padding:22px; display:flex; align-items:center; justify-content:center; text-align:center; font-size:22px; font-weight:700; line-height:1.4; white-space:pre-wrap; overflow-wrap:anywhere; }
+    body.night-mode .wq { background:#1E2A3A; color:#8AB4F8; }
+    #wmenu { position:absolute; z-index:30; min-width:150px; background:var(--card-bg); color:var(--text-main); border:1px solid #9A9DA3; border-radius:8px; padding:8px 14px; box-shadow:0 4px 14px rgba(0,0,0,.2); font-size:17px; line-height:1.45; }
+    #wmenu div { padding:3px 0; cursor:pointer; }
+    .wsel { width:22px; height:22px; accent-color:#0E9F4B; flex-shrink:0; margin-top:10px; }
   </style>
 </head>
 <body>
@@ -267,7 +274,7 @@
             onclick="navigateTo('page-1')"
             aria-label="Birthday Settings"
             title="Birthday Settings"
-            class="p-1.5 text-[#9A9DA3] hover:text-[#0B66FF] active:scale-95 transition"
+            id="gear-btn" style="color:#626262" class="p-1.5 active:scale-95 transition"
           >
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="3"></circle>
@@ -282,30 +289,35 @@
         </div>
       </header>
 
+      <!-- Tabs: My Birthday / Others Birthdays -->
+      <div class="flex justify-center gap-3 px-4 pt-2 pb-2 border-b border-gray-100 dark:border-slate-800">
+        <button type="button" id="tabbtn-my" onclick="showBdayTab('my')" class="text-[16px] font-bold px-3 py-1 rounded-[4px] bg-[#0E9F4B] text-white">My Birthday</button>
+        <button type="button" id="tabbtn-others" onclick="showBdayTab('others')" class="text-[16px] font-bold px-3 py-1 rounded-[4px]">Others Birthdays</button>
+      </div>
+
+      <div id="tab-my">
       <!-- Private "Your Birthday" Section -->
       <section class="px-5 pt-2.5">
-        <h2 class="text-center text-[15px] font-bold tracking-tight">
-          Your Birthday
-        </h2>
 
-        <h3 id="my-greet" class="text-[19px] font-bold mt-0.5 leading-snug">
+        <h3 id="my-greet" class="text-[22px] font-bold mt-0.5 leading-snug text-center">
           &nbsp;
         </h3>
 
-        <p id="birthday-countdown-text" class="text-[14.5px] text-[var(--text-sub)] leading-[1.32] mt-0.5 pr-2">
+        <p id="birthday-countdown-text" class="text-[16px] text-[var(--text-sub)] leading-[1.35] mt-1 px-2 text-center">
           
         </p>
 
         <div class="mt-2 flex flex-col items-start pl-1">
           <div class="w-full max-w-[225px] flex flex-col items-center">
             <div class="flex items-center space-x-1.5 mb-1">
-              <span id="progress-days-label" class="text-[12.5px] font-bold text-[#1A56DB]"></span>
-              <span id="progress-fraction-label" class="text-[10.5px] font-medium text-gray-400"></span>
+              <span id="progress-days-label" class="text-[16px] font-bold text-[#0E9F4B]"></span>
+              <span id="progress-fraction-label" class="text-[16px] font-medium"></span>
             </div>
 
-            <div class="w-full h-[6px] rounded-[4px] border border-[#1A56DB] bg-white overflow-hidden">
-              <div id="progress-bar-fill" class="h-full bg-[#1A56DB] transition-all duration-300" style="width: 0%;"></div>
+            <div class="w-full h-[6px] rounded-[4px] border border-[#0E9F4B] bg-white overflow-hidden">
+              <div id="progress-bar-fill" class="h-full bg-[#0E9F4B] transition-all duration-300" style="width: 0%;"></div>
             </div>
+            <p id="progress-dob" class="text-[11.5px] font-medium text-[var(--text-sub)] mt-1"></p>
 
             <button
               type="button"
@@ -319,6 +331,20 @@
         </div>
       </section>
 
+      <section id="wishes-section" class="hidden px-4 pt-5">
+                <div id="sel-bar" class="hidden items-center justify-between px-1 pb-2 text-[15px] font-bold">
+          <span id="sel-count">0 selected</span>
+          <span class="flex gap-5">
+            <button type="button" id="sel-delete" class="text-[#E41E3F]">Delete</button>
+            <button type="button" id="sel-hide">Hide</button>
+            <button type="button" id="sel-cancel" class="text-[var(--text-sub)]">Cancel</button>
+          </span>
+        </div>
+        <div id="wishes-list" class="space-y-3" style="position:relative"></div>
+      </section>
+      </div>
+
+      <div id="tab-others" style="display:none">
       <!-- "Today" Friends Birthday List -->
       <section class="px-4 pt-3">
         <h2 class="text-[20px] font-bold px-1 mb-3">
@@ -337,10 +363,7 @@
         <p id="upcoming-empty" class="hidden px-1 py-2 text-[14.5px] text-[var(--text-sub)]">No upcoming birthdays yet.</p>
       </section>
 
-      <section id="wishes-section" class="hidden px-4 pt-5">
-        <h2 class="text-[20px] font-bold px-1 mb-3">Your wishes</h2>
-        <div id="wishes-list" class="space-y-3"></div>
-      </section>
+      </div>
     </div>
 
     <!-- ========================================================= -->
@@ -806,24 +829,25 @@
       if (at(y) < t) y++;
       const left = Math.round((at(y) - t) / 864e5);
       const total = Math.round((at(y) - at(y - 1)) / 864e5);
-      return { left: left, total: total, done: left === 0 ? total : total - left, day: +m[1], month: +m[2], year: +m[3] };
+      return { left: left, total: total, done: left === 0 ? total : total - left, day: +m[1], month: +m[2], year: +m[3], next: y };
     }
     const el = id => document.getElementById(id);
     let me = null;
     function renderMe() {
       if (!me) return;
       const p = bdayProgress(me.dob), name = me.name || '';
-      el('my-greet').textContent = name ? name + '!' : '';
+      el('my-greet').textContent = name;
       el('my-full').textContent = name;
       el('my-verify').style.display = me.verified ? '' : 'none';
       if (!p) { el('birthday-countdown-text').textContent = 'Add your birthday in your profile.'; return; }
       appState.daysCompleted = p.done; appState.daysTotal = p.total;
       el('my-dob').textContent = 'Birthday : ' + new Date(p.year, p.month - 1, p.day).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-      el('birthday-countdown-text').textContent = p.left === 0
-        ? 'Alhamdulillah, today is your birthday! Happy Birthday!'
-        : 'Insha Allah your upcoming birthday: ' + p.left + (p.left === 1 ? ' day' : ' days') + ' left.';
-      el('progress-days-label').textContent = p.done + ' Days';
-      el('progress-fraction-label').textContent = '(' + p.done + '/' + p.total + ')';
+      el('progress-dob').textContent = new Date(p.year, p.month - 1, p.day).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + ' (' + (p.next - p.year) + ' years)';
+      el('birthday-countdown-text').innerHTML = p.left === 0
+        ? 'Alhamdulillah, today is your birthday! <b style="color:#0E9F4B">Happy Birthday</b>!'
+        : 'Insha Allah, there is ' + p.left + (p.left === 1 ? ' day' : ' days') + ' left of your next <b style="color:#0E9F4B">Birthday</b>. May god bless your All days all time.';
+      el('progress-days-label').textContent = String(p.done);
+      el('progress-fraction-label').textContent = '/ ' + p.total;
       el('progress-bar-fill').style.width = (p.done * 100 / p.total) + '%';
       if (p.left === 0) {
         const b = el('post-timeline-btn');
@@ -841,6 +865,19 @@
     let wishJson = null;
 
     // ---------- শুভেচ্ছার Like / Comment / Share / Reply ----------
+    // ড্রএবল আইকন (Java FBBirthday.icons()): gear, like, love, haha, wow, angry, check, stop, comment, views
+    const ICONS = (function () { try { return JSON.parse((window.FBBirthday && FBBirthday.icons) ? FBBirthday.icons() : '{}') || {}; } catch (e) { return {}; } })();
+    function maskIco(name, color, size) {
+      if (!ICONS[name]) return '';
+      return '<span style="display:inline-block;width:' + size + 'px;height:' + size + 'px;background:' + color + ';-webkit-mask:url(' + ICONS[name] + ') center/contain no-repeat;mask:url(' + ICONS[name] + ') center/contain no-repeat"></span>';
+    }
+    function imgIco(name, size) {
+      return ICONS[name] ? '<img alt="" src="' + ICONS[name] + '" style="width:' + size + 'px;height:' + size + 'px;object-fit:contain">' : '';
+    }
+    (function () {   // সেটিংস গিয়ার: ic_menu_gear, রঙ #626262, সাইজ আগের মতোই (19px)
+      const b = document.getElementById('gear-btn');
+      if (b && ICONS.gear) b.innerHTML = maskIco('gear', '#626262', 19);
+    })();
     const REACTS = [['like', '\uD83D\uDC4D', 'Like'], ['love', '\u2764\uFE0F', 'Love'], ['haha', '\uD83D\uDE06', 'Haha'],
                     ['wow', '\uD83D\uDE2E', 'Wow'], ['angry', '\uD83D\uDE21', 'Angry'], ['check', '\u2714\uFE0F', 'Check'], ['stop', '\u270B', 'Stop']];
     const REACT_MAP = {}; REACTS.forEach(r => REACT_MAP[r[0]] = r);
@@ -873,15 +910,19 @@
       const sub = 'var(--text-sub)', blue = 'var(--fb-blue)';
       const abtn = 'display:flex;align-items:center;gap:8px;background:none;border:0;padding:6px 2px;font-size:17px;font-weight:700;';
 
-      let h = '<div style="border-top:1px solid var(--border);margin-top:12px"></div>' +
+      const likeIco = mine ? (imgIco(mine.r, 22) || imgIco('like', 22)) : imgIco('like', 22);
+      const cmtIco = maskIco('comment', '#515151', 22) || ('<span style="color:' + sub + ';display:flex">' + SVG_CMT + '</span>');
+      const eyeIco = maskIco('views', '#515151', 22);
+      let h = '<div style="border-top:1px solid var(--border);margin-top:14px"></div>' +
         '<div style="display:flex;align-items:center;padding:10px 2px 6px;position:relative">' +
-        '<button type="button" class="w-like" style="' + abtn + 'color:' + (mine ? blue : sub) + '">' + SVG_LIKE +
-          '<span>' + (nL ? 'Like ' + nL : 'Like') + '</span></button>' +
-        '<button type="button" class="w-comment" style="' + abtn + 'margin-left:26px;color:var(--text-main)">' +
-          '<span style="color:' + sub + ';display:flex">' + SVG_CMT + '</span>' + (nC ? '<span>' + nC + '</span>' : '') + '</button>' +
-        '<span style="margin-left:auto;font-size:16px;color:' + sub + '">' + (nV ? nV + (nV === 1 ? ' view' : ' views') : '') + '</span>' +
+        '<button type="button" class="w-like" style="' + abtn + 'font-size:15px;color:' + blue + '">' + (likeIco || SVG_LIKE) +
+          '<span>' + (nL ? 'Like ( ' + nL + ' )' : 'Like') + '</span></button>' +
+        '<button type="button" class="w-comment" style="' + abtn + 'font-size:15px;margin-left:26px;color:var(--text-main)">' +
+          cmtIco + '<span>' + (nC || 0) + '</span></button>' +
+        '<span style="margin-left:auto;display:flex;align-items:center;gap:6px;font-size:15px;color:' + sub + '">' + eyeIco +
+          (nV ? nV + (nV === 1 ? ' view' : ' views') : '0 views') + '</span>' +
         '<div class="w-picker" style="display:none;position:absolute;left:0;bottom:46px;background:var(--card-bg);border:1px solid var(--border);border-radius:30px;padding:6px 10px;gap:10px;box-shadow:0 4px 16px rgba(0,0,0,.25);z-index:5">' +
-          REACTS.map(r => '<span data-r="' + r[0] + '" style="font-size:28px;cursor:pointer">' + r[1] + '</span>').join('') + '</div>' +
+          REACTS.map(r => '<span data-r="' + r[0] + '" style="cursor:pointer;display:flex">' + (imgIco(r[0], 34) || '<span style="font-size:28px">' + r[1] + '</span>') + '</span>').join('') + '</div>' +
         '</div>';
 
       if (wishOpen[wid] && nC) {
@@ -959,12 +1000,95 @@
       if (inp) inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); doSend(); } };
     }
 
+    // ---------- Your Friends wishes : পোস্ট স্টাইল, ⋯ মেনু (Delete / Hide / Select / Select All) ----------
+    let selMode = false;
+    const wishCollapsed = {};      // বছর -> পুরো সেকশন লুকানো কিনা (হেডারের তীর)
+    const wishExpanded = {};       // বছর -> See more খোলা কিনা (প্রতি বছরে প্রথমে ৩টা)
+    const WISH_PREVIEW = 3;
+    const selected = new Set();
+    let wishData = [];
+    const SVG_DOTS = '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
+
+    function askConfirm(msg, ok) {
+      const o = document.createElement('div');
+      o.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:80;display:flex;align-items:center;justify-content:center;padding:24px';
+      o.innerHTML = '<div style="background:var(--card-bg);color:var(--text-main);border-radius:14px;padding:20px;max-width:320px;width:100%">' +
+        '<div style="font-size:16px;margin-bottom:18px">' + escHtml(msg) + '</div>' +
+        '<div style="display:flex;justify-content:flex-end;gap:24px;font-weight:700;font-size:15px"><span class="c-no" style="color:var(--text-sub)">Cancel</span><span class="c-yes" style="color:#E41E3F">Delete</span></div></div>';
+      o.querySelector('.c-no').onclick = () => o.remove();
+      o.querySelector('.c-yes').onclick = () => { o.remove(); ok(); };
+      document.body.appendChild(o);
+    }
+    function closeWMenu() { const m = document.getElementById('wmenu'); if (m) m.remove(); }
+    document.addEventListener('click', e => { if (!e.target.closest('#wmenu') && !e.target.closest('.w-dots')) closeWMenu(); });
+
+    function wishAction(kind, ids) {
+      if (!ids.length || !window.FBBirthday) return;
+      const j = JSON.stringify(ids);
+      if (kind === 'delete') { if (FBBirthday.wishDelete) FBBirthday.wishDelete(j); showToast(ids.length > 1 ? 'Wishes deleted' : 'Wish deleted'); }
+      else { if (FBBirthday.wishHide) FBBirthday.wishHide(j); showToast(ids.length > 1 ? 'Wishes hidden' : 'Wish hidden'); }
+      exitSel();
+    }
+    function enterSel(first, all) {
+      selMode = true; selected.clear();
+      if (all) wishData.forEach(p => p.id && selected.add(p.id)); else if (first) selected.add(first);
+      fbMyWishes(wishJson);
+    }
+    function exitSel() { selMode = false; selected.clear(); }
+    function updateSelBar() {
+      const bar = el('sel-bar');
+      bar.classList.toggle('hidden', !selMode); bar.classList.toggle('flex', selMode);
+      el('sel-count').textContent = selected.size + ' selected';
+    }
+    el('sel-cancel').onclick = () => { exitSel(); fbMyWishes(wishJson); };
+    el('sel-delete').onclick = () => { if (!selected.size) return; const ids = Array.from(selected); askConfirm('Delete ' + ids.length + ' wish' + (ids.length > 1 ? 'es' : '') + '? This cannot be undone.', () => wishAction('delete', ids)); };
+    el('sel-hide').onclick = () => { if (selected.size) wishAction('hide', Array.from(selected)); };
+    window.fbWishesChanged = function () { try { if (window.FBBirthday && FBBirthday.myWishes) FBBirthday.myWishes(); } catch (e) {} };
+
+    function openWMenu(btn, p) {
+      closeWMenu();
+      const m = document.createElement('div');
+      m.id = 'wmenu';
+      m.innerHTML = '<div data-a="delete">Delete</div><div data-a="hide">Hide</div><div data-a="select">Select</div><div data-a="all">Select All</div>';
+      const host = el('wishes-list'), hr = host.getBoundingClientRect(), br = btn.getBoundingClientRect();
+      m.style.top = (br.bottom - hr.top + 2) + 'px';
+      m.style.right = Math.max(0, hr.right - br.right) + 'px';
+      m.onclick = e => {
+        const a = e.target.dataset.a; if (!a) return;
+        closeWMenu();
+        if (a === 'delete') askConfirm('Delete this wish? This cannot be undone.', () => wishAction('delete', [p.id]));
+        else if (a === 'hide') wishAction('hide', [p.id]);
+        else if (a === 'select') enterSel(p.id, false);
+        else enterSel(null, true);
+      };
+      host.appendChild(m);
+    }
+
+    function openYearMenu(btn, g) {
+      closeWMenu();
+      const m = document.createElement('div');
+      m.id = 'wmenu';
+      m.innerHTML = '<div data-a="del">Delete ' + escHtml(String(g.year || '')) + ' posts</div>';
+      const host = el('wishes-list'), hr = host.getBoundingClientRect(), br = btn.getBoundingClientRect();
+      m.style.top = (br.bottom - hr.top + 2) + 'px';
+      m.style.right = Math.max(0, hr.right - br.right) + 'px';
+      m.onclick = () => {
+        closeWMenu();
+        const ids = g.items.map(p => p.id).filter(Boolean);
+        askConfirm('Delete all ' + ids.length + ' wish' + (ids.length > 1 ? 'es' : '') + ' of ' + (g.year || '') + '? This cannot be undone.', () => wishAction('delete', ids));
+      };
+      host.appendChild(m);
+    }
+
     window.fbMyWishes = function (json) {
       wishJson = json;
       let list = [];
       try { list = JSON.parse(json) || []; } catch (e) {}
+      wishData = list;
       el('wishes-section').classList.toggle('hidden', !list.length);
-      // নোটিফিকেশন থেকে এলে একবার "Your wishes" অংশে নামো
+      if (!list.length) exitSel();
+      updateSelBar();
+      // নোটিফিকেশন থেকে এলে একবার "Your Friends wishes" অংশে নামো
       if (list.length && !window.__wishScrolled) {
         let tg = ''; try { tg = (window.FBBirthday && FBBirthday.target) ? FBBirthday.target() : ''; } catch (e) {}
         if (tg === 'wishes') {
@@ -973,20 +1097,60 @@
         }
       }
       el('wishes-list').innerHTML = '';
-      wishRows = list.map(p => {
+      // প্রত্যেক বছরের শুভেচ্ছা আলাদা সেকশনে (নতুন বছর আগে)
+      const groups = [], gm = {};
+      list.forEach(p => { const y = p.year || 0; if (!gm[y]) { gm[y] = { year: y, items: [] }; groups.push(gm[y]); } gm[y].items.push(p); });
+      groups.sort((x, y) => y.year - x.year);
+      wishRows = [];
+      groups.forEach(g => {
+        const collapsed = !!wishCollapsed[g.year];
+        const hd = document.createElement('h2');
+        hd.className = 'inline-flex items-center gap-2 bg-[#0E9F4B] text-white text-[15px] font-bold px-3 py-1 rounded-lg mb-1 mt-3 cursor-pointer select-none';
+        hd.style.display = 'flex'; hd.style.width = 'fit-content';
+        hd.innerHTML = '<span>Your Friends wishes : ' + (g.year || '') + '</span>' +
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="transition:transform .2s;transform:rotate(' + (collapsed ? -90 : 0) + 'deg)"><polyline points="6 9 12 15 18 9"></polyline></svg>';
+        hd.onclick = () => { wishCollapsed[g.year] = !collapsed; fbMyWishes(wishJson); };
+        const hrow = document.createElement('div');
+        hrow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;margin-top:12px';
+        hd.classList.remove('mt-3');
+        hrow.appendChild(hd);
+        if (!selMode) {      // বছরের নিজস্ব ⋯ মেনু: "Delete 2026 posts"
+          const yd = document.createElement('button');
+          yd.type = 'button'; yd.className = 'w-dots'; yd.setAttribute('aria-label', 'More');
+          yd.style.cssText = 'color:var(--text-main);padding:2px;flex-shrink:0';
+          yd.innerHTML = SVG_DOTS;
+          yd.onclick = e => { e.stopPropagation(); openYearMenu(yd, g); };
+          hrow.appendChild(yd);
+        }
+        el('wishes-list').appendChild(hrow);
+        if (collapsed) return;
+        const open = !!wishExpanded[g.year];
+        const shownList = (open || g.items.length <= WISH_PREVIEW) ? g.items : g.items.slice(0, WISH_PREVIEW);
+        shownList.forEach(p => {
         const name = p.name || 'Friend', w = document.createElement('div');
-        // প্রোফাইলের মতো পোস্ট স্টাইল: "প্রেরক ▸ আমি"
         w.className = 'px-1 pt-2 border-b border-gray-300';
         const len = Array.from(p.text || '').length;
-        let style = 'margin-top:10px;font-size:16px';
-        if (len <= 30) style = 'margin-top:10px;font-size:28px;font-weight:700';
-        else if (len <= 160) style = 'margin-top:10px;font-size:22px;font-weight:700;color:#fff;text-align:center;min-height:250px;padding:24px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#FF4FB0,#E0147F,#FF6EC0)';
-        w.innerHTML = '<div class="who flex items-start gap-3 cursor-pointer"><div class="av w-[44px] h-[44px] rounded-full overflow-hidden flex-shrink-0 bg-sky-100 flex items-center justify-center font-bold text-slate-600">' + escHtml(name.charAt(0)) + '</div>' +
-          '<div><div class="text-[15px] font-bold">' + escHtml(name) + (me && me.name ? ' &#9656; ' + escHtml(me.name) : '') + '</div>' +
-          '<div class="text-[12px] text-[var(--text-sub)]">' + escHtml(p.time || '') + '</div></div></div>' +
-          '<div style="' + style + ';white-space:pre-wrap;overflow-wrap:anywhere"><span>' + escHtml(p.text || '') + '</span></div>' +
-          '<div class="wsocial" data-wid="' + escHtml(p.id || '') + '"></div>';
-        w.querySelector('.who').onclick = () => { if (window.FBBirthday) FBBirthday.openProfile(p.uid, name); };
+        const body = len <= 30
+          ? '<div class="wcard"><span>' + escHtml(p.text || '') + '</span></div>'      // ছোট শুভেচ্ছা: বেগুনি কার্ড (১ নং ছবি)
+          : '<div class="wq">' + escHtml(p.text || '') + '</div>';                    // বড় শুভেচ্ছা: নীল কোট বক্স (৩ নং ছবি)
+        w.innerHTML = '<div style="display:flex;align-items:flex-start;gap:10px">' +
+          (selMode ? '<input type="checkbox" class="wsel"' + (selected.has(p.id) ? ' checked' : '') + '>' : '') +
+          '<div class="who flex items-start gap-3 cursor-pointer" style="flex:1;min-width:0">' +
+            '<div class="av w-[46px] h-[46px] rounded-full overflow-hidden flex-shrink-0 bg-sky-100 flex items-center justify-center font-bold text-slate-600" style="border:3px solid #1D56C8;padding:2px;box-sizing:border-box">' + escHtml(name.charAt(0)) + '</div>' +
+            '<div style="min-width:0"><div class="text-[15.5px] font-bold" style="overflow-wrap:anywhere">' + escHtml(name) + (me && me.name ? ' <span style="margin:0 4px">&#9654;</span> ' + escHtml(me.name) : '') + '</div>' +
+            '<div class="text-[13px] text-[var(--text-sub)]">' + escHtml(p.time || '') + '</div></div></div>' +
+          (selMode ? '' : '<button type="button" class="w-dots" aria-label="More" style="color:var(--text-main);padding:2px;flex-shrink:0">' + SVG_DOTS + '</button>') +
+          '</div>' +
+          '<div style="margin:12px 0 0 58px">' + body + '</div>' +
+          '<div class="wsocial" style="margin-left:58px" data-wid="' + escHtml(p.id || '') + '"></div>';
+        w.querySelector('.who').onclick = () => {
+          if (selMode && p.id) { selected.has(p.id) ? selected.delete(p.id) : selected.add(p.id); const c = w.querySelector('.wsel'); if (c) c.checked = selected.has(p.id); updateSelBar(); return; }
+          if (window.FBBirthday) FBBirthday.openProfile(p.uid, name);
+        };
+        const cb = w.querySelector('.wsel');
+        if (cb) cb.onchange = () => { cb.checked ? selected.add(p.id) : selected.delete(p.id); updateSelBar(); };
+        const dots = w.querySelector('.w-dots');
+        if (dots) dots.onclick = e => { e.stopPropagation(); openWMenu(dots, p); };
         el('wishes-list').appendChild(w);
         setAv(w.querySelector('.av'), p.uid);
         if (p.id) {
@@ -994,7 +1158,15 @@
           renderSocial(p.id);
           try { if (window.FBBirthday && FBBirthday.wishLoad) FBBirthday.wishLoad(p.id); } catch (e) {}
         }
-        return { uid: p.uid, node: w };
+        wishRows.push({ uid: p.uid, node: w });
+        });
+        if (g.items.length > WISH_PREVIEW) {
+          const mb = document.createElement('button');
+          mb.type = 'button'; mb.className = 'px-1 py-3 text-[15px] font-bold'; mb.style.display = 'block';
+          mb.textContent = open ? 'See less' : 'See more';
+          mb.onclick = () => { wishExpanded[g.year] = !open; fbMyWishes(wishJson); };
+          el('wishes-list').appendChild(mb);
+        }
       });
     };
     window.fbUpcomingLoaded = function (json) {
@@ -1022,13 +1194,27 @@
     };
 
     function handleOwnTimelinePost() {
-      if (appState.daysCompleted < (appState.daysTotal || 365)) {
-        showToast(`Only ${appState.daysCompleted}/365 days completed. Unlocks at 365/365.`);
+      const tot = appState.daysTotal || 365;
+      if (appState.daysCompleted < tot) {
+        showToast(`Only ${appState.daysCompleted}/${tot} days completed. Unlocks at ${tot}/${tot}.`);
         return;
       }
       showToast('Posted your Birthday celebration status on your timeline!');
     }
 
+
+
+    function showBdayTab(t) {
+      const my = t !== 'others';
+      el('tab-my').style.display = my ? '' : 'none';
+      el('tab-others').style.display = my ? 'none' : '';
+      const on = ['bg-[#0E9F4B]', 'text-white'];
+      [['tabbtn-my', my], ['tabbtn-others', !my]].forEach(x => {
+        const b = el(x[0]);
+        on.forEach(c => b.classList.toggle(c, x[1]));
+      });
+      window.scrollTo(0, 0);
+    }
 
     let toastTimeout = null;
     function showToast(message) {
