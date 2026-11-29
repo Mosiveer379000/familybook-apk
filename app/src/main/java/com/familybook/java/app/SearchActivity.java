@@ -526,6 +526,7 @@ public class SearchActivity extends BaseActivity {
             List<Post> list = new ArrayList<>();
             for (JSONObject o : rows(r.body)) list.add(Post.from(o, myUid));
             lastPosts = list;
+            BirthdayPosts.resolvePosts(list, () -> showPosts(tag));
             showPosts(tag);
         });
     }
@@ -535,6 +536,7 @@ public class SearchActivity extends BaseActivity {
         if (lastPosts != null) {
             for (Post p : lastPosts) {
                 if (!"active".equals(p.status)) continue;
+                if (BirthdayPosts.isWish(p.id)) continue;   // জন্মদিনের শুভেচ্ছা সার্চে নয়
                 if (!p.isMine(myUid)) {
                     // দৃশ্যমানতা (public/friends/me) post_cards ভিউ নিজেই ঠিক করে; এখানে শুধু ব্লক বাদ
                     if (p.uid == null || myBlocked.contains(p.uid)) continue;

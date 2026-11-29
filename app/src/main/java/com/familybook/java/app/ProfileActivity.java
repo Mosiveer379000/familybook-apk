@@ -62,10 +62,10 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
 
     private static final String[] MONTHS = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"};
     private PostAdapter adapter;
-    private PostAdapter adapter2;          // All ট্যাবে শুভেচ্ছার নিচের বাকি পোস্ট
-    private RecyclerView rvPosts2;
-    private View wishSlot;                 // শুভেচ্ছার কার্ড এর জায়গা (প্রথম ৩ পোস্টের পরে)
-    private static final int POSTS_BEFORE_WISHES = 3;
+    private LinearLayout tailBox;          // প্রথম ৩ পোস্টের নিচের অংশ: ৩টা পোস্ট, Birthday Wishes সেকশন, আবার ৩টা পোস্ট...
+    private final List<PostAdapter> tailAdapters = new ArrayList<>();
+    private PostAdapter.Actions postActionsRef;
+    private static final int POSTS_BEFORE_WISHES = 3;   // প্রতি ৩টা পোস্টের পর একটা বছরের শুভেচ্ছা সেকশন
     private static final boolean SHOW_USERNAME_ON_PROFILE = false;
     private boolean postsEmpty = false;
     private List<Post> allPosts = new ArrayList<>();   // পিন-ক্রমে সব পোস্ট; ট্যাব অনুযায়ী ছেঁকে দেখানো হয়
@@ -424,8 +424,9 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
         this.bdayOverlay = new ProfileBirthdayOverlay(this, this.uid, (View) this.imgCover.getParent(), this::birthdayConfig);
         View noPostsView = findViewById(R.id.tvNoPosts);
         if (noPostsView != null && noPostsView.getParent() instanceof ViewGroup) {
-            this.wishesCard = new BirthdayWishesCard(this, (ViewGroup) noPostsView.getParent(), noPostsView,
-                    this.uid, this.uid != null && this.uid.equals(Me.uid()));
+            this.wishesCard = new BirthdayWishesCard(this, this.uid,
+                    this.uid != null && this.uid.equals(Me.uid()), this::refreshStatusList);
+            this.wishesCard.setActions(this.postActionsRef);
         }
         LinearLayout userRow = new LinearLayout(this);
         userRow.setOrientation(0);
@@ -678,18 +679,13 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
         ViewGroup rvParent = (ViewGroup) rv.getParent();
         this.shorts = new ProfileShorts(this, rvParent, rvParent.indexOfChild(rv));
         int rvIdx = rvParent.indexOfChild(rv);
-        wishSlot = new View(this);
-        rvParent.addView(wishSlot, rvIdx + 1,
-                new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0));
-        rvPosts2 = new RecyclerView(this);
-        rvPosts2.setLayoutManager(new LinearLayoutManager(this));
-        rvPosts2.setNestedScrollingEnabled(false);
-        rvPosts2.setBackgroundColor(pc(R.color.p_bg));
-        adapter2 = new PostAdapter(postActions, false, true);
-        rvPosts2.setAdapter(adapter2);
-        rvParent.addView(rvPosts2, rvIdx + 2,
+        postActionsRef = postActions;
+        if (wishesCard != null) wishesCard.setActions(postActions);
+        tailBox = new LinearLayout(this);
+        tailBox.setOrientation(LinearLayout.VERTICAL);
+        tailBox.setBackgroundColor(pc(R.color.p_bg));
+        rvParent.addView(tailBox, rvIdx + 1,
                 new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        if (wishesCard != null) wishesCard.setWishAnchor(wishSlot);
     }
 
     private void setupActions() {
@@ -902,7 +898,10 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
         if (wishesCard != null) wishesCard.refresh();
         final RecyclerView prv = (RecyclerView) findViewById(R.id.rvProfilePosts);
         if (adapter != null && prv != null) prv.postDelayed(adapter::autoplayNow, 400);   // ভিউয়ার থেকে ফিরে অটো-প্লে
-        if (adapter2 != null && rvPosts2 != null) rvPosts2.postDelayed(adapter2::autoplayNow, 400);
+        if (tailBox != null) tailBox.postDelayed(() -> {
+            for (PostAdapter a : tailAdapters) a.autoplayNow();
+            if (wishesCard != null) wishesCard.autoplayAll();
+        }, 400);
     }
 
     @Override
@@ -1161,6 +1160,12 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
                     list.add(p);
                 }
             }
+            BirthdayPosts.strip(list);      // জন্মদিনের শুভেচ্ছা সাধারণ টাইমলাইনে নয়, "Birthday Wishes" সেকশনে
+            BirthdayPosts.resolvePosts(list, () -> {
+                if (isFinishing()) return;
+                BirthdayPosts.strip(this.allPosts);
+                refreshStatusList();
+            });
             // পিন করা পোস্ট একদম শুরুতে
             Db.get("profiles", "id", this.uid, (prow, perr) -> {
                 if (isFinishing()) return;
@@ -2280,8 +2285,7 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
         boolean listTab = postsTab || allTab;
         View rvPosts = findViewById(R.id.rvProfilePosts);
         if (rvPosts != null) rvPosts.setVisibility(show && listTab ? View.VISIBLE : View.GONE);
-        if (rvPosts2 != null) rvPosts2.setVisibility(show && listTab ? View.VISIBLE : View.GONE);
-        if (wishesCard != null) wishesCard.setVisible(show && allTab);
+        if (tailBox != null) tailBox.setVisibility(show && listTab ? View.VISIBLE : View.GONE);
         // "Say good or silent." পোস্ট বক্স Shorts ট্যাবে থাকবে না
         if (composerRow != null) {
             composerRow.setVisibility(this.isMe && curTab != ProfileMedia.TAB_SHORTS ? View.VISIBLE : View.GONE);
@@ -2306,6 +2310,39 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
         return out;
     }
 
+    /**
+     * প্রথম ৩ পোস্টের নিচের অংশ বানায়: [প্রথম বছরের Birthday Wishes] [৩টা পোস্ট] [পরের বছরের Birthday Wishes] [৩টা পোস্ট]...
+     * প্রথম ৩ পোস্টের পরেই প্রথম বছরের সেকশন; পোস্ট কম পড়লে বাকি সেকশন শেষে।
+     */
+    private void buildTail(List<Post> rest, boolean allTab) {
+        if (tailBox == null) return;
+        tailBox.removeAllViews();
+        tailAdapters.clear();
+        int groups = 0;
+        if (wishesCard != null) {
+            wishesCard.resetViews();
+            groups = allTab ? wishesCard.groupCount() : 0;
+        }
+        int g = 0, pos = 0;
+        while (g < groups || pos < rest.size()) {
+            if (g < groups) tailBox.addView(wishesCard.buildSection(g++));
+            if (pos < rest.size()) {
+                int end = Math.min(rest.size(), pos + POSTS_BEFORE_WISHES);
+                RecyclerView rv = new RecyclerView(this);
+                rv.setLayoutManager(new LinearLayoutManager(this));
+                rv.setNestedScrollingEnabled(false);
+                rv.setBackgroundColor(pc(R.color.p_bg));
+                PostAdapter ad = new PostAdapter(postActionsRef, false, true);
+                rv.setAdapter(ad);
+                ad.setItems(new ArrayList<>(rest.subList(pos, end)));
+                tailAdapters.add(ad);
+                tailBox.addView(rv, new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                pos = end;
+            }
+        }
+    }
+
     private void refreshStatusList() {
         if (adapter == null || isFinishing()) return;
         // All ট্যাব: সব টাইমলাইন পোস্ট (ছবি, শেয়ার, Profile Photo / Cover Photo update সহ)
@@ -2313,13 +2350,14 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
         List<Post> shown = curTab == ProfileMedia.TAB_ALL ? new ArrayList<>(allPosts) : textOnly(allPosts);
         List<Post> first = shown;
         List<Post> rest = new ArrayList<>();
-        if (curTab == ProfileMedia.TAB_ALL && shown.size() > POSTS_BEFORE_WISHES) {
+        boolean allTab = curTab == ProfileMedia.TAB_ALL;
+        if (allTab && shown.size() > POSTS_BEFORE_WISHES) {
             first = new ArrayList<>(shown.subList(0, POSTS_BEFORE_WISHES));
             rest = new ArrayList<>(shown.subList(POSTS_BEFORE_WISHES, shown.size()));
         }
         this.adapter.setItems(first);
-        if (adapter2 != null) adapter2.setItems(rest);
-        this.postsEmpty = shown.isEmpty();
+        buildTail(rest, allTab);
+        this.postsEmpty = shown.isEmpty() && !(allTab && wishesCard != null && wishesCard.groupCount() > 0);
         applyFeedVisibility();
     }
 
@@ -2581,7 +2619,8 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
             p.likes = p.likes + 1;
         }
         if (adapter != null) adapter.notifyDataSetChanged();
-        if (adapter2 != null) adapter2.notifyDataSetChanged();
+        for (PostAdapter a : tailAdapters) a.notifyDataSetChanged();
+        if (wishesCard != null) wishesCard.notifyAllChanged();
     }
 
     private Bitmap decodeB64(String b64) {

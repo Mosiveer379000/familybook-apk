@@ -299,6 +299,7 @@ public class HomeActivity extends BaseActivity implements PostOps.Refreshable {
                     out.add(Post.from(a.getJSONObject(i), myUid));
                 }
                 loaded = out;
+                BirthdayPosts.resolvePosts(out, () -> { if (!isFinishing() && !isDestroyed()) render(); });
                 needsRefresh = false;
                 hideFeedState();
                 FeedCache.put(getApplicationContext(), myUid, "posts", r.body);
@@ -355,6 +356,7 @@ public class HomeActivity extends BaseActivity implements PostOps.Refreshable {
         List<Post> list = new ArrayList<>();
         for (Post p : loaded) {
             if (!"active".equals(p.status)) continue; // আর্কাইভ/ট্রাশ ফিডে আসবে না
+            if (BirthdayPosts.isWish(p.id)) continue;  // জন্মদিনের শুভেচ্ছা শুধু প্রোফাইলের "Birthday Wishes" সেকশনে
             if (!p.isMine(myUid) && p.uid != null && blockedIds.contains(p.uid)) continue;   // ব্লক করা ইউজারের পোস্ট দেখাই না
             if (p.isGroupPost()) {
                 // নিউজ ফিডে: Public গ্রুপের পোস্ট সবসময়। Friends গ্রুপ: আমি সদস্য, বা নির্মাতা আমার বন্ধু

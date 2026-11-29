@@ -72,6 +72,11 @@ public class NewPostActivity extends AppCompatActivity {
     private ArrayList<String> memberNames = null;
     private boolean inGroup() { return groupId != null; }
 
+    // জন্মদিনের শুভেচ্ছা মোড: Birthday reminder থেকে এলে ("birthday_for" = যার জন্মদিন)। হোমের composer-ই, শুধু
+    // পোস্ট posts.birthday_for সহ যায়, প্রাইভেসি public-এ লক, গ্রুপ নেই; পোস্ট দেখায় প্রোফাইলের Birthday Wishes সেকশনে।
+    private String bdayFor = null;
+    private String bdayName = "";
+
     // profiles টেবিল থেকে আনা আসল নাম
     private String authorName = null;
     // লেআউটে যে নাম আছে (profile আসার আগ পর্যন্ত দেখানোর জন্য)
@@ -225,6 +230,22 @@ public class NewPostActivity extends AppCompatActivity {
             tvPrivacy.setText(groupPublic ? "\uD83C\uDF10 Public group" : "\uD83D\uDD12 Private group");
         }
         editId = getIntent().getStringExtra("edit_post_id");
+        if (editId == null && getIntent().getStringExtra("birthday_for") != null) {
+            bdayFor = getIntent().getStringExtra("birthday_for");
+            String bn = getIntent().getStringExtra("birthday_name");
+            bdayName = bn == null ? "" : bn;
+            groupId = null;
+            currentPrivacy = "Public";
+            tvPrivacy.setText("\uD83C\uDF10 Public");
+            ((TextView) findViewById(R.id.tvTitle)).setText("Birthday wish");
+            String first = bdayName.trim().isEmpty() ? "" : bdayName.trim().split("\\s+")[0];
+            etText.setHint(first.isEmpty() ? "Say what\u2019s good..." : "Say what\u2019s good, " + first + "...");
+            String pre = getIntent().getStringExtra("prefill_text");
+            if (pre != null && !pre.isEmpty()) {
+                etText.setText(pre);
+                etText.setSelection(etText.getText().length());
+            }
+        }
         // হোমের ছবির বাটন থেকে এলে সরাসরি গ্যালারি খোলে
         if (editId != null) {
             startEditMode();
@@ -779,6 +800,7 @@ public class NewPostActivity extends AppCompatActivity {
         j.hashtags = etHashtags.getText().toString().trim();
         j.privacy = privacyValue();
         j.groupId = groupId;
+        j.birthdayFor = bdayFor;
         j.feeling = feelingText;
         j.activity = activityText;
         j.location = locationText;
@@ -951,7 +973,7 @@ public class NewPostActivity extends AppCompatActivity {
 
     // ডাটাবেসের ডিফল্ট 'public' (ছোট হাতের), তাই বাকিগুলোও ছোট হাতের
     private String privacyValue() {
-        if (inGroup()) return "public";   // দৃশ্যমানতা গ্রুপের প্রাইভেসি দিয়ে ঠিক হয় (ভিউ-তে)
+        if (inGroup() || bdayFor != null) return "public";   // গ্রুপ: ভিউ ঠিক করে; জন্মদিনের শুভেচ্ছা: সবসময় public
         switch (currentPrivacy) {
             case "Friends": return "friends";
             case "Only Me": return "only_me";
@@ -963,6 +985,10 @@ public class NewPostActivity extends AppCompatActivity {
     // Privacy toggle
     // ---------------------------------------------------------
     private void togglePrivacy() {
+        if (bdayFor != null) {
+            Toast.makeText(this, "Birthday wish: সবাই দেখবে (Public)", Toast.LENGTH_SHORT).show();
+            return;
+        }
         if (inGroup()) {
             Toast.makeText(this, groupPublic
                     ? "Public group: গ্রুপের সদস্যরা দেখবে, আর নিউজ ফিডেও আসবে"

@@ -150,6 +150,12 @@ public class ProfilePhotosActivity extends Activity {
                 Post p = Post.from(o, Me.uid());
                 if ("active".equals(p.status) && (isMe || "public".equals(p.privacy))) list.add(p);
             }
+            BirthdayPosts.strip(list);            // জন্মদিনের শুভেচ্ছা-পোস্টের ছবি এখানে নয়
+            BirthdayPosts.resolvePosts(list, () -> {
+                if (isFinishing()) return;
+                BirthdayPosts.strip(list);
+                buildTimeline(list);
+            });
             buildTimeline(list);
             PostImage.prefetch(list, () -> { if (!isFinishing()) buildTimeline(list); });
         });

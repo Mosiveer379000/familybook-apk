@@ -81,14 +81,46 @@ final class BirthdayToday {
                         if (p.uid != null) out.add(p);
                     }
                 } catch (Exception e) { cb.on(cached()); return; }
-                cache = out;
-                cacheDay = key;
-                cacheAt = System.currentTimeMillis();
-                cb.on(out);
+                fillWished(out, () -> {
+                    cache = out;
+                    cacheDay = key;
+                    cacheAt = System.currentTimeMillis();
+                    cb.on(out);
+                });
             });
         } catch (Exception e) {
             cb.on(cached());
         }
+    }
+
+    /**
+     * "এ বছর আমি শুভেচ্ছা লিখেছি কি না": শুভেচ্ছা এখন সাধারণ পোস্ট (posts.birthday_for), তাই এ বছর আমার
+     * লেখা শুভেচ্ছা-পোস্টগুলো দেখে ঠিক করি (সার্ভারের পুরনো birthday_wishes ফ্ল্যাগ আর ধরি না)।
+     */
+    private static void fillWished(final List<Person> list, final Runnable done) {
+        final String me = SupabaseRest.uid();
+        if (list.isEmpty() || me == null) { done.run(); return; }
+        StringBuilder in = new StringBuilder();
+        for (Person p : list) in.append(in.length() > 0 ? "," : "").append(p.uid);
+        Calendar c = Calendar.getInstance();
+        String since = c.get(Calendar.YEAR) + "-01-01T00:00:00Z";
+        SupabaseRest.call("GET", "/rest/v1/posts?user_id=eq." + me + "&birthday_for=in.(" + in
+                + ")&status=neq.trashed&created_at=gte." + since + "&select=id,birthday_for", null, null, true, r -> {
+            for (Person p : list) p.wished = false;
+            if (r.ok()) {
+                try {
+                    JSONArray a = new JSONArray(r.body);
+                    for (int i = 0; i < a.length(); i++) {
+                        JSONObject o = a.optJSONObject(i);
+                        if (o == null) continue;
+                        BirthdayPosts.addWish(o.optString("id"));
+                        String to = o.optString("birthday_for");
+                        for (Person p : list) if (p.uid.equals(to)) p.wished = true;
+                    }
+                } catch (Exception ignored) { }
+            }
+            done.run();
+        });
     }
 
     /** আমি শুভেচ্ছা পাঠানোর পর ক্যাশেও "wished" বসিয়ে রাখি */

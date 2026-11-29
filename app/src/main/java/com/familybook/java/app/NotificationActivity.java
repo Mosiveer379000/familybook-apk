@@ -127,8 +127,9 @@ public class NotificationActivity extends BaseActivity {
             return;
         }
 
-        // "X wishes you on your birthday": Birthday reminder পেজ খুলে সরাসরি "Your wishes" অংশে নামায়
-        if ("birthday_wish".equals(type)) {
+        // "X wishes you on your birthday": শুভেচ্ছা এখন সাধারণ পোস্ট — postId থাকলে নিচের সাধারণ নিয়মে সেই পোস্ট খোলে।
+        // (পুরনো শুভেচ্ছার সারি, যেখানে postId নেই: Birthday reminder পেজ)
+        if ("birthday_wish".equals(type) && (n.postId == null || n.postId.isEmpty())) {
             SettingsGate.open(this, new Intent(this, BirthdayReminderActivity.class)
                     .putExtra(BirthdayReminderActivity.EXTRA_TARGET, "wishes"));
             return;
@@ -423,6 +424,10 @@ public class NotificationActivity extends BaseActivity {
         }
         adapter.setRows(rows);
         tvEmpty.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
+        // কোন নোটিফিকেশন জন্মদিনের শুভেচ্ছা-পোস্টের (রিঅ্যাকশন / কমেন্ট / রিপ্লাই) — তাদের ছবিতে 🎂 ব্যাজ
+        java.util.List<String> wishCheck = new ArrayList<>();
+        for (NotificationItem it : all) if (it.postId != null) wishCheck.add(it.postId);
+        BirthdayPosts.resolve(wishCheck, () -> { if (!isFinishing() && !isDestroyed()) adapter.notifyDataSetChanged(); });
     }
 
     @Override

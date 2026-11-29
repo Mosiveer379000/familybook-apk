@@ -140,6 +140,12 @@ public class NotificationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             vh.badge.setText("");
             vh.badge.setBackgroundResource(R.drawable.notify_shorts);
         }
+        // জন্মদিনের শুভেচ্ছা-পোস্টের রিঅ্যাকশন / কমেন্ট / রিপ্লাই: প্রোফাইল ছবিতে জন্মদিনের আইকন (🎂)
+        if (n.postId != null && BirthdayPosts.isWish(n.postId) && !bt.startsWith("birthday_")) {
+            vh.badge.setShadowLayer(0f, 0f, 0f, 0);
+            vh.badge.setText("");
+            vh.badge.setBackgroundResource(R.drawable.notify_birthday);
+        }
 
         // লেখা: নাম বোল্ড
         vh.msg.setText(buildText(c, g));

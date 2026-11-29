@@ -39,6 +39,8 @@ public final class PostQueue {
         public final List<String> tagIds = new ArrayList<>();
         public String collabId;
         public String groupId;                    // গ্রুপ পোস্ট হলে গ্রুপের id (সাধারণ পোস্টে null)
+        public String birthdayFor;                // জন্মদিনের শুভেচ্ছা হলে যার জন্মদিন তার uid (সাধারণ পোস্টে null)
+        public int birthdayCard;                  // শুভেচ্ছার কার্ড ১–৬ (০ = কার্ড নেই; sql/21_birthday_wish_card.sql)
         public boolean aiLabel;                   // Post settings: AI label
         public boolean monetize;                  // Post settings: Monetization
         public String commentPerm = "public";     // public | followers | me
@@ -409,6 +411,8 @@ public final class PostQueue {
             if (notEmpty(j.hashtags)) body.put("hashtags", j.hashtags);
             body.put("privacy", j.privacy);
             if (notEmpty(j.groupId)) body.put("group_id", j.groupId);
+            if (notEmpty(j.birthdayFor)) body.put("birthday_for", j.birthdayFor);
+            if (notEmpty(j.birthdayFor) && j.birthdayCard > 0) body.put("birthday_card", j.birthdayCard);
             if (notEmpty(img)) body.put("image_key", img);
             if (hasCaps) body.put("image_captions", caps.toString());
             if (notEmpty(j.feeling)) body.put("feeling", j.feeling);
@@ -468,8 +472,15 @@ public final class PostQueue {
             }
             if (newId != null && notEmpty(img)) PostImage.put(newId, img, hasCaps ? capArr : null);
             if (newId != null) PostAi.put(newId, j.aiLabel && !j.photos.isEmpty());
-            shareToExtraGroups(j, body);
-            if (newId != null && notEmpty(img) && !notEmpty(j.groupId) && !"me".equals(j.privacy)) {
+            if (newId != null && notEmpty(j.birthdayFor)) {
+                // শুভেচ্ছা: ফিড থেকে বাদ রাখার জন্য চিনে রাখি; যার জন্মদিন তাকে নোটিফিকেশন (পোস্টে ট্যাপ করলে এই পোস্ট খোলে)
+                BirthdayPosts.addWish(newId);
+                if (j.birthdayCard > 0) BirthdayCards.put(newId, j.birthdayCard);
+                BirthdayToday.markWished(j.birthdayFor);
+                NotificationHelper.send(j.birthdayFor, "birthday_wish", newId);
+            }
+            if (!notEmpty(j.birthdayFor)) shareToExtraGroups(j, body);
+            if (newId != null && notEmpty(img) && !notEmpty(j.groupId) && !notEmpty(j.birthdayFor) && !"me".equals(j.privacy)) {
                 UploadAudience.notify("photo_new", newId);   // followers + followers-of-followers
             }
             boolean hasExtras = !j.tagIds.isEmpty() || j.collabId != null;
@@ -585,7 +596,7 @@ public final class PostQueue {
                     .put("musicTitle", s(j.musicTitle)).put("musicArtist", s(j.musicArtist))
                     .put("musicCover", s(j.musicCover)).put("musicUrl", s(j.musicUrl))
                     .put("musicStart", j.musicStart).put("variant", j.variant)
-                    .put("collabId", s(j.collabId)).put("groupId", s(j.groupId))
+                    .put("collabId", s(j.collabId)).put("groupId", s(j.groupId)).put("birthdayFor", s(j.birthdayFor)).put("birthdayCard", j.birthdayCard)
                     .put("staged", staged).put("aiLabel", j.aiLabel).put("monetize", j.monetize)
                     .put("commentPerm", s(j.commentPerm)).put("scheduleAt", j.scheduleAt)
                     .put("productUrl", s(j.productUrl)).put("productName", s(j.productName));
@@ -681,6 +692,8 @@ public final class PostQueue {
             j.variant = o.optInt("variant", 0);
             j.collabId = ne(o.optString("collabId", ""));
             j.groupId = ne(o.optString("groupId", ""));
+            j.birthdayFor = ne(o.optString("birthdayFor", ""));
+            j.birthdayCard = o.optInt("birthdayCard", 0);
             JSONArray tags = o.optJSONArray("tagIds");
             if (tags != null) for (int i = 0; i < tags.length(); i++) j.tagIds.add(tags.getString(i));
             JSONArray ph = o.optJSONArray("photos");

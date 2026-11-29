@@ -226,11 +226,19 @@
     }
   
     .wq { background:#EAF2FD; color:#1D5FC4; border-left:4px solid #1877F2; border-radius:6px 14px 14px 6px; padding:14px 16px; font-size:16.5px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; }
-    .wcard { background:#673AB7; color:#fff; border-radius:16px; min-height:170px; padding:22px; display:flex; align-items:center; justify-content:center; text-align:center; font-size:22px; font-weight:700; line-height:1.4; white-space:pre-wrap; overflow-wrap:anywhere; }
     body.night-mode .wq { background:#1E2A3A; color:#8AB4F8; }
     #wmenu { position:absolute; z-index:30; min-width:150px; background:var(--card-bg); color:var(--text-main); border:1px solid #9A9DA3; border-radius:8px; padding:8px 14px; box-shadow:0 4px 14px rgba(0,0,0,.2); font-size:17px; line-height:1.45; }
     #wmenu div { padding:3px 0; cursor:pointer; }
     .wsel { width:22px; height:22px; accent-color:#0E9F4B; flex-shrink:0; margin-top:10px; }
+
+    .bcard { position:relative; border-radius:18px; overflow:hidden; aspect-ratio:1.7 / 1; display:flex; align-items:center; justify-content:center;
+      background:radial-gradient(circle at 50% 45%, #8FB8D8 0%, #7FA9CC 60%, #6E98BD 100%); border:6px solid #F4EEE4; box-shadow:inset 0 0 0 3px #E9DFD0; }
+    .bcard .deco { position:absolute; font-size:34px; line-height:1; pointer-events:none; user-select:none; }
+    .bcard textarea { position:relative; z-index:2; width:78%; background:transparent; border:0; outline:none; resize:none; text-align:center;
+      font-size:25px; font-weight:800; line-height:1.2; color:#12384F; font-family:inherit; overflow:hidden; }
+    .bcard textarea::placeholder { color:var(--ph, #12384F); opacity:.55; }
+    .bcard .bx { position:absolute; top:8px; right:8px; z-index:3; width:30px; height:30px; border-radius:50%; background:rgba(0,0,0,.45); color:#fff; font-size:18px; line-height:30px; text-align:center; border:0; }
+    .bcard .cnt { position:absolute; bottom:8px; right:12px; z-index:3; font-size:12px; font-weight:700; color:rgba(18,56,79,.75); }
   </style>
 </head>
 <body>
@@ -323,7 +331,8 @@
               type="button"
               id="post-timeline-btn"
               onclick="handleOwnTimelinePost()"
-              class="mt-1.5 bg-[#4D4D4D] text-white text-[10.5px] font-bold px-4 py-[3.5px] rounded-full tracking-wide cursor-not-allowed transition-colors"
+              style="display:none"
+              class="mt-1.5 bg-[#0B66FF] text-white text-[10.5px] font-bold px-4 py-[3.5px] rounded-full tracking-wide active:scale-95 transition"
             >
               Post on timeline.
             </button>
@@ -331,17 +340,6 @@
         </div>
       </section>
 
-      <section id="wishes-section" class="hidden px-4 pt-5">
-                <div id="sel-bar" class="hidden items-center justify-between px-1 pb-2 text-[15px] font-bold">
-          <span id="sel-count">0 selected</span>
-          <span class="flex gap-5">
-            <button type="button" id="sel-delete" class="text-[#E41E3F]">Delete</button>
-            <button type="button" id="sel-hide">Hide</button>
-            <button type="button" id="sel-cancel" class="text-[var(--text-sub)]">Cancel</button>
-          </span>
-        </div>
-        <div id="wishes-list" class="space-y-3" style="position:relative"></div>
-      </section>
       </div>
 
       <div id="tab-others" style="display:none">
@@ -849,12 +847,10 @@
       el('progress-days-label').textContent = String(p.done);
       el('progress-fraction-label').textContent = '/ ' + p.total;
       el('progress-bar-fill').style.width = (p.done * 100 / p.total) + '%';
-      if (p.left === 0) {
-        const b = el('post-timeline-btn');
-        b.classList.remove('bg-[#4D4D4D]', 'cursor-not-allowed'); b.classList.add('bg-[#0B66FF]');
-      }
+      // জন্মদিনের দিন (365/365 পূর্ণ) হলেই বাটন দেখায়; আগে লুকানো
+      el('post-timeline-btn').style.display = p.left === 0 ? '' : 'none';
     }
-    window.fbMeLoaded = function (json) { try { me = JSON.parse(json); renderMe(); if (wishJson) fbMyWishes(wishJson); } catch (e) {} };
+    window.fbMeLoaded = function (json) { try { me = JSON.parse(json); renderMe(); } catch (e) {} };
 
     const upCards = {};
     let wishRows = [];
@@ -862,313 +858,7 @@
     function setAv(node, uid) {
       if (avatars[uid]) node.innerHTML = '<img alt="" class="w-full h-full object-cover" src="' + avatars[uid] + '">';
     }
-    let wishJson = null;
 
-    // ---------- শুভেচ্ছার Like / Comment / Share / Reply ----------
-    // ড্রএবল আইকন (Java FBBirthday.icons()): gear, like, love, haha, wow, angry, check, stop, comment, views
-    const ICONS = (function () { try { return JSON.parse((window.FBBirthday && FBBirthday.icons) ? FBBirthday.icons() : '{}') || {}; } catch (e) { return {}; } })();
-    function maskIco(name, color, size) {
-      if (!ICONS[name]) return '';
-      return '<span style="display:inline-block;width:' + size + 'px;height:' + size + 'px;background:' + color + ';-webkit-mask:url(' + ICONS[name] + ') center/contain no-repeat;mask:url(' + ICONS[name] + ') center/contain no-repeat"></span>';
-    }
-    function imgIco(name, size) {
-      return ICONS[name] ? '<img alt="" src="' + ICONS[name] + '" style="width:' + size + 'px;height:' + size + 'px;object-fit:contain">' : '';
-    }
-    (function () {   // সেটিংস গিয়ার: ic_menu_gear, রঙ #626262, সাইজ আগের মতোই (19px)
-      const b = document.getElementById('gear-btn');
-      if (b && ICONS.gear) b.innerHTML = maskIco('gear', '#626262', 19);
-    })();
-    const REACTS = [['like', '\uD83D\uDC4D', 'Like'], ['love', '\u2764\uFE0F', 'Love'], ['haha', '\uD83D\uDE06', 'Haha'],
-                    ['wow', '\uD83D\uDE2E', 'Wow'], ['angry', '\uD83D\uDE21', 'Angry'], ['check', '\u2714\uFE0F', 'Check'], ['stop', '\u270B', 'Stop']];
-    const REACT_MAP = {}; REACTS.forEach(r => REACT_MAP[r[0]] = r);
-    const wishState = {};     // wishId -> { me, reactions[], comments[] }
-    const wishOpen = {};      // wishId -> comment panel খোলা কিনা
-    const wishDraft = {};     // wishId -> { text, replyTo: {id, parent, uid, name} }
-
-    window.fbWishData = function (json) {
-      let d = null; try { d = JSON.parse(json); } catch (e) {}
-      if (!d || !d.wish) return;
-      wishState[d.wish] = d;
-      renderSocial(d.wish);
-    };
-
-    // Like / কমেন্ট / views + রিপ্লাই বক্স (১ নং ডিজাইন; "Like 4" — বন্ধনী ছাড়া)
-    const SVG_LIKE = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M1 21h4V9H1v12zM23 10c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>';
-    const SVG_CMT = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>';
-    const SVG_SEND = '<svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>';
-
-    function renderSocial(wid) {
-      const box = document.querySelector('.wsocial[data-wid="' + wid + '"]');
-      if (!box) return;
-      const d = wishState[wid] || { me: '', reactions: [], comments: [] };
-      const mine = d.reactions.find(r => r.u === d.me);
-      const nL = d.reactions.length, nC = d.comments.length, nV = d.views || 0;
-      const dr = wishDraft[wid] || (wishDraft[wid] = { text: '', replyTo: null });
-      const likeLabel = mine ? (REACT_MAP[mine.r] || REACT_MAP.like) : null;
-      const meName = (me && me.name) ? String(me.name) : '';
-      const ini = (meName.trim().split(/\s+/).filter(Boolean).map(x => Array.from(x)[0]).join('').slice(0, 2) || 'ME').toUpperCase();
-      const sub = 'var(--text-sub)', blue = 'var(--fb-blue)';
-      const abtn = 'display:flex;align-items:center;gap:8px;background:none;border:0;padding:6px 2px;font-size:17px;font-weight:700;';
-
-      const likeIco = mine ? (imgIco(mine.r, 22) || imgIco('like', 22)) : imgIco('like', 22);
-      const cmtIco = maskIco('comment', '#515151', 22) || ('<span style="color:' + sub + ';display:flex">' + SVG_CMT + '</span>');
-      const eyeIco = maskIco('views', '#515151', 22);
-      let h = '<div style="border-top:1px solid var(--border);margin-top:14px"></div>' +
-        '<div style="display:flex;align-items:center;padding:10px 2px 6px;position:relative">' +
-        '<button type="button" class="w-like" style="' + abtn + 'font-size:15px;color:' + blue + '">' + (likeIco || SVG_LIKE) +
-          '<span>' + (nL ? 'Like ( ' + nL + ' )' : 'Like') + '</span></button>' +
-        '<button type="button" class="w-comment" style="' + abtn + 'font-size:15px;margin-left:26px;color:var(--text-main)">' +
-          cmtIco + '<span>' + (nC || 0) + '</span></button>' +
-        '<span style="margin-left:auto;display:flex;align-items:center;gap:6px;font-size:15px;color:' + sub + '">' + eyeIco +
-          (nV ? nV + (nV === 1 ? ' view' : ' views') : '0 views') + '</span>' +
-        '<div class="w-picker" style="display:none;position:absolute;left:0;bottom:46px;background:var(--card-bg);border:1px solid var(--border);border-radius:30px;padding:6px 10px;gap:10px;box-shadow:0 4px 16px rgba(0,0,0,.25);z-index:5">' +
-          REACTS.map(r => '<span data-r="' + r[0] + '" style="cursor:pointer;display:flex">' + (imgIco(r[0], 34) || '<span style="font-size:28px">' + r[1] + '</span>') + '</span>').join('') + '</div>' +
-        '</div>';
-
-      if (wishOpen[wid] && nC) {
-        h += '<div class="w-panel" style="padding:0 0 4px">';
-        const tops = d.comments.filter(c => !c.parent);
-        const one = (c, ind) => '<div style="display:flex;gap:8px;margin:8px 0 0 ' + (ind ? 40 : 0) + 'px">' +
-          '<div style="width:' + (ind ? 28 : 34) + 'px;height:' + (ind ? 28 : 34) + 'px;border-radius:50%;background:#E0F2FE;display:flex;align-items:center;justify-content:center;font-weight:700;color:#475569;flex-shrink:0">' + escHtml((c.name || '?').charAt(0)) + '</div>' +
-          '<div style="min-width:0"><div style="background:var(--fb-bg);border-radius:16px;padding:7px 12px;overflow-wrap:anywhere">' +
-          '<div style="font-size:13.5px;font-weight:700">' + escHtml(c.name || 'Friend') + '</div>' +
-          '<div style="font-size:15px">' + (c.replyName ? '<span style="color:#1877F2;font-weight:700">' + escHtml(c.replyName) + '</span> ' : '') + escHtml(c.body) + '</div></div>' +
-          '<div style="display:flex;gap:16px;font-size:12.5px;font-weight:700;color:var(--text-sub);padding:3px 8px">' +
-          '<span>' + escHtml(c.time || '') + '</span>' +
-          '<span class="c-like" data-cid="' + c.id + '" style="cursor:pointer;' + (c.liked ? 'color:var(--fb-blue)' : '') + '">Like' + (c.likes ? ' ' + c.likes : '') + '</span>' +
-          '<span class="c-reply" data-cid="' + c.id + '" style="cursor:pointer">Reply</span></div></div></div>';
-        tops.forEach(c => {
-          h += one(c, false);
-          d.comments.filter(x => x.parent === c.id).forEach(x => { h += one(x, true); });
-        });
-        h += '</div>';
-      }
-
-      // রিপ্লাই বক্স সবসময় দেখা যায়: আমার নামের আদ্যক্ষর + "Write a thank you reply..." + নীল সেন্ড বাটন
-      h += (dr.replyTo ? '<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text-sub);margin-top:8px">' +
-            '<span>Replying to <b style="color:#1877F2">' + escHtml(dr.replyTo.name || 'Friend') + '</b></span><span class="c-cancel" style="cursor:pointer;font-weight:700">✕</span></div>' : '') +
-        '<div style="display:flex;align-items:center;gap:10px;margin-top:8px;padding-bottom:10px">' +
-          '<div style="width:40px;height:40px;border-radius:50%;background:var(--fb-blue);color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0">' + escHtml(ini) + '</div>' +
-          '<div style="flex:1;min-width:0;display:flex;align-items:center;background:var(--fb-bg);border-radius:24px;padding:3px 4px 3px 16px">' +
-            '<input class="c-input" type="text" maxlength="500" placeholder="' + (dr.replyTo ? 'Write a reply...' : 'Write a thank you reply...') + '" ' +
-            'style="flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text-main);font-size:16px;padding:9px 0">' +
-            '<button type="button" class="c-send" aria-label="Send" style="width:38px;height:38px;border-radius:50%;border:0;background:var(--fb-blue);display:flex;align-items:center;justify-content:center;flex-shrink:0">' + SVG_SEND + '</button>' +
-          '</div></div>';
-      box.innerHTML = h;
-
-      const inp = box.querySelector('.c-input');
-      if (inp) { inp.value = dr.text || ''; inp.oninput = () => { dr.text = inp.value; }; }
-      const fb = window.FBBirthday || {};
-      const like = box.querySelector('.w-like'), picker = box.querySelector('.w-picker');
-      let pressT = null, longDone = false;
-      const startP = () => { longDone = false; pressT = setTimeout(() => { longDone = true; picker.style.display = 'flex'; }, 450); };
-      const endP = () => { clearTimeout(pressT); };
-      like.addEventListener('touchstart', startP, { passive: true });
-      like.addEventListener('touchend', endP); like.addEventListener('touchmove', endP);
-      like.oncontextmenu = e => { e.preventDefault(); return false; };
-      like.onclick = () => {
-        if (longDone) { longDone = false; return; }
-        picker.style.display = 'none';
-        if (fb.wishReact) fb.wishReact(wid, mine ? '' : 'like');
-      };
-      picker.querySelectorAll('[data-r]').forEach(n => n.onclick = () => {
-        picker.style.display = 'none';
-        if (fb.wishReact) fb.wishReact(wid, n.dataset.r);
-      });
-      box.querySelector('.w-comment').onclick = () => { wishOpen[wid] = !wishOpen[wid]; renderSocial(wid); };
-      box.querySelectorAll('.c-like').forEach(n => n.onclick = () => {
-        const c = d.comments.find(x => x.id === n.dataset.cid);
-        if (c && fb.wishCommentLike) fb.wishCommentLike(wid, c.id, !c.liked);
-      });
-      box.querySelectorAll('.c-reply').forEach(n => n.onclick = () => {
-        const c = d.comments.find(x => x.id === n.dataset.cid); if (!c) return;
-        // রিপ্লাই সবসময় মূল কমেন্টের নিচে; যাকে রিপ্লাই তার নাম নীলে মেনশন হয়
-        dr.replyTo = { id: c.id, parent: c.parent || c.id, uid: c.uid, name: c.name };
-        renderSocial(wid);
-        const i2 = document.querySelector('.wsocial[data-wid="' + wid + '"] .c-input'); if (i2) i2.focus();
-      });
-      const cancel = box.querySelector('.c-cancel');
-      if (cancel) cancel.onclick = () => { dr.replyTo = null; renderSocial(wid); };
-      const send = box.querySelector('.c-send');
-      const doSend = () => {
-        const t = (inp.value || '').trim(); if (!t) return;
-        if (fb.wishComment) fb.wishComment(wid, t, dr.replyTo ? dr.replyTo.parent : '', dr.replyTo ? dr.replyTo.uid : '');
-        dr.text = ''; dr.replyTo = null; inp.value = '';
-        wishOpen[wid] = true;
-      };
-      if (send) send.onclick = doSend;
-      if (inp) inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); doSend(); } };
-    }
-
-    // ---------- Your Friends wishes : পোস্ট স্টাইল, ⋯ মেনু (Delete / Hide / Select / Select All) ----------
-    let selMode = false;
-    const wishCollapsed = {};      // বছর -> পুরো সেকশন লুকানো কিনা (হেডারের তীর)
-    const wishExpanded = {};       // বছর -> See more খোলা কিনা (প্রতি বছরে প্রথমে ৩টা)
-    const WISH_PREVIEW = 3;
-    const selected = new Set();
-    let wishData = [];
-    const SVG_DOTS = '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
-
-    function askConfirm(msg, ok) {
-      const o = document.createElement('div');
-      o.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:80;display:flex;align-items:center;justify-content:center;padding:24px';
-      o.innerHTML = '<div style="background:var(--card-bg);color:var(--text-main);border-radius:14px;padding:20px;max-width:320px;width:100%">' +
-        '<div style="font-size:16px;margin-bottom:18px">' + escHtml(msg) + '</div>' +
-        '<div style="display:flex;justify-content:flex-end;gap:24px;font-weight:700;font-size:15px"><span class="c-no" style="color:var(--text-sub)">Cancel</span><span class="c-yes" style="color:#E41E3F">Delete</span></div></div>';
-      o.querySelector('.c-no').onclick = () => o.remove();
-      o.querySelector('.c-yes').onclick = () => { o.remove(); ok(); };
-      document.body.appendChild(o);
-    }
-    function closeWMenu() { const m = document.getElementById('wmenu'); if (m) m.remove(); }
-    document.addEventListener('click', e => { if (!e.target.closest('#wmenu') && !e.target.closest('.w-dots')) closeWMenu(); });
-
-    function wishAction(kind, ids) {
-      if (!ids.length || !window.FBBirthday) return;
-      const j = JSON.stringify(ids);
-      if (kind === 'delete') { if (FBBirthday.wishDelete) FBBirthday.wishDelete(j); showToast(ids.length > 1 ? 'Wishes deleted' : 'Wish deleted'); }
-      else { if (FBBirthday.wishHide) FBBirthday.wishHide(j); showToast(ids.length > 1 ? 'Wishes hidden' : 'Wish hidden'); }
-      exitSel();
-    }
-    function enterSel(first, all) {
-      selMode = true; selected.clear();
-      if (all) wishData.forEach(p => p.id && selected.add(p.id)); else if (first) selected.add(first);
-      fbMyWishes(wishJson);
-    }
-    function exitSel() { selMode = false; selected.clear(); }
-    function updateSelBar() {
-      const bar = el('sel-bar');
-      bar.classList.toggle('hidden', !selMode); bar.classList.toggle('flex', selMode);
-      el('sel-count').textContent = selected.size + ' selected';
-    }
-    el('sel-cancel').onclick = () => { exitSel(); fbMyWishes(wishJson); };
-    el('sel-delete').onclick = () => { if (!selected.size) return; const ids = Array.from(selected); askConfirm('Delete ' + ids.length + ' wish' + (ids.length > 1 ? 'es' : '') + '? This cannot be undone.', () => wishAction('delete', ids)); };
-    el('sel-hide').onclick = () => { if (selected.size) wishAction('hide', Array.from(selected)); };
-    window.fbWishesChanged = function () { try { if (window.FBBirthday && FBBirthday.myWishes) FBBirthday.myWishes(); } catch (e) {} };
-
-    function openWMenu(btn, p) {
-      closeWMenu();
-      const m = document.createElement('div');
-      m.id = 'wmenu';
-      m.innerHTML = '<div data-a="delete">Delete</div><div data-a="hide">Hide</div><div data-a="select">Select</div><div data-a="all">Select All</div>';
-      const host = el('wishes-list'), hr = host.getBoundingClientRect(), br = btn.getBoundingClientRect();
-      m.style.top = (br.bottom - hr.top + 2) + 'px';
-      m.style.right = Math.max(0, hr.right - br.right) + 'px';
-      m.onclick = e => {
-        const a = e.target.dataset.a; if (!a) return;
-        closeWMenu();
-        if (a === 'delete') askConfirm('Delete this wish? This cannot be undone.', () => wishAction('delete', [p.id]));
-        else if (a === 'hide') wishAction('hide', [p.id]);
-        else if (a === 'select') enterSel(p.id, false);
-        else enterSel(null, true);
-      };
-      host.appendChild(m);
-    }
-
-    function openYearMenu(btn, g) {
-      closeWMenu();
-      const m = document.createElement('div');
-      m.id = 'wmenu';
-      m.innerHTML = '<div data-a="del">Delete ' + escHtml(String(g.year || '')) + ' posts</div>';
-      const host = el('wishes-list'), hr = host.getBoundingClientRect(), br = btn.getBoundingClientRect();
-      m.style.top = (br.bottom - hr.top + 2) + 'px';
-      m.style.right = Math.max(0, hr.right - br.right) + 'px';
-      m.onclick = () => {
-        closeWMenu();
-        const ids = g.items.map(p => p.id).filter(Boolean);
-        askConfirm('Delete all ' + ids.length + ' wish' + (ids.length > 1 ? 'es' : '') + ' of ' + (g.year || '') + '? This cannot be undone.', () => wishAction('delete', ids));
-      };
-      host.appendChild(m);
-    }
-
-    window.fbMyWishes = function (json) {
-      wishJson = json;
-      let list = [];
-      try { list = JSON.parse(json) || []; } catch (e) {}
-      wishData = list;
-      el('wishes-section').classList.toggle('hidden', !list.length);
-      if (!list.length) exitSel();
-      updateSelBar();
-      // নোটিফিকেশন থেকে এলে একবার "Your Friends wishes" অংশে নামো
-      if (list.length && !window.__wishScrolled) {
-        let tg = ''; try { tg = (window.FBBirthday && FBBirthday.target) ? FBBirthday.target() : ''; } catch (e) {}
-        if (tg === 'wishes') {
-          window.__wishScrolled = true;
-          setTimeout(() => el('wishes-section').scrollIntoView({ behavior: 'smooth', block: 'start' }), 250);
-        }
-      }
-      el('wishes-list').innerHTML = '';
-      // প্রত্যেক বছরের শুভেচ্ছা আলাদা সেকশনে (নতুন বছর আগে)
-      const groups = [], gm = {};
-      list.forEach(p => { const y = p.year || 0; if (!gm[y]) { gm[y] = { year: y, items: [] }; groups.push(gm[y]); } gm[y].items.push(p); });
-      groups.sort((x, y) => y.year - x.year);
-      wishRows = [];
-      groups.forEach(g => {
-        const collapsed = !!wishCollapsed[g.year];
-        const hd = document.createElement('h2');
-        hd.className = 'inline-flex items-center gap-2 bg-[#0E9F4B] text-white text-[15px] font-bold px-3 py-1 rounded-lg mb-1 mt-3 cursor-pointer select-none';
-        hd.style.display = 'flex'; hd.style.width = 'fit-content';
-        hd.innerHTML = '<span>Your Friends wishes : ' + (g.year || '') + '</span>' +
-          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="transition:transform .2s;transform:rotate(' + (collapsed ? -90 : 0) + 'deg)"><polyline points="6 9 12 15 18 9"></polyline></svg>';
-        hd.onclick = () => { wishCollapsed[g.year] = !collapsed; fbMyWishes(wishJson); };
-        const hrow = document.createElement('div');
-        hrow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;margin-top:12px';
-        hd.classList.remove('mt-3');
-        hrow.appendChild(hd);
-        if (!selMode) {      // বছরের নিজস্ব ⋯ মেনু: "Delete 2026 posts"
-          const yd = document.createElement('button');
-          yd.type = 'button'; yd.className = 'w-dots'; yd.setAttribute('aria-label', 'More');
-          yd.style.cssText = 'color:var(--text-main);padding:2px;flex-shrink:0';
-          yd.innerHTML = SVG_DOTS;
-          yd.onclick = e => { e.stopPropagation(); openYearMenu(yd, g); };
-          hrow.appendChild(yd);
-        }
-        el('wishes-list').appendChild(hrow);
-        if (collapsed) return;
-        const open = !!wishExpanded[g.year];
-        const shownList = (open || g.items.length <= WISH_PREVIEW) ? g.items : g.items.slice(0, WISH_PREVIEW);
-        shownList.forEach(p => {
-        const name = p.name || 'Friend', w = document.createElement('div');
-        w.className = 'px-1 pt-2 border-b border-gray-300';
-        const len = Array.from(p.text || '').length;
-        const body = len <= 30
-          ? '<div class="wcard"><span>' + escHtml(p.text || '') + '</span></div>'      // ছোট শুভেচ্ছা: বেগুনি কার্ড (১ নং ছবি)
-          : '<div class="wq">' + escHtml(p.text || '') + '</div>';                    // বড় শুভেচ্ছা: নীল কোট বক্স (৩ নং ছবি)
-        w.innerHTML = '<div style="display:flex;align-items:flex-start;gap:10px">' +
-          (selMode ? '<input type="checkbox" class="wsel"' + (selected.has(p.id) ? ' checked' : '') + '>' : '') +
-          '<div class="who flex items-start gap-3 cursor-pointer" style="flex:1;min-width:0">' +
-            '<div class="av w-[46px] h-[46px] rounded-full overflow-hidden flex-shrink-0 bg-sky-100 flex items-center justify-center font-bold text-slate-600" style="border:3px solid #1D56C8;padding:2px;box-sizing:border-box">' + escHtml(name.charAt(0)) + '</div>' +
-            '<div style="min-width:0"><div class="text-[15.5px] font-bold" style="overflow-wrap:anywhere">' + escHtml(name) + (me && me.name ? ' <span style="margin:0 4px">&#9654;</span> ' + escHtml(me.name) : '') + '</div>' +
-            '<div class="text-[13px] text-[var(--text-sub)]">' + escHtml(p.time || '') + '</div></div></div>' +
-          (selMode ? '' : '<button type="button" class="w-dots" aria-label="More" style="color:var(--text-main);padding:2px;flex-shrink:0">' + SVG_DOTS + '</button>') +
-          '</div>' +
-          '<div style="margin:12px 0 0 58px">' + body + '</div>' +
-          '<div class="wsocial" style="margin-left:58px" data-wid="' + escHtml(p.id || '') + '"></div>';
-        w.querySelector('.who').onclick = () => {
-          if (selMode && p.id) { selected.has(p.id) ? selected.delete(p.id) : selected.add(p.id); const c = w.querySelector('.wsel'); if (c) c.checked = selected.has(p.id); updateSelBar(); return; }
-          if (window.FBBirthday) FBBirthday.openProfile(p.uid, name);
-        };
-        const cb = w.querySelector('.wsel');
-        if (cb) cb.onchange = () => { cb.checked ? selected.add(p.id) : selected.delete(p.id); updateSelBar(); };
-        const dots = w.querySelector('.w-dots');
-        if (dots) dots.onclick = e => { e.stopPropagation(); openWMenu(dots, p); };
-        el('wishes-list').appendChild(w);
-        setAv(w.querySelector('.av'), p.uid);
-        if (p.id) {
-          w.querySelector('.wsocial').dataset.text = (p.name || 'Friend') + ' wished: ' + (p.text || '');
-          renderSocial(p.id);
-          try { if (window.FBBirthday && FBBirthday.wishLoad) FBBirthday.wishLoad(p.id); } catch (e) {}
-        }
-        wishRows.push({ uid: p.uid, node: w });
-        });
-        if (g.items.length > WISH_PREVIEW) {
-          const mb = document.createElement('button');
-          mb.type = 'button'; mb.className = 'px-1 py-3 text-[15px] font-bold'; mb.style.display = 'block';
-          mb.textContent = open ? 'See less' : 'See more';
-          mb.onclick = () => { wishExpanded[g.year] = !open; fbMyWishes(wishJson); };
-          el('wishes-list').appendChild(mb);
-        }
-      });
-    };
     window.fbUpcomingLoaded = function (json) {
       let list = [];
       try { list = JSON.parse(json) || []; } catch (e) {}
@@ -1199,7 +889,11 @@
         showToast(`Only ${appState.daysCompleted}/${tot} days completed. Unlocks at ${tot}/${tot}.`);
         return;
       }
-      showToast('Posted your Birthday celebration status on your timeline!');
+      // Home-এর "What's good" composer খোলে; পোস্ট করলে সাধারণ পোস্টের মতো নিজের টাইমলাইনে যায়
+      try {
+        if (window.FBBirthday && FBBirthday.postOwn) { FBBirthday.postOwn(); return; }
+      } catch (e) {}
+      showToast('Open this page inside FamilyBook to post.');
     }
 
 
@@ -1296,31 +990,121 @@
         } else if (p.wished) {
           setSentLine(wrap, '\u2713 You already wished ' + first + ' this year.');
         } else {
-          const input = document.createElement('input');
-          input.type = 'text';
-          input.setAttribute('enterkeyhint', 'send');
-          input.placeholder = 'Say what\u2019s good, ' + first + '...';
-          input.className = 'w-full bg-[#EDEDED] text-[#222222] placeholder-[#7A7A7A] text-[14.5px] rounded-full px-5 py-[11px] outline-none focus:ring-2 focus:ring-blue-400 transition';
-          input.addEventListener('keydown', function (ev) {
-            if (ev.key !== 'Enter') return;
-            const v = input.value.trim();
-            if (!v) return;
-            if (!(window.FBBirthday && FBBirthday.wish)) { showToast('Open this page inside FamilyBook to send wishes.'); return; }
-            input.disabled = true;
-            FBBirthday.wish(p.uid, v);
-          });
-          const send = document.createElement('button');
-          send.type = 'button'; send.setAttribute('aria-label', 'Send');
-          send.className = 'flex-shrink-0 p-2 text-[#0B66FF]';
-          send.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>';
-          send.onclick = () => {
-            const v = input.value.trim();
-            if (!v || input.disabled || !(window.FBBirthday && FBBirthday.wish)) return;
-            input.disabled = true; FBBirthday.wish(p.uid, v);
-          };
-          const row = wrap.querySelector('.wish-box');
-          row.classList.add('flex', 'items-center', 'gap-1');
-          row.appendChild(input); row.appendChild(send);
+          // "Say what's good" বক্স: চাপলে অটো Birthday কার্ড খোলে (লেখা যায়); ক্রস দিলে সাধারণ বক্স;
+          // কার্ডে ৩০ অক্ষরের বেশি হলে কার্ড চলে গিয়ে সাধারণ বক্সে থেকে যায়। Send চাপলে সরাসরি তার টাইমলাইনে পোস্ট।
+          const LIMIT = 30;
+          // BirthdayCards.java-র তালিকার সাথে হুবহু মিল (ক্রম = কার্ড নম্বর ১–১২); ইমোজি নয়, আঁকা আকৃতি: সব মাপ কার্ডের উচ্চতার অংশ
+          const CARDS = [
+            { a: '#8FB8D8', b: '#5E8FB8', t: '#0F2F44', s: 'C,1.000,1.000,1.197,0,#FFFFFF,0.15;C,0.000,0.000,1.083,0,#B39DDB,0.15;r,0.461,0.096,0.247,0,#B39DDB,0.75;r,0.164,0.932,0.212,0,#F9D56E,0.75;k,0.052,0.793,0.093,55,#F9D56E,0.90;k,0.875,0.680,0.083,73,#FFFFFF,0.90;k,0.031,0.776,0.102,65,#F28B82,0.90;k,0.142,0.858,0.089,168,#F9D56E,0.90;k,0.339,0.926,0.071,36,#B39DDB,0.90;k,0.643,0.126,0.085,6,#F28B82,0.90;k,0.149,0.926,0.077,128,#F28B82,0.90;k,0.878,0.357,0.108,177,#B39DDB,0.90;s,0.675,0.853,0.140,0,#FFFFFF,0.95;s,0.099,0.258,0.182,0,#F28B82,0.95;s,0.869,0.734,0.141,0,#FFFFFF,0.95;s,0.487,0.895,0.147,0,#B39DDB,0.95;b,0.075,0.271,0.271,0,#FFFFFF,0.95;b,0.180,0.322,0.315,0,#F9D56E,0.95;b,0.125,0.602,0.280,0,#F28B82,0.95'.split(';') },
+            { a: '#FF9A9E', b: '#FBC2EB', t: '#5B1A34', s: 'C,0.000,0.000,1.414,0,#FFFFFF,0.15;C,0.000,1.000,1.069,0,#FFD166,0.22;k,0.960,0.702,0.078,56,#8E6BFF,0.90;k,0.885,0.477,0.116,62,#8E6BFF,0.90;k,0.792,0.085,0.075,129,#FFFFFF,0.90;k,0.886,0.523,0.114,3,#FFD166,0.90;k,0.744,0.154,0.086,165,#FFD166,0.90;k,0.112,0.404,0.113,73,#8E6BFF,0.90;h,0.899,0.379,0.125,0,#FFFFFF,0.90;h,0.567,0.919,0.188,0,#FFD166,0.90;h,0.159,0.128,0.138,0,#FFD166,0.90;h,0.372,0.915,0.168,0,#FFFFFF,0.90;h,0.813,0.747,0.121,0,#8E6BFF,0.90;s,0.234,0.188,0.117,0,#FFFFFF,0.95;s,0.562,0.851,0.132,0,#FF5D8F,0.95;s,0.174,0.449,0.182,0,#FFFFFF,0.95;b,0.925,0.275,0.287,0,#FFD166,0.95;b,0.820,0.325,0.297,0,#8E6BFF,0.95'.split(';') },
+            { a: '#1B1040', b: '#5B6FD6', t: '#FFFFFF', s: 'C,1.000,0.000,1.114,0,#FFFFFF,0.19;C,1.000,1.000,1.492,0,#FFD166,0.17;r,0.547,0.173,0.226,0,#FFFFFF,0.75;r,0.122,0.649,0.185,0,#FFFFFF,0.75;r,0.339,0.147,0.248,0,#FF7EB6,0.75;t,0.246,0.162,0.102,124,#FFD166,0.90;t,0.086,0.264,0.110,254,#FFFFFF,0.90;t,0.922,0.774,0.117,93,#7EE0FF,0.90;k,0.098,0.841,0.115,101,#FFFFFF,0.90;k,0.337,0.831,0.104,179,#FFD166,0.90;k,0.102,0.345,0.107,85,#FFFFFF,0.90;k,0.965,0.654,0.109,23,#FF7EB6,0.90;k,0.224,0.185,0.083,161,#FFFFFF,0.90;k,0.554,0.175,0.102,76,#FF7EB6,0.90;s,0.033,0.081,0.106,0,#FFFFFF,0.95;s,0.189,0.513,0.159,0,#FF7EB6,0.95;s,0.075,0.271,0.110,0,#FFFFFF,0.95;s,0.226,0.821,0.102,0,#7EE0FF,0.95;s,0.894,0.596,0.193,0,#FFFFFF,0.95;s,0.248,0.878,0.171,0,#FFD166,0.95;s,0.948,0.357,0.124,0,#FFFFFF,0.95;s,0.272,0.846,0.150,0,#FF7EB6,0.95'.split(';') },
+            { a: '#8EE3C0', b: '#D4F0B8', t: '#144B3B', s: 'C,1.000,0.000,1.204,0,#FFFFFF,0.19;C,0.000,1.000,1.298,0,#FF8A65,0.20;r,0.082,0.331,0.168,0,#FF8A65,0.75;r,0.455,0.078,0.214,0,#FFD54F,0.75;r,0.067,0.674,0.212,0,#4DB6AC,0.75;t,0.135,0.152,0.149,141,#4DB6AC,0.90;t,0.955,0.308,0.142,81,#FFFFFF,0.90;k,0.454,0.825,0.092,102,#FF8A65,0.90;k,0.754,0.849,0.097,32,#FFFFFF,0.90;k,0.959,0.387,0.083,170,#FF8A65,0.90;k,0.188,0.531,0.097,49,#4DB6AC,0.90;k,0.967,0.484,0.103,44,#FFD54F,0.90;k,0.633,0.130,0.116,5,#4DB6AC,0.90;k,0.962,0.652,0.078,168,#FFFFFF,0.90;k,0.089,0.614,0.105,153,#4DB6AC,0.90;k,0.361,0.836,0.097,66,#FFFFFF,0.90;k,0.867,0.606,0.119,38,#FF8A65,0.90;b,0.925,0.286,0.302,0,#4DB6AC,0.95;b,0.820,0.343,0.291,0,#FFFFFF,0.95;b,0.875,0.607,0.300,0,#FF8A65,0.95'.split(';') },
+            { a: '#F6C453', b: '#F58E6C', t: '#4A2000', s: 'C,0.000,0.000,1.187,0,#FFFFFF,0.21;C,0.000,1.000,1.244,0,#C2185B,0.17;w,0.000,0.920,0.050,320,#FFFFFF,0.35;k,0.168,0.234,0.120,30,#C2185B,0.90;k,0.763,0.154,0.091,79,#C2185B,0.90;k,0.430,0.065,0.099,101,#FFF3B0,0.90;k,0.194,0.080,0.094,95,#7B1FA2,0.90;k,0.693,0.147,0.119,21,#7B1FA2,0.90;k,0.054,0.473,0.096,56,#7B1FA2,0.90;k,0.066,0.196,0.079,152,#C2185B,0.90;k,0.283,0.124,0.078,106,#FFF3B0,0.90;k,0.844,0.770,0.108,113,#FFFFFF,0.90;k,0.779,0.881,0.091,1,#FFFFFF,0.90;k,0.727,0.858,0.074,83,#7B1FA2,0.90;k,0.050,0.456,0.103,13,#FFFFFF,0.90;h,0.127,0.621,0.142,0,#C2185B,0.90;h,0.365,0.080,0.192,0,#7B1FA2,0.90;s,0.086,0.547,0.107,0,#FFFFFF,0.95;s,0.960,0.349,0.181,0,#7B1FA2,0.95;s,0.171,0.688,0.145,0,#FFFFFF,0.95;s,0.099,0.619,0.182,0,#FFFFFF,0.95'.split(';') },
+            { a: '#D4B8F5', b: '#7FB8F5', t: '#2E2260', s: 'C,1.000,0.000,1.453,0,#FFFFFF,0.19;C,0.000,0.000,1.370,0,#FFE082,0.19;r,0.959,0.531,0.124,0,#FFE082,0.75;r,0.950,0.753,0.186,0,#FFFFFF,0.75;r,0.055,0.182,0.202,0,#5C6BC0,0.75;h,0.930,0.319,0.126,0,#FFFFFF,0.90;h,0.420,0.904,0.138,0,#FFE082,0.90;h,0.182,0.320,0.122,0,#FF8FB8,0.90;s,0.061,0.398,0.117,0,#FFFFFF,0.95;s,0.366,0.869,0.139,0,#FFE082,0.95;s,0.125,0.241,0.185,0,#FFFFFF,0.95;s,0.194,0.503,0.168,0,#FFE082,0.95;s,0.152,0.293,0.104,0,#FFFFFF,0.95;b,0.925,0.254,0.281,0,#FF8FB8,0.95;b,0.820,0.313,0.307,0,#FFE082,0.95'.split(';') },
+            { a: '#FF7E5F', b: '#FEB47B', t: '#4E1D0D', s: 'C,0.000,0.000,1.118,0,#FFFFFF,0.21;C,1.000,0.000,1.033,0,#FFFFFF,0.14;w,0.000,0.920,0.050,271,#FFFFFF,0.35;w,0.000,0.070,0.050,54,#FFFFFF,0.35;t,0.925,0.415,0.109,245,#FFFFFF,0.90;t,0.772,0.835,0.155,244,#7A1F5C,0.90;t,0.213,0.191,0.128,207,#FFE066,0.90;k,0.109,0.679,0.105,9,#FFFFFF,0.90;k,0.129,0.766,0.078,35,#7A1F5C,0.90;k,0.949,0.364,0.116,169,#FFFFFF,0.90;k,0.421,0.852,0.092,163,#FFE066,0.90;k,0.752,0.076,0.095,43,#7A1F5C,0.90;k,0.632,0.910,0.119,64,#FFE066,0.90;k,0.963,0.381,0.077,84,#FFFFFF,0.90;k,0.493,0.072,0.073,84,#FFE066,0.90;s,0.718,0.161,0.161,0,#FFFFFF,0.95;s,0.758,0.876,0.145,0,#FFFFFF,0.95;s,0.035,0.094,0.146,0,#FFFFFF,0.95'.split(';') },
+            { a: '#0F7C9B', b: '#5CC8E0', t: '#FFFFFF', s: 'C,1.000,0.000,1.037,0,#FFFFFF,0.16;C,0.000,0.000,1.166,0,#FFFFFF,0.20;w,0.000,0.920,0.050,304,#FFFFFF,0.35;w,0.000,0.070,0.050,32,#FFFFFF,0.35;r,0.926,0.657,0.174,0,#FFFFFF,0.75;r,0.134,0.194,0.186,0,#FFE082,0.75;r,0.854,0.703,0.212,0,#FFFFFF,0.75;s,0.927,0.544,0.195,0,#FFFFFF,0.95;s,0.512,0.801,0.125,0,#B2FF59,0.95;s,0.967,0.687,0.165,0,#FFFFFF,0.95;s,0.276,0.861,0.168,0,#FFFFFF,0.95;b,0.925,0.270,0.281,0,#B2FF59,0.95;b,0.820,0.317,0.274,0,#FFFFFF,0.95;b,0.875,0.609,0.314,0,#FFE082,0.95'.split(';') },
+            { a: '#E94057', b: '#F27121', t: '#FFFFFF', s: 'C,0.000,1.000,1.262,0,#FFFFFF,0.16;C,0.000,0.000,1.365,0,#FFE082,0.20;k,0.961,0.731,0.093,84,#FFE082,0.90;k,0.938,0.452,0.104,7,#FFB3C1,0.90;k,0.447,0.864,0.108,88,#FFB3C1,0.90;k,0.661,0.919,0.070,110,#FFFFFF,0.90;k,0.937,0.763,0.108,157,#FFE082,0.90;k,0.050,0.384,0.107,34,#FFFFFF,0.90;k,0.900,0.718,0.106,59,#FFE082,0.90;k,0.667,0.161,0.087,27,#FFE082,0.90;h,0.285,0.191,0.157,0,#FFE082,0.90;h,0.415,0.912,0.175,0,#FFFFFF,0.90;h,0.218,0.187,0.121,0,#4A148C,0.90;h,0.074,0.542,0.144,0,#FFE082,0.90;h,0.129,0.791,0.158,0,#FFE082,0.90;h,0.139,0.693,0.171,0,#FFE082,0.90;s,0.098,0.322,0.120,0,#FFFFFF,0.95;s,0.811,0.308,0.136,0,#FFB3C1,0.95;s,0.844,0.700,0.196,0,#FFFFFF,0.95;b,0.075,0.287,0.303,0,#FFFFFF,0.95;b,0.180,0.336,0.295,0,#FFE082,0.95'.split(';') },
+            { a: '#134E5E', b: '#71B280', t: '#FFFFFF', s: 'C,1.000,1.000,1.393,0,#FFFFFF,0.23;C,0.000,0.000,1.470,0,#B9F6CA,0.19;r,0.210,0.166,0.190,0,#FFE082,0.75;r,0.098,0.360,0.237,0,#FFE082,0.75;t,0.764,0.920,0.127,170,#FFE082,0.90;t,0.741,0.160,0.107,148,#FFE082,0.90;t,0.813,0.312,0.103,98,#FFE082,0.90;t,0.927,0.647,0.145,258,#FF8A65,0.90;t,0.070,0.371,0.114,72,#FFFFFF,0.90;k,0.161,0.924,0.097,46,#FFE082,0.90;k,0.128,0.641,0.111,160,#FFFFFF,0.90;k,0.577,0.866,0.077,57,#FF8A65,0.90;k,0.566,0.117,0.120,134,#B9F6CA,0.90;k,0.105,0.898,0.089,32,#FF8A65,0.90;k,0.439,0.168,0.103,38,#FF8A65,0.90;k,0.786,0.087,0.084,107,#FF8A65,0.90;k,0.954,0.730,0.084,102,#FFFFFF,0.90;s,0.734,0.074,0.114,0,#FFFFFF,0.95;s,0.320,0.828,0.148,0,#B9F6CA,0.95;s,0.305,0.171,0.103,0,#FFFFFF,0.95;b,0.925,0.284,0.309,0,#FFE082,0.95;b,0.820,0.312,0.286,0,#FF8A65,0.95'.split(';') },
+            { a: '#FFF1D6', b: '#FFD9C7', t: '#5A2D2D', s: 'C,0.000,0.000,1.011,0,#FFFFFF,0.23;C,0.000,1.000,1.149,0,#FF8FA3,0.21;w,0.000,0.920,0.050,87,#FFFFFF,0.35;c,0.300,0.810,0.181,0,#FF8FA3,0.90;c,0.111,0.198,0.180,0,#FF8FA3,0.90;c,0.448,0.072,0.198,0,#A5D6A7,0.90;c,0.107,0.559,0.182,0,#A5D6A7,0.90;k,0.279,0.129,0.105,64,#7FB5FF,0.90;k,0.861,0.712,0.114,173,#7FB5FF,0.90;k,0.846,0.389,0.074,144,#FFD166,0.90;k,0.115,0.680,0.107,131,#FFD166,0.90;k,0.735,0.825,0.082,86,#7FB5FF,0.90;k,0.151,0.852,0.118,95,#7FB5FF,0.90;k,0.277,0.918,0.113,132,#A5D6A7,0.90;k,0.911,0.538,0.083,36,#7FB5FF,0.90;h,0.273,0.907,0.174,0,#A5D6A7,0.90;h,0.149,0.455,0.154,0,#FFD166,0.90;h,0.093,0.573,0.176,0,#A5D6A7,0.90;s,0.226,0.896,0.178,0,#FFFFFF,0.95;s,0.043,0.659,0.102,0,#A5D6A7,0.95;s,0.950,0.586,0.158,0,#FFFFFF,0.95'.split(';') },
+            { a: '#7B2FF7', b: '#F107A3', t: '#FFFFFF', s: 'C,1.000,0.000,1.293,0,#FFFFFF,0.21;C,0.000,0.000,1.336,0,#FFEB3B,0.19;r,0.098,0.247,0.184,0,#FF80AB,0.75;r,0.854,0.632,0.201,0,#FF80AB,0.75;r,0.486,0.178,0.144,0,#FF80AB,0.75;k,0.611,0.897,0.076,115,#FF80AB,0.90;k,0.070,0.607,0.097,20,#FFEB3B,0.90;k,0.175,0.934,0.073,150,#FF80AB,0.90;k,0.816,0.759,0.112,103,#00E5FF,0.90;k,0.801,0.610,0.092,106,#00E5FF,0.90;k,0.102,0.472,0.119,49,#FF80AB,0.90;k,0.700,0.104,0.096,20,#FFFFFF,0.90;k,0.353,0.191,0.072,67,#FFFFFF,0.90;k,0.199,0.689,0.080,168,#FF80AB,0.90;k,0.905,0.598,0.105,4,#00E5FF,0.90;s,0.606,0.847,0.157,0,#FFFFFF,0.95;s,0.097,0.841,0.176,0,#FFEB3B,0.95;s,0.057,0.170,0.188,0,#FFFFFF,0.95;s,0.222,0.185,0.175,0,#FF80AB,0.95;s,0.091,0.358,0.127,0,#FFFFFF,0.95;s,0.789,0.097,0.111,0,#FFEB3B,0.95;b,0.925,0.284,0.282,0,#FF80AB,0.95;b,0.820,0.311,0.296,0,#FFFFFF,0.95;b,0.875,0.618,0.295,0,#FFEB3B,0.95'.split(';') }
+          ];
+          // আঁকা আকৃতিগুলো SVG করে (viewBox 170x100; x,y = অংশ, মাপ = উচ্চতার অংশ)
+          function cardSvg(c) {
+            const W = 170, H = 100, f = n => Math.round(n * 100) / 100;
+            let o = '<svg viewBox="0 0 170 100" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%">';
+            c.s.forEach(str => {
+              const q = str.split(','), ty = q[0], X = +q[1] * W, Y = +q[2] * H, S = +q[3] * H, rot = +q[4], col = q[5], al = q[6];
+              const fill = 'fill="' + col + '" fill-opacity="' + al + '"';
+              if (ty === 'C' || ty === 'c') o += '<circle cx="' + f(X) + '" cy="' + f(Y) + '" r="' + f(S / 2) + '" ' + fill + '/>';
+              else if (ty === 'r') o += '<circle cx="' + f(X) + '" cy="' + f(Y) + '" r="' + f(S / 2) + '" fill="none" stroke="' + col + '" stroke-opacity="' + al + '" stroke-width="' + f(S * .12) + '"/>';
+              else if (ty === 's') o += '<path transform="translate(' + f(X) + ' ' + f(Y) + ')" d="M0,' + f(-S / 2) + ' L' + f(S * .12) + ',' + f(-S * .12) + ' L' + f(S / 2) + ',0 L' + f(S * .12) + ',' + f(S * .12) + ' L0,' + f(S / 2) + ' L' + f(-S * .12) + ',' + f(S * .12) + ' L' + f(-S / 2) + ',0 L' + f(-S * .12) + ',' + f(-S * .12) + ' Z" ' + fill + '/>';
+              else if (ty === 'k') o += '<rect x="' + f(X - S / 2) + '" y="' + f(Y - S * .2) + '" width="' + f(S) + '" height="' + f(S * .4) + '" rx="1" transform="rotate(' + rot + ' ' + f(X) + ' ' + f(Y) + ')" ' + fill + '/>';
+              else if (ty === 't') o += '<path transform="translate(' + f(X) + ' ' + f(Y) + ') rotate(' + rot + ')" d="M0,' + f(-S / 2) + ' L' + f(S / 2) + ',' + f(S * .4) + ' L' + f(-S / 2) + ',' + f(S * .4) + ' Z" ' + fill + '/>';
+              else if (ty === 'h') o += '<path transform="translate(' + f(X) + ' ' + f(Y) + ')" d="M0,' + f(S * .3) + ' C' + f(-S * .6) + ',' + f(-S * .1) + ' ' + f(-S * .3) + ',' + f(-S * .55) + ' 0,' + f(-S * .2) + ' C' + f(S * .3) + ',' + f(-S * .55) + ' ' + f(S * .6) + ',' + f(-S * .1) + ' 0,' + f(S * .3) + ' Z" ' + fill + '/>';
+              else if (ty === 'b') {
+                const by = Y + S * .46;
+                o += '<ellipse cx="' + f(X) + '" cy="' + f(Y) + '" rx="' + f(S * .36) + '" ry="' + f(S * .46) + '" ' + fill + '/>' +
+                  '<path d="M' + f(X) + ',' + f(by) + ' L' + f(X - S * .1) + ',' + f(by + S * .14) + ' L' + f(X + S * .1) + ',' + f(by + S * .14) + ' Z" ' + fill + '/>' +
+                  '<path d="M' + f(X) + ',' + f(by + S * .14) + ' Q' + f(X + S * .25) + ',' + f(by + S * .45) + ' ' + f(X - S * .05) + ',' + f(by + S * .84) + '" fill="none" stroke="#FFFFFF" stroke-opacity=".6" stroke-width="' + f(Math.max(.3, S * .02)) + '"/>';
+              } else if (ty === 'w') {
+                let d = '';
+                for (let i = 0; i <= 30; i++) d += (i ? 'L' : 'M') + f(i / 30 * W) + ',' + f(Y + 0.05 * H * Math.sin(2 * Math.PI * 3 * i / 30 + rot * Math.PI / 180));
+                o += '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-opacity="' + al + '" stroke-width="' + f(S) + '" stroke-linecap="round"/>';
+              }
+            });
+            return o + '</svg>';
+          }
+          // কার্ড অটো ঘোরে: যেকোনো বক্স একবার খুললেই পরের কার্ড (ঢুকলে একটা, বের হয়ে আবার ঢুকলে আরেকটা)।
+          // গণনা পেজ আবার খুললেও চলতে থাকে (localStorage; না পেলে মেমরিতে)
+          function nextCard() {
+            let n = window.__cardN;
+            try { if (n === undefined) n = parseInt(localStorage.getItem('fb_bday_card') || '-1', 10); } catch (e) {}
+            if (typeof n !== 'number' || isNaN(n)) n = -1;
+            n = (n + 1) % CARDS.length;
+            window.__cardN = n;
+            try { localStorage.setItem('fb_bday_card', String(n)); } catch (e) {}
+            return n;
+          }
+          function doSend(ta, card) {
+            const text = ta.value.trim();
+            if (!text) { showToast('Write your wish first.'); return; }
+            if (!(window.FBBirthday && FBBirthday.sendWish)) { showToast('Open this page inside FamilyBook to send wishes.'); return; }
+            lock(true);
+            FBBirthday.sendWish(p.uid, name, text, card || 0);
+          }
+          function showPlain(text, focus) {
+            wbox.innerHTML = ''; wbox.className = 'wish-box flex items-end gap-1';
+            const ta = mk('textarea', 'flex-1 min-w-0 bg-[#EDEDED] text-[#222222] placeholder-[#7A7A7A] text-[14.5px] rounded-[22px] px-5 py-[11px] outline-none resize-none');
+            ta.rows = 1; ta.maxLength = 2000; ta.style.maxHeight = '110px'; ta.value = text || '';
+            ta.placeholder = 'Say what\u2019s good, ' + first + '...';
+            const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 110) + 'px'; };
+            ta.addEventListener('input', grow);
+            const send = mk('button', 'flex-shrink-0 p-2 text-[#0B66FF] active:scale-95',
+              '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>');
+            send.type = 'button'; send.setAttribute('aria-label', 'Post'); send.onclick = () => doSend(ta, 0);
+            wbox.appendChild(ta); wbox.appendChild(send);
+            grow();
+            if (focus) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+          }
+          function showCard() {
+            wbox.innerHTML = ''; wbox.className = 'wish-box';
+            let cur = 0;                                   // এই বার যে কার্ড এসেছে (0-ভিত্তিক); পোস্টে cur+1 যায়
+            const card = mk('div', 'bcard');
+            const art = mk('div'); art.style.cssText = 'position:absolute;top:0;right:0;bottom:0;left:0;z-index:1;pointer-events:none';
+            card.appendChild(art);
+            const ta = mk('textarea'); ta.rows = 3;
+            ta.placeholder = 'Write something to ' + first + '...';
+            const cnt = mk('div', 'cnt', '0/' + LIMIT);
+            const x = mk('button', 'bx', '\u00D7'); x.type = 'button'; x.setAttribute('aria-label', 'Remove card');
+            x.onclick = () => showPlain(ta.value, true);                    // ক্রস: কার্ড সরিয়ে সাধারণ বক্স
+            card.appendChild(ta); card.appendChild(cnt); card.appendChild(x);
+            function setCard(i) {
+              cur = i; const c = CARDS[i];
+              card.style.background = 'linear-gradient(180deg,' + c.a + ',' + c.b + ')';
+              ta.style.color = c.t; cnt.style.color = c.t;
+              ta.style.setProperty('--ph', c.t);
+              art.innerHTML = cardSvg(c);
+            }
+            ta.addEventListener('input', () => {
+              const n = len(ta.value);
+              if (n > LIMIT) { showPlain(ta.value, true); showToast('Card removed (over ' + LIMIT + ' characters).'); return; }
+              cnt.textContent = n + '/' + LIMIT;
+            });
+            const btns = mk('div', 'flex gap-2 mt-2');
+            const post = mk('button', 'flex-1 rounded-xl py-[10px] text-[15px] font-bold bg-[#0B66FF] text-white active:scale-95', 'Post');
+            post.type = 'button'; post.onclick = () => doSend(ta, cur + 1);
+            const msg = mk('button', 'flex-1 rounded-xl py-[10px] text-[15px] font-bold bg-[#E4E6EB] text-[#222222] active:scale-95', 'Message');
+            msg.type = 'button'; msg.onclick = () => { try { if (window.FBBirthday && FBBirthday.message) FBBirthday.message(p.uid, name); } catch (e) {} };
+            btns.appendChild(post); btns.appendChild(msg);
+            wbox.appendChild(card); wbox.appendChild(btns);
+            setCard(nextCard());                           // প্রতিবার বক্স খুললে পরের কার্ড (অটো)
+            ta.focus();
+          }
+          // শুরুতে বন্ধ বক্স; চাপলেই কার্ড
+          wbox.className = 'wish-box';
+          const idle = mk('div', 'bg-[#EDEDED] text-[#7A7A7A] text-[14.5px] rounded-full px-5 py-[11px] cursor-pointer', 'Say what\u2019s good, ' + escHtml(first) + '...');
+          idle.onclick = showCard;
+          wbox.appendChild(idle);
         }
         box.appendChild(wrap);
       });
@@ -1343,8 +1127,7 @@
         setSentLine(w, '\u2713 You already wished ' + first + ' this year.');
         showToast('You already wished ' + first + ' this year.');
       } else {
-        const inp = w.querySelector('input');
-        if (inp) inp.disabled = false;
+        w.querySelectorAll('.wish-box textarea,.wish-box button').forEach(x => { x.disabled = false; x.style.opacity = ''; });
         showToast(err || 'Could not send. Try again.');
       }
     };
@@ -1382,7 +1165,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       try { if (window.FBBirthday && FBBirthday.load) FBBirthday.load(); } catch (e) {}
       try { if (window.FBBirthday && FBBirthday.today) FBBirthday.today(); } catch (e) {}
-      try { if (window.FBBirthday && FBBirthday.me) { FBBirthday.me(); FBBirthday.upcoming(); FBBirthday.myWishes(); } } catch (e) {}
+      try { if (window.FBBirthday && FBBirthday.me) { FBBirthday.me(); FBBirthday.upcoming(); } } catch (e) {}
       fitPreview();
     });
 

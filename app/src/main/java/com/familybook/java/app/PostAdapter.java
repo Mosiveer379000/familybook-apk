@@ -498,7 +498,7 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.VH> {
                 PostMusic.bindIcon(h.music, pp);
                 if (PostExtras.isShort(pp.id)) h.music.setVisibility(View.GONE);   // শর্ট ভিডিওর সাউন্ড ভিডিওর উপরের বাটনেই
             }
-            if (payloads.contains("photo")) bindPhoto(h, pp, pp.hiddenByMe);
+            if (payloads.contains("photo")) { bindPhoto(h, pp, pp.hiddenByMe); BirthdayCards.apply(h.text, pp.id, pp.hiddenByMe); }
             return;
         }
         super.onBindViewHolder(h, position, payloads);
@@ -645,6 +645,7 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.VH> {
             if (hid || PostExtras.isShort(p.id)) h.music.setVisibility(View.GONE);   // শর্ট ভিডিওর সাউন্ড ভিডিওর উপরের বাটনেই
         }
         bindPhoto(h, p, hid);
+        BirthdayCards.apply(h.text, p.id, hid);   // জন্মদিনের শুভেচ্ছা কার্ড (কার্ড না থাকলে কিছুই বদলায় না)
         if (h.viewsBox != null) {
             h.viewsBox.setVisibility(hid ? View.GONE : View.VISIBLE);
             if (h.views != null) {
