@@ -103,8 +103,8 @@ public class NotificationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                     n.type != null && n.type.toLowerCase().startsWith("group") ? n.groupId : null, vh.avatar);
         }
 
-        // সব সারিতে প্রোফাইল ছবির চারপাশে গোল রিং
-        vh.avatar.setForeground(avatarRing(c));
+        // প্রোফাইল ছবির চারপাশে কোনো নীল বর্ডার/রিং নেই
+        vh.avatar.setForeground(null);
 
         // ছোট ব্যাজ (like / comment ...)
         styleBadge(c, vh.badge, n.type);
@@ -122,13 +122,9 @@ public class NotificationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
 
         long ms = n.timestamp > 0 ? n.timestamp : System.currentTimeMillis();
         vh.time.setText(relTime(c, ms));
-        vh.time.setTextColor(androidx.core.content.ContextCompat.getColor(c, g.read ? R.color.n_sub : R.color.n_accent));
-
-        GradientDrawable dot = new GradientDrawable();
-        dot.setShape(GradientDrawable.OVAL);
-        dot.setColor(androidx.core.content.ContextCompat.getColor(c, R.color.n_accent));
-        vh.dot.setBackground(dot);
-        vh.dot.setVisibility(g.read ? View.INVISIBLE : View.VISIBLE);
+        // সময় সবসময় ধূসর (n_sub), ডানের নীল বিন্দু নেই
+        vh.time.setTextColor(androidx.core.content.ContextCompat.getColor(c, R.color.n_sub));
+        vh.dot.setVisibility(View.GONE);
 
         vh.itemView.setBackgroundColor(g.read ? 0x00000000 : androidx.core.content.ContextCompat.getColor(c, R.color.n_unread_bg));
         vh.itemView.setOnClickListener(v -> { if (listener != null) listener.onClick(g); });
@@ -232,10 +228,14 @@ public class NotificationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             span(c, sb, nameFor(c, cnt == 0 ? null : g.actors.get(0)), true);
             if (cnt >= 2) {
                 span(c, sb, " & ", false);
-                span(c, sb, cnt == 2 ? nameFor(c, g.actors.get(1)) + "\u2019s birthday."
-                        : PostAdapter.compact(cnt - 1) + " others birthday.", true);
+                if (cnt == 2) {
+                    span(c, sb, nameFor(c, g.actors.get(1)), true);
+                    span(c, sb, "\u2019s birthday.", false);
+                } else {
+                    span(c, sb, PostAdapter.compact(cnt - 1) + " others birthday.", false);
+                }
             } else {
-                span(c, sb, "\u2019s birthday.", true);
+                span(c, sb, "\u2019s birthday.", false);
             }
             span(c, sb, " See more", false);
             return sb;
@@ -301,21 +301,18 @@ public class NotificationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
 
         if (t.equals("tag_request") && "en".equals(c.getResources().getConfiguration().getLocales().get(0).getLanguage()))
             action = "tagged you in their post.";
-        // সব ধরনে: নাম নীল-বোল্ড, বাকি লেখা বোল্ড
+        // সব ধরনে: শুধু নাম বোল্ড, বাকি লেখা নরমাল (সব কালো)
         SpannableStringBuilder sb = new SpannableStringBuilder();
         span(c, sb, who, true);
         span(c, sb, c.getString(R.string.notif_sep) + action, false);
         return sb;
     }
 
-    /** বোল্ড লেখা; blue = true হলে নীল */
-    private static void span(Context c, SpannableStringBuilder sb, String text, boolean blue) {
+    /** bold = true হলে বোল্ড, নইলে নরমাল। রং সবসময় ডিফল্ট (কালো, n_text) — নীল নেই */
+    private static void span(Context c, SpannableStringBuilder sb, String text, boolean bold) {
         int from = sb.length();
         sb.append(text);
-        sb.setSpan(new StyleSpan(Typeface.BOLD), from, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        if (blue) sb.setSpan(new android.text.style.ForegroundColorSpan(
-                androidx.core.content.ContextCompat.getColor(c, R.color.n_accent)),
-                from, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        if (bold) sb.setSpan(new StyleSpan(Typeface.BOLD), from, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
     }
 
     /** "Mohammad Masud Alam" -> "Masud", "Kabir ahmed" -> "Kabir" */

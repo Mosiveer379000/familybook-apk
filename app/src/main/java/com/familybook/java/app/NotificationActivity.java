@@ -45,6 +45,10 @@ public class NotificationActivity extends BaseActivity {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
 
+        // উপরের ডানের সার্চ আইকন: হোম স্ক্রিনের সার্চের মতোই SearchActivity খোলে
+        findViewById(R.id.btnNotifSearch).setOnClickListener(v ->
+                startActivity(new Intent(this, SearchActivity.class)));
+
         tvEmpty = findViewById(R.id.tvEmpty);
         RecyclerView rv = findViewById(R.id.rvNotifications);
         rv.setLayoutManager(new LinearLayoutManager(this));
