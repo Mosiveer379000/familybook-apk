@@ -218,7 +218,8 @@ public class BirthdayReminderActivity extends AppCompatActivity {
                 for (BirthdayWishes.Wish w : list) {
                     if (!"wish".equals(w.kind) || w.senderUid == null) continue;
                     try {
-                        a.put(new JSONObject().put("uid", w.senderUid).put("name", w.senderName).put("text", w.message));
+                        a.put(new JSONObject().put("uid", w.senderUid).put("name", w.senderName).put("text", w.message)
+                                .put("time", NotificationAdapter.relTime(BirthdayReminderActivity.this, w.at)));
                     } catch (Exception ignored) { }
                     in.append(in.length() > 0 ? "," : "").append(w.senderUid);
                 }

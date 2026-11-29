@@ -121,6 +121,8 @@
         <activity android:name=".GroupMembersActivity" android:exported="false" android:screenOrientation="portrait" />
         <activity android:name=".CommentsActivity" android:exported="false" android:theme="@style/SheetTheme" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".NotificationActivity" android:exported="false" />
+        <!-- নোটিফিকেশন থেকে মূল পোস্ট -->
+        <activity android:name=".PostViewActivity" android:exported="false" />
         <activity android:name=".SearchActivity" android:exported="false" />
         <activity android:name=".PostDashboardActivity" android:exported="false" />
         <activity android:name=".NewPostActivity" android:exported="false" />

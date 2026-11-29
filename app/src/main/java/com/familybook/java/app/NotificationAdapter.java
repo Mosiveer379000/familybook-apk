@@ -103,8 +103,19 @@ public class NotificationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                     n.type != null && n.type.toLowerCase().startsWith("group") ? n.groupId : null, vh.avatar);
         }
 
+        // সব সারিতে প্রোফাইল ছবির চারপাশে গোল রিং
+        vh.avatar.setForeground(avatarRing(c));
+
         // ছোট ব্যাজ (like / comment ...)
         styleBadge(c, vh.badge, n.type);
+        // Short-এ লাইক / রিঅ্যাকশন / কমেন্ট, ও নিজের Short-এর খবর: Shorts ব্যাজ
+        String bt = n.type == null ? "" : n.type.toLowerCase();
+        if (bt.equals("short_uploaded") || bt.equals("short_views")
+                || ("video".equals(n.message) && (NotificationHelper.isReaction(bt) || bt.equals("comment")))) {
+            vh.badge.setShadowLayer(0f, 0f, 0f, 0);
+            vh.badge.setText("");
+            vh.badge.setBackgroundResource(R.drawable.notify_shorts);
+        }
 
         // লেখা: নাম বোল্ড
         vh.msg.setText(buildText(c, g));
@@ -193,13 +204,48 @@ public class NotificationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         boolean hasMsg = n.message != null && !n.message.isEmpty();
         boolean mediaType = NotificationHelper.isReaction(t) || t.contains("comment") || t.contains("like");
 
-        // আজ জন্মদিন: "Today is A's birthday" / "Today is A & B's birthday" / "Today is A & 30 others' birthday"
+        // নিজের Short: আপলোড ও ভিউ
+        if (t.equals("short_uploaded")) {
+            SpannableStringBuilder sb = new SpannableStringBuilder();
+            span(c, sb, "Your ", false);
+            span(c, sb, "shorts", true);
+            span(c, sb, " is uploaded & ready to view\uD83C\uDF89", false);
+            return sb;
+        }
+        if (t.equals("short_views")) {
+            SpannableStringBuilder sb = new SpannableStringBuilder();
+            int v = 0;
+            try { v = Integer.parseInt(n.message); } catch (Exception ignored) { }
+            String count = v < 1000 ? String.valueOf(v)
+                    : v % 1000 == 0 ? (v / 1000) + "K" : (v / 1000f) + "K";
+            span(c, sb, "Congratulations!", true);
+            span(c, sb, "\uD83C\uDF89 your short hits " + count + " views. go to shorts", false);
+            return sb;
+        }
+
+        // আজ follower/following-দের জন্মদিন
         if (t.equals("birthday_today")) {
             int cnt = g.actors.size();
-            String a = nameFor(c, g.actors.isEmpty() ? null : g.actors.get(0));
-            return cnt <= 1 ? c.getString(R.string.notif_bday_one, a)
-                    : cnt == 2 ? c.getString(R.string.notif_bday_two, a, nameFor(c, g.actors.get(1)))
-                    : c.getString(R.string.notif_bday_many, a, cnt - 1);
+            SpannableStringBuilder sb = new SpannableStringBuilder();
+            span(c, sb, "Today is ", false);
+            span(c, sb, nameFor(c, cnt == 0 ? null : g.actors.get(0)), true);
+            if (cnt >= 2) {
+                span(c, sb, " & ", false);
+                span(c, sb, cnt == 2 ? nameFor(c, g.actors.get(1)) + "\u2019s birthday."
+                        : PostAdapter.compact(cnt - 1) + " others birthday.", true);
+            } else {
+                span(c, sb, "\u2019s birthday.", true);
+            }
+            span(c, sb, " See more", false);
+            return sb;
+        }
+        // আমার নিজের জন্মদিন
+        if (t.equals("birthday_self")) {
+            SpannableStringBuilder sb = new SpannableStringBuilder();
+            span(c, sb, "Today is ", false);
+            span(c, sb, "your Birthday", true);
+            span(c, sb, "\uD83C\uDF82 " + shortName(n.message) + "!\nSee how people celebrating your Birthday with love \u2764\uFE0F", false);
+            return sb;
         }
 
         // গ্রুপ নোটিফিকেশন: সার্ভারের ইংরেজি লেখা চিনে অনুবাদ; না চিনলে আসল লেখা
@@ -251,10 +297,31 @@ public class NotificationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         else if (t.contains("mention")) action = c.getString(R.string.notif_mention);
         else action = c.getString(R.string.notif_other);
 
-        SpannableStringBuilder sb = new SpannableStringBuilder(who);
-        sb.setSpan(new StyleSpan(Typeface.BOLD), 0, who.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        sb.append(c.getString(R.string.notif_sep)).append(action);
+        if (t.equals("tag_request") && "en".equals(c.getResources().getConfiguration().getLocales().get(0).getLanguage()))
+            action = "tagged you in their post.";
+        // সব ধরনে: নাম নীল-বোল্ড, বাকি লেখা বোল্ড
+        SpannableStringBuilder sb = new SpannableStringBuilder();
+        span(c, sb, who, true);
+        span(c, sb, c.getString(R.string.notif_sep) + action, false);
         return sb;
+    }
+
+    /** বোল্ড লেখা; blue = true হলে নীল */
+    private static void span(Context c, SpannableStringBuilder sb, String text, boolean blue) {
+        int from = sb.length();
+        sb.append(text);
+        sb.setSpan(new StyleSpan(Typeface.BOLD), from, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        if (blue) sb.setSpan(new android.text.style.ForegroundColorSpan(
+                androidx.core.content.ContextCompat.getColor(c, R.color.n_accent)),
+                from, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+    }
+
+    /** "Mohammad Masud Alam" -> "Masud", "Kabir ahmed" -> "Kabir" */
+    private static String shortName(String full) {
+        String[] parts = full == null ? new String[0] : full.trim().split("\\s+");
+        for (String p : parts)
+            if (!p.matches("(?i)(mohammad|mohammed|muhammad|md\\.?|mohd\\.?|mst\\.?)")) return p;
+        return parts.length > 0 ? parts[0] : "";
     }
 
     /** his / her / their -> প্রোফাইল বা কভার ছবির লেখা */
@@ -316,25 +383,58 @@ public class NotificationAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         return c.getString(R.string.notif_someone);
     }
 
+    /** বাইরে নীল রিং, ভেতরে ব্যাকগ্রাউন্ড রঙের ফাঁক (কোডেই আঁকা) */
+    private static android.graphics.drawable.Drawable avatarRing(Context c) {
+        GradientDrawable gap = new GradientDrawable();
+        gap.setShape(GradientDrawable.OVAL);
+        gap.setStroke(dp(c, 2), androidx.core.content.ContextCompat.getColor(c, R.color.n_bg));
+        GradientDrawable blue = new GradientDrawable();
+        blue.setShape(GradientDrawable.OVAL);
+        blue.setStroke(dp(c, 3), androidx.core.content.ContextCompat.getColor(c, R.color.n_accent));
+        android.graphics.drawable.LayerDrawable ring = new android.graphics.drawable.LayerDrawable(
+                new android.graphics.drawable.Drawable[]{gap, blue});
+        int in = dp(c, 3);
+        ring.setLayerInset(0, in, in, in, in);
+        return ring;
+    }
+
+    /** ধরন অনুযায়ী ব্যাজ; 0 = notify.zip-এ এই ধরনের আইকন নেই */
+    private static int badgeArt(String t) {
+        switch (t) {
+            case "like":  return R.drawable.notify_like;
+            case "love":  return R.drawable.react_love;
+            case "haha":  return R.drawable.react_haha;
+            case "wow":   return R.drawable.react_wow;
+            case "angry": return R.drawable.react_angry;
+            case "check": return R.drawable.react_check;
+            case "stop":  return R.drawable.react_stop;
+            case "short_new": return R.drawable.notify_shorts;
+            default: break;
+        }
+        if (t.startsWith("birthday_")) return R.drawable.notify_birthday;
+        if (t.startsWith("group")) return 0;
+        if (t.contains("comment")) return R.drawable.notify_comment;
+        if (t.startsWith("tag_")) return R.drawable.notify_tag;
+        if (t.contains("memory")) return R.drawable.notify_memory;
+        if (t.contains("follow")) return R.drawable.notify_follower;
+        return 0;
+    }
+
     // ---------- ব্যাজ ----------
 
     private void styleBadge(Context c, TextView badge, String type) {
         String t = type == null ? "" : type.toLowerCase();
         int ring = androidx.core.content.ContextCompat.getColor(c, R.color.n_bg);
 
-        // রিঅ্যাকশন: আসল ইমোজি, ব্যাকগ্রাউন্ড ছাড়া (যেমন 😮 ❤️ 😆 😡)
-        String emoji = null;
-        if (t.equals("love")) emoji = "\u2764\uFE0F";
-        else if (t.equals("haha")) emoji = "\uD83D\uDE06";
-        else if (t.equals("wow")) emoji = "\uD83D\uDE2E";
-        else if (t.equals("angry")) emoji = "\uD83D\uDE21";
-        if (emoji != null) {
-            badge.setBackground(null);
-            badge.setTextSize(24);
-            badge.setShadowLayer(3f, 0f, 1f, 0x44000000);
-            badge.setText(emoji);
+        // notify.zip-এর আইকন
+        int art = badgeArt(t);
+        if (art != 0) {
+            badge.setShadowLayer(0f, 0f, 0f, 0);
+            badge.setText("");
+            badge.setBackgroundResource(art);
             return;
         }
+
         badge.setShadowLayer(0f, 0f, 0f, 0);
         badge.setTextSize(12);
 

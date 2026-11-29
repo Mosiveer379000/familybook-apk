@@ -830,7 +830,7 @@
         b.classList.remove('bg-[#4D4D4D]', 'cursor-not-allowed'); b.classList.add('bg-[#0B66FF]');
       }
     }
-    window.fbMeLoaded = function (json) { try { me = JSON.parse(json); renderMe(); } catch (e) {} };
+    window.fbMeLoaded = function (json) { try { me = JSON.parse(json); renderMe(); if (wishJson) fbMyWishes(wishJson); } catch (e) {} };
 
     const upCards = {};
     let wishRows = [];
@@ -838,17 +838,28 @@
     function setAv(node, uid) {
       if (avatars[uid]) node.innerHTML = '<img alt="" class="w-full h-full object-cover" src="' + avatars[uid] + '">';
     }
+    let wishJson = null;
     window.fbMyWishes = function (json) {
+      wishJson = json;
       let list = [];
       try { list = JSON.parse(json) || []; } catch (e) {}
       el('wishes-section').classList.toggle('hidden', !list.length);
       el('wishes-list').innerHTML = '';
       wishRows = list.map(p => {
         const name = p.name || 'Friend', w = document.createElement('div');
-        w.className = 'flex items-start gap-3 px-1';
-        w.innerHTML = '<div class="av w-[44px] h-[44px] rounded-full overflow-hidden flex-shrink-0 bg-sky-100 flex items-center justify-center font-bold text-slate-600">' + escHtml(name.charAt(0)) + '</div>' +
-          '<div><div class="text-[15px] font-bold">' + escHtml(name) + '</div><div class="text-[14.5px] break-words">' + escHtml(p.text) + '</div></div>';
-        w.onclick = () => { if (window.FBBirthday) FBBirthday.openProfile(p.uid, name); };
+        // প্রোফাইলের মতো পোস্ট স্টাইল: "প্রেরক ▸ আমি"
+        w.className = 'px-1 pt-2 border-b border-gray-300';
+        const len = Array.from(p.text || '').length;
+        let style = 'margin-top:10px;font-size:16px';
+        if (len <= 30) style = 'margin-top:10px;font-size:28px;font-weight:700';
+        else if (len <= 160) style = 'margin-top:10px;font-size:22px;font-weight:700;color:#fff;text-align:center;min-height:250px;padding:24px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#FF4FB0,#E0147F,#FF6EC0)';
+        w.innerHTML = '<div class="who flex items-start gap-3 cursor-pointer"><div class="av w-[44px] h-[44px] rounded-full overflow-hidden flex-shrink-0 bg-sky-100 flex items-center justify-center font-bold text-slate-600">' + escHtml(name.charAt(0)) + '</div>' +
+          '<div><div class="text-[15px] font-bold">' + escHtml(name) + (me && me.name ? ' &#9656; ' + escHtml(me.name) : '') + '</div>' +
+          '<div class="text-[12px] text-[var(--text-sub)]">' + escHtml(p.time || '') + '</div></div></div>' +
+          '<div style="' + style + ';white-space:pre-wrap;overflow-wrap:anywhere"><span>' + escHtml(p.text || '') + '</span></div>' +
+          '<button type="button" class="msg py-3 text-[14px] font-bold text-[var(--text-sub)]">&#128172; Message</button>';
+        w.querySelector('.who').onclick = () => { if (window.FBBirthday) FBBirthday.openProfile(p.uid, name); };
+        w.querySelector('.msg').onclick = () => { if (window.FBBirthday && FBBirthday.message) FBBirthday.message(p.uid, name); };
         el('wishes-list').appendChild(w);
         setAv(w.querySelector('.av'), p.uid);
         return { uid: p.uid, node: w };
@@ -866,8 +877,8 @@
         w.innerHTML = '<div class="flex items-center px-1 cursor-pointer open-profile">' +
           '<div class="av w-[62px] h-[62px] rounded-full overflow-hidden flex-shrink-0 border border-gray-200 bg-sky-100 flex items-center justify-center text-[24px] font-bold text-slate-600">' + escHtml(name.charAt(0)) + '</div>' +
           '<div class="ml-3.5 flex-1"><div class="text-[16px] font-bold leading-tight">' + escHtml(name) + '</div>' +
-          '<div class="text-[13px] text-[var(--text-sub)] mt-0.5">' + p.pr.left + ' days left (' + p.pr.done + '/' + p.pr.total + ')</div>' +
-          '<div class="mt-1 h-[5px] rounded border border-[#1A56DB] overflow-hidden"><div class="h-full bg-[#1A56DB]" style="width:' + (p.pr.done * 100 / p.pr.total) + '%"></div></div></div></div>' +
+          '<div class="text-[13.5px] mt-0.5">' + new Date(2000, p.pr.month - 1, p.pr.day).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) + '</div>' +
+          '<div class="text-[13px] text-[var(--text-sub)] mt-0.5">' + p.pr.done + '/' + p.pr.total + ' days</div></div></div>' +
           '<div class="mt-2.5 slot"></div>';
         const slot = w.querySelector('.slot');
         if (p.mode === 'wish') slot.innerHTML = '<div class="bg-[#EDEDED] text-[#7A7A7A] text-[14.5px] rounded-full px-5 py-[11px]">Say what\u2019s good\u2026</div>';

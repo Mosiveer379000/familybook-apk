@@ -121,6 +121,7 @@ public class BaseActivity extends AppCompatActivity {
             poller.postDelayed(pollTask, POLL_MS);
             return;
         }
+        ShortNotices.check(false);
         String path = "/rest/v1/notifications?user_id=eq." + uid
                 + "&select=id,is_read,type&order=created_at.desc&limit=100";
         SupabaseRest.call("GET", path, null, null, true, r -> {

@@ -42,8 +42,50 @@ final class BirthdayWishesCard {
         this.isMe = isMe;
     }
 
+    private View prompt;            // "Send your best wishes" কার্ড
+    private String ownerName = "";
+
     void refresh() {
         final int g = ++gen;
+        if (!isMe) BirthdayToday.load(false, people -> {
+            if (g != gen || act.isFinishing() || act.isDestroyed()) return;
+            BirthdayToday.Person found = null;
+            for (BirthdayToday.Person p : people) if (ownerUid.equals(p.uid)) found = p;
+            showPrompt(found);
+        });
+        PostOps.loadMyName(ownerUid, n -> {      // "Sender ▸ Owner" শিরোনামের জন্য
+            if (g != gen || act.isFinishing() || act.isDestroyed()) return;
+            ownerName = n == null ? "" : n;
+            loadWishes(g);               // নাম এলে শিরোনামসহ আবার দেখায়
+        });
+        loadWishes(g);                   // নাম না এলেও শুভেচ্ছা দেখাবে
+    }
+
+    private void showPrompt(BirthdayToday.Person p) {
+        if (prompt != null) { parent.removeView(prompt); prompt = null; }
+        if (p == null || p.wished) return;
+        LinearLayout box = new LinearLayout(act);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(14), dp(12), dp(14), dp(12));
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(ContextCompat.getColor(act, R.color.p_bg));
+        bg.setCornerRadius(dp(12));
+        box.setBackground(bg);
+        box.setElevation(dp(3));
+        box.addView(text("\uD83D\uDC65  Based on who you follow and your followers", 13, R.color.p_sub, false));
+        String n = p.name == null || p.name.isEmpty() ? act.getString(R.string.notif_someone) : p.name;
+        TextView t = text("Send your best wishes to " + n + " for their birthday \uD83C\uDF89", 16, R.color.p_text, false);
+        t.setPadding(0, dp(8), 0, 0);
+        box.addView(t);
+        box.setOnClickListener(v -> SettingsGate.open(act,
+                new android.content.Intent(act, BirthdayReminderActivity.class)));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.setMargins(dp(14), dp(8), dp(14), dp(10));
+        prompt = box;
+        parent.addView(prompt, Math.max(0, parent.indexOfChild(anchor)), lp);
+    }
+
+    private void loadWishes(final int g) {
         BirthdayWishes.forProfile(ownerUid, isMe, list -> {
             if (g != gen || act.isFinishing() || act.isDestroyed()) return;
             show(list);
@@ -103,14 +145,15 @@ final class BirthdayWishesCard {
                 .show();
     }
 
+    /** পোস্ট স্টাইল: ছবি, "Sender ▸ Owner", সময়, তারপর শুভেচ্ছা */
     private View row(final BirthdayWishes.Wish w) {
-        LinearLayout r = new LinearLayout(act);
-        r.setOrientation(LinearLayout.HORIZONTAL);
-        r.setPadding(0, dp(8), 0, dp(8));
+        LinearLayout post = new LinearLayout(act);
+        post.setOrientation(LinearLayout.VERTICAL);
+        post.setPadding(0, dp(10), 0, dp(4));
 
+        LinearLayout head = new LinearLayout(act);
         ImageView av = new ImageView(act);
-        av.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        r.addView(av, new LinearLayout.LayoutParams(dp(40), dp(40)));
+        head.addView(av, new LinearLayout.LayoutParams(dp(42), dp(42)));
         AvatarLoader.load(av, w.senderUid);
         av.setOnClickListener(v -> ProfileActivity.open(act, w.senderUid, w.senderName));
 
@@ -118,15 +161,41 @@ final class BirthdayWishesCard {
         col.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1f);
         lp.setMarginStart(dp(10));
-        r.addView(col, lp);
+        head.addView(col, lp);
 
         String name = w.senderName.isEmpty() ? act.getString(R.string.notif_someone) : w.senderName;
-        col.addView(text(name, 15, R.color.p_text, true));
-        col.addView(text(w.message, 15, R.color.p_text, false));
+        col.addView(text(ownerName.isEmpty() ? name : name + "  \u25B8  " + ownerName, 15, R.color.p_text, true));
         String meta = NotificationAdapter.relTime(act, w.at);
-        if ("message".equals(w.kind)) meta = act.getString(R.string.bday_private) + " · " + meta;
+        if ("message".equals(w.kind)) meta = act.getString(R.string.bday_private) + " \u00B7 " + meta;
         col.addView(text(meta, 12, R.color.p_sub, false));
-        return r;
+        post.addView(head);
+
+        int len = w.message.codePointCount(0, w.message.length());
+        TextView body = text(w.message, len <= 30 ? 28 : 16, R.color.p_text, len <= 30);
+        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-1, -2);
+        bp.topMargin = dp(8);
+        if (len > 30 && len <= 160) {       // মাঝারি লেখা: গোলাপি ব্যাকগ্রাউন্ড কার্ড
+            body.setTextSize(22);
+            body.setTypeface(Typeface.DEFAULT_BOLD);
+            body.setTextColor(0xFFFFFFFF);
+            body.setGravity(Gravity.CENTER);
+            body.setMinHeight(dp(250));
+            body.setPadding(dp(24), dp(24), dp(24), dp(24));
+            body.setBackground(new android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                    new int[]{0xFFFF4FB0, 0xFFE0147F, 0xFFFF6EC0}));
+        }
+        post.addView(body, bp);
+
+        TextView msg = text("\uD83D\uDCAC  Message", 14, R.color.p_sub, true);
+        msg.setPadding(0, dp(12), dp(16), dp(10));
+        msg.setOnClickListener(v -> FamilyChatOpen.open(act, w.senderUid, w.senderName));
+        if (isMe) post.addView(msg);
+
+        View line = new View(act);
+        line.setBackgroundColor(ContextCompat.getColor(act, R.color.p_divider));
+        post.addView(line, new LinearLayout.LayoutParams(-1, dp(1)));
+        return post;
     }
 
     private TextView text(String s, int sp, int colorRes, boolean bold) {

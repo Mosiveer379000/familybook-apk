@@ -608,6 +608,7 @@ final class ShortUploader {
                         } catch (Exception ignored) { }
                     }
                     if (postId != null && !"me".equals(privacy)) UploadAudience.notify("short_new", postId);   // followers + followers-of-followers
+                    if (postId != null) ShortNotices.check(true);   // "Your shorts is uploaded & ready to view"
                     extras(g, postId, me, nm, title, tk, m, done);   // Collaborator + গ্রুপ পোস্ট
                 });
             } catch (Exception e) {

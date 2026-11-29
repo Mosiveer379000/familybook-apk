@@ -112,6 +112,13 @@ public class NotificationActivity extends BaseActivity {
             return;
         }
 
+        // নিজের Short-এর নোটিফিকেশন: Short লোড করা থাকলে সরাসরি ভিউয়ার, নইলে মূল পোস্ট
+        if (("short_uploaded".equals(type) || "short_views".equals(type)) && n.postId != null
+                && ShortStore.byId(n.postId) != null && ShortStore.byId(n.postId).videoKey != null) {
+            ShortViewerActivity.open(this, new java.util.ArrayList<>(java.util.Collections.singletonList(n.postId)), 0);
+            return;
+        }
+
         if (n.postId != null && !n.postId.isEmpty()) {
             // পোস্টটা এখনো আছে কিনা দেখে নিই (ডিলিট হয়ে গেলে ফাঁকা স্ক্রিন খুলবে না)
             SupabaseRest.call("GET", "/rest/v1/posts?id=eq." + n.postId + "&select=id",
@@ -123,8 +130,9 @@ public class NotificationActivity extends BaseActivity {
                 boolean exists = false;
                 try { exists = new JSONArray(r.body).length() > 0; } catch (Exception ignored) { }
                 if (exists) {
-                    startActivity(new Intent(this, CommentsActivity.class)
-                            .putExtra("postId", n.postId));
+                    // আগে মূল পোস্ট; কমেন্ট/মেনশন হলে তার ওপর কমেন্ট খোলে
+                    PostViewActivity.open(this, n.postId,
+                            type.contains("comment") || type.contains("mention"));
                 } else {
                     Toast.makeText(this, R.string.notif_post_gone, Toast.LENGTH_SHORT).show();
                 }
@@ -249,7 +257,7 @@ public class NotificationActivity extends BaseActivity {
                 Toast.makeText(this, R.string.notif_req_gone, Toast.LENGTH_SHORT).show();
             } else {
                 // আগেই approve/decline করা হয়েছে -> পোস্ট দেখাও
-                startActivity(new Intent(this, CommentsActivity.class).putExtra("postId", n.postId));
+                PostViewActivity.open(this, n.postId, false);
             }
         });
     }
@@ -306,7 +314,8 @@ public class NotificationActivity extends BaseActivity {
         final String me = SupabaseRest.uid();
         Map<String, NotificationGroup> map = new LinkedHashMap<>();
         for (NotificationItem n : all) {
-            if (me != null && me.equals(n.actorUid)) continue;   // নিজের কাজের নোটিফিকেশন দেখাই না
+            if (me != null && me.equals(n.actorUid)
+                    && !"short_uploaded".equals(n.type) && !"short_views".equals(n.type)) continue;   // নিজের কাজের নোটিফিকেশন দেখাই না
             String t = n.type == null ? "" : n.type.toLowerCase();
             if (NotificationPrefs.isBlocked(t)) continue;        // Settings-এ বন্ধ করা ধরন দেখাই না
             boolean groupable = n.postId != null
@@ -349,7 +358,7 @@ public class NotificationActivity extends BaseActivity {
             NotificationItem sn = new NotificationItem();
             sn.id = "bday-self";
             sn.type = "birthday_self";
-            sn.message = "Happy Birthday, " + myName + "! Best wishes from the FamilyBook team.";
+            sn.message = myName;   // লেখা বানায় NotificationAdapter
             sn.read = BirthdayToday.flag(this, "selfSeen");
             sn.timestamp = System.currentTimeMillis();
             sn.actorUid = me;
