@@ -593,7 +593,7 @@ public class PostOps {
                 JSONArray arr = new JSONArray(r.body);
                 if (r.ok() && arr.length() > 0) row = arr.getJSONObject(0);
             } catch (Exception ignored) { }
-            if (row == null) { cb.on(null, "পোস্ট লোড করা যায়নি, আবার চেষ্টা করুন"); return; }
+            if (row == null) { cb.on(null, "Could not load the post, please try again"); return; }
             final Loaded l = new Loaded();
             l.ex = PostEditExtras.from(row);
             l.text = row.isNull("text") ? "" : row.optString("text", "");
@@ -639,7 +639,7 @@ public class PostOps {
                     c.preview = ph.decode(720);
                 }
                 if (--left[0] > 0) return;
-                if (bad[0]) cb.on(null, "ছবি লোড করা যায়নি, আবার চেষ্টা করুন");
+                if (bad[0]) cb.on(null, "Could not load the photo, please try again");
                 else cb.on(l, null);
             });
         }
@@ -659,7 +659,7 @@ public class PostOps {
                              final PostEditExtras orig, final PostEditExtras ex,
                              final boolean hadImages, final JSONObject more, final ErrCb done) {
         if (text.isEmpty() && photos.isEmpty()) {
-            Toast.makeText(a, "লেখা বা ছবি কিছু একটা থাকতে হবে", Toast.LENGTH_SHORT).show();
+            Toast.makeText(a, "Add some text or a photo", Toast.LENGTH_SHORT).show();
             done.on("empty");
             return;
         }
@@ -742,7 +742,7 @@ public class PostOps {
                 } catch (Exception ignored) { }
                 SupabaseRest.call("POST", "/rest/v1/rpc/update_post_extras", tb.toString(), null, true, r3 -> {
                     if (!r3.ok()) {
-                        Toast.makeText(a, "পোস্ট সেভ হয়েছে, কিন্তু ট্যাগ বদলায়নি: "
+                        Toast.makeText(a, "Post saved, but tags were not changed: "
                                 + SupabaseRest.errorText(r3), Toast.LENGTH_LONG).show();
                     }
                     reload.run();
@@ -763,7 +763,7 @@ public class PostOps {
             if (ph.key != null) continue;
             final int next = i + 1;
             PhotoUploader.upload(a, ph.comp, (key, err) -> {
-                if (key == null) { cb.on(err == null ? "ছবি আপলোড ব্যর্থ" : err); return; }
+                if (key == null) { cb.on(err == null ? "Photo upload failed" : err); return; }
                 ph.key = key;
                 uploadPending(a, photos, next, cb);
             });

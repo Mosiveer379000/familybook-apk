@@ -5,12 +5,12 @@
     android:background="?attr/selectableItemBackground"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingTop="8dp"
-    android:paddingBottom="8dp">
+    android:paddingTop="7dp"
+    android:paddingBottom="7dp">
 
     <ImageView
-        android:layout_width="30dp"
-        android:layout_height="30dp"
+        android:layout_width="26dp"
+        android:layout_height="26dp"
         android:contentDescription="Link"
         android:src="@drawable/ic_link_item" />
 
@@ -18,8 +18,8 @@
         android:id="@+id/llLinkText"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="14dp"
-        android:layout_marginEnd="8dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="7dp"
         android:layout_weight="1"
         android:orientation="vertical">
 
@@ -30,7 +30,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:textColor="#65676B"
-            android:textSize="17sp"
+            android:textSize="15sp"
             android:textStyle="bold" />
 
         <TextView
@@ -40,17 +40,17 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:textColor="#1877F2"
-            android:textSize="14sp"
+            android:textSize="12.5sp"
             android:visibility="gone" />
     </LinearLayout>
 
     <ImageView
         android:id="@+id/btnEditLink"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="Edit link"
-        android:padding="8dp"
+        android:padding="7dp"
         android:src="@drawable/ic_edit"
         android:visibility="gone" />
 </LinearLayout>

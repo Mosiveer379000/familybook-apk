@@ -51,6 +51,11 @@ final class MemoryRow {
         final int g = ++gen;
         syncPending(a, row);   // নেটের উত্তরের আগেই "Sharing…" কার্ড দেখাই
         ensureDemo(a, row);    // আসল Memory না থাকলে (নেট নেই/ফাঁকা) ডেমো কার্ড — সারি ফাঁকা দেখাবে না
+        // আগে Interested / Not interested / Mute তালিকা, তারপর Memory (তালিকা না এলেও Memory আসে)
+        MemoryPrefs.load(() -> { if (g == gen && !a.isFinishing()) fetch(a, row, me, g); });
+    }
+
+    private static void fetch(final Activity a, final LinearLayout row, final String me, final int g) {
         String path = "/rest/v1/memories?expires_at=gt." + MemoryViewerActivity.isoNow()
                 + "&select=id,user_id,thumb_key,created_at&order=created_at.desc&limit=300";
         SupabaseRest.call("GET", path, null, null, true, r -> {
@@ -73,14 +78,22 @@ final class MemoryRow {
                 }
             } catch (Exception ignored) { }
 
-            // ক্রম: নিজের → না-দেখা → দেখা
+            // ক্রম: নিজের → না-দেখা (Interested আগে) → দেখা (Interested আগে)
+            // Not interested / Mute করা মানুষ সারিতে আসে না
             ArrayList<Entry> list = new ArrayList<>();
             Entry mine = map.remove(me);
             if (mine != null) list.add(mine);
-            ArrayList<Entry> seen = new ArrayList<>();
+            ArrayList<Entry> unseenFav = new ArrayList<>(), unseen = new ArrayList<>();
+            ArrayList<Entry> seenFav = new ArrayList<>(), seen = new ArrayList<>();
             for (Map.Entry<String, Entry> en : map.entrySet()) {
-                if (en.getValue().unseen) list.add(en.getValue()); else seen.add(en.getValue());
+                Entry e = en.getValue();
+                if (MemoryPrefs.hiddenFromRow(e.uid)) continue;
+                boolean fav = MemoryPrefs.pref(e.uid) > 0;
+                if (e.unseen) (fav ? unseenFav : unseen).add(e); else (fav ? seenFav : seen).add(e);
             }
+            list.addAll(unseenFav);
+            list.addAll(unseen);
+            list.addAll(seenFav);
             list.addAll(seen);
             render(a, row, list, me);
         });

@@ -8,33 +8,33 @@
     <!-- উপরের বার -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="64dp"
+        android:layout_height="54dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="8dp"
-        android:paddingEnd="8dp">
+        android:paddingStart="7dp"
+        android:paddingEnd="7dp">
 
         <ImageView
             android:id="@+id/btnBack"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:padding="10dp"
+            android:layout_width="37dp"
+            android:layout_height="37dp"
+            android:padding="8dp"
             android:contentDescription="Back"
             android:src="@drawable/ic_gp_back" />
 
         <ImageView
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:layout_marginStart="14dp"
+            android:layout_width="37dp"
+            android:layout_height="37dp"
+            android:layout_marginStart="12dp"
             android:src="@drawable/ic_gp_new_group" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="8dp"
             android:text="New Group"
             android:textColor="#444444"
-            android:textSize="26sp"
+            android:textSize="23sp"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -48,98 +48,98 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_margin="12dp"
+            android:layout_margin="10dp"
             android:background="@drawable/bg_gp_form_card"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:padding="17dp">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Group name"
                 android:textColor="#111111"
-                android:textSize="20sp"
+                android:textSize="17.5sp"
                 android:textStyle="bold" />
 
             <EditText
                 android:id="@+id/etName"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="8dp"
+                android:layout_height="44dp"
+                android:layout_marginTop="7dp"
                 android:background="@drawable/bg_gp_input"
                 android:imeOptions="actionNext"
                 android:inputType="textCapSentences"
                 android:maxLength="75"
                 android:maxLines="1"
-                android:paddingStart="14dp"
-                android:paddingEnd="14dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
                 android:singleLine="true"
                 android:textColor="#111111"
-                android:textSize="17sp" />
+                android:textSize="15sp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="26dp"
+                android:layout_marginTop="22dp"
                 android:text="Category"
                 android:textColor="#111111"
-                android:textSize="20sp"
+                android:textSize="17.5sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tvCategory"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="8dp"
+                android:layout_height="44dp"
+                android:layout_marginTop="7dp"
                 android:background="@drawable/bg_gp_input"
                 android:ellipsize="end"
                 android:gravity="center_vertical"
                 android:hint="Select category"
                 android:maxLines="1"
-                android:paddingStart="14dp"
-                android:paddingEnd="14dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
                 android:textColor="#111111"
                 android:textColorHint="#9A9A9A"
-                android:textSize="17sp" />
+                android:textSize="15sp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="26dp"
+                android:layout_marginTop="22dp"
                 android:text="Add Location"
                 android:textColor="#111111"
-                android:textSize="20sp"
+                android:textSize="17.5sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tvLocation"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="8dp"
+                android:layout_height="44dp"
+                android:layout_marginTop="7dp"
                 android:background="@drawable/bg_gp_input"
                 android:ellipsize="end"
                 android:gravity="center_vertical"
                 android:hint="Search location"
                 android:maxLines="1"
-                android:paddingStart="14dp"
-                android:paddingEnd="14dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
                 android:textColor="#111111"
                 android:textColorHint="#9A9A9A"
-                android:textSize="17sp" />
+                android:textSize="15sp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="26dp"
+                android:layout_marginTop="22dp"
                 android:text="Description"
                 android:textColor="#111111"
-                android:textSize="20sp"
+                android:textSize="17.5sp"
                 android:textStyle="bold" />
 
             <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="230dp"
-                android:layout_marginTop="8dp"
+                android:layout_height="196dp"
+                android:layout_marginTop="7dp"
                 android:background="@drawable/bg_gp_input">
 
                 <EditText
@@ -152,52 +152,52 @@
                     android:textColorHint="#9A9A9A"
                     android:inputType="textMultiLine|textCapSentences"
                     android:maxLength="1000"
-                    android:paddingStart="14dp"
-                    android:paddingTop="12dp"
-                    android:paddingEnd="14dp"
-                    android:paddingBottom="34dp"
+                    android:paddingStart="12dp"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="29dp"
                     android:textColor="#111111"
-                    android:textSize="17sp" />
+                    android:textSize="15sp" />
 
                 <TextView
                     android:id="@+id/tvCount"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="bottom|end"
-                    android:layout_margin="12dp"
+                    android:layout_margin="10dp"
                     android:text="0/1000"
                     android:textColor="#555555"
-                    android:textSize="15sp" />
+                    android:textSize="13sp" />
             </FrameLayout>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="40dp"
+                android:layout_marginTop="34dp"
                 android:text="Group &amp; Post visible to?"
                 android:textColor="#111111"
-                android:textSize="20sp"
+                android:textSize="17.5sp"
                 android:textStyle="bold" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="7dp"
                 android:gravity="bottom"
                 android:orientation="horizontal">
 
                 <TextView
                     android:id="@+id/tvVisibility"
                     android:layout_width="wrap_content"
-                    android:layout_height="52dp"
+                    android:layout_height="44dp"
                     android:background="@drawable/bg_gp_input"
                     android:gravity="center_vertical"
-                    android:minWidth="130dp"
-                    android:paddingStart="16dp"
-                    android:paddingEnd="16dp"
+                    android:minWidth="110dp"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
                     android:text="Public"
                     android:textColor="#8A8A8A"
-                    android:textSize="20sp"
+                    android:textSize="17.5sp"
                     android:textStyle="bold" />
 
                 <View
@@ -208,15 +208,15 @@
                 <TextView
                     android:id="@+id/btnSave"
                     android:layout_width="wrap_content"
-                    android:layout_height="52dp"
+                    android:layout_height="44dp"
                     android:background="@drawable/bg_gp_btn_blue"
                     android:gravity="center"
-                    android:minWidth="130dp"
-                    android:paddingStart="24dp"
-                    android:paddingEnd="24dp"
+                    android:minWidth="110dp"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="20dp"
                     android:text="Save"
                     android:textColor="#FFFFFF"
-                    android:textSize="22sp"
+                    android:textSize="19.5sp"
                     android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>

@@ -284,7 +284,7 @@ public final class PostQueue {
         } else {
             waiting = false;
             failed = true;
-            error = msg == null ? "সমস্যা হয়েছে" : msg;
+            error = msg == null ? "Something went wrong" : msg;
         }
         changed();
     }
@@ -313,7 +313,7 @@ public final class PostQueue {
             changed();
             PhotoUploader.upload(app, cur.comp, (key, err) -> {
                 if (job != j || g != gen) return;
-                if (key == null) { fail(err == null ? "ছবি আপলোড ব্যর্থ" : err); return; }
+                if (key == null) { fail(err == null ? "Photo upload failed" : err); return; }
                 cur.key = key;
                 updatePercent(j, null, 0, 1);
                 persist(j);                 // কোন ছবি আপলোড হয়ে গেছে মনে রাখি
@@ -439,7 +439,7 @@ public final class PostQueue {
             }
         } catch (JSONException e) {
             Log.e(TAG, "JSON build error", e);
-            fail("ডেটা তৈরিতে সমস্যা হয়েছে");
+            fail("Could not prepare the data");
             return;
         }
 
@@ -450,7 +450,7 @@ public final class PostQueue {
             if (job != j) return;
             if (!r.ok()) {
                 Log.w(TAG, "POST failed. HTTP " + r.code + " body: " + r.body);
-                fail("পোস্ট ব্যর্থ: " + SupabaseRest.errorText(r));
+                fail("Post failed: " + SupabaseRest.errorText(r));
                 return;
             }
             String newId = null;
@@ -507,7 +507,7 @@ public final class PostQueue {
                     if (!r.ok()) {
                         Log.w(TAG, "group copy failed " + gid + ": " + r.code + " " + r.body);
                         if (app != null) {
-                            Toast.makeText(app, "গ্রুপে শেয়ার হয়নি: " + SupabaseRest.errorText(r),
+                            Toast.makeText(app, "Could not share to the group: " + SupabaseRest.errorText(r),
                                     Toast.LENGTH_LONG).show();
                         }
                     }
@@ -536,7 +536,7 @@ public final class PostQueue {
             if (!r.ok()) {
                 Log.w(TAG, "attach failed: " + r.code + " " + r.body);
                 if (app != null) {
-                    Toast.makeText(app, "পোস্ট হয়েছে, কিন্তু ট্যাগ/কোলাব যোগ হয়নি: " + SupabaseRest.errorText(r),
+                    Toast.makeText(app, "Posted, but tags/collab were not added: " + SupabaseRest.errorText(r),
                             Toast.LENGTH_LONG).show();
                 }
             }

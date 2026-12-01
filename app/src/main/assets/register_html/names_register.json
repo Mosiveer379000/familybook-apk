@@ -1,0 +1,8840 @@
+{
+  "islamic_prophets_first_names": [
+    {
+      "bn": "আদম",
+      "en": "Adam"
+    },
+    {
+      "bn": "শীষ",
+      "en": "Sheeth"
+    },
+    {
+      "bn": "ইদ্রিস",
+      "en": "Idris"
+    },
+    {
+      "bn": "নূহ",
+      "en": "Nuh"
+    },
+    {
+      "bn": "হুদ",
+      "en": "Hud"
+    },
+    {
+      "bn": "সালিহ",
+      "en": "Salih"
+    },
+    {
+      "bn": "ইব্রাহিম",
+      "en": "Ibrahim"
+    },
+    {
+      "bn": "লুত",
+      "en": "Lut"
+    },
+    {
+      "bn": "ইসমাইল",
+      "en": "Ismail"
+    },
+    {
+      "bn": "ইসহাক",
+      "en": "Ishaq"
+    },
+    {
+      "bn": "ইয়াকুব",
+      "en": "Yaqub"
+    },
+    {
+      "bn": "ইউসুফ",
+      "en": "Yusuf"
+    },
+    {
+      "bn": "আইয়ুব",
+      "en": "Ayyub"
+    },
+    {
+      "bn": "শুয়াইব",
+      "en": "Shuayb"
+    },
+    {
+      "bn": "মুসা",
+      "en": "Musa"
+    },
+    {
+      "bn": "হারুন",
+      "en": "Harun"
+    },
+    {
+      "bn": "জুলকিফল",
+      "en": "Dhul-Kifl"
+    },
+    {
+      "bn": "দাউদ",
+      "en": "Dawud"
+    },
+    {
+      "bn": "সুলাইমান",
+      "en": "Sulaiman"
+    },
+    {
+      "bn": "ইলিয়াস",
+      "en": "Ilyas"
+    },
+    {
+      "bn": "আল-ইয়াসা",
+      "en": "Al-Yasa"
+    },
+    {
+      "bn": "ইউনুস",
+      "en": "Yunus"
+    },
+    {
+      "bn": "জাকারিয়া",
+      "en": "Zakariya"
+    },
+    {
+      "bn": "ইয়াহইয়া",
+      "en": "Yahya"
+    },
+    {
+      "bn": "ঈসা",
+      "en": "Isa"
+    },
+    {
+      "bn": "মুহাম্মদ",
+      "en": "Muhammad"
+    },
+    {
+      "bn": "মোহাম্মদ",
+      "en": "Mohammad"
+    },
+    {
+      "bn": "আহমদ",
+      "en": "Ahmad"
+    },
+    {
+      "bn": "উজাইর",
+      "en": "Uzair"
+    },
+    {
+      "bn": "লুকমান",
+      "en": "Luqman"
+    },
+    {
+      "bn": "জুলকারনাইন",
+      "en": "Dhul-Qarnayn"
+    },
+    {
+      "bn": "খিজির",
+      "en": "Khidr"
+    },
+    {
+      "bn": "ইউশা",
+      "en": "Yusha"
+    },
+    {
+      "bn": "দানিয়াল",
+      "en": "Daniyal"
+    },
+    {
+      "bn": "শামউন",
+      "en": "Shamun"
+    },
+    {
+      "bn": "ইয়ারমিয়া",
+      "en": "Yarmiya"
+    },
+    {
+      "bn": "হিজকিল",
+      "en": "Hizqil"
+    },
+    {
+      "bn": "সামুয়েল",
+      "en": "Samuel"
+    }
+  ],
+  "islamic_notable_women_first_names": [
+    {
+      "bn": "হাওয়া",
+      "en": "Hawwa"
+    },
+    {
+      "bn": "সারাহ",
+      "en": "Sarah"
+    },
+    {
+      "bn": "হাজেরা",
+      "en": "Hajar"
+    },
+    {
+      "bn": "আসিয়া",
+      "en": "Asiya"
+    },
+    {
+      "bn": "মরিয়ম",
+      "en": "Maryam"
+    },
+    {
+      "bn": "খাদিজা",
+      "en": "Khadijah"
+    },
+    {
+      "bn": "সাওদা",
+      "en": "Sawda"
+    },
+    {
+      "bn": "আয়েশা",
+      "en": "Aisha"
+    },
+    {
+      "bn": "হাফসা",
+      "en": "Hafsa"
+    },
+    {
+      "bn": "জয়নব",
+      "en": "Zaynab"
+    },
+    {
+      "bn": "উম্মে সালামা",
+      "en": "Umm Salama"
+    },
+    {
+      "bn": "জুয়াইরিয়া",
+      "en": "Juwayriyah"
+    },
+    {
+      "bn": "উম্মে হাবিবা",
+      "en": "Umm Habiba"
+    },
+    {
+      "bn": "সাফিয়্যা",
+      "en": "Safiyyah"
+    },
+    {
+      "bn": "মাইমুনা",
+      "en": "Maymunah"
+    },
+    {
+      "bn": "মারিয়া",
+      "en": "Maria"
+    },
+    {
+      "bn": "ফাতেমা",
+      "en": "Fatima"
+    },
+    {
+      "bn": "রুকাইয়া",
+      "en": "Ruqayyah"
+    },
+    {
+      "bn": "উম্মে কুলসুম",
+      "en": "Umm Kulthum"
+    },
+    {
+      "bn": "সুমাইয়া",
+      "en": "Sumayyah"
+    },
+    {
+      "bn": "আসমা",
+      "en": "Asma"
+    },
+    {
+      "bn": "হালিমা",
+      "en": "Halima"
+    },
+    {
+      "bn": "আমিনা",
+      "en": "Amina"
+    },
+    {
+      "bn": "নুসাইবা",
+      "en": "Nusaybah"
+    },
+    {
+      "bn": "খাওলা",
+      "en": "Khawlah"
+    },
+    {
+      "bn": "রাবিয়া",
+      "en": "Rabia"
+    },
+    {
+      "bn": "বালকিস",
+      "en": "Bilqis"
+    },
+    {
+      "bn": "সাফুরা",
+      "en": "Safura"
+    },
+    {
+      "bn": "রাহিমা",
+      "en": "Rahima"
+    },
+    {
+      "bn": "জুলেখা",
+      "en": "Zulaykha"
+    }
+  ],
+  "muslim_sahaba_names": [
+    {
+      "bn": "আব্দুল্লাহ ইবনে মাসউদ",
+      "en": "Abdullah ibne Masud"
+    },
+    {
+      "bn": "মাসউদ ইবনে আব্দুল্লাহ",
+      "en": "Masud ibne Abdullah"
+    },
+    {
+      "bn": "মুহাম্মদ মাসুদ",
+      "en": "Mohammad Masud"
+    },
+    {
+      "bn": "আবু বকর সিদ্দিক",
+      "en": "Abu Bakr Siddiq"
+    },
+    {
+      "bn": "ওমর ইবনুল খাত্তাব",
+      "en": "Umar ibn al-Khattab"
+    },
+    {
+      "bn": "উসমান ইবনে আফফান",
+      "en": "Uthman ibn Affan"
+    },
+    {
+      "bn": "আলী ইবনে আবি তালিব",
+      "en": "Ali ibn Abi Talib"
+    },
+    {
+      "bn": "তালহা ইবনে উবাইদিল্লাহ",
+      "en": "Talhah ibn Ubaydillah"
+    },
+    {
+      "bn": "জুবায়ের ইবনুল আওয়াম",
+      "en": "Zubayr ibn al-Awwam"
+    },
+    {
+      "bn": "আব্দুর রহমান ইবনে আউফ",
+      "en": "Abdur Rahman ibn Awf"
+    },
+    {
+      "bn": "সাদ ইবনে আবি ওয়াক্কাস",
+      "en": "Sa'd ibn Abi Waqqas"
+    },
+    {
+      "bn": "সাঈদ ইবনে জায়েদ",
+      "en": "Sa'id ibn Zayd"
+    },
+    {
+      "bn": "আবু উবাইদাহ ইবনুল জাররাহ",
+      "en": "Abu Ubaydah ibn al-Jarrah"
+    },
+    {
+      "bn": "হামজা ইবনে আব্দুল মুত্তালিব",
+      "en": "Hamza ibn Abdul-Muttalib"
+    },
+    {
+      "bn": "আব্বাস ইবনে আব্দুল মুত্তালিব",
+      "en": "Abbas ibn Abdul-Muttalib"
+    },
+    {
+      "bn": "জাফর ইবনে আবি তালিব",
+      "en": "Ja'far ibn Abi Talib"
+    },
+    {
+      "bn": "খালিদ ইবনুল ওয়ালিদ",
+      "en": "Khalid ibn al-Walid"
+    },
+    {
+      "bn": "আমর ইবনুল আস",
+      "en": "Amr ibn al-As"
+    },
+    {
+      "bn": "আবু হুরায়রা",
+      "en": "Abu Hurairah"
+    },
+    {
+      "bn": "আব্দুল্লাহ ইবনে আব্বাস",
+      "en": "Abdullah ibn Abbas"
+    },
+    {
+      "bn": "আব্দুল্লাহ ইবনে ওমর",
+      "en": "Abdullah ibn Umar"
+    },
+    {
+      "bn": "আব্দুল্লাহ ইবনে আমর",
+      "en": "Abdullah ibn Amr"
+    },
+    {
+      "bn": "আব্দুল্লাহ ইবনে জুবায়ের",
+      "en": "Abdullah ibn al-Zubayr"
+    },
+    {
+      "bn": "আনাস ইবনে মালিক",
+      "en": "Anas ibn Malik"
+    },
+    {
+      "bn": "জাবির ইবনে আব্দুল্লাহ",
+      "en": "Jabir ibn Abdullah"
+    },
+    {
+      "bn": "আবু সাঈদ আল খুদরি",
+      "en": "Abu Sa'id al-Khudri"
+    },
+    {
+      "bn": "জায়েদ ইবনে হারিসা",
+      "en": "Zayd ibn Harithah"
+    },
+    {
+      "bn": "উসামা ইবনে জায়েদ",
+      "en": "Usama ibn Zayd"
+    },
+    {
+      "bn": "জায়েদ ইবনে সাবিত",
+      "en": "Zayd ibn Thabit"
+    },
+    {
+      "bn": "বিলাল ইবনে রাবাহ",
+      "en": "Bilal ibn Rabah"
+    },
+    {
+      "bn": "সালমান আল ফারসি",
+      "en": "Salman al-Farsi"
+    },
+    {
+      "bn": "সুহাইব আর রুমি",
+      "en": "Suhayb ar-Rumi"
+    },
+    {
+      "bn": "আম্মার ইবনে ইয়াসির",
+      "en": "Ammar ibn Yasir"
+    },
+    {
+      "bn": "আবু যার আল গিফারি",
+      "en": "Abu Dharr al-Ghifari"
+    },
+    {
+      "bn": "মিকদাদ ইবনুল আসওয়াদ",
+      "en": "Miqdad ibn Aswad"
+    },
+    {
+      "bn": "হুজাইফা ইবনুল ইয়ামান",
+      "en": "Hudhayfah ibn al-Yaman"
+    },
+    {
+      "bn": "মুয়াজ ইবনে জাবাল",
+      "en": "Mu'adh ibn Jabal"
+    },
+    {
+      "bn": "উবাই ইবনে কাব",
+      "en": "Ubayy ibn Ka'b"
+    },
+    {
+      "bn": "আবু মুসা আল আশয়ারি",
+      "en": "Abu Musa al-Ash'ari"
+    },
+    {
+      "bn": "আবু দারদা",
+      "en": "Abu Darda"
+    },
+    {
+      "bn": "আবু আইয়ুব আল আনসারি",
+      "en": "Abu Ayyub al-Ansari"
+    },
+    {
+      "bn": "সাদ ইবনে মুয়াজ",
+      "en": "Sa'd ibn Mu'adh"
+    },
+    {
+      "bn": "সাদ ইবনে উবাদা",
+      "en": "Sa'd ibn Ubadah"
+    },
+    {
+      "bn": "উবাদা ইবনুস সামিত",
+      "en": "Ubadah ibn as-Samit"
+    },
+    {
+      "bn": "মুসআব ইবনে উমাইর",
+      "en": "Mus'ab ibn Umayr"
+    },
+    {
+      "bn": "খাব্বাব ইবনুল আরাত",
+      "en": "Khabbab ibn al-Aratt"
+    },
+    {
+      "bn": "উসমান ইবনে মাজউন",
+      "en": "Uthman ibn Maz'un"
+    },
+    {
+      "bn": "বারা ইবনে মালিক",
+      "en": "Bara ibn Malik"
+    },
+    {
+      "bn": "নুমান ইবনে মুকাররিন",
+      "en": "Nu'man ibn Muqarrin"
+    },
+    {
+      "bn": "কাকা ইবনে আমর",
+      "en": "Qa'qa ibn Amr"
+    },
+    {
+      "bn": "দিরার ইবনুল আজওয়ার",
+      "en": "Dirar ibn al-Azwar"
+    },
+    {
+      "bn": "ইকরিমা ইবনে আবি জাহল",
+      "en": "Ikrimah ibn Abi Jahl"
+    },
+    {
+      "bn": "সুহাইল ইবনে আমর",
+      "en": "Suhayl ibn Amr"
+    },
+    {
+      "bn": "হাকিম ইবনে হিজাম",
+      "en": "Hakim ibn Hizam"
+    },
+    {
+      "bn": "আবু সুফিয়ান ইবনে হারব",
+      "en": "Abu Sufyan ibn Harb"
+    },
+    {
+      "bn": "মুয়াবিয়া ইবনে আবি সুফিয়ান",
+      "en": "Muawiyah ibn Abi Sufyan"
+    },
+    {
+      "bn": "ইয়াজিদ ইবনে আবি সুফিয়ান",
+      "en": "Yazid ibn Abi Sufyan"
+    },
+    {
+      "bn": "শুরাহবিল ইবনে হাসানা",
+      "en": "Shurahbil ibn Hasanah"
+    },
+    {
+      "bn": "আবু বকরা",
+      "en": "Abu Bakrah"
+    },
+    {
+      "bn": "ইমরান ইবনে হুসাইন",
+      "en": "Imran ibn Husayn"
+    },
+    {
+      "bn": "জারির ইবনে আব্দুল্লাহ",
+      "en": "Jarir ibn Abdullah"
+    },
+    {
+      "bn": "আদি ইবনে হাতিম",
+      "en": "Adi ibn Hatim"
+    },
+    {
+      "bn": "তামিম আদ দারি",
+      "en": "Tamim al-Dari"
+    },
+    {
+      "bn": "ওয়াহশি ইবনে হারব",
+      "en": "Wahshi ibn Harb"
+    },
+    {
+      "bn": "হাসসান ইবনে সাবিত",
+      "en": "Hassan ibn Thabit"
+    },
+    {
+      "bn": "কাব ইবনে মালিক",
+      "en": "Ka'b ibn Malik"
+    },
+    {
+      "bn": "কাব ইবনে জুহাইর",
+      "en": "Ka'b ibn Zuhayr"
+    },
+    {
+      "bn": "আব্দুল্লাহ ইবনে রাওয়াহা",
+      "en": "Abdullah ibn Rawahah"
+    },
+    {
+      "bn": "সাবিত ইবনে কায়েস",
+      "en": "Thabit ibn Qays"
+    },
+    {
+      "bn": "আবু তালহা আল আনসারি",
+      "en": "Abu Talhah al-Ansari"
+    },
+    {
+      "bn": "আবু কাতাদা আল আনসারি",
+      "en": "Abu Qatadah al-Ansari"
+    },
+    {
+      "bn": "আবু দুজানা",
+      "en": "Abu Dujanah"
+    },
+    {
+      "bn": "হানজালা ইবনে আবি আমির",
+      "en": "Hanzalah ibn Abi Amir"
+    },
+    {
+      "bn": "আসিম ইবনে সাবিত",
+      "en": "Asim ibn Thabit"
+    },
+    {
+      "bn": "খুবাইব ইবনে আদি",
+      "en": "Khubayb ibn Adiy"
+    },
+    {
+      "bn": "জায়েদ ইবনে দাসিনা",
+      "en": "Zayd ibn al-Dathinnah"
+    },
+    {
+      "bn": "উকবা ইবনে আমির",
+      "en": "Uqbah ibn Amir"
+    },
+    {
+      "bn": "মাসলামা ইবনে মুখাল্লাদ",
+      "en": "Maslamah ibn Mukhallad"
+    },
+    {
+      "bn": "আবু হুজাইফা ইবনে উতবা",
+      "en": "Abu Hudhayfah ibn Utbah"
+    },
+    {
+      "bn": "আব্দুল করিম",
+      "en": "Abdul Karim"
+    },
+    {
+      "bn": "সালিম মাওলা আবি হুজাইফা",
+      "en": "Salim Mawla Abi Hudhayfah"
+    },
+    {
+      "bn": "আবু লুবাবা",
+      "en": "Abu Lubabah"
+    },
+    {
+      "bn": "আবু সালামা",
+      "en": "Abu Salamah"
+    },
+    {
+      "bn": "আরকাম ইবনে আবিল আরকাম",
+      "en": "Arqam ibn Abi al-Arqam"
+    },
+    {
+      "bn": "সাঈদ ইবনুল আস",
+      "en": "Sa'id ibn al-As"
+    },
+    {
+      "bn": "মারওয়ান ইবনুল হাকাম",
+      "en": "Marwan ibn al-Hakam"
+    },
+    {
+      "bn": "মুগিরা ইবনে শুবা",
+      "en": "Mughirah ibn Shu'bah"
+    },
+    {
+      "bn": "জিয়াদ ইবনে আবিহি",
+      "en": "Ziyad ibn Abihi"
+    },
+    {
+      "bn": "নুমান ইবনে বশির",
+      "en": "Nu'man ibn Bashir"
+    },
+    {
+      "bn": "সামুরা ইবনে জুনদুব",
+      "en": "Samurah ibn Jundub"
+    },
+    {
+      "bn": "ফাদালা ইবনে উবাইদ",
+      "en": "Fadalah ibn Ubayd"
+    },
+    {
+      "bn": "রাবি ইবনে জিয়াদ",
+      "en": "Rabi ibn Ziyad"
+    },
+    {
+      "bn": "আহনাফ ইবনে কায়েস",
+      "en": "Ahnaf ibn Qays"
+    },
+    {
+      "bn": "উতবা ইবনে গাজওয়ান",
+      "en": "Utbah ibn Ghazwan"
+    },
+    {
+      "bn": "আলা ইবনুল হাদরামি",
+      "en": "Al-Ala al-Hadrami"
+    },
+    {
+      "bn": "আমর ইবনে মাদি কারিব",
+      "en": "Amr ibn Ma'di Yakrib"
+    },
+    {
+      "bn": "তুলাইহা ইবনে খুয়াইলিদ",
+      "en": "Tulayhah ibn Khuwaylid"
+    },
+    {
+      "bn": "আশআস ইবনে কায়েস",
+      "en": "Ash'ath ibn Qays"
+    },
+    {
+      "bn": "হাসান ইবনে আলী",
+      "en": "Hasan ibn Ali"
+    },
+    {
+      "bn": "হুসাইন ইবনে আলী",
+      "en": "Husayn ibn Ali"
+    },
+    {
+      "bn": "মুহাম্মদ ইবনুল হানাফিয়া",
+      "en": "Muhammad ibn al-Hanafiyyah"
+    }
+  ],
+  "muslim_male_rulers_and_presidents": [
+    {
+      "bn": "সুলতান সালাহউদ্দিন আইয়ুবি",
+      "en": "Sultan Salahuddin Ayyubi"
+    },
+    {
+      "bn": "সুলতান মুহাম্মদ আল ফাতিহ",
+      "en": "Sultan Mehmed the Conqueror"
+    },
+    {
+      "bn": "সুলতান সুলাইমান আল কানুনি",
+      "en": "Sultan Suleiman the Magnificent"
+    },
+    {
+      "bn": "সুলতান প্রথম সেলিম",
+      "en": "Sultan Selim I"
+    },
+    {
+      "bn": "সুলতান দ্বিতীয় আব্দুল হামিদ",
+      "en": "Sultan Abdul Hamid II"
+    },
+    {
+      "bn": "সুলতান উসমান গাজী",
+      "en": "Sultan Osman Ghazi"
+    },
+    {
+      "bn": "সুলতান ওরহান গাজী",
+      "en": "Sultan Orhan Ghazi"
+    },
+    {
+      "bn": "সুলতান প্রথম মুরাদ",
+      "en": "Sultan Murad I"
+    },
+    {
+      "bn": "সুলতান প্রথম বায়েজিদ",
+      "en": "Sultan Bayezid I"
+    },
+    {
+      "bn": "সুলতান মাহমুদ গজনভি",
+      "en": "Sultan Mahmud of Ghazni"
+    },
+    {
+      "bn": "সুলতান মুহাম্মদ ঘুরি",
+      "en": "Sultan Muhammad of Ghor"
+    },
+    {
+      "bn": "সুলতান কুতুবউদ্দিন আইবেক",
+      "en": "Sultan Qutb ud-Din Aibak"
+    },
+    {
+      "bn": "সুলতান শামসউদ্দিন ইলতুৎমিশ",
+      "en": "Sultan Shams ud-Din Iltutmish"
+    },
+    {
+      "bn": "সুলতান গিয়াসউদ্দিন বলবন",
+      "en": "Sultan Ghiyas ud-Din Balban"
+    },
+    {
+      "bn": "সুলতান আলাউদ্দিন খিলজি",
+      "en": "Sultan Alauddin Khalji"
+    },
+    {
+      "bn": "সুলতান মুহাম্মদ বিন তুঘলক",
+      "en": "Sultan Muhammad bin Tughluq"
+    },
+    {
+      "bn": "সুলতান ফিরোজ শাহ তুঘলক",
+      "en": "Sultan Firuz Shah Tughluq"
+    },
+    {
+      "bn": "সুলতান ইব্রাহিম লোদি",
+      "en": "Sultan Ibrahim Lodi"
+    },
+    {
+      "bn": "সম্রাট জহিরুদ্দিন মুহাম্মদ বাবর",
+      "en": "Emperor Zahir-ud-din Muhammad Babur"
+    },
+    {
+      "bn": "সম্রাট নাসিরুদ্দিন হুমায়ুন",
+      "en": "Emperor Nasir-ud-din Humayun"
+    },
+    {
+      "bn": "সম্রাট জালালউদ্দিন মুহাম্মদ আকবর",
+      "en": "Emperor Jalal-ud-din Muhammad Akbar"
+    },
+    {
+      "bn": "সম্রাট নুরুদ্দিন জাহাঙ্গীর",
+      "en": "Emperor Nur-ud-din Jahangir"
+    },
+    {
+      "bn": "সম্রাট শাহাবুদ্দিন শাহজাহান",
+      "en": "Emperor Shahab-ud-din Shah Jahan"
+    },
+    {
+      "bn": "সম্রাট মুহিউদ্দিন আওরঙ্গজেব আলমগীর",
+      "en": "Emperor Muhi-ud-din Aurangzeb Alamgir"
+    },
+    {
+      "bn": "সম্রাট বাহাদুর শাহ জাফর",
+      "en": "Emperor Bahadur Shah Zafar"
+    },
+    {
+      "bn": "সুলতান শের শাহ সুরি",
+      "en": "Sultan Sher Shah Suri"
+    },
+    {
+      "bn": "সুলতান টিপু সুলতান",
+      "en": "Tipu Sultan"
+    },
+    {
+      "bn": "সুলতান হায়দার আলী",
+      "en": "Hyder Ali"
+    },
+    {
+      "bn": "নবাব সিরাজউদ্দৌলা",
+      "en": "Nawab Siraj-ud-Daulah"
+    },
+    {
+      "bn": "নবাব আলীবর্দী খান",
+      "en": "Nawab Alivardi Khan"
+    },
+    {
+      "bn": "নবাব মুর্শিদকুলি খান",
+      "en": "Nawab Murshid Quli Khan"
+    },
+    {
+      "bn": "সুলতান শামসউদ্দিন ইলিয়াস শাহ",
+      "en": "Sultan Shamsuddin Ilyas Shah"
+    },
+    {
+      "bn": "সুলতান গিয়াসউদ্দিন আজম শাহ",
+      "en": "Sultan Ghiyasuddin Azam Shah"
+    },
+    {
+      "bn": "সুলতান আলাউদ্দিন হোসেন শাহ",
+      "en": "Sultan Alauddin Husain Shah"
+    },
+    {
+      "bn": "বারো ভূঁইয়া ঈসা খান",
+      "en": "Isa Khan"
+    },
+    {
+      "bn": "খলিফা ওমর ইবনে আব্দুল আজিজ",
+      "en": "Caliph Umar ibn Abdul Aziz"
+    },
+    {
+      "bn": "খলিফা হারুন অর রশিদ",
+      "en": "Caliph Harun al-Rashid"
+    },
+    {
+      "bn": "খলিফা আল মামুন",
+      "en": "Caliph Al-Ma'mun"
+    },
+    {
+      "bn": "খলিফা আল মনসুর",
+      "en": "Caliph Al-Mansur"
+    },
+    {
+      "bn": "আমির আব্দুর রহমান আদ দাখিল",
+      "en": "Emir Abd al-Rahman I"
+    },
+    {
+      "bn": "খলিফা তৃতীয় আব্দুর রহমান",
+      "en": "Caliph Abd al-Rahman III"
+    },
+    {
+      "bn": "সুলতান রুকনউদ্দিন বাইবার্স",
+      "en": "Sultan Baibars"
+    },
+    {
+      "bn": "সুলতান সাইফুদ্দিন কুতুজ",
+      "en": "Sultan Qutuz"
+    },
+    {
+      "bn": "সুলতান নুরুদ্দিন জেনগি",
+      "en": "Sultan Nur ad-Din Zengi"
+    },
+    {
+      "bn": "সুলতান আলপ আরসালান",
+      "en": "Sultan Alp Arslan"
+    },
+    {
+      "bn": "সুলতান মালিক শাহ",
+      "en": "Sultan Malik-Shah I"
+    },
+    {
+      "bn": "আমির তৈমুর লং",
+      "en": "Emir Timur"
+    },
+    {
+      "bn": "সুলতান শাহরুখ মির্জা",
+      "en": "Sultan Shah Rukh"
+    },
+    {
+      "bn": "সুলতান উলুগ বেগ",
+      "en": "Sultan Ulugh Beg"
+    },
+    {
+      "bn": "শাহ ইসমাইল সাফাভি",
+      "en": "Shah Ismail I"
+    },
+    {
+      "bn": "শাহ আব্বাস",
+      "en": "Shah Abbas the Great"
+    },
+    {
+      "bn": "নাদির শাহ",
+      "en": "Nader Shah"
+    },
+    {
+      "bn": "আহমদ শাহ দুররানি",
+      "en": "Ahmad Shah Durrani"
+    },
+    {
+      "bn": "বাদশাহ আব্দুল আজিজ ইবনে সৌদ",
+      "en": "King Abdulaziz Ibn Saud"
+    },
+    {
+      "bn": "বাদশাহ ফয়সাল বিন আব্দুল আজিজ",
+      "en": "King Faisal bin Abdulaziz"
+    },
+    {
+      "bn": "বাদশাহ সালমান বিন আব্দুল আজিজ",
+      "en": "King Salman bin Abdulaziz"
+    },
+    {
+      "bn": "যুবরাজ মোহাম্মদ বিন সালমান",
+      "en": "Crown Prince Mohammed bin Salman"
+    },
+    {
+      "bn": "প্রেসিডেন্ট রিসেপ তাইয়্যেপ এরদোয়ান",
+      "en": "President Recep Tayyip Erdogan"
+    },
+    {
+      "bn": "প্রেসিডেন্ট মোস্তফা কামাল আতাতুর্ক",
+      "en": "President Mustafa Kemal Ataturk"
+    },
+    {
+      "bn": "প্রধানমন্ত্রী মাহাথির মোহাম্মদ",
+      "en": "Prime Minister Mahathir Mohamad"
+    },
+    {
+      "bn": "প্রধানমন্ত্রী আনোয়ার ইব্রাহিম",
+      "en": "Prime Minister Anwar Ibrahim"
+    },
+    {
+      "bn": "প্রেসিডেন্ট সুকর্ণ",
+      "en": "President Sukarno"
+    },
+    {
+      "bn": "প্রেসিডেন্ট সুহার্তো",
+      "en": "President Suharto"
+    },
+    {
+      "bn": "প্রেসিডেন্ট জোকো উইদোদো",
+      "en": "President Joko Widodo"
+    },
+    {
+      "bn": "প্রেসিডেন্ট প্রাবোও সুবিয়ান্তো",
+      "en": "President Prabowo Subianto"
+    },
+    {
+      "bn": "প্রেসিডেন্ট জিয়াউর রহমান",
+      "en": "President Ziaur Rahman"
+    },
+    {
+      "bn": "প্রেসিডেন্ট হুসেইন মুহাম্মদ এরশাদ",
+      "en": "President Hussain Muhammad Ershad"
+    },
+    {
+      "bn": "প্রেসিডেন্ট শাহাবুদ্দিন আহমেদ",
+      "en": "President Shahabuddin Ahmed"
+    },
+    {
+      "bn": "প্রেসিডেন্ট জিল্লুর রহমান",
+      "en": "President Zillur Rahman"
+    },
+    {
+      "bn": "প্রেসিডেন্ট আব্দুল হামিদ",
+      "en": "President Abdul Hamid"
+    },
+    {
+      "bn": "প্রেসিডেন্ট মোহাম্মদ সাহাবুদ্দিন",
+      "en": "President Mohammed Shahabuddin"
+    },
+    {
+      "bn": "প্রধান উপদেষ্টা ড. মুহাম্মদ ইউনূস",
+      "en": "Chief Adviser Dr. Muhammad Yunus"
+    },
+    {
+      "bn": "কায়েদে আজম মুহাম্মদ আলী জিন্নাহ",
+      "en": "Muhammad Ali Jinnah"
+    },
+    {
+      "bn": "প্রধানমন্ত্রী লিয়াকত আলী খান",
+      "en": "Prime Minister Liaquat Ali Khan"
+    },
+    {
+      "bn": "প্রেসিডেন্ট আইয়ুব খান",
+      "en": "President Ayub Khan"
+    },
+    {
+      "bn": "প্রধানমন্ত্রী জুলফিকার আলী ভুট্টো",
+      "en": "Prime Minister Zulfikar Ali Bhutto"
+    },
+    {
+      "bn": "প্রেসিডেন্ট জিয়া-উল-হক",
+      "en": "President Zia-ul-Haq"
+    },
+    {
+      "bn": "প্রেসিডেন্ট পারভেজ মোশাররফ",
+      "en": "President Pervez Musharraf"
+    },
+    {
+      "bn": "প্রধানমন্ত্রী ইমরান খান",
+      "en": "Prime Minister Imran Khan"
+    },
+    {
+      "bn": "প্রেসিডেন্ট আসিফ আলী জারদারি",
+      "en": "President Asif Ali Zardari"
+    },
+    {
+      "bn": "প্রধানমন্ত্রী শেহবাজ শরীফ",
+      "en": "Prime Minister Shehbaz Sharif"
+    },
+    {
+      "bn": "প্রেসিডেন্ট জামাল আবদেল নাসের",
+      "en": "President Gamal Abdel Nasser"
+    },
+    {
+      "bn": "প্রেসিডেন্ট আনোয়ার সাদাত",
+      "en": "President Anwar Sadat"
+    },
+    {
+      "bn": "প্রেসিডেন্ট হোসনি মোবারক",
+      "en": "President Hosni Mubarak"
+    },
+    {
+      "bn": "প্রেসিডেন্ট মোহাম্মদ মুরসি",
+      "en": "President Mohamed Morsi"
+    },
+    {
+      "bn": "প্রেসিডেন্ট আবদেল ফাত্তাহ আল-সিসি",
+      "en": "President Abdel Fattah el-Sisi"
+    },
+    {
+      "bn": "প্রেসিডেন্ট শেখ জায়েদ বিন সুলতান আল নাহিয়ান",
+      "en": "Sheikh Zayed bin Sultan Al Nahyan"
+    },
+    {
+      "bn": "প্রেসিডেন্ট শেখ মোহাম্মদ বিন জায়েদ আল নাহিয়ান",
+      "en": "Sheikh Mohamed bin Zayed Al Nahyan"
+    },
+    {
+      "bn": "আমির শেখ তামিম বিন হামাদ আল থানি",
+      "en": "Emir Sheikh Tamim bin Hamad Al Thani"
+    },
+    {
+      "bn": "সুলতান কাবুস বিন সাইদ",
+      "en": "Sultan Qaboos bin Said"
+    },
+    {
+      "bn": "সুলতান হাইসাম বিন তারিক",
+      "en": "Sultan Haitham bin Tariq"
+    },
+    {
+      "bn": "আবদুল্লাহ",
+      "en": "King Abdullah II"
+    },
+    {
+      "bn": "বাদশাহ মোহাম্মদ",
+      "en": "Badsha Mohammed VI"
+    },
+    {
+      "bn": "ইলহাম আলিয়েভ",
+      "en": "Ilham Aliyev"
+    },
+    {
+      "bn": "শভকত মিরজিওয়েভ",
+      "en": "Shavkat Mirziyoyev"
+    },
+    {
+      "bn": "কাসিম-জোমার্ট তোকায়েভ",
+      "en": "Kassym-Jomart Tokayev"
+    },
+    {
+      "bn": "আবুল কালাম",
+      "en": "A. P. J. Abdul Kalam"
+    },
+    {
+      "bn": "জাকির হুসেইন",
+      "en": "Zakir Husain"
+    },
+    {
+      "bn": "ফখরুদ্দিন আলী আহমেদ",
+      "en": "Fakhruddin Ali Ahmed"
+    },
+    {
+      "bn": "সুলতান হাজী হাসানাল বলকিয়াহ",
+      "en": "Sultan Hassanal Bolkiah"
+    }
+  ],
+  "muslim_female_rulers_and_presidents": [
+    {
+      "bn": "সুলতানা রাজিয়া",
+      "en": "Razia Sultana"
+    },
+    {
+      "bn": "সুলতানা শাজারাত আল-দুর",
+      "en": "Shajar al-Durr"
+    },
+    {
+      "bn": "সম্রাজ্ঞী নূরজাহান",
+      "en": "Empress Nur Jahan"
+    },
+    {
+      "bn": "সম্রাজ্ঞী মমতাজ মহল",
+      "en": "Empress Mumtaz Mahal"
+    },
+    {
+      "bn": "শাহজাদী জাহানারা বেগম",
+      "en": "Princess Jahanara Begum"
+    },
+    {
+      "bn": "শাহজাদী গুলবদন বেগম",
+      "en": "Princess Gulbadan Begum"
+    },
+    {
+      "bn": "রানী চাঁদ বিবি",
+      "en": "Chand Bibi"
+    },
+    {
+      "bn": "বেগম হযরত মহল",
+      "en": "Begum Hazrat Mahal"
+    },
+    {
+      "bn": "নবাব কুদসিয়া বেগম",
+      "en": "Nawab Qudsia Begum"
+    },
+    {
+      "bn": "নবাব সিকান্দার বেগম",
+      "en": "Nawab Sikandar Begum"
+    },
+    {
+      "bn": "নবাব শাহজাহান বেগম",
+      "en": "Nawab Shahjahan Begum"
+    },
+    {
+      "bn": "নবাব সুলতান জাহান বেগম",
+      "en": "Nawab Sultan Jahan Begum"
+    },
+    {
+      "bn": "সুলতানা হুররেম সুলতান",
+      "en": "Hurrem Sultan"
+    },
+    {
+      "bn": "সুলতানা কোসেম সুলতান",
+      "en": "Kosem Sultan"
+    },
+    {
+      "bn": "সুলতানা তুরহান সুলতান",
+      "en": "Turhan Sultan"
+    },
+    {
+      "bn": "সুলতানা নূরবানু সুলতান",
+      "en": "Nurbanu Sultan"
+    },
+    {
+      "bn": "সুলতানা সাফিয়ে সুলতান",
+      "en": "Safiye Sultan"
+    },
+    {
+      "bn": "সুলতানা মিহরিমা সুলতান",
+      "en": "Mihrimah Sultan"
+    },
+    {
+      "bn": "সুলতানা হাফসা সুলতান",
+      "en": "Hafsa Sultan"
+    },
+    {
+      "bn": "রানী আরওয়া আল-সুলাইহি",
+      "en": "Queen Arwa al-Sulayhi"
+    },
+    {
+      "bn": "রানী আসমা বিনতে শিহাব",
+      "en": "Queen Asma bint Shihab"
+    },
+    {
+      "bn": "সুলতানা তাজ উল-আলম",
+      "en": "Sultanah Taj ul-Alam"
+    },
+    {
+      "bn": "সুলতানা নূর উল-আলম",
+      "en": "Sultanah Nur ul-Alam"
+    },
+    {
+      "bn": "সুলতানা ইনায়াত শাহ",
+      "en": "Sultanah Inayat Shah"
+    },
+    {
+      "bn": "সুলতানা কামালাত শাহ",
+      "en": "Sultanah Kamalat Shah"
+    },
+    {
+      "bn": "সুলতানা খাদিজা (মালদ্বীপ)",
+      "en": "Sultana Khadijah of Maldives"
+    },
+    {
+      "bn": "সুলতানা রাদাফতি",
+      "en": "Sultana Raadhafathi"
+    },
+    {
+      "bn": "সুলতানা দাইন",
+      "en": "Sultana Dain"
+    },
+    {
+      "bn": "রানী আমিনা (জাজাউ)",
+      "en": "Queen Amina of Zazzau"
+    },
+    {
+      "bn": "সুলতানা সিত্তি আল-মুলক",
+      "en": "Sitt al-Mulk"
+    },
+    {
+      "bn": "রানী জয়নব আন-নাফজাউইয়াহ",
+      "en": "Zaynab an-Nafzawiyyah"
+    },
+    {
+      "bn": "প্রধানমন্ত্রী বেনজির ভুট্টো",
+      "en": "Prime Minister Benazir Bhutto"
+    },
+    {
+      "bn": "প্রধানমন্ত্রী বেগম খালেদা জিয়া",
+      "en": "Prime Minister Begum Khaleda Zia"
+    },
+    {
+      "bn": "প্রধানমন্ত্রী শেখ হাসিনা",
+      "en": "Prime Minister Sheikh Hasina"
+    },
+    {
+      "bn": "প্রেসিডেন্ট মেঘবতী সুকর্ণপুত্রী",
+      "en": "President Megawati Sukarnoputri"
+    },
+    {
+      "bn": "প্রধানমন্ত্রী তানসু চিল্লার",
+      "en": "Prime Minister Tansu Ciller"
+    },
+    {
+      "bn": "প্রেসিডেন্ট আতিফেত জাহজাগা",
+      "en": "President Atifete Jahjaga"
+    },
+    {
+      "bn": "প্রেসিডেন্ট ভজোসা ওসমানি",
+      "en": "President Vjosa Osmani"
+    },
+    {
+      "bn": "হালিমা ইয়াকুব",
+      "en": "President Halimah Yacob"
+    },
+    {
+      "bn": "আমিনা গুরিব-ফাকিম",
+      "en": "Ameenah Gurib-Fakim"
+    },
+    {
+      "bn": "সামিয়া সুলুহু হাসান",
+      "en": "Samia Suluhu Hassan"
+    },
+    {
+      "bn": "মামে মাদিওর বোয়ে",
+      "en": "Mame Madior Boye"
+    },
+    {
+      "bn": "প্রধানমন্ত্রী আমিনাতা তুরে",
+      "en": "Prime Minister Aminata Toure"
+    },
+    {
+      "bn": "প্রধানমন্ত্রী সিসে মারিয়াম কাইদামা সিদিবে",
+      "en": "Prime Minister Cisse Mariam Kaidama Sidibe"
+    },
+    {
+      "bn": "প্রধানমন্ত্রী নাজলা বুদেন",
+      "en": "Prime Minister Najla Bouden"
+    },
+    {
+      "bn": "রানী রানিয়া আল আবদুল্লাহ",
+      "en": "Queen Rania Al Abdullah"
+    },
+    {
+      "bn": "শেখা মোজা বিনতে নাসের",
+      "en": "Sheikha Moza bint Nasser"
+    },
+    {
+      "bn": "প্রিন্সেস হায়া বিনতে হুসাইন",
+      "en": "Princess Haya bint Hussein"
+    },
+    {
+      "bn": "রানী ফৌজিয়া ফুয়াদ",
+      "en": "Queen Fawzia Fuad"
+    },
+    {
+      "bn": "রানী নূর আল-হুসাইন",
+      "en": "Queen Noor Al-Hussein"
+    }
+  ],
+  "muslim_male_full_names": [
+    {
+      "bn": "আব্দুল্লাহ ইবনে মাসউদ",
+      "en": "Abdullah ibne Masud"
+    },
+    {
+      "bn": "মাসউদ ইবনে আব্দুল্লাহ",
+      "en": "Masud ibne Abdullah"
+    },
+    {
+      "bn": "আবু বকর সিদ্দিক",
+      "en": "Abu Bakr Siddiq"
+    },
+    {
+      "bn": "ওমর ইবনুল খাত্তাব",
+      "en": "Umar ibn al-Khattab"
+    },
+    {
+      "bn": "উসমান ইবনে আফফান",
+      "en": "Uthman ibn Affan"
+    },
+    {
+      "bn": "আলী ইবনে আবি তালিব",
+      "en": "Ali ibn Abi Talib"
+    },
+    {
+      "bn": "তালহা ইবনে উবাইদিল্লাহ",
+      "en": "Talhah ibn Ubaydillah"
+    },
+    {
+      "bn": "জুবায়ের ইবনুল আওয়াম",
+      "en": "Zubayr ibn al-Awwam"
+    },
+    {
+      "bn": "আব্দুর রহমান ইবনে আউফ",
+      "en": "Abdur Rahman ibn Awf"
+    },
+    {
+      "bn": "সাদ ইবনে আবি ওয়াক্কাস",
+      "en": "Sa'd ibn Abi Waqqas"
+    },
+    {
+      "bn": "সাঈদ ইবনে জায়েদ",
+      "en": "Sa'id ibn Zayd"
+    },
+    {
+      "bn": "আবু উবাইদাহ ইবনুল জাররাহ",
+      "en": "Abu Ubaydah ibn al-Jarrah"
+    },
+    {
+      "bn": "হামজা ইবনে আব্দুল মুত্তালিব",
+      "en": "Hamza ibn Abdul-Muttalib"
+    },
+    {
+      "bn": "আব্বাস ইবনে আব্দুল মুত্তালিব",
+      "en": "Abbas ibn Abdul-Muttalib"
+    },
+    {
+      "bn": "জাফর ইবনে আবি তালিব",
+      "en": "Ja'far ibn Abi Talib"
+    },
+    {
+      "bn": "খালিদ ইবনুল ওয়ালিদ",
+      "en": "Khalid ibn al-Walid"
+    },
+    {
+      "bn": "আমর ইবনুল আস",
+      "en": "Amr ibn al-As"
+    },
+    {
+      "bn": "আবু হুরায়রা",
+      "en": "Abu Hurairah"
+    },
+    {
+      "bn": "আব্দুল্লাহ ইবনে আব্বাস",
+      "en": "Abdullah ibn Abbas"
+    },
+    {
+      "bn": "আব্দুল্লাহ ইবনে ওমর",
+      "en": "Abdullah ibn Umar"
+    },
+    {
+      "bn": "আব্দুল্লাহ ইবনে আমর",
+      "en": "Abdullah ibn Amr"
+    },
+    {
+      "bn": "আব্দুল্লাহ ইবনে জুবায়ের",
+      "en": "Abdullah ibn al-Zubayr"
+    },
+    {
+      "bn": "আনাস ইবনে মালিক",
+      "en": "Anas ibn Malik"
+    },
+    {
+      "bn": "জাবির ইবনে আব্দুল্লাহ",
+      "en": "Jabir ibn Abdullah"
+    },
+    {
+      "bn": "আবু সাঈদ আল খুদরি",
+      "en": "Abu Sa'id al-Khudri"
+    },
+    {
+      "bn": "জায়েদ ইবনে হারিসা",
+      "en": "Zayd ibn Harithah"
+    },
+    {
+      "bn": "উসামা ইবনে জায়েদ",
+      "en": "Usama ibn Zayd"
+    },
+    {
+      "bn": "জায়েদ ইবনে সাবিত",
+      "en": "Zayd ibn Thabit"
+    },
+    {
+      "bn": "বিলাল ইবনে রাবাহ",
+      "en": "Bilal ibn Rabah"
+    },
+    {
+      "bn": "সালমান আল ফারসি",
+      "en": "Salman al-Farsi"
+    },
+    {
+      "bn": "সুহাইব আর রুমি",
+      "en": "Suhayb ar-Rumi"
+    },
+    {
+      "bn": "আম্মার ইবনে ইয়াসির",
+      "en": "Ammar ibn Yasir"
+    },
+    {
+      "bn": "আবু যার আল গিফারি",
+      "en": "Abu Dharr al-Ghifari"
+    },
+    {
+      "bn": "মিকদাদ ইবনুল আসওয়াদ",
+      "en": "Miqdad ibn Aswad"
+    },
+    {
+      "bn": "হুজাইফা ইবনুল ইয়ামান",
+      "en": "Hudhayfah ibn al-Yaman"
+    },
+    {
+      "bn": "মুয়াজ ইবনে জাবাল",
+      "en": "Mu'adh ibn Jabal"
+    },
+    {
+      "bn": "উবাই ইবনে কাব",
+      "en": "Ubayy ibn Ka'b"
+    },
+    {
+      "bn": "আবু মুসা আল আশয়ারি",
+      "en": "Abu Musa al-Ash'ari"
+    },
+    {
+      "bn": "আবু দারদা",
+      "en": "Abu Darda"
+    },
+    {
+      "bn": "আবু আইয়ুব আল আনসারি",
+      "en": "Abu Ayyub al-Ansari"
+    },
+    {
+      "bn": "সাদ ইবনে মুয়াজ",
+      "en": "Sa'd ibn Mu'adh"
+    },
+    {
+      "bn": "সাদ ইবনে উবাদা",
+      "en": "Sa'd ibn Ubadah"
+    },
+    {
+      "bn": "উবাদা ইবনুস সামিত",
+      "en": "Ubadah ibn as-Samit"
+    },
+    {
+      "bn": "মুসআব ইবনে উমাইর",
+      "en": "Mus'ab ibn Umayr"
+    },
+    {
+      "bn": "খাব্বাব ইবনুল আরাত",
+      "en": "Khabbab ibn al-Aratt"
+    },
+    {
+      "bn": "উসমান ইবনে মাজউন",
+      "en": "Uthman ibn Maz'un"
+    },
+    {
+      "bn": "বারা ইবনে মালিক",
+      "en": "Bara ibn Malik"
+    },
+    {
+      "bn": "নুমান ইবনে মুকাররিন",
+      "en": "Nu'man ibn Muqarrin"
+    },
+    {
+      "bn": "কাকা ইবনে আমর",
+      "en": "Qa'qa ibn Amr"
+    },
+    {
+      "bn": "দিরার ইবনুল আজওয়ার",
+      "en": "Dirar ibn al-Azwar"
+    },
+    {
+      "bn": "ইকরিমা ইবনে আবি জাহল",
+      "en": "Ikrimah ibn Abi Jahl"
+    },
+    {
+      "bn": "সুহাইল ইবনে আমর",
+      "en": "Suhayl ibn Amr"
+    },
+    {
+      "bn": "হাকিম ইবনে হিজাম",
+      "en": "Hakim ibn Hizam"
+    },
+    {
+      "bn": "আবু সুফিয়ান ইবনে হারব",
+      "en": "Abu Sufyan ibn Harb"
+    },
+    {
+      "bn": "মুয়াবিয়া ইবনে আবি সুফিয়ান",
+      "en": "Muawiyah ibn Abi Sufyan"
+    },
+    {
+      "bn": "মুহাম্মদ সরোয়ার খান",
+      "en": "Mohammad Sarowar Khan"
+    },
+    {
+      "bn": "সরোওয়ার",
+      "en": "Sarowar"
+    },
+    {
+      "bn": "মুহাম্মদ সরওয়ার খান",
+      "en": "Mohammad Sarwar Khan"
+    },
+    {
+      "bn": "ইয়াজিদ ইবনে আবি সুফিয়ান",
+      "en": "Yazid ibn Abi Sufyan"
+    },
+    {
+      "bn": "শুরাহবিল ইবনে হাসানা",
+      "en": "Shurahbil ibn Hasanah"
+    },
+    {
+      "bn": "আবু বকরা",
+      "en": "Abu Bakrah"
+    },
+    {
+      "bn": "ইমরান ইবনে হুসাইন",
+      "en": "Imran ibn Husayn"
+    },
+    {
+      "bn": "জারির ইবনে আব্দুল্লাহ",
+      "en": "Jarir ibn Abdullah"
+    },
+    {
+      "bn": "আদি ইবনে হাতিম",
+      "en": "Adi ibn Hatim"
+    },
+    {
+      "bn": "তামিম আদ দারি",
+      "en": "Tamim al-Dari"
+    },
+    {
+      "bn": "ওয়াহশি ইবনে হারব",
+      "en": "Wahshi ibn Harb"
+    },
+    {
+      "bn": "হাসসান ইবনে সাবিত",
+      "en": "Hassan ibn Thabit"
+    },
+    {
+      "bn": "কাব ইবনে মালিক",
+      "en": "Ka'b ibn Malik"
+    },
+    {
+      "bn": "কাব ইবনে জুহাইর",
+      "en": "Ka'b ibn Zuhayr"
+    },
+    {
+      "bn": "আব্দুল্লাহ ইবনে রাওয়াহা",
+      "en": "Abdullah ibn Rawahah"
+    },
+    {
+      "bn": "সাবিত ইবনে কায়েস",
+      "en": "Thabit ibn Qays"
+    },
+    {
+      "bn": "আবু তালহা আল আনসারি",
+      "en": "Abu Talhah al-Ansari"
+    },
+    {
+      "bn": "আবু কাতাদা আল আনসারি",
+      "en": "Abu Qatadah al-Ansari"
+    },
+    {
+      "bn": "আবু দুজানা",
+      "en": "Abu Dujanah"
+    },
+    {
+      "bn": "হানজালা ইবনে আবি আমির",
+      "en": "Hanzalah ibn Abi Amir"
+    },
+    {
+      "bn": "আসিম ইবনে সাবিত",
+      "en": "Asim ibn Thabit"
+    },
+    {
+      "bn": "খুবাইব ইবনে আদি",
+      "en": "Khubayb ibn Adiy"
+    },
+    {
+      "bn": "জায়েদ ইবনে দাসিনা",
+      "en": "Zayd ibn al-Dathinnah"
+    },
+    {
+      "bn": "উকবা ইবনে আমির",
+      "en": "Uqbah ibn Amir"
+    },
+    {
+      "bn": "মাসলামা ইবনে মুখাল্লাদ",
+      "en": "Maslamah ibn Mukhallad"
+    },
+    {
+      "bn": "আবু হুজাইফা ইবনে উতবা",
+      "en": "Abu Hudhayfah ibn Utbah"
+    },
+    {
+      "bn": "সালিম মাওলা আবি হুজাইফা",
+      "en": "Salim Mawla Abi Hudhayfah"
+    },
+    {
+      "bn": "আবু লুবাবা",
+      "en": "Abu Lubabah"
+    },
+    {
+      "bn": "আবু সালামা",
+      "en": "Abu Salamah"
+    },
+    {
+      "bn": "আরকাম ইবনে আবিল আরকাম",
+      "en": "Arqam ibn Abi al-Arqam"
+    },
+    {
+      "bn": "সাঈদ ইবনুল আস",
+      "en": "Sa'id ibn al-As"
+    },
+    {
+      "bn": "মারওয়ান ইবনুল হাকাম",
+      "en": "Marwan ibn al-Hakam"
+    },
+    {
+      "bn": "মুগিরা ইবনে শুবা",
+      "en": "Mughirah ibn Shu'bah"
+    },
+    {
+      "bn": "জিয়াদ ইবনে আবিহি",
+      "en": "Ziyad ibn Abihi"
+    },
+    {
+      "bn": "নুমান ইবনে বশির",
+      "en": "Nu'man ibn Bashir"
+    },
+    {
+      "bn": "সামুরা ইবনে জুনদুব",
+      "en": "Samurah ibn Jundub"
+    },
+    {
+      "bn": "ফাদালা ইবনে উবাইদ",
+      "en": "Fadalah ibn Ubayd"
+    },
+    {
+      "bn": "রাবি ইবনে জিয়াদ",
+      "en": "Rabi ibn Ziyad"
+    },
+    {
+      "bn": "আহনাফ ইবনে কায়েস",
+      "en": "Ahnaf ibn Qays"
+    },
+    {
+      "bn": "উতবা ইবনে গাজওয়ান",
+      "en": "Utbah ibn Ghazwan"
+    },
+    {
+      "bn": "আলা ইবনুল হাদরামি",
+      "en": "Al-Ala al-Hadrami"
+    },
+    {
+      "bn": "আমর ইবনে মাদি কারিব",
+      "en": "Amr ibn Ma'di Yakrib"
+    },
+    {
+      "bn": "তুলাইহা ইবনে খুয়াইলিদ",
+      "en": "Tulayhah ibn Khuwaylid"
+    },
+    {
+      "bn": "আশআস ইবনে কায়েস",
+      "en": "Ash'ath ibn Qays"
+    },
+    {
+      "bn": "হাসান ইবনে আলী",
+      "en": "Hasan ibn Ali"
+    },
+    {
+      "bn": "হুসাইন ইবনে আলী",
+      "en": "Husayn ibn Ali"
+    },
+    {
+      "bn": "মুহাম্মদ ইবনুল হানাফিয়া",
+      "en": "Muhammad ibn al-Hanafiyyah"
+    },
+    {
+      "bn": "সুলতান সালাহউদ্দিন আইয়ুবি",
+      "en": "Sultan Salahuddin Ayyubi"
+    },
+    {
+      "bn": "সুলতান মুহাম্মদ আল ফাতিহ",
+      "en": "Sultan Mehmed the Conqueror"
+    },
+    {
+      "bn": "সুলতান সুলাইমান আল কানুনি",
+      "en": "Sultan Suleiman the Magnificent"
+    },
+    {
+      "bn": "সুলতান প্রথম সেলিম",
+      "en": "Sultan Selim I"
+    },
+    {
+      "bn": "সুলতান দ্বিতীয় আব্দুল হামিদ",
+      "en": "Sultan Abdul Hamid II"
+    },
+    {
+      "bn": "সুলতান উসমান গাজী",
+      "en": "Sultan Osman Ghazi"
+    },
+    {
+      "bn": "সুলতান ওরহান গাজী",
+      "en": "Sultan Orhan Ghazi"
+    },
+    {
+      "bn": "সুলতান প্রথম মুরাদ",
+      "en": "Sultan Murad I"
+    },
+    {
+      "bn": "সুলতান প্রথম বায়েজিদ",
+      "en": "Sultan Bayezid I"
+    },
+    {
+      "bn": "সুলতান মাহমুদ গজনভি",
+      "en": "Sultan Mahmud of Ghazni"
+    },
+    {
+      "bn": "সুলতান মুহাম্মদ ঘুরি",
+      "en": "Sultan Muhammad of Ghor"
+    },
+    {
+      "bn": "সুলতান কুতুবউদ্দিন আইবেক",
+      "en": "Sultan Qutb ud-Din Aibak"
+    },
+    {
+      "bn": "সুলতান শামসউদ্দিন ইলতুৎমিশ",
+      "en": "Sultan Shams ud-Din Iltutmish"
+    },
+    {
+      "bn": "সুলতান গিয়াসউদ্দিন বলবন",
+      "en": "Sultan Ghiyas ud-Din Balban"
+    },
+    {
+      "bn": "সুলতান আলাউদ্দিন খিলজি",
+      "en": "Sultan Alauddin Khalji"
+    },
+    {
+      "bn": "সুলতান মুহাম্মদ বিন তুঘলক",
+      "en": "Sultan Muhammad bin Tughluq"
+    },
+    {
+      "bn": "সুলতান ফিরোজ শাহ তুঘলক",
+      "en": "Sultan Firuz Shah Tughluq"
+    },
+    {
+      "bn": "সুলতান ইব্রাহিম লোদি",
+      "en": "Sultan Ibrahim Lodi"
+    },
+    {
+      "bn": "সম্রাট জহিরুদ্দিন মুহাম্মদ বাবর",
+      "en": "Emperor Zahir-ud-din Muhammad Babur"
+    },
+    {
+      "bn": "সম্রাট নাসিরুদ্দিন হুমায়ুন",
+      "en": "Emperor Nasir-ud-din Humayun"
+    },
+    {
+      "bn": "সম্রাট জালালউদ্দিন মুহাম্মদ আকবর",
+      "en": "Emperor Jalal-ud-din Muhammad Akbar"
+    },
+    {
+      "bn": "সম্রাট নুরুদ্দিন জাহাঙ্গীর",
+      "en": "Emperor Nur-ud-din Jahangir"
+    },
+    {
+      "bn": "সম্রাট শাহাবুদ্দিন শাহজাহান",
+      "en": "Emperor Shahab-ud-din Shah Jahan"
+    },
+    {
+      "bn": "সম্রাট মুহিউদ্দিন আওরঙ্গজেব আলমগীর",
+      "en": "Emperor Muhi-ud-din Aurangzeb Alamgir"
+    },
+    {
+      "bn": "সম্রাট বাহাদুর শাহ জাফর",
+      "en": "Emperor Bahadur Shah Zafar"
+    },
+    {
+      "bn": "সুলতান শের শাহ সুরি",
+      "en": "Sultan Sher Shah Suri"
+    },
+    {
+      "bn": "সুলতান টিপু সুলতান",
+      "en": "Tipu Sultan"
+    },
+    {
+      "bn": "সুলতান হায়দার আলী",
+      "en": "Hyder Ali"
+    },
+    {
+      "bn": "নবাব সিরাজউদ্দৌলা",
+      "en": "Nawab Siraj-ud-Daulah"
+    },
+    {
+      "bn": "নবাব আলীবর্দী খান",
+      "en": "Nawab Alivardi Khan"
+    },
+    {
+      "bn": "নবাব মুর্শিদকুলি খান",
+      "en": "Nawab Murshid Quli Khan"
+    },
+    {
+      "bn": "সুলতান শামসউদ্দিন ইলিয়াস শাহ",
+      "en": "Sultan Shamsuddin Ilyas Shah"
+    },
+    {
+      "bn": "সুলতান গিয়াসউদ্দিন আজম শাহ",
+      "en": "Sultan Ghiyasuddin Azam Shah"
+    },
+    {
+      "bn": "সুলতান আলাউদ্দিন হোসেন শাহ",
+      "en": "Sultan Alauddin Husain Shah"
+    },
+    {
+      "bn": "বারো ভূঁইয়া ঈসা খান",
+      "en": "Isa Khan"
+    },
+    {
+      "bn": "খলিফা ওমর ইবনে আব্দুল আজিজ",
+      "en": "Caliph Umar ibn Abdul Aziz"
+    },
+    {
+      "bn": "খলিফা হারুন অর রশিদ",
+      "en": "Caliph Harun al-Rashid"
+    },
+    {
+      "bn": "খলিফা আল মামুন",
+      "en": "Caliph Al-Ma'mun"
+    },
+    {
+      "bn": "খলিফা আল মনসুর",
+      "en": "Caliph Al-Mansur"
+    },
+    {
+      "bn": "আমির আব্দুর রহমান আদ দাখিল",
+      "en": "Emir Abd al-Rahman I"
+    },
+    {
+      "bn": "খলিফা তৃতীয় আব্দুর রহমান",
+      "en": "Caliph Abd al-Rahman III"
+    },
+    {
+      "bn": "সুলতান রুকনউদ্দিন বাইবার্স",
+      "en": "Sultan Baibars"
+    },
+    {
+      "bn": "সুলতান সাইফুদ্দিন কুতুজ",
+      "en": "Sultan Qutuz"
+    },
+    {
+      "bn": "সুলতান নুরুদ্দিন জেনগি",
+      "en": "Sultan Nur ad-Din Zengi"
+    },
+    {
+      "bn": "সুলতান আলপ আরসালান",
+      "en": "Sultan Alp Arslan"
+    },
+    {
+      "bn": "সুলতান মালিক শাহ",
+      "en": "Sultan Malik-Shah I"
+    },
+    {
+      "bn": "আমির তৈমুর লং",
+      "en": "Emir Timur"
+    },
+    {
+      "bn": "সুলতান শাহরুখ মির্জা",
+      "en": "Sultan Shah Rukh"
+    },
+    {
+      "bn": "সুলতান উলুগ বেগ",
+      "en": "Sultan Ulugh Beg"
+    },
+    {
+      "bn": "শাহ ইসমাইল সাফাভি",
+      "en": "Shah Ismail I"
+    },
+    {
+      "bn": "শাহ আব্বাস",
+      "en": "Shah Abbas the Great"
+    },
+    {
+      "bn": "নাদির শাহ",
+      "en": "Nader Shah"
+    },
+    {
+      "bn": "আহমদ শাহ দুররানি",
+      "en": "Ahmad Shah Durrani"
+    },
+    {
+      "bn": "বাদশাহ আব্দুল আজিজ ইবনে সৌদ",
+      "en": "King Abdulaziz Ibn Saud"
+    },
+    {
+      "bn": "বাদশাহ ফয়সাল বিন আব্দুল আজিজ",
+      "en": "King Faisal bin Abdulaziz"
+    },
+    {
+      "bn": "বাদশাহ সালমান বিন আব্দুল আজিজ",
+      "en": "King Salman bin Abdulaziz"
+    },
+    {
+      "bn": "যুবরাজ মোহাম্মদ বিন সালমান",
+      "en": "Crown Prince Mohammed bin Salman"
+    },
+    {
+      "bn": "প্রেসিডেন্ট রিসেপ তাইয়্যেপ এরদোয়ান",
+      "en": "President Recep Tayyip Erdogan"
+    },
+    {
+      "bn": "প্রেসিডেন্ট মোস্তফা কামাল আতাতুর্ক",
+      "en": "President Mustafa Kemal Ataturk"
+    },
+    {
+      "bn": "প্রধানমন্ত্রী মাহাথির মোহাম্মদ",
+      "en": "Prime Minister Mahathir Mohamad"
+    },
+    {
+      "bn": "প্রধানমন্ত্রী আনোয়ার ইব্রাহিম",
+      "en": "Prime Minister Anwar Ibrahim"
+    },
+    {
+      "bn": "প্রেসিডেন্ট সুকর্ণ",
+      "en": "President Sukarno"
+    },
+    {
+      "bn": "প্রেসিডেন্ট সুহার্তো",
+      "en": "President Suharto"
+    },
+    {
+      "bn": "প্রেসিডেন্ট জোকো উইদোদো",
+      "en": "President Joko Widodo"
+    },
+    {
+      "bn": "প্রেসিডেন্ট প্রাবোও সুবিয়ান্তো",
+      "en": "President Prabowo Subianto"
+    },
+    {
+      "bn": "প্রেসিডেন্ট জিয়াউর রহমান",
+      "en": "President Ziaur Rahman"
+    },
+    {
+      "bn": "প্রেসিডেন্ট হুসেইন মুহাম্মদ এরশাদ",
+      "en": "President Hussain Muhammad Ershad"
+    },
+    {
+      "bn": "প্রেসিডেন্ট শাহাবুদ্দিন আহমেদ",
+      "en": "President Shahabuddin Ahmed"
+    },
+    {
+      "bn": "প্রেসিডেন্ট জিল্লুর রহমান",
+      "en": "President Zillur Rahman"
+    },
+    {
+      "bn": "প্রেসিডেন্ট আব্দুল হামিদ",
+      "en": "President Abdul Hamid"
+    },
+    {
+      "bn": "প্রেসিডেন্ট মোহাম্মদ সাহাবুদ্দিন",
+      "en": "President Mohammed Shahabuddin"
+    },
+    {
+      "bn": "প্রধান উপদেষ্টা ড. মুহাম্মদ ইউনূস",
+      "en": "Chief Adviser Dr. Muhammad Yunus"
+    },
+    {
+      "bn": "কায়েদে আজম মুহাম্মদ আলী জিন্নাহ",
+      "en": "Muhammad Ali Jinnah"
+    },
+    {
+      "bn": "প্রধানমন্ত্রী লিয়াকত আলী খান",
+      "en": "Prime Minister Liaquat Ali Khan"
+    },
+    {
+      "bn": "প্রেসিডেন্ট আইয়ুব খান",
+      "en": "President Ayub Khan"
+    },
+    {
+      "bn": "প্রধানমন্ত্রী জুলফিকার আলী ভুট্টো",
+      "en": "Prime Minister Zulfikar Ali Bhutto"
+    },
+    {
+      "bn": "প্রেসিডেন্ট জিয়া-উল-হক",
+      "en": "President Zia-ul-Haq"
+    },
+    {
+      "bn": "প্রেসিডেন্ট পারভেজ মোশাররফ",
+      "en": "President Pervez Musharraf"
+    },
+    {
+      "bn": "প্রধানমন্ত্রী ইমরান খান",
+      "en": "Prime Minister Imran Khan"
+    },
+    {
+      "bn": "প্রেসিডেন্ট আসিফ আলী জারদারি",
+      "en": "President Asif Ali Zardari"
+    },
+    {
+      "bn": "প্রধানমন্ত্রী শেহবাজ শরীফ",
+      "en": "Prime Minister Shehbaz Sharif"
+    },
+    {
+      "bn": "প্রেসিডেন্ট জামাল আবদেল নাসের",
+      "en": "President Gamal Abdel Nasser"
+    },
+    {
+      "bn": "প্রেসিডেন্ট আনোয়ার সাদাত",
+      "en": "President Anwar Sadat"
+    },
+    {
+      "bn": "প্রেসিডেন্ট হোসনি মোবারক",
+      "en": "President Hosni Mubarak"
+    },
+    {
+      "bn": "প্রেসিডেন্ট মোহাম্মদ মুরসি",
+      "en": "President Mohamed Morsi"
+    },
+    {
+      "bn": "প্রেসিডেন্ট আবদেল ফাত্তাহ আল-সিসি",
+      "en": "President Abdel Fattah el-Sisi"
+    },
+    {
+      "bn": "প্রেসিডেন্ট শেখ জায়েদ বিন সুলতান আল নাহিয়ান",
+      "en": "Sheikh Zayed bin Sultan Al Nahyan"
+    },
+    {
+      "bn": "প্রেসিডেন্ট শেখ মোহাম্মদ বিন জায়েদ আল নাহিয়ান",
+      "en": "Sheikh Mohamed bin Zayed Al Nahyan"
+    },
+    {
+      "bn": "আমির শেখ তামিম বিন হামাদ আল থানি",
+      "en": "Emir Sheikh Tamim bin Hamad Al Thani"
+    },
+    {
+      "bn": "সুলতান কাবুস বিন সাইদ",
+      "en": "Sultan Qaboos bin Said"
+    },
+    {
+      "bn": "সুলতান হাইসাম বিন তারিক",
+      "en": "Sultan Haitham bin Tariq"
+    },
+    {
+      "bn": "বাদশাহ দ্বিতীয় আবদুল্লাহ",
+      "en": "King Abdullah II"
+    },
+    {
+      "bn": "বাদশাহ ষষ্ঠ মোহাম্মদ",
+      "en": "King Mohammed VI"
+    },
+    {
+      "bn": "প্রেসিডেন্ট ইলহাম আলিয়েভ",
+      "en": "President Ilham Aliyev"
+    },
+    {
+      "bn": "প্রেসিডেন্ট শভকত মিরজিওয়েভ",
+      "en": "President Shavkat Mirziyoyev"
+    },
+    {
+      "bn": "প্রেসিডেন্ট কাসিম-জোমার্ট তোকায়েভ",
+      "en": "President Kassym-Jomart Tokayev"
+    },
+    {
+      "bn": "প্রেসিডেন্ট আবুল কালাম",
+      "en": "President A. P. J. Abdul Kalam"
+    },
+    {
+      "bn": "প্রেসিডেন্ট জাকির হুসেইন",
+      "en": "President Zakir Husain"
+    },
+    {
+      "bn": "প্রেসিডেন্ট ফখরুদ্দিন আলী আহমেদ",
+      "en": "President Fakhruddin Ali Ahmed"
+    },
+    {
+      "bn": "সুলতান হাজী হাসানাল বলকিয়াহ",
+      "en": "Sultan Hassanal Bolkiah"
+    },
+    {
+      "bn": "আকিব আহমেদ",
+      "en": "Akib Ahmed"
+    },
+    {
+      "bn": "আকিব ইসলাম",
+      "en": "Akib Islam"
+    },
+    {
+      "bn": "আকিব রহমান",
+      "en": "Akib Rahman"
+    },
+    {
+      "bn": "আকিব হোসেন",
+      "en": "Akib Hossain"
+    },
+    {
+      "bn": "আকিব হাসান",
+      "en": "Akib Hasan"
+    },
+    {
+      "bn": "আকিব মাহমুদ",
+      "en": "Akib Mahmud"
+    },
+    {
+      "bn": "আকিব চৌধুরী",
+      "en": "Akib Chowdhury"
+    },
+    {
+      "bn": "আকিব খান",
+      "en": "Akib Khan"
+    },
+    {
+      "bn": "আকিব আলম",
+      "en": "Akib Alam"
+    },
+    {
+      "bn": "আকিব উদ্দিন",
+      "en": "Akib Uddin"
+    },
+    {
+      "bn": "আতিক আহমেদ",
+      "en": "Atik Ahmed"
+    },
+    {
+      "bn": "আতিক ইসলাম",
+      "en": "Atik Islam"
+    },
+    {
+      "bn": "আতিক রহমান",
+      "en": "Atik Rahman"
+    },
+    {
+      "bn": "আতিক হোসেন",
+      "en": "Atik Hossain"
+    },
+    {
+      "bn": "আতিক হাসান",
+      "en": "Atik Hasan"
+    },
+    {
+      "bn": "আতিক মাহমুদ",
+      "en": "Atik Mahmud"
+    },
+    {
+      "bn": "আতিক চৌধুরী",
+      "en": "Atik Chowdhury"
+    },
+    {
+      "bn": "আতিক খান",
+      "en": "Atik Khan"
+    },
+    {
+      "bn": "আতিক আলম",
+      "en": "Atik Alam"
+    },
+    {
+      "bn": "আতিক উদ্দিন",
+      "en": "Atik Uddin"
+    },
+    {
+      "bn": "আদনান আহমেদ",
+      "en": "Adnan Ahmed"
+    },
+    {
+      "bn": "আদনান ইসলাম",
+      "en": "Adnan Islam"
+    },
+    {
+      "bn": "আদনান রহমান",
+      "en": "Adnan Rahman"
+    },
+    {
+      "bn": "আদনান হোসেন",
+      "en": "Adnan Hossain"
+    },
+    {
+      "bn": "আদনান হাসান",
+      "en": "Adnan Hasan"
+    },
+    {
+      "bn": "আদনান মাহমুদ",
+      "en": "Adnan Mahmud"
+    },
+    {
+      "bn": "আদনান চৌধুরী",
+      "en": "Adnan Chowdhury"
+    },
+    {
+      "bn": "আদনান খান",
+      "en": "Adnan Khan"
+    },
+    {
+      "bn": "আদনান আলম",
+      "en": "Adnan Alam"
+    },
+    {
+      "bn": "আদনান উদ্দিন",
+      "en": "Adnan Uddin"
+    },
+    {
+      "bn": "আবিদ আহমেদ",
+      "en": "Abid Ahmed"
+    },
+    {
+      "bn": "আবিদ ইসলাম",
+      "en": "Abid Islam"
+    },
+    {
+      "bn": "আবিদ রহমান",
+      "en": "Abid Rahman"
+    },
+    {
+      "bn": "আবিদ হোসেন",
+      "en": "Abid Hossain"
+    },
+    {
+      "bn": "আবিদ হাসান",
+      "en": "Abid Hasan"
+    },
+    {
+      "bn": "আবিদ মাহমুদ",
+      "en": "Abid Mahmud"
+    },
+    {
+      "bn": "আবিদ চৌধুরী",
+      "en": "Abid Chowdhury"
+    },
+    {
+      "bn": "আবিদ খান",
+      "en": "Abid Khan"
+    },
+    {
+      "bn": "আবিদ আলম",
+      "en": "Abid Alam"
+    },
+    {
+      "bn": "আবিদ উদ্দিন",
+      "en": "Abid Uddin"
+    },
+    {
+      "bn": "আব্দুল্লাহ আহমেদ",
+      "en": "Abdullah Ahmed"
+    },
+    {
+      "bn": "আব্দুল্লাহ ইসলাম",
+      "en": "Abdullah Islam"
+    },
+    {
+      "bn": "আব্দুল্লাহ রহমান",
+      "en": "Abdullah Rahman"
+    },
+    {
+      "bn": "আব্দুল্লাহ হোসেন",
+      "en": "Abdullah Hossain"
+    },
+    {
+      "bn": "আব্দুল্লাহ হাসান",
+      "en": "Abdullah Hasan"
+    },
+    {
+      "bn": "আব্দুল্লাহ মাহমুদ",
+      "en": "Abdullah Mahmud"
+    },
+    {
+      "bn": "আব্দুল্লাহ চৌধুরী",
+      "en": "Abdullah Chowdhury"
+    },
+    {
+      "bn": "আব্দুল্লাহ খান",
+      "en": "Abdullah Khan"
+    },
+    {
+      "bn": "আব্দুল্লাহ আলম",
+      "en": "Abdullah Alam"
+    },
+    {
+      "bn": "আব্দুল্লাহ উদ্দিন",
+      "en": "Abdullah Uddin"
+    },
+    {
+      "bn": "আমান আহমেদ",
+      "en": "Aman Ahmed"
+    },
+    {
+      "bn": "আমান ইসলাম",
+      "en": "Aman Islam"
+    },
+    {
+      "bn": "আমান রহমান",
+      "en": "Aman Rahman"
+    },
+    {
+      "bn": "আমান হোসেন",
+      "en": "Aman Hossain"
+    },
+    {
+      "bn": "আমান হাসান",
+      "en": "Aman Hasan"
+    },
+    {
+      "bn": "আমান মাহমুদ",
+      "en": "Aman Mahmud"
+    },
+    {
+      "bn": "আমান চৌধুরী",
+      "en": "Aman Chowdhury"
+    },
+    {
+      "bn": "আমান খান",
+      "en": "Aman Khan"
+    },
+    {
+      "bn": "আমান আলম",
+      "en": "Aman Alam"
+    },
+    {
+      "bn": "আমান উদ্দিন",
+      "en": "Aman Uddin"
+    },
+    {
+      "bn": "আমিনুল আহমেদ",
+      "en": "Aminul Ahmed"
+    },
+    {
+      "bn": "আমিনুল ইসলাম",
+      "en": "Aminul Islam"
+    },
+    {
+      "bn": "আমিনুল রহমান",
+      "en": "Aminul Rahman"
+    },
+    {
+      "bn": "আমিনুল হোসেন",
+      "en": "Aminul Hossain"
+    },
+    {
+      "bn": "আমিনুল হাসান",
+      "en": "Aminul Hasan"
+    },
+    {
+      "bn": "আমিনুল মাহমুদ",
+      "en": "Aminul Mahmud"
+    },
+    {
+      "bn": "আমিনুল চৌধুরী",
+      "en": "Aminul Chowdhury"
+    },
+    {
+      "bn": "আমিনুল খান",
+      "en": "Aminul Khan"
+    },
+    {
+      "bn": "আমিনুল আলম",
+      "en": "Aminul Alam"
+    },
+    {
+      "bn": "আমিনুল উদ্দিন",
+      "en": "Aminul Uddin"
+    },
+    {
+      "bn": "আমির আহমেদ",
+      "en": "Amir Ahmed"
+    },
+    {
+      "bn": "আমির ইসলাম",
+      "en": "Amir Islam"
+    },
+    {
+      "bn": "আমির রহমান",
+      "en": "Amir Rahman"
+    },
+    {
+      "bn": "আমির হোসেন",
+      "en": "Amir Hossain"
+    },
+    {
+      "bn": "আমির হাসান",
+      "en": "Amir Hasan"
+    },
+    {
+      "bn": "আমির মাহমুদ",
+      "en": "Amir Mahmud"
+    },
+    {
+      "bn": "আমির চৌধুরী",
+      "en": "Amir Chowdhury"
+    },
+    {
+      "bn": "আমির খান",
+      "en": "Amir Khan"
+    },
+    {
+      "bn": "আমির আলম",
+      "en": "Amir Alam"
+    },
+    {
+      "bn": "আমির উদ্দিন",
+      "en": "Amir Uddin"
+    },
+    {
+      "bn": "আয়ান আহমেদ",
+      "en": "Ayan Ahmed"
+    },
+    {
+      "bn": "আয়ান ইসলাম",
+      "en": "Ayan Islam"
+    },
+    {
+      "bn": "আয়ান রহমান",
+      "en": "Ayan Rahman"
+    },
+    {
+      "bn": "আয়ান হোসেন",
+      "en": "Ayan Hossain"
+    },
+    {
+      "bn": "আয়ান হাসান",
+      "en": "Ayan Hasan"
+    },
+    {
+      "bn": "আয়ান মাহমুদ",
+      "en": "Ayan Mahmud"
+    },
+    {
+      "bn": "আয়ান চৌধুরী",
+      "en": "Ayan Chowdhury"
+    },
+    {
+      "bn": "আয়ান খান",
+      "en": "Ayan Khan"
+    },
+    {
+      "bn": "আয়ান আলম",
+      "en": "Ayan Alam"
+    },
+    {
+      "bn": "আয়ান উদ্দিন",
+      "en": "Ayan Uddin"
+    },
+    {
+      "bn": "আরিফ আহমেদ",
+      "en": "Arif Ahmed"
+    },
+    {
+      "bn": "আরিফ ইসলাম",
+      "en": "Arif Islam"
+    },
+    {
+      "bn": "আরিফ রহমান",
+      "en": "Arif Rahman"
+    },
+    {
+      "bn": "আরিফ হোসেন",
+      "en": "Arif Hossain"
+    },
+    {
+      "bn": "আরিফ হাসান",
+      "en": "Arif Hasan"
+    },
+    {
+      "bn": "আরিফ মাহমুদ",
+      "en": "Arif Mahmud"
+    },
+    {
+      "bn": "আরিফ চৌধুরী",
+      "en": "Arif Chowdhury"
+    },
+    {
+      "bn": "আরিফ খান",
+      "en": "Arif Khan"
+    },
+    {
+      "bn": "আরিফ আলম",
+      "en": "Arif Alam"
+    },
+    {
+      "bn": "আরিফ উদ্দিন",
+      "en": "Arif Uddin"
+    },
+    {
+      "bn": "আরমান আহমেদ",
+      "en": "Arman Ahmed"
+    },
+    {
+      "bn": "আরমান ইসলাম",
+      "en": "Arman Islam"
+    },
+    {
+      "bn": "আরমান রহমান",
+      "en": "Arman Rahman"
+    },
+    {
+      "bn": "আরমান হোসেন",
+      "en": "Arman Hossain"
+    },
+    {
+      "bn": "আরমান হাসান",
+      "en": "Arman Hasan"
+    },
+    {
+      "bn": "আরমান মাহমুদ",
+      "en": "Arman Mahmud"
+    },
+    {
+      "bn": "আরমান চৌধুরী",
+      "en": "Arman Chowdhury"
+    },
+    {
+      "bn": "আরমান খান",
+      "en": "Arman Khan"
+    },
+    {
+      "bn": "আরমান আলম",
+      "en": "Arman Alam"
+    },
+    {
+      "bn": "আরমান উদ্দিন",
+      "en": "Arman Uddin"
+    },
+    {
+      "bn": "আশিকুর আহমেদ",
+      "en": "Ashikur Ahmed"
+    },
+    {
+      "bn": "আশিকুর ইসলাম",
+      "en": "Ashikur Islam"
+    },
+    {
+      "bn": "আশিকুর রহমান",
+      "en": "Ashikur Rahman"
+    },
+    {
+      "bn": "আশিকুর হোসেন",
+      "en": "Ashikur Hossain"
+    },
+    {
+      "bn": "আশিকুর হাসান",
+      "en": "Ashikur Hasan"
+    },
+    {
+      "bn": "আশিকুর মাহমুদ",
+      "en": "Ashikur Mahmud"
+    },
+    {
+      "bn": "আশিকুর চৌধুরী",
+      "en": "Ashikur Chowdhury"
+    },
+    {
+      "bn": "আশিকুর খান",
+      "en": "Ashikur Khan"
+    },
+    {
+      "bn": "আশিকুর আলম",
+      "en": "Ashikur Alam"
+    },
+    {
+      "bn": "আশিকুর উদ্দিন",
+      "en": "Ashikur Uddin"
+    },
+    {
+      "bn": "আসিফ আহমেদ",
+      "en": "Asif Ahmed"
+    },
+    {
+      "bn": "আসিফ ইসলাম",
+      "en": "Asif Islam"
+    },
+    {
+      "bn": "আসিফ রহমান",
+      "en": "Asif Rahman"
+    },
+    {
+      "bn": "আসিফ হোসেন",
+      "en": "Asif Hossain"
+    },
+    {
+      "bn": "আসিফ হাসান",
+      "en": "Asif Hasan"
+    },
+    {
+      "bn": "আসিফ মাহমুদ",
+      "en": "Asif Mahmud"
+    },
+    {
+      "bn": "আসিফ চৌধুরী",
+      "en": "Asif Chowdhury"
+    },
+    {
+      "bn": "আসিফ খান",
+      "en": "Asif Khan"
+    },
+    {
+      "bn": "আসিফ আলম",
+      "en": "Asif Alam"
+    },
+    {
+      "bn": "আসিফ উদ্দিন",
+      "en": "Asif Uddin"
+    },
+    {
+      "bn": "ইফতেখার আহমেদ",
+      "en": "Iftekhar Ahmed"
+    },
+    {
+      "bn": "ইফতেখার ইসলাম",
+      "en": "Iftekhar Islam"
+    },
+    {
+      "bn": "ইফতেখার রহমান",
+      "en": "Iftekhar Rahman"
+    },
+    {
+      "bn": "ইফতেখার হোসেন",
+      "en": "Iftekhar Hossain"
+    },
+    {
+      "bn": "ইফতেখার হাসান",
+      "en": "Iftekhar Hasan"
+    },
+    {
+      "bn": "ইফতেখার মাহমুদ",
+      "en": "Iftekhar Mahmud"
+    },
+    {
+      "bn": "ইফতেখার চৌধুরী",
+      "en": "Iftekhar Chowdhury"
+    },
+    {
+      "bn": "ইফতেখার খান",
+      "en": "Iftekhar Khan"
+    },
+    {
+      "bn": "ইফতেখার আলম",
+      "en": "Iftekhar Alam"
+    },
+    {
+      "bn": "ইফতেখার উদ্দিন",
+      "en": "Iftekhar Uddin"
+    },
+    {
+      "bn": "ইব্রাহিম আহমেদ",
+      "en": "Ibrahim Ahmed"
+    },
+    {
+      "bn": "ইব্রাহিম ইসলাম",
+      "en": "Ibrahim Islam"
+    },
+    {
+      "bn": "ইব্রাহিম রহমান",
+      "en": "Ibrahim Rahman"
+    },
+    {
+      "bn": "ইব্রাহিম হোসেন",
+      "en": "Ibrahim Hossain"
+    },
+    {
+      "bn": "ইব্রাহিম হাসান",
+      "en": "Ibrahim Hasan"
+    },
+    {
+      "bn": "ইব্রাহিম মাহমুদ",
+      "en": "Ibrahim Mahmud"
+    },
+    {
+      "bn": "ইব্রাহিম চৌধুরী",
+      "en": "Ibrahim Chowdhury"
+    },
+    {
+      "bn": "ইব্রাহিম খান",
+      "en": "Ibrahim Khan"
+    },
+    {
+      "bn": "ইব্রাহিম আলম",
+      "en": "Ibrahim Alam"
+    },
+    {
+      "bn": "ইব্রাহিম উদ্দিন",
+      "en": "Ibrahim Uddin"
+    },
+    {
+      "bn": "কবির আহমেদ",
+      "en": "Kabir Ahmed"
+    },
+    {
+      "bn": "আহমেদ রাফি",
+      "en": "Ahmed Rafi"
+    },
+    {
+      "bn": "আলতাফ হোসেন",
+      "en": "Altaf Hossain"
+    },
+    {
+      "bn": "আজহারুল ইসলাম",
+      "en": "Azharul Islam"
+    },
+    {
+      "bn": "বদরুল আলম",
+      "en": "Badrul Alam"
+    },
+    {
+      "bn": "বাসিত রহমান",
+      "en": "Basit Rahman"
+    },
+    {
+      "bn": "বিল্লাল হোসেন",
+      "en": "Billal Hossain"
+    },
+    {
+      "bn": "চৌধুরী সাদিক",
+      "en": "Chowdhury Sadiq"
+    },
+    {
+      "bn": "চাঁদ মিয়া",
+      "en": "Chand Mia"
+    },
+    {
+      "bn": "দানিশ আহমেদ",
+      "en": "Danish Ahmed"
+    },
+    {
+      "bn": "দিলওয়ার হোসেন",
+      "en": "Dilwar Hossain"
+    },
+    {
+      "bn": "দাউদ ইসলাম",
+      "en": "Dawud Islam"
+    },
+    {
+      "bn": "এহসানুল হক",
+      "en": "Ehsanul Haq"
+    },
+    {
+      "bn": "এনামুল কবির",
+      "en": "Enamul Kabir"
+    },
+    {
+      "bn": "এজাজ আহমেদ",
+      "en": "Ejaz Ahmed"
+    },
+    {
+      "bn": "ফয়সাল আহমেদ",
+      "en": "Faisal Ahmed"
+    },
+    {
+      "bn": "ফাহিম ইসলাম",
+      "en": "Fahim Islam"
+    },
+    {
+      "bn": "ফিরোজ মাহমুদ",
+      "en": "Firoz Mahmud"
+    },
+    {
+      "bn": "গালিব হোসেন",
+      "en": "Galib Hossain"
+    },
+    {
+      "bn": "গাজী রহমান",
+      "en": "Ghazi Rahman"
+    },
+    {
+      "bn": "গোলাম রাব্বানী",
+      "en": "Golam Rabbani"
+    },
+    {
+      "bn": "হাবিবুর রহমান",
+      "en": "Habibur Rahman"
+    },
+    {
+      "bn": "হাসিবুল ইসলাম",
+      "en": "Hasibul Islam"
+    },
+    {
+      "bn": "হুমায়ুন কবির",
+      "en": "Humayun Kabir"
+    },
+    {
+      "bn": "ইমরান হোসেন",
+      "en": "Imran Hossain"
+    },
+    {
+      "bn": "ইরফান আহমেদ",
+      "en": "Irfan Ahmed"
+    },
+    {
+      "bn": "ইশতিয়াক মাহমুদ",
+      "en": "Ishtiaque Mahmud"
+    },
+    {
+      "bn": "জাবেদ ইকবাল",
+      "en": "Javed Iqbal"
+    },
+    {
+      "bn": "জাহিদুল ইসলাম",
+      "en": "Zahidul Islam"
+    },
+    {
+      "bn": "জুনায়েদ আহমেদ",
+      "en": "Junaid Ahmed"
+    },
+    {
+      "bn": "কামরুল হাসান",
+      "en": "Kamrul Hasan"
+    },
+    {
+      "bn": "কাউসার আহমেদ",
+      "en": "Kawsar Ahmed"
+    },
+    {
+      "bn": "খালিদ সাইফুল্লাহ",
+      "en": "Khalid Saifullah"
+    },
+    {
+      "bn": "লুৎফর রহমান",
+      "en": "Lutfur Rahman"
+    },
+    {
+      "bn": "লাবিব ইসলাম",
+      "en": "Labib Islam"
+    },
+    {
+      "bn": "লোকমান হাকিম",
+      "en": "Luqman Hakim"
+    },
+    {
+      "bn": "মাহবুবুর রহমান",
+      "en": "Mahbubur Rahman"
+    },
+    {
+      "bn": "মইনুল ইসলাম",
+      "en": "Moinul Islam"
+    },
+    {
+      "bn": "মুস্তাফিজুর রহমান",
+      "en": "Mustafizur Rahman"
+    },
+    {
+      "bn": "নাজমুল হুদা",
+      "en": "Nazmul Huda"
+    },
+    {
+      "bn": "নাফিস ইকবাল",
+      "en": "Nafis Iqbal"
+    },
+    {
+      "bn": "নুরুল আমিন",
+      "en": "Nurul Amin"
+    },
+    {
+      "bn": "ওমর ফারুক",
+      "en": "Omar Faruq"
+    },
+    {
+      "bn": "ওসমান গনি",
+      "en": "Osman Gani"
+    },
+    {
+      "bn": "ওবায়দুল্লাহ খান",
+      "en": "Obaidullah Khan"
+    },
+    {
+      "bn": "পারভেজ মোশাররফ",
+      "en": "Parvez Ahmed"
+    },
+    {
+      "bn": "পাভেল ইসলাম",
+      "en": "Pavel Islam"
+    },
+    {
+      "bn": "কামরুজ্জামান",
+      "en": "Qamaruzzaman"
+    },
+    {
+      "bn": "কাসিম আলী",
+      "en": "Qasim Ali"
+    },
+    {
+      "bn": "রফিকুল ইসলাম",
+      "en": "Rafiqul Islam"
+    },
+    {
+      "bn": "রিয়াদ মাহমুদ",
+      "en": "Riyad Mahmud"
+    },
+    {
+      "bn": "রাকিবুল হাসান",
+      "en": "Rakibul Hasan"
+    },
+    {
+      "bn": "সাব্বির আহমেদ",
+      "en": "Sabbir Ahmed"
+    },
+    {
+      "bn": "সাইফুল ইসলাম",
+      "en": "Saiful Islam"
+    },
+    {
+      "bn": "সোহেল রানা",
+      "en": "Sohel Rana"
+    },
+    {
+      "bn": "তানভীর আহমেদ",
+      "en": "Tanvir Ahmed"
+    },
+    {
+      "bn": "তারেক আজিজ",
+      "en": "Tareq Aziz"
+    },
+    {
+      "bn": "তৌহিদুল ইসলাম",
+      "en": "Towhidul Islam"
+    },
+    {
+      "bn": "উসামা বিন জায়েদ",
+      "en": "Usama Ahmed"
+    },
+    {
+      "bn": "উমর সাদিক",
+      "en": "Umar Sadiq"
+    },
+    {
+      "bn": "ভাহিদ আহমেদ",
+      "en": "Vahid Ahmed"
+    },
+    {
+      "bn": "ভালি রহমান",
+      "en": "Vali Rahman"
+    },
+    {
+      "bn": "ওয়াসিম আকরাম",
+      "en": "Wasim Akram"
+    },
+    {
+      "bn": "ওয়ালিদ হাসান",
+      "en": "Walid Hasan"
+    },
+    {
+      "bn": "ওয়াহিদুজ্জামান",
+      "en": "Wahiduzzaman"
+    },
+    {
+      "bn": "জাইদ আহমেদ",
+      "en": "Xaid Ahmed"
+    },
+    {
+      "bn": "ইয়াসির আরাফাত",
+      "en": "Yasir Arafat"
+    },
+    {
+      "bn": "ইউসুফ আলী",
+      "en": "Yusuf Ali"
+    },
+    {
+      "bn": "ইয়াহিয়া খান",
+      "en": "Yahya Khan"
+    },
+    {
+      "bn": "জাকারিয়া হোসেন",
+      "en": "Zakaria Hossain"
+    },
+    {
+      "bn": "জিয়াউল হক",
+      "en": "Ziaul Haq"
+    },
+    {
+      "bn": "জুবায়ের আহমেদ",
+      "en": "Zubayer Ahmed"
+    }
+  ],
+  "muslim_female_full_names": [
+    {
+      "bn": "ফারহানা আক্তার দিনা",
+      "en": "Farhana Akter Dina"
+    },
+    {
+      "bn": "ফারহানা",
+      "en": "Farhana"
+    },
+    {
+      "bn": "ফারহানা আক্তার",
+      "en": "Farhana Akter"
+    },
+    {
+      "bn": "শাহিনুর",
+      "en": "Shahinur"
+    },
+    {
+      "bn": "শাহীনুর",
+      "en": "Shahinoor"
+    },
+    {
+      "bn": "কোহিনূর",
+      "en": "Kohinoor"
+    },
+    {
+      "bn": "কোহিনুর",
+      "en": "Kohinur"
+    },
+    {
+      "bn": "তাবাসসুম",
+      "en": "Tabassum"
+    },
+    {
+      "bn": "আনিসা তাবাসসুম",
+      "en": "Anisa Tabassoom"
+    },
+    {
+      "bn": "আনিসা তাবাসুম",
+      "en": "Anisa Tabasum"
+    },
+    {
+      "bn": "সুলতানা রাজিয়া",
+      "en": "Razia Sultana"
+    },
+    {
+      "bn": "সুলতানা শাজারাত আল-দুর",
+      "en": "Shajar al-Durr"
+    },
+    {
+      "bn": "সম্রাজ্ঞী নূরজাহান",
+      "en": "Empress Nur Jahan"
+    },
+    {
+      "bn": "সম্রাজ্ঞী মমতাজ মহল",
+      "en": "Empress Mumtaz Mahal"
+    },
+    {
+      "bn": "শাহজাদী জাহানারা বেগম",
+      "en": "Princess Jahanara Begum"
+    },
+    {
+      "bn": "শাহজাদী গুলবদন বেগম",
+      "en": "Princess Gulbadan Begum"
+    },
+    {
+      "bn": "রানী চাঁদ বিবি",
+      "en": "Chand Bibi"
+    },
+    {
+      "bn": "বেগম হযরত মহল",
+      "en": "Begum Hazrat Mahal"
+    },
+    {
+      "bn": "নবাব কুদসিয়া বেগম",
+      "en": "Nawab Qudsia Begum"
+    },
+    {
+      "bn": "নবাব সিকান্দার বেগম",
+      "en": "Nawab Sikandar Begum"
+    },
+    {
+      "bn": "নবাব শাহজাহান বেগম",
+      "en": "Nawab Shahjahan Begum"
+    },
+    {
+      "bn": "নবাব সুলতান জাহান বেগম",
+      "en": "Nawab Sultan Jahan Begum"
+    },
+    {
+      "bn": "সুলতানা হুররেম সুলতান",
+      "en": "Hurrem Sultan"
+    },
+    {
+      "bn": "সুলতানা কোসেম সুলতান",
+      "en": "Kosem Sultan"
+    },
+    {
+      "bn": "সুলতানা তুরহান সুলতান",
+      "en": "Turhan Sultan"
+    },
+    {
+      "bn": "সুলতানা নূরবানু সুলতান",
+      "en": "Nurbanu Sultan"
+    },
+    {
+      "bn": "সুলতানা সাফিয়ে সুলতান",
+      "en": "Safiye Sultan"
+    },
+    {
+      "bn": "সুলতানা মিহরিমা সুলতান",
+      "en": "Mihrimah Sultan"
+    },
+    {
+      "bn": "সুলতানা হাফসা সুলতান",
+      "en": "Hafsa Sultan"
+    },
+    {
+      "bn": "রানী আরওয়া আল-সুলাইহি",
+      "en": "Queen Arwa al-Sulayhi"
+    },
+    {
+      "bn": "রানী আসমা বিনতে শিহাব",
+      "en": "Queen Asma bint Shihab"
+    },
+    {
+      "bn": "সুলতানা তাজ উল-আলম",
+      "en": "Sultanah Taj ul-Alam"
+    },
+    {
+      "bn": "সুলতানা নূর উল-আলম",
+      "en": "Sultanah Nur ul-Alam"
+    },
+    {
+      "bn": "সুলতানা ইনায়াত শাহ",
+      "en": "Sultanah Inayat Shah"
+    },
+    {
+      "bn": "সুলতানা কামালাত শাহ",
+      "en": "Sultanah Kamalat Shah"
+    },
+    {
+      "bn": "সুলতানা খাদিজা (মালদ্বীপ)",
+      "en": "Sultana Khadijah of Maldives"
+    },
+    {
+      "bn": "সুলতানা রাদাফতি",
+      "en": "Sultana Raadhafathi"
+    },
+    {
+      "bn": "সুলতানা দাইন",
+      "en": "Sultana Dain"
+    },
+    {
+      "bn": "রানী আমিনা (জাজাউ)",
+      "en": "Queen Amina of Zazzau"
+    },
+    {
+      "bn": "সুলতানা সিত্তি আল-মুলক",
+      "en": "Sitt al-Mulk"
+    },
+    {
+      "bn": "রানী জয়নব আন-নাফজাউইয়াহ",
+      "en": "Zaynab an-Nafzawiyyah"
+    },
+    {
+      "bn": "প্রধানমন্ত্রী বেনজির ভুট্টো",
+      "en": "Prime Minister Benazir Bhutto"
+    },
+    {
+      "bn": "প্রধানমন্ত্রী বেগম খালেদা জিয়া",
+      "en": "Prime Minister Begum Khaleda Zia"
+    },
+    {
+      "bn": "প্রধানমন্ত্রী শেখ হাসিনা",
+      "en": "Prime Minister Sheikh Hasina"
+    },
+    {
+      "bn": "প্রেসিডেন্ট মেঘবতী সুকর্ণপুত্রী",
+      "en": "President Megawati Sukarnoputri"
+    },
+    {
+      "bn": "প্রধানমন্ত্রী তানসু চিল্লার",
+      "en": "Prime Minister Tansu Ciller"
+    },
+    {
+      "bn": "প্রেসিডেন্ট আতিফেত জাহজাগা",
+      "en": "President Atifete Jahjaga"
+    },
+    {
+      "bn": "প্রেসিডেন্ট ভজোসা ওসমানি",
+      "en": "President Vjosa Osmani"
+    },
+    {
+      "bn": "প্রেসিডেন্ট হালিমা ইয়াকুব",
+      "en": "President Halimah Yacob"
+    },
+    {
+      "bn": "প্রেসিডেন্ট আমিনা গুরিব-ফাকিম",
+      "en": "President Ameenah Gurib-Fakim"
+    },
+    {
+      "bn": "প্রেসিডেন্ট সামিয়া সুলুহু হাসান",
+      "en": "President Samia Suluhu Hassan"
+    },
+    {
+      "bn": "প্রধানমন্ত্রী মামে মাদিওর বোয়ে",
+      "en": "Prime Minister Mame Madior Boye"
+    },
+    {
+      "bn": "প্রধানমন্ত্রী আমিনাতা তুরে",
+      "en": "Prime Minister Aminata Toure"
+    },
+    {
+      "bn": "প্রধানমন্ত্রী সিসে মারিয়াম কাইদামা সিদিবে",
+      "en": "Prime Minister Cisse Mariam Kaidama Sidibe"
+    },
+    {
+      "bn": "প্রধানমন্ত্রী নাজলা বুদেন",
+      "en": "Prime Minister Najla Bouden"
+    },
+    {
+      "bn": "রানী রানিয়া আল আবদুল্লাহ",
+      "en": "Queen Rania Al Abdullah"
+    },
+    {
+      "bn": "শেখা মোজা বিনতে নাসের",
+      "en": "Sheikha Moza bint Nasser"
+    },
+    {
+      "bn": "প্রিন্সেস হায়া বিনতে হুসাইন",
+      "en": "Princess Haya bint Hussein"
+    },
+    {
+      "bn": "রানী ফৌজিয়া ফুয়াদ",
+      "en": "Queen Fawzia Fuad"
+    },
+    {
+      "bn": "রানী নূর আল-হুসাইন",
+      "en": "Queen Noor Al-Hussein"
+    },
+    {
+      "bn": "আয়েশা আক্তার",
+      "en": "Ayesha Akter"
+    },
+    {
+      "bn": "আয়েশা ইসলাম",
+      "en": "Ayesha Islam"
+    },
+    {
+      "bn": "আয়েশা জাহান",
+      "en": "Ayesha Jahan"
+    },
+    {
+      "bn": "আয়েশা সুলতানা",
+      "en": "Ayesha Sultana"
+    },
+    {
+      "bn": "আয়েশা রহমান",
+      "en": "Ayesha Rahman"
+    },
+    {
+      "bn": "আয়েশা আহমেদ",
+      "en": "Ayesha Ahmed"
+    },
+    {
+      "bn": "আয়েশা চৌধুরী",
+      "en": "Ayesha Chowdhury"
+    },
+    {
+      "bn": "আয়েশা তাবাসসুম",
+      "en": "Ayesha Tabassum"
+    },
+    {
+      "bn": "আয়েশা পারভীন",
+      "en": "Ayesha Parvin"
+    },
+    {
+      "bn": "আয়েশা খাতুন",
+      "en": "Ayesha Khatun"
+    },
+    {
+      "bn": "আফরিন আক্তার",
+      "en": "Afrin Akter"
+    },
+    {
+      "bn": "আফরিন ইসলাম",
+      "en": "Afrin Islam"
+    },
+    {
+      "bn": "আফরিন জাহান",
+      "en": "Afrin Jahan"
+    },
+    {
+      "bn": "আফরিন সুলতানা",
+      "en": "Afrin Sultana"
+    },
+    {
+      "bn": "আফরিন রহমান",
+      "en": "Afrin Rahman"
+    },
+    {
+      "bn": "আফরিন আহমেদ",
+      "en": "Afrin Ahmed"
+    },
+    {
+      "bn": "আফরিন চৌধুরী",
+      "en": "Afrin Chowdhury"
+    },
+    {
+      "bn": "আফরিন তাবাসসুম",
+      "en": "Afrin Tabassum"
+    },
+    {
+      "bn": "আফরিন পারভীন",
+      "en": "Afrin Parvin"
+    },
+    {
+      "bn": "আফরিন খাতুন",
+      "en": "Afrin Khatun"
+    },
+    {
+      "bn": "আনিকা আক্তার",
+      "en": "Anika Akter"
+    },
+    {
+      "bn": "আনিকা ইসলাম",
+      "en": "Anika Islam"
+    },
+    {
+      "bn": "আনিকা জাহান",
+      "en": "Anika Jahan"
+    },
+    {
+      "bn": "আনিকা সুলতানা",
+      "en": "Anika Sultana"
+    },
+    {
+      "bn": "আনিকা রহমান",
+      "en": "Anika Rahman"
+    },
+    {
+      "bn": "আনিকা আহমেদ",
+      "en": "Anika Ahmed"
+    },
+    {
+      "bn": "আনিকা চৌধুরী",
+      "en": "Anika Chowdhury"
+    },
+    {
+      "bn": "আনিকা তাবাসসুম",
+      "en": "Anika Tabassum"
+    },
+    {
+      "bn": "আনিকা পারভীন",
+      "en": "Anika Parvin"
+    },
+    {
+      "bn": "আনিকা খাতুন",
+      "en": "Anika Khatun"
+    },
+    {
+      "bn": "আরিফা আক্তার",
+      "en": "Arifa Akter"
+    },
+    {
+      "bn": "আরিফা ইসলাম",
+      "en": "Arifa Islam"
+    },
+    {
+      "bn": "আরিফা জাহান",
+      "en": "Arifa Jahan"
+    },
+    {
+      "bn": "আরিফা সুলতানা",
+      "en": "Arifa Sultana"
+    },
+    {
+      "bn": "আরিফা রহমান",
+      "en": "Arifa Rahman"
+    },
+    {
+      "bn": "আরিফা আহমেদ",
+      "en": "Arifa Ahmed"
+    },
+    {
+      "bn": "আরিফা চৌধুরী",
+      "en": "Arifa Chowdhury"
+    },
+    {
+      "bn": "আরিফা তাবাসসুম",
+      "en": "Arifa Tabassum"
+    },
+    {
+      "bn": "আরিফা পারভীন",
+      "en": "Arifa Parvin"
+    },
+    {
+      "bn": "আরিফা খাতুন",
+      "en": "Arifa Khatun"
+    },
+    {
+      "bn": "ইশরাত আক্তার",
+      "en": "Ishrat Akter"
+    },
+    {
+      "bn": "ইশরাত ইসলাম",
+      "en": "Ishrat Islam"
+    },
+    {
+      "bn": "ইশরাত জাহান",
+      "en": "Ishrat Jahan"
+    },
+    {
+      "bn": "ইশরাত সুলতানা",
+      "en": "Ishrat Sultana"
+    },
+    {
+      "bn": "ইশরাত রহমান",
+      "en": "Ishrat Rahman"
+    },
+    {
+      "bn": "ইশরাত আহমেদ",
+      "en": "Ishrat Ahmed"
+    },
+    {
+      "bn": "ইশরাত চৌধুরী",
+      "en": "Ishrat Chowdhury"
+    },
+    {
+      "bn": "ইশরাত তাবাসসুম",
+      "en": "Ishrat Tabassum"
+    },
+    {
+      "bn": "ইশরাত পারভীন",
+      "en": "Ishrat Parvin"
+    },
+    {
+      "bn": "ইশরাত খাতুন",
+      "en": "Ishrat Khatun"
+    },
+    {
+      "bn": "কানিজ আক্তার",
+      "en": "Kaniz Akter"
+    },
+    {
+      "bn": "কানিজ ইসলাম",
+      "en": "Kaniz Islam"
+    },
+    {
+      "bn": "কানিজ জাহান",
+      "en": "Kaniz Jahan"
+    },
+    {
+      "bn": "কানিজ সুলতানা",
+      "en": "Kaniz Sultana"
+    },
+    {
+      "bn": "কানিজ রহমান",
+      "en": "Kaniz Rahman"
+    },
+    {
+      "bn": "কানিজ আহমেদ",
+      "en": "Kaniz Ahmed"
+    },
+    {
+      "bn": "কানিজ চৌধুরী",
+      "en": "Kaniz Chowdhury"
+    },
+    {
+      "bn": "কানিজ তাবাসসুম",
+      "en": "Kaniz Tabassum"
+    },
+    {
+      "bn": "কানিজ পারভীন",
+      "en": "Kaniz Parvin"
+    },
+    {
+      "bn": "কানিজ খাতুন",
+      "en": "Kaniz Khatun"
+    },
+    {
+      "bn": "খাদিজা আক্তার",
+      "en": "Khadiza Akter"
+    },
+    {
+      "bn": "খাদিজা ইসলাম",
+      "en": "Khadiza Islam"
+    },
+    {
+      "bn": "খাদিজা জাহান",
+      "en": "Khadiza Jahan"
+    },
+    {
+      "bn": "খাদিজা সুলতানা",
+      "en": "Khadiza Sultana"
+    },
+    {
+      "bn": "খাদিজা রহমান",
+      "en": "Khadiza Rahman"
+    },
+    {
+      "bn": "খাদিজা আহমেদ",
+      "en": "Khadiza Ahmed"
+    },
+    {
+      "bn": "খাদিজা চৌধুরী",
+      "en": "Khadiza Chowdhury"
+    },
+    {
+      "bn": "খাদিজা তাবাসসুম",
+      "en": "Khadiza Tabassum"
+    },
+    {
+      "bn": "খাদিজা পারভীন",
+      "en": "Khadiza Parvin"
+    },
+    {
+      "bn": "খাদিজা খাতুন",
+      "en": "Khadiza Khatun"
+    },
+    {
+      "bn": "জান্নাতুল আক্তার",
+      "en": "Jannatul Akter"
+    },
+    {
+      "bn": "জান্নাতুল ইসলাম",
+      "en": "Jannatul Islam"
+    },
+    {
+      "bn": "জান্নাতুল জাহান",
+      "en": "Jannatul Jahan"
+    },
+    {
+      "bn": "জান্নাতুল সুলতানা",
+      "en": "Jannatul Sultana"
+    },
+    {
+      "bn": "জান্নাতুল রহমান",
+      "en": "Jannatul Rahman"
+    },
+    {
+      "bn": "জান্নাতুল আহমেদ",
+      "en": "Jannatul Ahmed"
+    },
+    {
+      "bn": "জান্নাতুল চৌধুরী",
+      "en": "Jannatul Chowdhury"
+    },
+    {
+      "bn": "জান্নাতুল তাবাসসুম",
+      "en": "Jannatul Tabassum"
+    },
+    {
+      "bn": "জান্নাতুল পারভীন",
+      "en": "Jannatul Parvin"
+    },
+    {
+      "bn": "জান্নাতুল খাতুন",
+      "en": "Jannatul Khatun"
+    },
+    {
+      "bn": "জারিন আক্তার",
+      "en": "Zarin Akter"
+    },
+    {
+      "bn": "জারিন ইসলাম",
+      "en": "Zarin Islam"
+    },
+    {
+      "bn": "জারিন জাহান",
+      "en": "Zarin Jahan"
+    },
+    {
+      "bn": "জারিন সুলতানা",
+      "en": "Zarin Sultana"
+    },
+    {
+      "bn": "জারিন রহমান",
+      "en": "Zarin Rahman"
+    },
+    {
+      "bn": "জারিন আহমেদ",
+      "en": "Zarin Ahmed"
+    },
+    {
+      "bn": "জারিন চৌধুরী",
+      "en": "Zarin Chowdhury"
+    },
+    {
+      "bn": "জারিন তাবাসসুম",
+      "en": "Zarin Tabassum"
+    },
+    {
+      "bn": "জারিন পারভীন",
+      "en": "Zarin Parvin"
+    },
+    {
+      "bn": "জারিন খাতুন",
+      "en": "Zarin Khatun"
+    },
+    {
+      "bn": "জাকিয়া আক্তার",
+      "en": "Zakia Akter"
+    },
+    {
+      "bn": "জাকিয়া ইসলাম",
+      "en": "Zakia Islam"
+    },
+    {
+      "bn": "জাকিয়া জাহান",
+      "en": "Zakia Jahan"
+    },
+    {
+      "bn": "জাকিয়া সুলতানা",
+      "en": "Zakia Sultana"
+    },
+    {
+      "bn": "জাকিয়া রহমান",
+      "en": "Zakia Rahman"
+    },
+    {
+      "bn": "জাকিয়া আহমেদ",
+      "en": "Zakia Ahmed"
+    },
+    {
+      "bn": "জাকিয়া চৌধুরী",
+      "en": "Zakia Chowdhury"
+    },
+    {
+      "bn": "জাকিয়া তাবাসসুম",
+      "en": "Zakia Tabassum"
+    },
+    {
+      "bn": "জাকিয়া পারভীন",
+      "en": "Zakia Parvin"
+    },
+    {
+      "bn": "জাকিয়া খাতুন",
+      "en": "Zakia Khatun"
+    },
+    {
+      "bn": "তানিয়া আক্তার",
+      "en": "Tania Akter"
+    },
+    {
+      "bn": "তানিয়া ইসলাম",
+      "en": "Tania Islam"
+    },
+    {
+      "bn": "তানিয়া জাহান",
+      "en": "Tania Jahan"
+    },
+    {
+      "bn": "তানিয়া সুলতানা",
+      "en": "Tania Sultana"
+    },
+    {
+      "bn": "তানিয়া রহমান",
+      "en": "Tania Rahman"
+    },
+    {
+      "bn": "তানিয়া আহমেদ",
+      "en": "Tania Ahmed"
+    },
+    {
+      "bn": "তানিয়া চৌধুরী",
+      "en": "Tania Chowdhury"
+    },
+    {
+      "bn": "তানিয়া তাবাসসুম",
+      "en": "Tania Tabassum"
+    },
+    {
+      "bn": "তানিয়া পারভীন",
+      "en": "Tania Parvin"
+    },
+    {
+      "bn": "তানিয়া খাতুন",
+      "en": "Tania Khatun"
+    },
+    {
+      "bn": "তাসনিম আক্তার",
+      "en": "Tasnim Akter"
+    },
+    {
+      "bn": "তাসনিম ইসলাম",
+      "en": "Tasnim Islam"
+    },
+    {
+      "bn": "তাসনিম জাহান",
+      "en": "Tasnim Jahan"
+    },
+    {
+      "bn": "তাসনিম সুলতানা",
+      "en": "Tasnim Sultana"
+    },
+    {
+      "bn": "তাসনিম রহমান",
+      "en": "Tasnim Rahman"
+    },
+    {
+      "bn": "তাসনিম আহমেদ",
+      "en": "Tasnim Ahmed"
+    },
+    {
+      "bn": "তাসনিম চৌধুরী",
+      "en": "Tasnim Chowdhury"
+    },
+    {
+      "bn": "তাসনিম তাবাসসুম",
+      "en": "Tasnim Tabassum"
+    },
+    {
+      "bn": "তাসনিম পারভীন",
+      "en": "Tasnim Parvin"
+    },
+    {
+      "bn": "তাসনিম খাতুন",
+      "en": "Tasnim Khatun"
+    },
+    {
+      "bn": "তাহমিনা আক্তার",
+      "en": "Tahmina Akter"
+    },
+    {
+      "bn": "তাহমিনা ইসলাম",
+      "en": "Tahmina Islam"
+    },
+    {
+      "bn": "তাহমিনা জাহান",
+      "en": "Tahmina Jahan"
+    },
+    {
+      "bn": "তাহমিনা সুলতানা",
+      "en": "Tahmina Sultana"
+    },
+    {
+      "bn": "তাহমিনা রহমান",
+      "en": "Tahmina Rahman"
+    },
+    {
+      "bn": "তাহমিনা আহমেদ",
+      "en": "Tahmina Ahmed"
+    },
+    {
+      "bn": "তাহমিনা চৌধুরী",
+      "en": "Tahmina Chowdhury"
+    },
+    {
+      "bn": "তাহমিনা তাবাসসুম",
+      "en": "Tahmina Tabassum"
+    },
+    {
+      "bn": "তাহমিনা পারভীন",
+      "en": "Tahmina Parvin"
+    },
+    {
+      "bn": "তাহমিনা খাতুন",
+      "en": "Tahmina Khatun"
+    },
+    {
+      "bn": "নাজমুন আক্তার",
+      "en": "Nazmun Akter"
+    },
+    {
+      "bn": "নাজমুন ইসলাম",
+      "en": "Nazmun Islam"
+    },
+    {
+      "bn": "নাজমুন জাহান",
+      "en": "Nazmun Jahan"
+    },
+    {
+      "bn": "নাজমুন সুলতানা",
+      "en": "Nazmun Sultana"
+    },
+    {
+      "bn": "নাজমুন রহমান",
+      "en": "Nazmun Rahman"
+    },
+    {
+      "bn": "নাজমুন আহমেদ",
+      "en": "Nazmun Ahmed"
+    },
+    {
+      "bn": "নাজমুন চৌধুরী",
+      "en": "Nazmun Chowdhury"
+    },
+    {
+      "bn": "নাজমুন তাবাসসুম",
+      "en": "Nazmun Tabassum"
+    },
+    {
+      "bn": "নাজমুন পারভীন",
+      "en": "Nazmun Parvin"
+    },
+    {
+      "bn": "নাজমুন খাতুন",
+      "en": "Nazmun Khatun"
+    },
+    {
+      "bn": "নাদিয়া আক্তার",
+      "en": "Nadia Akter"
+    },
+    {
+      "bn": "নাদিয়া ইসলাম",
+      "en": "Nadia Islam"
+    },
+    {
+      "bn": "নাদিয়া জাহান",
+      "en": "Nadia Jahan"
+    },
+    {
+      "bn": "নাদিয়া সুলতানা",
+      "en": "Nadia Sultana"
+    },
+    {
+      "bn": "নাদিয়া রহমান",
+      "en": "Nadia Rahman"
+    },
+    {
+      "bn": "নাদিয়া আহমেদ",
+      "en": "Nadia Ahmed"
+    },
+    {
+      "bn": "নাদিয়া চৌধুরী",
+      "en": "Nadia Chowdhury"
+    },
+    {
+      "bn": "নাদিয়া তাবাসসুম",
+      "en": "Nadia Tabassum"
+    },
+    {
+      "bn": "নাদিয়া পারভীন",
+      "en": "Nadia Parvin"
+    },
+    {
+      "bn": "নাদিয়া খাতুন",
+      "en": "Nadia Khatun"
+    },
+    {
+      "bn": "নাফিসা আক্তার",
+      "en": "Nafisa Akter"
+    },
+    {
+      "bn": "নাফিসা ইসলাম",
+      "en": "Nafisa Islam"
+    },
+    {
+      "bn": "নাফিসা জাহান",
+      "en": "Nafisa Jahan"
+    },
+    {
+      "bn": "নাফিসা সুলতানা",
+      "en": "Nafisa Sultana"
+    },
+    {
+      "bn": "নাফিসা রহমান",
+      "en": "Nafisa Rahman"
+    },
+    {
+      "bn": "নাফিসা আহমেদ",
+      "en": "Nafisa Ahmed"
+    },
+    {
+      "bn": "নাফিসা চৌধুরী",
+      "en": "Nafisa Chowdhury"
+    },
+    {
+      "bn": "নাফিসা তাবাসসুম",
+      "en": "Nafisa Tabassum"
+    },
+    {
+      "bn": "নাফিসা পারভীন",
+      "en": "Nafisa Parvin"
+    },
+    {
+      "bn": "নাফিসা খাতুন",
+      "en": "Nafisa Khatun"
+    },
+    {
+      "bn": "নুসরাত আক্তার",
+      "en": "Nusrat Akter"
+    },
+    {
+      "bn": "নুসরাত ইসলাম",
+      "en": "Nusrat Islam"
+    },
+    {
+      "bn": "নুসরাত জাহান",
+      "en": "Nusrat Jahan"
+    },
+    {
+      "bn": "নুসরাত সুলতানা",
+      "en": "Nusrat Sultana"
+    },
+    {
+      "bn": "নুসরাত রহমান",
+      "en": "Nusrat Rahman"
+    },
+    {
+      "bn": "নুসরাত আহমেদ",
+      "en": "Nusrat Ahmed"
+    },
+    {
+      "bn": "নুসরাত চৌধুরী",
+      "en": "Nusrat Chowdhury"
+    },
+    {
+      "bn": "নুসরাত তাবাসসুম",
+      "en": "Nusrat Tabassum"
+    },
+    {
+      "bn": "নুসরাত পারভীন",
+      "en": "Nusrat Parvin"
+    },
+    {
+      "bn": "নুসরাত খাতুন",
+      "en": "Nusrat Khatun"
+    },
+    {
+      "bn": "ফারজানা আক্তার",
+      "en": "Farzana Akter"
+    },
+    {
+      "bn": "ফারজানা ইসলাম",
+      "en": "Farzana Islam"
+    },
+    {
+      "bn": "ফারজানা জাহান",
+      "en": "Farzana Jahan"
+    },
+    {
+      "bn": "ফারজানা সুলতানা",
+      "en": "Farzana Sultana"
+    },
+    {
+      "bn": "ফারজানা রহমান",
+      "en": "Farzana Rahman"
+    },
+    {
+      "bn": "ফারজানা আহমেদ",
+      "en": "Farzana Ahmed"
+    },
+    {
+      "bn": "ফারজানা চৌধুরী",
+      "en": "Farzana Chowdhury"
+    },
+    {
+      "bn": "ফারজানা তাবাসসুম",
+      "en": "Farzana Tabassum"
+    },
+    {
+      "bn": "ফারজানা পারভীন",
+      "en": "Farzana Parvin"
+    },
+    {
+      "bn": "ফারজানা খাতুন",
+      "en": "Farzana Khatun"
+    },
+    {
+      "bn": "ফাতেমা আক্তার",
+      "en": "Fatema Akter"
+    },
+    {
+      "bn": "ফাতেমা ইসলাম",
+      "en": "Fatema Islam"
+    },
+    {
+      "bn": "ফাতেমা জাহান",
+      "en": "Fatema Jahan"
+    },
+    {
+      "bn": "ফাতেমা সুলতানা",
+      "en": "Fatema Sultana"
+    },
+    {
+      "bn": "ফাতেমা রহমান",
+      "en": "Fatema Rahman"
+    },
+    {
+      "bn": "ফাতেমা আহমেদ",
+      "en": "Fatema Ahmed"
+    },
+    {
+      "bn": "ফাতেমা চৌধুরী",
+      "en": "Fatema Chowdhury"
+    },
+    {
+      "bn": "ফাতেমা তাবাসসুম",
+      "en": "Fatema Tabassum"
+    },
+    {
+      "bn": "ফাতেমা পারভীন",
+      "en": "Fatema Parvin"
+    },
+    {
+      "bn": "ফাতেমা খাতুন",
+      "en": "Fatema Khatun"
+    },
+    {
+      "bn": "ফারিহা আক্তার",
+      "en": "Fariha Akter"
+    },
+    {
+      "bn": "ফারিহা ইসলাম",
+      "en": "Fariha Islam"
+    },
+    {
+      "bn": "ফারিহা জাহান",
+      "en": "Fariha Jahan"
+    },
+    {
+      "bn": "ফারিহা সুলতানা",
+      "en": "Fariha Sultana"
+    },
+    {
+      "bn": "ফারিহা রহমান",
+      "en": "Fariha Rahman"
+    },
+    {
+      "bn": "ফারিহা আহমেদ",
+      "en": "Fariha Ahmed"
+    },
+    {
+      "bn": "ফারিহা চৌধুরী",
+      "en": "Fariha Chowdhury"
+    },
+    {
+      "bn": "ফারিহা তাবাসসুম",
+      "en": "Fariha Tabassum"
+    },
+    {
+      "bn": "ফারিহা পারভীন",
+      "en": "Fariha Parvin"
+    },
+    {
+      "bn": "ফারিহা খাতুন",
+      "en": "Fariha Khatun"
+    }
+  ],
+  "hindu_male_full_names": [
+    {
+      "bn": "অরবিন্দ শংকর",
+      "en": "Aravind Shankar"
+    },
+    {
+      "bn": "অরবিন্দ সেন",
+      "en": "Aravind Sen"
+    },
+    {
+      "bn": "অরবিন্দ চট্টোপাধ্যায়",
+      "en": "Aravind Chatterjee"
+    },
+    {
+      "bn": "অরবিন্দ চক্রবর্তী",
+      "en": "Aravind Chakraborty"
+    },
+    {
+      "bn": "অরবিন্দ মুখোপাধ্যায়",
+      "en": "Aravind Mukherjee"
+    },
+    {
+      "bn": "অরবিন্দ দাস",
+      "en": "Aravind Das"
+    },
+    {
+      "bn": "অরবিন্দ রায়",
+      "en": "Aravind Roy"
+    },
+    {
+      "bn": "অরবিন্দ বসু",
+      "en": "Aravind Basu"
+    },
+    {
+      "bn": "অরবিন্দ ঘোষ",
+      "en": "Aravind Ghosh"
+    },
+    {
+      "bn": "অরবিন্দ ব্যানার্জী",
+      "en": "Aravind Banerjee"
+    },
+    {
+      "bn": "অনির্বাণ শংকর",
+      "en": "Anirban Shankar"
+    },
+    {
+      "bn": "অনির্বাণ সেন",
+      "en": "Anirban Sen"
+    },
+    {
+      "bn": "অনির্বাণ চট্টোপাধ্যায়",
+      "en": "Anirban Chatterjee"
+    },
+    {
+      "bn": "অনির্বাণ চক্রবর্তী",
+      "en": "Anirban Chakraborty"
+    },
+    {
+      "bn": "অনির্বাণ মুখোপাধ্যায়",
+      "en": "Anirban Mukherjee"
+    },
+    {
+      "bn": "অনির্বাণ দাস",
+      "en": "Anirban Das"
+    },
+    {
+      "bn": "অনির্বাণ রায়",
+      "en": "Anirban Roy"
+    },
+    {
+      "bn": "অনির্বাণ বসু",
+      "en": "Anirban Basu"
+    },
+    {
+      "bn": "অনির্বাণ ঘোষ",
+      "en": "Anirban Ghosh"
+    },
+    {
+      "bn": "অনির্বাণ ব্যানার্জী",
+      "en": "Anirban Banerjee"
+    },
+    {
+      "bn": "অভিষেক শংকর",
+      "en": "Abhishek Shankar"
+    },
+    {
+      "bn": "অভিষেক সেন",
+      "en": "Abhishek Sen"
+    },
+    {
+      "bn": "অভিষেক চট্টোপাধ্যায়",
+      "en": "Abhishek Chatterjee"
+    },
+    {
+      "bn": "অভিষেক চক্রবর্তী",
+      "en": "Abhishek Chakraborty"
+    },
+    {
+      "bn": "অভিষেক মুখোপাধ্যায়",
+      "en": "Abhishek Mukherjee"
+    },
+    {
+      "bn": "অভিষেক দাস",
+      "en": "Abhishek Das"
+    },
+    {
+      "bn": "অভিষেক রায়",
+      "en": "Abhishek Roy"
+    },
+    {
+      "bn": "অভিষেক বসু",
+      "en": "Abhishek Basu"
+    },
+    {
+      "bn": "অভিষেক ঘোষ",
+      "en": "Abhishek Ghosh"
+    },
+    {
+      "bn": "অভিষেক ব্যানার্জী",
+      "en": "Abhishek Banerjee"
+    },
+    {
+      "bn": "অমিত শংকর",
+      "en": "Amit Shankar"
+    },
+    {
+      "bn": "অমিত সেন",
+      "en": "Amit Sen"
+    },
+    {
+      "bn": "অমিত চট্টোপাধ্যায়",
+      "en": "Amit Chatterjee"
+    },
+    {
+      "bn": "অমিত চক্রবর্তী",
+      "en": "Amit Chakraborty"
+    },
+    {
+      "bn": "অমিত মুখোপাধ্যায়",
+      "en": "Amit Mukherjee"
+    },
+    {
+      "bn": "অমিত দাস",
+      "en": "Amit Das"
+    },
+    {
+      "bn": "অমিত রায়",
+      "en": "Amit Roy"
+    },
+    {
+      "bn": "অমিত বসু",
+      "en": "Amit Basu"
+    },
+    {
+      "bn": "অমিত ঘোষ",
+      "en": "Amit Ghosh"
+    },
+    {
+      "bn": "অমিত ব্যানার্জী",
+      "en": "Amit Banerjee"
+    },
+    {
+      "bn": "অয়ন শংকর",
+      "en": "Ayan Shankar"
+    },
+    {
+      "bn": "অয়ন সেন",
+      "en": "Ayan Sen"
+    },
+    {
+      "bn": "অয়ন চট্টোপাধ্যায়",
+      "en": "Ayan Chatterjee"
+    },
+    {
+      "bn": "অয়ন চক্রবর্তী",
+      "en": "Ayan Chakraborty"
+    },
+    {
+      "bn": "অয়ন মুখোপাধ্যায়",
+      "en": "Ayan Mukherjee"
+    },
+    {
+      "bn": "অয়ন দাস",
+      "en": "Ayan Das"
+    },
+    {
+      "bn": "অয়ন রায়",
+      "en": "Ayan Roy"
+    },
+    {
+      "bn": "অয়ন বসু",
+      "en": "Ayan Basu"
+    },
+    {
+      "bn": "অয়ন ঘোষ",
+      "en": "Ayan Ghosh"
+    },
+    {
+      "bn": "অয়ন ব্যানার্জী",
+      "en": "Ayan Banerjee"
+    },
+    {
+      "bn": "অর্জুন শংকর",
+      "en": "Arjun Shankar"
+    },
+    {
+      "bn": "অর্জুন সেন",
+      "en": "Arjun Sen"
+    },
+    {
+      "bn": "অর্জুন চট্টোপাধ্যায়",
+      "en": "Arjun Chatterjee"
+    },
+    {
+      "bn": "অর্জুন চক্রবর্তী",
+      "en": "Arjun Chakraborty"
+    },
+    {
+      "bn": "অর্জুন মুখোপাধ্যায়",
+      "en": "Arjun Mukherjee"
+    },
+    {
+      "bn": "অর্জুন দাস",
+      "en": "Arjun Das"
+    },
+    {
+      "bn": "অর্জুন রায়",
+      "en": "Arjun Roy"
+    },
+    {
+      "bn": "অর্জুন বসু",
+      "en": "Arjun Basu"
+    },
+    {
+      "bn": "অর্জুন ঘোষ",
+      "en": "Arjun Ghosh"
+    },
+    {
+      "bn": "অর্জুন ব্যানার্জী",
+      "en": "Arjun Banerjee"
+    },
+    {
+      "bn": "অর্ণব শংকর",
+      "en": "Arnab Shankar"
+    },
+    {
+      "bn": "অর্ণব সেন",
+      "en": "Arnab Sen"
+    },
+    {
+      "bn": "অর্ণব চট্টোপাধ্যায়",
+      "en": "Arnab Chatterjee"
+    },
+    {
+      "bn": "অর্ণব চক্রবর্তী",
+      "en": "Arnab Chakraborty"
+    },
+    {
+      "bn": "অর্ণব মুখোপাধ্যায়",
+      "en": "Arnab Mukherjee"
+    },
+    {
+      "bn": "অর্ণব দাস",
+      "en": "Arnab Das"
+    },
+    {
+      "bn": "অর্ণব রায়",
+      "en": "Arnab Roy"
+    },
+    {
+      "bn": "অর্ণব বসু",
+      "en": "Arnab Basu"
+    },
+    {
+      "bn": "অর্ণব ঘোষ",
+      "en": "Arnab Ghosh"
+    },
+    {
+      "bn": "অর্ণব ব্যানার্জী",
+      "en": "Arnab Banerjee"
+    },
+    {
+      "bn": "অরিত্র শংকর",
+      "en": "Aritra Shankar"
+    },
+    {
+      "bn": "অরিত্র সেন",
+      "en": "Aritra Sen"
+    },
+    {
+      "bn": "অরিত্র চট্টোপাধ্যায়",
+      "en": "Aritra Chatterjee"
+    },
+    {
+      "bn": "অরিত্র চক্রবর্তী",
+      "en": "Aritra Chakraborty"
+    },
+    {
+      "bn": "অরিত্র মুখোপাধ্যায়",
+      "en": "Aritra Mukherjee"
+    },
+    {
+      "bn": "অরিত্র দাস",
+      "en": "Aritra Das"
+    },
+    {
+      "bn": "অরিত্র রায়",
+      "en": "Aritra Roy"
+    },
+    {
+      "bn": "অরিত্র বসু",
+      "en": "Aritra Basu"
+    },
+    {
+      "bn": "অরিত্র ঘোষ",
+      "en": "Aritra Ghosh"
+    },
+    {
+      "bn": "অরিত্র ব্যানার্জী",
+      "en": "Aritra Banerjee"
+    },
+    {
+      "bn": "অরিন্দম শংকর",
+      "en": "Arindam Shankar"
+    },
+    {
+      "bn": "অরিন্দম সেন",
+      "en": "Arindam Sen"
+    },
+    {
+      "bn": "অরিন্দম চট্টোপাধ্যায়",
+      "en": "Arindam Chatterjee"
+    },
+    {
+      "bn": "অরিন্দম চক্রবর্তী",
+      "en": "Arindam Chakraborty"
+    },
+    {
+      "bn": "অরিন্দম মুখোপাধ্যায়",
+      "en": "Arindam Mukherjee"
+    },
+    {
+      "bn": "অরিন্দম দাস",
+      "en": "Arindam Das"
+    },
+    {
+      "bn": "অরিন্দম রায়",
+      "en": "Arindam Roy"
+    },
+    {
+      "bn": "অরিন্দম বসু",
+      "en": "Arindam Basu"
+    },
+    {
+      "bn": "অরিন্দম ঘোষ",
+      "en": "Arindam Ghosh"
+    },
+    {
+      "bn": "অরিন্দম ব্যানার্জী",
+      "en": "Arindam Banerjee"
+    },
+    {
+      "bn": "আকাশ শংকর",
+      "en": "Akash Shankar"
+    },
+    {
+      "bn": "আকাশ সেন",
+      "en": "Akash Sen"
+    },
+    {
+      "bn": "আকাশ চট্টোপাধ্যায়",
+      "en": "Akash Chatterjee"
+    },
+    {
+      "bn": "আকাশ চক্রবর্তী",
+      "en": "Akash Chakraborty"
+    },
+    {
+      "bn": "আকাশ মুখোপাধ্যায়",
+      "en": "Akash Mukherjee"
+    },
+    {
+      "bn": "আকাশ দাস",
+      "en": "Akash Das"
+    },
+    {
+      "bn": "আকাশ রায়",
+      "en": "Akash Roy"
+    },
+    {
+      "bn": "আকাশ বসু",
+      "en": "Akash Basu"
+    },
+    {
+      "bn": "আকাশ ঘোষ",
+      "en": "Akash Ghosh"
+    },
+    {
+      "bn": "আকাশ ব্যানার্জী",
+      "en": "Akash Banerjee"
+    },
+    {
+      "bn": "আদিত্য শংকর",
+      "en": "Aditya Shankar"
+    },
+    {
+      "bn": "আদিত্য সেন",
+      "en": "Aditya Sen"
+    },
+    {
+      "bn": "আদিত্য চট্টোপাধ্যায়",
+      "en": "Aditya Chatterjee"
+    },
+    {
+      "bn": "আদিত্য চক্রবর্তী",
+      "en": "Aditya Chakraborty"
+    },
+    {
+      "bn": "আদিত্য মুখোপাধ্যায়",
+      "en": "Aditya Mukherjee"
+    },
+    {
+      "bn": "আদিত্য দাস",
+      "en": "Aditya Das"
+    },
+    {
+      "bn": "আদিত্য রায়",
+      "en": "Aditya Roy"
+    },
+    {
+      "bn": "আদিত্য বসু",
+      "en": "Aditya Basu"
+    },
+    {
+      "bn": "আদিত্য ঘোষ",
+      "en": "Aditya Ghosh"
+    },
+    {
+      "bn": "আদিত্য ব্যানার্জী",
+      "en": "Aditya Banerjee"
+    },
+    {
+      "bn": "আনন্দ শংকর",
+      "en": "Ananda Shankar"
+    },
+    {
+      "bn": "আনন্দ সেন",
+      "en": "Ananda Sen"
+    },
+    {
+      "bn": "আনন্দ চট্টোপাধ্যায়",
+      "en": "Ananda Chatterjee"
+    },
+    {
+      "bn": "আনন্দ চক্রবর্তী",
+      "en": "Ananda Chakraborty"
+    },
+    {
+      "bn": "আনন্দ মুখোপাধ্যায়",
+      "en": "Ananda Mukherjee"
+    },
+    {
+      "bn": "আনন্দ দাস",
+      "en": "Ananda Das"
+    },
+    {
+      "bn": "আনন্দ রায়",
+      "en": "Ananda Roy"
+    },
+    {
+      "bn": "আনন্দ বসু",
+      "en": "Ananda Basu"
+    },
+    {
+      "bn": "আনন্দ ঘোষ",
+      "en": "Ananda Ghosh"
+    },
+    {
+      "bn": "আনন্দ ব্যানার্জী",
+      "en": "Ananda Banerjee"
+    },
+    {
+      "bn": "আশীষ শংকর",
+      "en": "Ashish Shankar"
+    },
+    {
+      "bn": "আশীষ সেন",
+      "en": "Ashish Sen"
+    },
+    {
+      "bn": "আশীষ চট্টোপাধ্যায়",
+      "en": "Ashish Chatterjee"
+    },
+    {
+      "bn": "আশীষ চক্রবর্তী",
+      "en": "Ashish Chakraborty"
+    },
+    {
+      "bn": "আশীষ মুখোপাধ্যায়",
+      "en": "Ashish Mukherjee"
+    },
+    {
+      "bn": "আশীষ দাস",
+      "en": "Ashish Das"
+    },
+    {
+      "bn": "আশীষ রায়",
+      "en": "Ashish Roy"
+    },
+    {
+      "bn": "আশীষ বসু",
+      "en": "Ashish Basu"
+    },
+    {
+      "bn": "আশীষ ঘোষ",
+      "en": "Ashish Ghosh"
+    },
+    {
+      "bn": "আশীষ ব্যানার্জী",
+      "en": "Ashish Banerjee"
+    },
+    {
+      "bn": "ইন্দ্রজিৎ শংকর",
+      "en": "Indrajit Shankar"
+    },
+    {
+      "bn": "ইন্দ্রজিৎ সেন",
+      "en": "Indrajit Sen"
+    },
+    {
+      "bn": "ইন্দ্রজিৎ চট্টোপাধ্যায়",
+      "en": "Indrajit Chatterjee"
+    },
+    {
+      "bn": "ইন্দ্রজিৎ চক্রবর্তী",
+      "en": "Indrajit Chakraborty"
+    },
+    {
+      "bn": "ইন্দ্রজিৎ মুখোপাধ্যায়",
+      "en": "Indrajit Mukherjee"
+    },
+    {
+      "bn": "ইন্দ্রজিৎ দাস",
+      "en": "Indrajit Das"
+    },
+    {
+      "bn": "ইন্দ্রজিৎ রায়",
+      "en": "Indrajit Roy"
+    },
+    {
+      "bn": "ইন্দ্রজিৎ বসু",
+      "en": "Indrajit Basu"
+    },
+    {
+      "bn": "ইন্দ্রজিৎ ঘোষ",
+      "en": "Indrajit Ghosh"
+    },
+    {
+      "bn": "ইন্দ্রজিৎ ব্যানার্জী",
+      "en": "Indrajit Banerjee"
+    },
+    {
+      "bn": "উজ্জ্বল শংকর",
+      "en": "Ujjwal Shankar"
+    },
+    {
+      "bn": "উজ্জ্বল সেন",
+      "en": "Ujjwal Sen"
+    },
+    {
+      "bn": "উজ্জ্বল চট্টোপাধ্যায়",
+      "en": "Ujjwal Chatterjee"
+    },
+    {
+      "bn": "উজ্জ্বল চক্রবর্তী",
+      "en": "Ujjwal Chakraborty"
+    },
+    {
+      "bn": "উজ্জ্বল মুখোপাধ্যায়",
+      "en": "Ujjwal Mukherjee"
+    },
+    {
+      "bn": "উজ্জ্বল দাস",
+      "en": "Ujjwal Das"
+    },
+    {
+      "bn": "উজ্জ্বল রায়",
+      "en": "Ujjwal Roy"
+    },
+    {
+      "bn": "উজ্জ্বল বসু",
+      "en": "Ujjwal Basu"
+    },
+    {
+      "bn": "উজ্জ্বল ঘোষ",
+      "en": "Ujjwal Ghosh"
+    },
+    {
+      "bn": "উজ্জ্বল ব্যানার্জী",
+      "en": "Ujjwal Banerjee"
+    },
+    {
+      "bn": "উৎপল শংকর",
+      "en": "Utpal Shankar"
+    },
+    {
+      "bn": "উৎপল সেন",
+      "en": "Utpal Sen"
+    },
+    {
+      "bn": "উৎপল চট্টোপাধ্যায়",
+      "en": "Utpal Chatterjee"
+    },
+    {
+      "bn": "উৎপল চক্রবর্তী",
+      "en": "Utpal Chakraborty"
+    },
+    {
+      "bn": "উৎপল মুখোপাধ্যায়",
+      "en": "Utpal Mukherjee"
+    },
+    {
+      "bn": "উৎপল দাস",
+      "en": "Utpal Das"
+    },
+    {
+      "bn": "উৎপল রায়",
+      "en": "Utpal Roy"
+    },
+    {
+      "bn": "উৎপল বসু",
+      "en": "Utpal Basu"
+    },
+    {
+      "bn": "উৎপল ঘোষ",
+      "en": "Utpal Ghosh"
+    },
+    {
+      "bn": "উৎপল ব্যানার্জী",
+      "en": "Utpal Banerjee"
+    },
+    {
+      "bn": "কৌশিক শংকর",
+      "en": "Kaushik Shankar"
+    },
+    {
+      "bn": "কৌশিক সেন",
+      "en": "Kaushik Sen"
+    },
+    {
+      "bn": "কৌশিক চট্টোপাধ্যায়",
+      "en": "Kaushik Chatterjee"
+    },
+    {
+      "bn": "কৌশিক চক্রবর্তী",
+      "en": "Kaushik Chakraborty"
+    },
+    {
+      "bn": "কৌশিক মুখোপাধ্যায়",
+      "en": "Kaushik Mukherjee"
+    },
+    {
+      "bn": "কৌশিক দাস",
+      "en": "Kaushik Das"
+    },
+    {
+      "bn": "কৌশিক রায়",
+      "en": "Kaushik Roy"
+    },
+    {
+      "bn": "কৌশিক বসু",
+      "en": "Kaushik Basu"
+    },
+    {
+      "bn": "কৌশিক ঘোষ",
+      "en": "Kaushik Ghosh"
+    },
+    {
+      "bn": "কৌশিক ব্যানার্জী",
+      "en": "Kaushik Banerjee"
+    },
+    {
+      "bn": "গৌতম শংকর",
+      "en": "Goutam Shankar"
+    },
+    {
+      "bn": "গৌতম সেন",
+      "en": "Goutam Sen"
+    },
+    {
+      "bn": "গৌতম চট্টোপাধ্যায়",
+      "en": "Goutam Chatterjee"
+    },
+    {
+      "bn": "গৌতম চক্রবর্তী",
+      "en": "Goutam Chakraborty"
+    },
+    {
+      "bn": "গৌতম মুখোপাধ্যায়",
+      "en": "Goutam Mukherjee"
+    },
+    {
+      "bn": "গৌতম দাস",
+      "en": "Goutam Das"
+    },
+    {
+      "bn": "গৌতম রায়",
+      "en": "Goutam Roy"
+    },
+    {
+      "bn": "গৌতম বসু",
+      "en": "Goutam Basu"
+    },
+    {
+      "bn": "গৌতম ঘোষ",
+      "en": "Goutam Ghosh"
+    },
+    {
+      "bn": "গৌতম ব্যানার্জী",
+      "en": "Goutam Banerjee"
+    },
+    {
+      "bn": "গৌরব শংকর",
+      "en": "Gourab Shankar"
+    },
+    {
+      "bn": "গৌরব সেন",
+      "en": "Gourab Sen"
+    },
+    {
+      "bn": "গৌরব চট্টোপাধ্যায়",
+      "en": "Gourab Chatterjee"
+    },
+    {
+      "bn": "গৌরব চক্রবর্তী",
+      "en": "Gourab Chakraborty"
+    },
+    {
+      "bn": "গৌরব মুখোপাধ্যায়",
+      "en": "Gourab Mukherjee"
+    },
+    {
+      "bn": "গৌরব দাস",
+      "en": "Gourab Das"
+    },
+    {
+      "bn": "গৌরব রায়",
+      "en": "Gourab Roy"
+    },
+    {
+      "bn": "গৌরব বসু",
+      "en": "Gourab Basu"
+    },
+    {
+      "bn": "গৌরব ঘোষ",
+      "en": "Gourab Ghosh"
+    },
+    {
+      "bn": "গৌরব ব্যানার্জী",
+      "en": "Gourab Banerjee"
+    },
+    {
+      "bn": "চন্দন শংকর",
+      "en": "Chandan Shankar"
+    },
+    {
+      "bn": "চন্দন সেন",
+      "en": "Chandan Sen"
+    },
+    {
+      "bn": "চন্দন চট্টোপাধ্যায়",
+      "en": "Chandan Chatterjee"
+    },
+    {
+      "bn": "চন্দন চক্রবর্তী",
+      "en": "Chandan Chakraborty"
+    },
+    {
+      "bn": "চন্দন মুখোপাধ্যায়",
+      "en": "Chandan Mukherjee"
+    },
+    {
+      "bn": "চন্দন দাস",
+      "en": "Chandan Das"
+    },
+    {
+      "bn": "চন্দন রায়",
+      "en": "Chandan Roy"
+    },
+    {
+      "bn": "চন্দন বসু",
+      "en": "Chandan Basu"
+    },
+    {
+      "bn": "চন্দন ঘোষ",
+      "en": "Chandan Ghosh"
+    },
+    {
+      "bn": "চন্দন ব্যানার্জী",
+      "en": "Chandan Banerjee"
+    }
+  ],
+  "hindu_female_full_names": [
+    {
+      "bn": "অনন্যা সেন",
+      "en": "Ananya Sen"
+    },
+    {
+      "bn": "অনন্যা চট্টোপাধ্যায়",
+      "en": "Ananya Chatterjee"
+    },
+    {
+      "bn": "অনন্যা চক্রবর্তী",
+      "en": "Ananya Chakraborty"
+    },
+    {
+      "bn": "অনন্যা মুখোপাধ্যায়",
+      "en": "Ananya Mukherjee"
+    },
+    {
+      "bn": "অনন্যা দাস",
+      "en": "Ananya Das"
+    },
+    {
+      "bn": "অনন্যা রায়",
+      "en": "Ananya Roy"
+    },
+    {
+      "bn": "অনন্যা বসু",
+      "en": "Ananya Basu"
+    },
+    {
+      "bn": "অনন্যা ঘোষ",
+      "en": "Ananya Ghosh"
+    },
+    {
+      "bn": "অনন্যা ব্যানার্জী",
+      "en": "Ananya Banerjee"
+    },
+    {
+      "bn": "অনন্যা ভট্টাচার্য",
+      "en": "Ananya Bhattacharya"
+    },
+    {
+      "bn": "অদিতি সেন",
+      "en": "Aditi Sen"
+    },
+    {
+      "bn": "অদিতি চট্টোপাধ্যায়",
+      "en": "Aditi Chatterjee"
+    },
+    {
+      "bn": "অদিতি চক্রবর্তী",
+      "en": "Aditi Chakraborty"
+    },
+    {
+      "bn": "অদিতি মুখোপাধ্যায়",
+      "en": "Aditi Mukherjee"
+    },
+    {
+      "bn": "অদিতি দাস",
+      "en": "Aditi Das"
+    },
+    {
+      "bn": "অদিতি রায়",
+      "en": "Aditi Roy"
+    },
+    {
+      "bn": "অদিতি বসু",
+      "en": "Aditi Basu"
+    },
+    {
+      "bn": "অদিতি ঘোষ",
+      "en": "Aditi Ghosh"
+    },
+    {
+      "bn": "অদিতি ব্যানার্জী",
+      "en": "Aditi Banerjee"
+    },
+    {
+      "bn": "অদিতি ভট্টাচার্য",
+      "en": "Aditi Bhattacharya"
+    },
+    {
+      "bn": "অন্তরা সেন",
+      "en": "Antara Sen"
+    },
+    {
+      "bn": "অন্তরা চট্টোপাধ্যায়",
+      "en": "Antara Chatterjee"
+    },
+    {
+      "bn": "অন্তরা চক্রবর্তী",
+      "en": "Antara Chakraborty"
+    },
+    {
+      "bn": "অন্তরা মুখোপাধ্যায়",
+      "en": "Antara Mukherjee"
+    },
+    {
+      "bn": "অন্তরা দাস",
+      "en": "Antara Das"
+    },
+    {
+      "bn": "অন্তরা রায়",
+      "en": "Antara Roy"
+    },
+    {
+      "bn": "অন্তরা বসু",
+      "en": "Antara Basu"
+    },
+    {
+      "bn": "অন্তরা ঘোষ",
+      "en": "Antara Ghosh"
+    },
+    {
+      "bn": "অন্তরা ব্যানার্জী",
+      "en": "Antara Banerjee"
+    },
+    {
+      "bn": "অন্তরা ভট্টাচার্য",
+      "en": "Antara Bhattacharya"
+    },
+    {
+      "bn": "অপর্ণা সেন",
+      "en": "Aparna Sen"
+    },
+    {
+      "bn": "অপর্ণা চট্টোপাধ্যায়",
+      "en": "Aparna Chatterjee"
+    },
+    {
+      "bn": "অপর্ণা চক্রবর্তী",
+      "en": "Aparna Chakraborty"
+    },
+    {
+      "bn": "অপর্ণা মুখোপাধ্যায়",
+      "en": "Aparna Mukherjee"
+    },
+    {
+      "bn": "অপর্ণা দাস",
+      "en": "Aparna Das"
+    },
+    {
+      "bn": "অপর্ণা রায়",
+      "en": "Aparna Roy"
+    },
+    {
+      "bn": "অপর্ণা বসু",
+      "en": "Aparna Basu"
+    },
+    {
+      "bn": "অপর্ণা ঘোষ",
+      "en": "Aparna Ghosh"
+    },
+    {
+      "bn": "অপর্ণা ব্যানার্জী",
+      "en": "Aparna Banerjee"
+    },
+    {
+      "bn": "অপর্ণা ভট্টাচার্য",
+      "en": "Aparna Bhattacharya"
+    },
+    {
+      "bn": "অমৃতা সেন",
+      "en": "Amrita Sen"
+    },
+    {
+      "bn": "অমৃতা চট্টোপাধ্যায়",
+      "en": "Amrita Chatterjee"
+    },
+    {
+      "bn": "অমৃতা চক্রবর্তী",
+      "en": "Amrita Chakraborty"
+    },
+    {
+      "bn": "অমৃতা মুখোপাধ্যায়",
+      "en": "Amrita Mukherjee"
+    },
+    {
+      "bn": "অমৃতা দাস",
+      "en": "Amrita Das"
+    },
+    {
+      "bn": "অমৃতা রায়",
+      "en": "Amrita Roy"
+    },
+    {
+      "bn": "অমৃতা বসু",
+      "en": "Amrita Basu"
+    },
+    {
+      "bn": "অমৃতা ঘোষ",
+      "en": "Amrita Ghosh"
+    },
+    {
+      "bn": "অমৃতা ব্যানার্জী",
+      "en": "Amrita Banerjee"
+    },
+    {
+      "bn": "অমৃতা ভট্টাচার্য",
+      "en": "Amrita Bhattacharya"
+    },
+    {
+      "bn": "অর্পিতা সেন",
+      "en": "Arpita Sen"
+    },
+    {
+      "bn": "অর্পিতা চট্টোপাধ্যায়",
+      "en": "Arpita Chatterjee"
+    },
+    {
+      "bn": "অর্পিতা চক্রবর্তী",
+      "en": "Arpita Chakraborty"
+    },
+    {
+      "bn": "অর্পিতা মুখোপাধ্যায়",
+      "en": "Arpita Mukherjee"
+    },
+    {
+      "bn": "অর্পিতা দাস",
+      "en": "Arpita Das"
+    },
+    {
+      "bn": "অর্পিতা রায়",
+      "en": "Arpita Roy"
+    },
+    {
+      "bn": "অর্পিতা বসু",
+      "en": "Arpita Basu"
+    },
+    {
+      "bn": "অর্পিতা ঘোষ",
+      "en": "Arpita Ghosh"
+    },
+    {
+      "bn": "অর্পিতা ব্যানার্জী",
+      "en": "Arpita Banerjee"
+    },
+    {
+      "bn": "অর্পিতা ভট্টাচার্য",
+      "en": "Arpita Bhattacharya"
+    },
+    {
+      "bn": "অরুন্ধতী সেন",
+      "en": "Arundhati Sen"
+    },
+    {
+      "bn": "অরুন্ধতী চট্টোপাধ্যায়",
+      "en": "Arundhati Chatterjee"
+    },
+    {
+      "bn": "অরুন্ধতী চক্রবর্তী",
+      "en": "Arundhati Chakraborty"
+    },
+    {
+      "bn": "অরুন্ধতী মুখোপাধ্যায়",
+      "en": "Arundhati Mukherjee"
+    },
+    {
+      "bn": "অরুন্ধতী দাস",
+      "en": "Arundhati Das"
+    },
+    {
+      "bn": "অরুন্ধতী রায়",
+      "en": "Arundhati Roy"
+    },
+    {
+      "bn": "অরুন্ধতী বসু",
+      "en": "Arundhati Basu"
+    },
+    {
+      "bn": "অরুন্ধতী ঘোষ",
+      "en": "Arundhati Ghosh"
+    },
+    {
+      "bn": "অরুন্ধতী ব্যানার্জী",
+      "en": "Arundhati Banerjee"
+    },
+    {
+      "bn": "অরুন্ধতী ভট্টাচার্য",
+      "en": "Arundhati Bhattacharya"
+    },
+    {
+      "bn": "আকাঙ্ক্ষা সেন",
+      "en": "Akanksha Sen"
+    },
+    {
+      "bn": "আকাঙ্ক্ষা চট্টোপাধ্যায়",
+      "en": "Akanksha Chatterjee"
+    },
+    {
+      "bn": "আকাঙ্ক্ষা চক্রবর্তী",
+      "en": "Akanksha Chakraborty"
+    },
+    {
+      "bn": "আকাঙ্ক্ষা মুখোপাধ্যায়",
+      "en": "Akanksha Mukherjee"
+    },
+    {
+      "bn": "আকাঙ্ক্ষা দাস",
+      "en": "Akanksha Das"
+    },
+    {
+      "bn": "আকাঙ্ক্ষা রায়",
+      "en": "Akanksha Roy"
+    },
+    {
+      "bn": "আকাঙ্ক্ষা বসু",
+      "en": "Akanksha Basu"
+    },
+    {
+      "bn": "আকাঙ্ক্ষা ঘোষ",
+      "en": "Akanksha Ghosh"
+    },
+    {
+      "bn": "আকাঙ্ক্ষা ব্যানার্জী",
+      "en": "Akanksha Banerjee"
+    },
+    {
+      "bn": "আকাঙ্ক্ষা ভট্টাচার্য",
+      "en": "Akanksha Bhattacharya"
+    },
+    {
+      "bn": "আরাধ্যা সেন",
+      "en": "Aaradhya Sen"
+    },
+    {
+      "bn": "আরাধ্যা চট্টোপাধ্যায়",
+      "en": "Aaradhya Chatterjee"
+    },
+    {
+      "bn": "আরাধ্যা চক্রবর্তী",
+      "en": "Aaradhya Chakraborty"
+    },
+    {
+      "bn": "আরাধ্যা মুখোপাধ্যায়",
+      "en": "Aaradhya Mukherjee"
+    },
+    {
+      "bn": "আরাধ্যা দাস",
+      "en": "Aaradhya Das"
+    },
+    {
+      "bn": "আরাধ্যা রায়",
+      "en": "Aaradhya Roy"
+    },
+    {
+      "bn": "আরাধ্যা বসু",
+      "en": "Aaradhya Basu"
+    },
+    {
+      "bn": "আরাধ্যা ঘোষ",
+      "en": "Aaradhya Ghosh"
+    },
+    {
+      "bn": "আরাধ্যা ব্যানার্জী",
+      "en": "Aaradhya Banerjee"
+    },
+    {
+      "bn": "আরাধ্যা ভট্টাচার্য",
+      "en": "Aaradhya Bhattacharya"
+    },
+    {
+      "bn": "ইন্দিরা সেন",
+      "en": "Indira Sen"
+    },
+    {
+      "bn": "ইন্দিরা চট্টোপাধ্যায়",
+      "en": "Indira Chatterjee"
+    },
+    {
+      "bn": "ইন্দিরা চক্রবর্তী",
+      "en": "Indira Chakraborty"
+    },
+    {
+      "bn": "ইন্দিরা মুখোপাধ্যায়",
+      "en": "Indira Mukherjee"
+    },
+    {
+      "bn": "ইন্দিরা দাস",
+      "en": "Indira Das"
+    },
+    {
+      "bn": "ইন্দিরা রায়",
+      "en": "Indira Roy"
+    },
+    {
+      "bn": "ইন্দিরা বসু",
+      "en": "Indira Basu"
+    },
+    {
+      "bn": "ইন্দিরা ঘোষ",
+      "en": "Indira Ghosh"
+    },
+    {
+      "bn": "ইন্দিরা ব্যানার্জী",
+      "en": "Indira Banerjee"
+    },
+    {
+      "bn": "ইন্দিরা ভট্টাচার্য",
+      "en": "Indira Bhattacharya"
+    },
+    {
+      "bn": "ঈশিতা সেন",
+      "en": "Ishita Sen"
+    },
+    {
+      "bn": "ঈশিতা চট্টোপাধ্যায়",
+      "en": "Ishita Chatterjee"
+    },
+    {
+      "bn": "ঈশিতা চক্রবর্তী",
+      "en": "Ishita Chakraborty"
+    },
+    {
+      "bn": "ঈশিতা মুখোপাধ্যায়",
+      "en": "Ishita Mukherjee"
+    },
+    {
+      "bn": "ঈশিতা দাস",
+      "en": "Ishita Das"
+    },
+    {
+      "bn": "ঈশিতা রায়",
+      "en": "Ishita Roy"
+    },
+    {
+      "bn": "ঈশিতা বসু",
+      "en": "Ishita Basu"
+    },
+    {
+      "bn": "ঈশিতা ঘোষ",
+      "en": "Ishita Ghosh"
+    },
+    {
+      "bn": "ঈশিতা ব্যানার্জী",
+      "en": "Ishita Banerjee"
+    },
+    {
+      "bn": "ঈশিতা ভট্টাচার্য",
+      "en": "Ishita Bhattacharya"
+    },
+    {
+      "bn": "উর্মিলা সেন",
+      "en": "Urmila Sen"
+    },
+    {
+      "bn": "উর্মিলা চট্টোপাধ্যায়",
+      "en": "Urmila Chatterjee"
+    },
+    {
+      "bn": "উর্মিলা চক্রবর্তী",
+      "en": "Urmila Chakraborty"
+    },
+    {
+      "bn": "উর্মিলা মুখোপাধ্যায়",
+      "en": "Urmila Mukherjee"
+    },
+    {
+      "bn": "উর্মিলা দাস",
+      "en": "Urmila Das"
+    },
+    {
+      "bn": "উর্মিলা রায়",
+      "en": "Urmila Roy"
+    },
+    {
+      "bn": "উর্মিলা বসু",
+      "en": "Urmila Basu"
+    },
+    {
+      "bn": "উর্মিলা ঘোষ",
+      "en": "Urmila Ghosh"
+    },
+    {
+      "bn": "উর্মিলা ব্যানার্জী",
+      "en": "Urmila Banerjee"
+    },
+    {
+      "bn": "উর্মিলা ভট্টাচার্য",
+      "en": "Urmila Bhattacharya"
+    },
+    {
+      "bn": "ঋতুপর্ণা সেন",
+      "en": "Rituparna Sen"
+    },
+    {
+      "bn": "ঋতুপর্ণা চট্টোপাধ্যায়",
+      "en": "Rituparna Chatterjee"
+    },
+    {
+      "bn": "ঋতুপর্ণা চক্রবর্তী",
+      "en": "Rituparna Chakraborty"
+    },
+    {
+      "bn": "ঋতুপর্ণা মুখোপাধ্যায়",
+      "en": "Rituparna Mukherjee"
+    },
+    {
+      "bn": "ঋতুপর্ণা দাস",
+      "en": "Rituparna Das"
+    },
+    {
+      "bn": "ঋতুপর্ণা রায়",
+      "en": "Rituparna Roy"
+    },
+    {
+      "bn": "ঋতুপর্ণা বসু",
+      "en": "Rituparna Basu"
+    },
+    {
+      "bn": "ঋতুপর্ণা ঘোষ",
+      "en": "Rituparna Ghosh"
+    },
+    {
+      "bn": "ঋতুপর্ণা ব্যানার্জী",
+      "en": "Rituparna Banerjee"
+    },
+    {
+      "bn": "ঋতুপর্ণা ভট্টাচার্য",
+      "en": "Rituparna Bhattacharya"
+    },
+    {
+      "bn": "কবিতা সেন",
+      "en": "Kabita Sen"
+    },
+    {
+      "bn": "কবিতা চট্টোপাধ্যায়",
+      "en": "Kabita Chatterjee"
+    },
+    {
+      "bn": "কবিতা চক্রবর্তী",
+      "en": "Kabita Chakraborty"
+    },
+    {
+      "bn": "কবিতা মুখোপাধ্যায়",
+      "en": "Kabita Mukherjee"
+    },
+    {
+      "bn": "কবিতা দাস",
+      "en": "Kabita Das"
+    },
+    {
+      "bn": "কবিতা রায়",
+      "en": "Kabita Roy"
+    },
+    {
+      "bn": "কবিতা বসু",
+      "en": "Kabita Basu"
+    },
+    {
+      "bn": "কবিতা ঘোষ",
+      "en": "Kabita Ghosh"
+    },
+    {
+      "bn": "কবিতা ব্যানার্জী",
+      "en": "Kabita Banerjee"
+    },
+    {
+      "bn": "কবিতা ভট্টাচার্য",
+      "en": "Kabita Bhattacharya"
+    },
+    {
+      "bn": "কাজল সেন",
+      "en": "Kajal Sen"
+    },
+    {
+      "bn": "কাজল চট্টোপাধ্যায়",
+      "en": "Kajal Chatterjee"
+    },
+    {
+      "bn": "কাজল চক্রবর্তী",
+      "en": "Kajal Chakraborty"
+    },
+    {
+      "bn": "কাজল মুখোপাধ্যায়",
+      "en": "Kajal Mukherjee"
+    },
+    {
+      "bn": "কাজল দাস",
+      "en": "Kajal Das"
+    },
+    {
+      "bn": "কাজল রায়",
+      "en": "Kajal Roy"
+    },
+    {
+      "bn": "কাজল বসু",
+      "en": "Kajal Basu"
+    },
+    {
+      "bn": "কাজল ঘোষ",
+      "en": "Kajal Ghosh"
+    },
+    {
+      "bn": "কাজল ব্যানার্জী",
+      "en": "Kajal Banerjee"
+    },
+    {
+      "bn": "কাজল ভট্টাচার্য",
+      "en": "Kajal Bhattacharya"
+    },
+    {
+      "bn": "কোয়েল সেন",
+      "en": "Koel Sen"
+    },
+    {
+      "bn": "কোয়েল চট্টোপাধ্যায়",
+      "en": "Koel Chatterjee"
+    },
+    {
+      "bn": "কোয়েল চক্রবর্তী",
+      "en": "Koel Chakraborty"
+    },
+    {
+      "bn": "কোয়েল মুখোপাধ্যায়",
+      "en": "Koel Mukherjee"
+    },
+    {
+      "bn": "কোয়েল দাস",
+      "en": "Koel Das"
+    },
+    {
+      "bn": "কোয়েল রায়",
+      "en": "Koel Roy"
+    },
+    {
+      "bn": "কোয়েল বসু",
+      "en": "Koel Basu"
+    },
+    {
+      "bn": "কোয়েল ঘোষ",
+      "en": "Koel Ghosh"
+    },
+    {
+      "bn": "কোয়েল ব্যানার্জী",
+      "en": "Koel Banerjee"
+    },
+    {
+      "bn": "কোয়েল ভট্টাচার্য",
+      "en": "Koel Bhattacharya"
+    },
+    {
+      "bn": "গার্গী সেন",
+      "en": "Gargi Sen"
+    },
+    {
+      "bn": "গার্গী চট্টোপাধ্যায়",
+      "en": "Gargi Chatterjee"
+    },
+    {
+      "bn": "গার্গী চক্রবর্তী",
+      "en": "Gargi Chakraborty"
+    },
+    {
+      "bn": "গার্গী মুখোপাধ্যায়",
+      "en": "Gargi Mukherjee"
+    },
+    {
+      "bn": "গার্গী দাস",
+      "en": "Gargi Das"
+    },
+    {
+      "bn": "গার্গী রায়",
+      "en": "Gargi Roy"
+    },
+    {
+      "bn": "গার্গী বসু",
+      "en": "Gargi Basu"
+    },
+    {
+      "bn": "গার্গী ঘোষ",
+      "en": "Gargi Ghosh"
+    },
+    {
+      "bn": "গার্গী ব্যানার্জী",
+      "en": "Gargi Banerjee"
+    },
+    {
+      "bn": "গার্গী ভট্টাচার্য",
+      "en": "Gargi Bhattacharya"
+    },
+    {
+      "bn": "চৈতালী সেন",
+      "en": "Chaitali Sen"
+    },
+    {
+      "bn": "চৈতালী চট্টোপাধ্যায়",
+      "en": "Chaitali Chatterjee"
+    },
+    {
+      "bn": "চৈতালী চক্রবর্তী",
+      "en": "Chaitali Chakraborty"
+    },
+    {
+      "bn": "চৈতালী মুখোপাধ্যায়",
+      "en": "Chaitali Mukherjee"
+    },
+    {
+      "bn": "চৈতালী দাস",
+      "en": "Chaitali Das"
+    },
+    {
+      "bn": "চৈতালী রায়",
+      "en": "Chaitali Roy"
+    },
+    {
+      "bn": "চৈতালী বসু",
+      "en": "Chaitali Basu"
+    },
+    {
+      "bn": "চৈতালী ঘোষ",
+      "en": "Chaitali Ghosh"
+    },
+    {
+      "bn": "চৈতালী ব্যানার্জী",
+      "en": "Chaitali Banerjee"
+    },
+    {
+      "bn": "চৈতালী ভট্টাচার্য",
+      "en": "Chaitali Bhattacharya"
+    },
+    {
+      "bn": "জয়া সেন",
+      "en": "Jaya Sen"
+    },
+    {
+      "bn": "জয়া চট্টোপাধ্যায়",
+      "en": "Jaya Chatterjee"
+    },
+    {
+      "bn": "জয়া চক্রবর্তী",
+      "en": "Jaya Chakraborty"
+    },
+    {
+      "bn": "জয়া মুখোপাধ্যায়",
+      "en": "Jaya Mukherjee"
+    },
+    {
+      "bn": "জয়া দাস",
+      "en": "Jaya Das"
+    },
+    {
+      "bn": "জয়া রায়",
+      "en": "Jaya Roy"
+    },
+    {
+      "bn": "জয়া বসু",
+      "en": "Jaya Basu"
+    },
+    {
+      "bn": "জয়া ঘোষ",
+      "en": "Jaya Ghosh"
+    },
+    {
+      "bn": "জয়া ব্যানার্জী",
+      "en": "Jaya Banerjee"
+    },
+    {
+      "bn": "জয়া ভট্টাচার্য",
+      "en": "Jaya Bhattacharya"
+    },
+    {
+      "bn": "তনুশ্রী সেন",
+      "en": "Tanushree Sen"
+    },
+    {
+      "bn": "তনুশ্রী চট্টোপাধ্যায়",
+      "en": "Tanushree Chatterjee"
+    },
+    {
+      "bn": "তনুশ্রী চক্রবর্তী",
+      "en": "Tanushree Chakraborty"
+    },
+    {
+      "bn": "তনুশ্রী মুখোপাধ্যায়",
+      "en": "Tanushree Mukherjee"
+    },
+    {
+      "bn": "তনুশ্রী দাস",
+      "en": "Tanushree Das"
+    },
+    {
+      "bn": "তনুশ্রী রায়",
+      "en": "Tanushree Roy"
+    },
+    {
+      "bn": "তনুশ্রী বসু",
+      "en": "Tanushree Basu"
+    },
+    {
+      "bn": "তনুশ্রী ঘোষ",
+      "en": "Tanushree Ghosh"
+    },
+    {
+      "bn": "তনুশ্রী ব্যানার্জী",
+      "en": "Tanushree Banerjee"
+    },
+    {
+      "bn": "তনুশ্রী ভট্টাচার্য",
+      "en": "Tanushree Bhattacharya"
+    }
+  ],
+  "christian_male_full_names": [
+    {
+      "bn": "অ্যান্ড্রু গোমেজ",
+      "en": "Andrew Gomes"
+    },
+    {
+      "bn": "অ্যান্ড্রু ডি কস্তা",
+      "en": "Andrew D'Costa"
+    },
+    {
+      "bn": "অ্যান্ড্রু রোজারিও",
+      "en": "Andrew Rozario"
+    },
+    {
+      "bn": "অ্যান্ড্রু পেরেরা",
+      "en": "Andrew Pereira"
+    },
+    {
+      "bn": "অ্যান্ড্রু মণ্ডল",
+      "en": "Andrew Mondal"
+    },
+    {
+      "bn": "অ্যান্ড্রু মল্লিক",
+      "en": "Andrew Mallick"
+    },
+    {
+      "bn": "অ্যান্ড্রু ডি সিলভা",
+      "en": "Andrew D'Silva"
+    },
+    {
+      "bn": "অ্যান্ড্রু কস্তা",
+      "en": "Andrew Costa"
+    },
+    {
+      "bn": "অ্যান্ড্রু ব্রাউন",
+      "en": "Andrew Brown"
+    },
+    {
+      "bn": "অ্যান্ড্রু স্মিথ",
+      "en": "Andrew Smith"
+    },
+    {
+      "bn": "অ্যান্থনি গোমেজ",
+      "en": "Anthony Gomes"
+    },
+    {
+      "bn": "অ্যান্থনি ডি কস্তা",
+      "en": "Anthony D'Costa"
+    },
+    {
+      "bn": "অ্যান্থনি রোজারিও",
+      "en": "Anthony Rozario"
+    },
+    {
+      "bn": "অ্যান্থনি পেরেরা",
+      "en": "Anthony Pereira"
+    },
+    {
+      "bn": "অ্যান্থনি মণ্ডল",
+      "en": "Anthony Mondal"
+    },
+    {
+      "bn": "অ্যান্থনি মল্লিক",
+      "en": "Anthony Mallick"
+    },
+    {
+      "bn": "অ্যান্থনি ডি সিলভা",
+      "en": "Anthony D'Silva"
+    },
+    {
+      "bn": "অ্যান্থনি কস্তা",
+      "en": "Anthony Costa"
+    },
+    {
+      "bn": "অ্যান্থনি ব্রাউন",
+      "en": "Anthony Brown"
+    },
+    {
+      "bn": "অ্যান্থনি স্মিথ",
+      "en": "Anthony Smith"
+    },
+    {
+      "bn": "অ্যালেক্স গোমেজ",
+      "en": "Alex Gomes"
+    },
+    {
+      "bn": "অ্যালেক্স ডি কস্তা",
+      "en": "Alex D'Costa"
+    },
+    {
+      "bn": "অ্যালেক্স রোজারিও",
+      "en": "Alex Rozario"
+    },
+    {
+      "bn": "অ্যালেক্স পেরেরা",
+      "en": "Alex Pereira"
+    },
+    {
+      "bn": "অ্যালেক্স মণ্ডল",
+      "en": "Alex Mondal"
+    },
+    {
+      "bn": "অ্যালেক্স মল্লিক",
+      "en": "Alex Mallick"
+    },
+    {
+      "bn": "অ্যালেক্স ডি সিলভা",
+      "en": "Alex D'Silva"
+    },
+    {
+      "bn": "অ্যালেক্স কস্তা",
+      "en": "Alex Costa"
+    },
+    {
+      "bn": "অ্যালেক্স ব্রাউন",
+      "en": "Alex Brown"
+    },
+    {
+      "bn": "অ্যালেক্স স্মিথ",
+      "en": "Alex Smith"
+    },
+    {
+      "bn": "আলেকজান্ডার গোমেজ",
+      "en": "Alexander Gomes"
+    },
+    {
+      "bn": "আলেকজান্ডার ডি কস্তা",
+      "en": "Alexander D'Costa"
+    },
+    {
+      "bn": "আলেকজান্ডার রোজারিও",
+      "en": "Alexander Rozario"
+    },
+    {
+      "bn": "আলেকজান্ডার পেরেরা",
+      "en": "Alexander Pereira"
+    },
+    {
+      "bn": "আলেকজান্ডার মণ্ডল",
+      "en": "Alexander Mondal"
+    },
+    {
+      "bn": "আলেকজান্ডার মল্লিক",
+      "en": "Alexander Mallick"
+    },
+    {
+      "bn": "আলেকজান্ডার ডি সিলভা",
+      "en": "Alexander D'Silva"
+    },
+    {
+      "bn": "আলেকজান্ডার কস্তা",
+      "en": "Alexander Costa"
+    },
+    {
+      "bn": "আলেকজান্ডার ব্রাউন",
+      "en": "Alexander Brown"
+    },
+    {
+      "bn": "আলেকজান্ডার স্মিথ",
+      "en": "Alexander Smith"
+    },
+    {
+      "bn": "আব্রাহাম গোমেজ",
+      "en": "Abraham Gomes"
+    },
+    {
+      "bn": "আব্রাহাম ডি কস্তা",
+      "en": "Abraham D'Costa"
+    },
+    {
+      "bn": "আব্রাহাম রোজারিও",
+      "en": "Abraham Rozario"
+    },
+    {
+      "bn": "আব্রাহাম পেরেরা",
+      "en": "Abraham Pereira"
+    },
+    {
+      "bn": "আব্রাহাম মণ্ডল",
+      "en": "Abraham Mondal"
+    },
+    {
+      "bn": "আব্রাহাম মল্লিক",
+      "en": "Abraham Mallick"
+    },
+    {
+      "bn": "আব্রাহাম ডি সিলভা",
+      "en": "Abraham D'Silva"
+    },
+    {
+      "bn": "আব্রাহাম কস্তা",
+      "en": "Abraham Costa"
+    },
+    {
+      "bn": "আব্রাহাম ব্রাউন",
+      "en": "Abraham Brown"
+    },
+    {
+      "bn": "আব্রাহাম স্মিথ",
+      "en": "Abraham Smith"
+    },
+    {
+      "bn": "আর্থার গোমেজ",
+      "en": "Arthur Gomes"
+    },
+    {
+      "bn": "আর্থার ডি কস্তা",
+      "en": "Arthur D'Costa"
+    },
+    {
+      "bn": "আর্থার রোজারিও",
+      "en": "Arthur Rozario"
+    },
+    {
+      "bn": "আর্থার পেরেরা",
+      "en": "Arthur Pereira"
+    },
+    {
+      "bn": "আর্থার মণ্ডল",
+      "en": "Arthur Mondal"
+    },
+    {
+      "bn": "আর্থার মল্লিক",
+      "en": "Arthur Mallick"
+    },
+    {
+      "bn": "আর্থার ডি সিলভা",
+      "en": "Arthur D'Silva"
+    },
+    {
+      "bn": "আর্থার কস্তা",
+      "en": "Arthur Costa"
+    },
+    {
+      "bn": "আর্থার ব্রাউন",
+      "en": "Arthur Brown"
+    },
+    {
+      "bn": "আর্থার স্মিথ",
+      "en": "Arthur Smith"
+    },
+    {
+      "bn": "অ্যালবার্ট গোমেজ",
+      "en": "Albert Gomes"
+    },
+    {
+      "bn": "অ্যালবার্ট ডি কস্তা",
+      "en": "Albert D'Costa"
+    },
+    {
+      "bn": "অ্যালবার্ট রোজারিও",
+      "en": "Albert Rozario"
+    },
+    {
+      "bn": "অ্যালবার্ট পেরেরা",
+      "en": "Albert Pereira"
+    },
+    {
+      "bn": "অ্যালবার্ট মণ্ডল",
+      "en": "Albert Mondal"
+    },
+    {
+      "bn": "অ্যালবার্ট মল্লিক",
+      "en": "Albert Mallick"
+    },
+    {
+      "bn": "অ্যালবার্ট ডি সিলভা",
+      "en": "Albert D'Silva"
+    },
+    {
+      "bn": "অ্যালবার্ট কস্তা",
+      "en": "Albert Costa"
+    },
+    {
+      "bn": "অ্যালবার্ট ব্রাউন",
+      "en": "Albert Brown"
+    },
+    {
+      "bn": "অ্যালবার্ট স্মিথ",
+      "en": "Albert Smith"
+    },
+    {
+      "bn": "অ্যাডাম গোমেজ",
+      "en": "Adam Gomes"
+    },
+    {
+      "bn": "অ্যাডাম ডি কস্তা",
+      "en": "Adam D'Costa"
+    },
+    {
+      "bn": "অ্যাডাম রোজারিও",
+      "en": "Adam Rozario"
+    },
+    {
+      "bn": "অ্যাডাম পেরেরা",
+      "en": "Adam Pereira"
+    },
+    {
+      "bn": "অ্যাডাম মণ্ডল",
+      "en": "Adam Mondal"
+    },
+    {
+      "bn": "অ্যাডাম মল্লিক",
+      "en": "Adam Mallick"
+    },
+    {
+      "bn": "অ্যাডাম ডি সিলভা",
+      "en": "Adam D'Silva"
+    },
+    {
+      "bn": "অ্যাডাম কস্তা",
+      "en": "Adam Costa"
+    },
+    {
+      "bn": "অ্যাডাম ব্রাউন",
+      "en": "Adam Brown"
+    },
+    {
+      "bn": "অ্যাডাম স্মিথ",
+      "en": "Adam Smith"
+    },
+    {
+      "bn": "আইজ্যাক গোমেজ",
+      "en": "Isaac Gomes"
+    },
+    {
+      "bn": "আইজ্যাক ডি কস্তা",
+      "en": "Isaac D'Costa"
+    },
+    {
+      "bn": "আইজ্যাক রোজারিও",
+      "en": "Isaac Rozario"
+    },
+    {
+      "bn": "আইজ্যাক পেরেরা",
+      "en": "Isaac Pereira"
+    },
+    {
+      "bn": "আইজ্যাক মণ্ডল",
+      "en": "Isaac Mondal"
+    },
+    {
+      "bn": "আইজ্যাক মল্লিক",
+      "en": "Isaac Mallick"
+    },
+    {
+      "bn": "আইজ্যাক ডি সিলভা",
+      "en": "Isaac D'Silva"
+    },
+    {
+      "bn": "আইজ্যাক কস্তা",
+      "en": "Isaac Costa"
+    },
+    {
+      "bn": "আইজ্যাক ব্রাউন",
+      "en": "Isaac Brown"
+    },
+    {
+      "bn": "আইজ্যাক স্মিথ",
+      "en": "Isaac Smith"
+    },
+    {
+      "bn": "ইমানুয়েল গোমেজ",
+      "en": "Emmanuel Gomes"
+    },
+    {
+      "bn": "ইমানুয়েল ডি কস্তা",
+      "en": "Emmanuel D'Costa"
+    },
+    {
+      "bn": "ইমানুয়েল রোজারিও",
+      "en": "Emmanuel Rozario"
+    },
+    {
+      "bn": "ইমানুয়েল পেরেরা",
+      "en": "Emmanuel Pereira"
+    },
+    {
+      "bn": "ইমানুয়েল মণ্ডল",
+      "en": "Emmanuel Mondal"
+    },
+    {
+      "bn": "ইমানুয়েল মল্লিক",
+      "en": "Emmanuel Mallick"
+    },
+    {
+      "bn": "ইমানুয়েল ডি সিলভা",
+      "en": "Emmanuel D'Silva"
+    },
+    {
+      "bn": "ইমানুয়েল কস্তা",
+      "en": "Emmanuel Costa"
+    },
+    {
+      "bn": "ইমানুয়েল ব্রাউন",
+      "en": "Emmanuel Brown"
+    },
+    {
+      "bn": "ইমানুয়েল স্মিথ",
+      "en": "Emmanuel Smith"
+    },
+    {
+      "bn": "উইলিয়াম গোমেজ",
+      "en": "William Gomes"
+    },
+    {
+      "bn": "উইলিয়াম ডি কস্তা",
+      "en": "William D'Costa"
+    },
+    {
+      "bn": "উইলিয়াম রোজারিও",
+      "en": "William Rozario"
+    },
+    {
+      "bn": "উইলিয়াম পেরেরা",
+      "en": "William Pereira"
+    },
+    {
+      "bn": "উইলিয়াম মণ্ডল",
+      "en": "William Mondal"
+    },
+    {
+      "bn": "উইলিয়াম মল্লিক",
+      "en": "William Mallick"
+    },
+    {
+      "bn": "উইলিয়াম ডি সিলভা",
+      "en": "William D'Silva"
+    },
+    {
+      "bn": "উইলিয়াম কস্তা",
+      "en": "William Costa"
+    },
+    {
+      "bn": "উইলিয়াম ব্রাউন",
+      "en": "William Brown"
+    },
+    {
+      "bn": "উইলিয়াম স্মিথ",
+      "en": "William Smith"
+    },
+    {
+      "bn": "এডওয়ার্ড গোমেজ",
+      "en": "Edward Gomes"
+    },
+    {
+      "bn": "এডওয়ার্ড ডি কস্তা",
+      "en": "Edward D'Costa"
+    },
+    {
+      "bn": "এডওয়ার্ড রোজারিও",
+      "en": "Edward Rozario"
+    },
+    {
+      "bn": "এডওয়ার্ড পেরেরা",
+      "en": "Edward Pereira"
+    },
+    {
+      "bn": "এডওয়ার্ড মণ্ডল",
+      "en": "Edward Mondal"
+    },
+    {
+      "bn": "এডওয়ার্ড মল্লিক",
+      "en": "Edward Mallick"
+    },
+    {
+      "bn": "এডওয়ার্ড ডি সিলভা",
+      "en": "Edward D'Silva"
+    },
+    {
+      "bn": "এডওয়ার্ড কস্তা",
+      "en": "Edward Costa"
+    },
+    {
+      "bn": "এডওয়ার্ড ব্রাউন",
+      "en": "Edward Brown"
+    },
+    {
+      "bn": "এডওয়ার্ড স্মিথ",
+      "en": "Edward Smith"
+    },
+    {
+      "bn": "এরিক গোমেজ",
+      "en": "Eric Gomes"
+    },
+    {
+      "bn": "এরিক ডি কস্তা",
+      "en": "Eric D'Costa"
+    },
+    {
+      "bn": "এরিক রোজারিও",
+      "en": "Eric Rozario"
+    },
+    {
+      "bn": "এরিক পেরেরা",
+      "en": "Eric Pereira"
+    },
+    {
+      "bn": "এরিক মণ্ডল",
+      "en": "Eric Mondal"
+    },
+    {
+      "bn": "এরিক মল্লিক",
+      "en": "Eric Mallick"
+    },
+    {
+      "bn": "এরিক ডি সিলভা",
+      "en": "Eric D'Silva"
+    },
+    {
+      "bn": "এরিক কস্তা",
+      "en": "Eric Costa"
+    },
+    {
+      "bn": "এরিক ব্রাউন",
+      "en": "Eric Brown"
+    },
+    {
+      "bn": "এরিক স্মিথ",
+      "en": "Eric Smith"
+    },
+    {
+      "bn": "অলিভার গোমেজ",
+      "en": "Oliver Gomes"
+    },
+    {
+      "bn": "অলিভার ডি কস্তা",
+      "en": "Oliver D'Costa"
+    },
+    {
+      "bn": "অলিভার রোজারিও",
+      "en": "Oliver Rozario"
+    },
+    {
+      "bn": "অলিভার পেরেরা",
+      "en": "Oliver Pereira"
+    },
+    {
+      "bn": "অলিভার মণ্ডল",
+      "en": "Oliver Mondal"
+    },
+    {
+      "bn": "অলিভার মল্লিক",
+      "en": "Oliver Mallick"
+    },
+    {
+      "bn": "অলিভার ডি সিলভা",
+      "en": "Oliver D'Silva"
+    },
+    {
+      "bn": "অলিভার কস্তা",
+      "en": "Oliver Costa"
+    },
+    {
+      "bn": "অলিভার ব্রাউন",
+      "en": "Oliver Brown"
+    },
+    {
+      "bn": "অলিভার স্মিথ",
+      "en": "Oliver Smith"
+    },
+    {
+      "bn": "ক্রিস্টোফার গোমেজ",
+      "en": "Christopher Gomes"
+    },
+    {
+      "bn": "ক্রিস্টোফার ডি কস্তা",
+      "en": "Christopher D'Costa"
+    },
+    {
+      "bn": "ক্রিস্টোফার রোজারিও",
+      "en": "Christopher Rozario"
+    },
+    {
+      "bn": "ক্রিস্টোফার পেরেরা",
+      "en": "Christopher Pereira"
+    },
+    {
+      "bn": "ক্রিস্টোফার মণ্ডল",
+      "en": "Christopher Mondal"
+    },
+    {
+      "bn": "ক্রিস্টোফার মল্লিক",
+      "en": "Christopher Mallick"
+    },
+    {
+      "bn": "ক্রিস্টোফার ডি সিলভা",
+      "en": "Christopher D'Silva"
+    },
+    {
+      "bn": "ক্রিস্টোফার কস্তা",
+      "en": "Christopher Costa"
+    },
+    {
+      "bn": "ক্রিস্টোফার ব্রাউন",
+      "en": "Christopher Brown"
+    },
+    {
+      "bn": "ক্রিস্টোফার স্মিথ",
+      "en": "Christopher Smith"
+    },
+    {
+      "bn": "কেভিন গোমেজ",
+      "en": "Kevin Gomes"
+    },
+    {
+      "bn": "কেভিন ডি কস্তা",
+      "en": "Kevin D'Costa"
+    },
+    {
+      "bn": "কেভিন রোজারিও",
+      "en": "Kevin Rozario"
+    },
+    {
+      "bn": "কেভিন পেরেরা",
+      "en": "Kevin Pereira"
+    },
+    {
+      "bn": "কেভিন মণ্ডল",
+      "en": "Kevin Mondal"
+    },
+    {
+      "bn": "কেভিন মল্লিক",
+      "en": "Kevin Mallick"
+    },
+    {
+      "bn": "কেভিন ডি সিলভা",
+      "en": "Kevin D'Silva"
+    },
+    {
+      "bn": "কেভিন কস্তা",
+      "en": "Kevin Costa"
+    },
+    {
+      "bn": "কেভিন ব্রাউন",
+      "en": "Kevin Brown"
+    },
+    {
+      "bn": "কেভিন স্মিথ",
+      "en": "Kevin Smith"
+    },
+    {
+      "bn": "গ্যাব্রিয়েল গোমেজ",
+      "en": "Gabriel Gomes"
+    },
+    {
+      "bn": "গ্যাব্রিয়েল ডি কস্তা",
+      "en": "Gabriel D'Costa"
+    },
+    {
+      "bn": "গ্যাব্রিয়েল রোজারিও",
+      "en": "Gabriel Rozario"
+    },
+    {
+      "bn": "গ্যাব্রিয়েল পেরেরা",
+      "en": "Gabriel Pereira"
+    },
+    {
+      "bn": "গ্যাব্রিয়েল মণ্ডল",
+      "en": "Gabriel Mondal"
+    },
+    {
+      "bn": "গ্যাব্রিয়েল মল্লিক",
+      "en": "Gabriel Mallick"
+    },
+    {
+      "bn": "গ্যাব্রিয়েল ডি সিলভা",
+      "en": "Gabriel D'Silva"
+    },
+    {
+      "bn": "গ্যাব্রিয়েল কস্তা",
+      "en": "Gabriel Costa"
+    },
+    {
+      "bn": "গ্যাব্রিয়েল ব্রাউন",
+      "en": "Gabriel Brown"
+    },
+    {
+      "bn": "গ্যাব্রিয়েল স্মিথ",
+      "en": "Gabriel Smith"
+    },
+    {
+      "bn": "জর্জ গোমেজ",
+      "en": "George Gomes"
+    },
+    {
+      "bn": "জর্জ ডি কস্তা",
+      "en": "George D'Costa"
+    },
+    {
+      "bn": "জর্জ রোজারিও",
+      "en": "George Rozario"
+    },
+    {
+      "bn": "জর্জ পেরেরা",
+      "en": "George Pereira"
+    },
+    {
+      "bn": "জর্জ মণ্ডল",
+      "en": "George Mondal"
+    },
+    {
+      "bn": "জর্জ মল্লিক",
+      "en": "George Mallick"
+    },
+    {
+      "bn": "জর্জ ডি সিলভা",
+      "en": "George D'Silva"
+    },
+    {
+      "bn": "জর্জ কস্তা",
+      "en": "George Costa"
+    },
+    {
+      "bn": "জর্জ ব্রাউন",
+      "en": "George Brown"
+    },
+    {
+      "bn": "জর্জ স্মিথ",
+      "en": "George Smith"
+    },
+    {
+      "bn": "জন গোমেজ",
+      "en": "John Gomes"
+    },
+    {
+      "bn": "জন ডি কস্তা",
+      "en": "John D'Costa"
+    },
+    {
+      "bn": "জন রোজারিও",
+      "en": "John Rozario"
+    },
+    {
+      "bn": "জন পেরেরা",
+      "en": "John Pereira"
+    },
+    {
+      "bn": "জন মণ্ডল",
+      "en": "John Mondal"
+    },
+    {
+      "bn": "জন মল্লিক",
+      "en": "John Mallick"
+    },
+    {
+      "bn": "জন ডি সিলভা",
+      "en": "John D'Silva"
+    },
+    {
+      "bn": "জন কস্তা",
+      "en": "John Costa"
+    },
+    {
+      "bn": "জন ব্রাউন",
+      "en": "John Brown"
+    },
+    {
+      "bn": "জন স্মিথ",
+      "en": "John Smith"
+    },
+    {
+      "bn": "জনাথন গোমেজ",
+      "en": "Jonathan Gomes"
+    },
+    {
+      "bn": "জনাথন ডি কস্তা",
+      "en": "Jonathan D'Costa"
+    },
+    {
+      "bn": "জনাথন রোজারিও",
+      "en": "Jonathan Rozario"
+    },
+    {
+      "bn": "জনাথন পেরেরা",
+      "en": "Jonathan Pereira"
+    },
+    {
+      "bn": "জনাথন মণ্ডল",
+      "en": "Jonathan Mondal"
+    },
+    {
+      "bn": "জনাথন মল্লিক",
+      "en": "Jonathan Mallick"
+    },
+    {
+      "bn": "জনাথন ডি সিলভা",
+      "en": "Jonathan D'Silva"
+    },
+    {
+      "bn": "জনাথন কস্তা",
+      "en": "Jonathan Costa"
+    },
+    {
+      "bn": "জনাথন ব্রাউন",
+      "en": "Jonathan Brown"
+    },
+    {
+      "bn": "জনাথন স্মিথ",
+      "en": "Jonathan Smith"
+    }
+  ],
+  "christian_female_full_names": [
+    {
+      "bn": "অ্যানা গোমেজ",
+      "en": "Anna Gomes"
+    },
+    {
+      "bn": "অ্যানা ডি কস্তা",
+      "en": "Anna D'Costa"
+    },
+    {
+      "bn": "অ্যানা রোজারিও",
+      "en": "Anna Rozario"
+    },
+    {
+      "bn": "অ্যানা পেরেরা",
+      "en": "Anna Pereira"
+    },
+    {
+      "bn": "অ্যানা মণ্ডল",
+      "en": "Anna Mondal"
+    },
+    {
+      "bn": "অ্যানা মল্লিক",
+      "en": "Anna Mallick"
+    },
+    {
+      "bn": "অ্যানা ডি সিলভা",
+      "en": "Anna D'Silva"
+    },
+    {
+      "bn": "অ্যানা কস্তা",
+      "en": "Anna Costa"
+    },
+    {
+      "bn": "অ্যানা টেইলর",
+      "en": "Anna Taylor"
+    },
+    {
+      "bn": "অ্যানা স্মিথ",
+      "en": "Anna Smith"
+    },
+    {
+      "bn": "অ্যাঞ্জেলিনা গোমেজ",
+      "en": "Angelina Gomes"
+    },
+    {
+      "bn": "অ্যাঞ্জেলিনা ডি কস্তা",
+      "en": "Angelina D'Costa"
+    },
+    {
+      "bn": "অ্যাঞ্জেলিনা রোজারিও",
+      "en": "Angelina Rozario"
+    },
+    {
+      "bn": "অ্যাঞ্জেলিনা পেরেরা",
+      "en": "Angelina Pereira"
+    },
+    {
+      "bn": "অ্যাঞ্জেলিনা মণ্ডল",
+      "en": "Angelina Mondal"
+    },
+    {
+      "bn": "অ্যাঞ্জেলিনা মল্লিক",
+      "en": "Angelina Mallick"
+    },
+    {
+      "bn": "অ্যাঞ্জেলিনা ডি সিলভা",
+      "en": "Angelina D'Silva"
+    },
+    {
+      "bn": "অ্যাঞ্জেলিনা কস্তা",
+      "en": "Angelina Costa"
+    },
+    {
+      "bn": "অ্যাঞ্জেলিনা টেইলর",
+      "en": "Angelina Taylor"
+    },
+    {
+      "bn": "অ্যাঞ্জেলিনা স্মিথ",
+      "en": "Angelina Smith"
+    },
+    {
+      "bn": "অ্যালিস গোমেজ",
+      "en": "Alice Gomes"
+    },
+    {
+      "bn": "অ্যালিস ডি কস্তা",
+      "en": "Alice D'Costa"
+    },
+    {
+      "bn": "অ্যালিস রোজারিও",
+      "en": "Alice Rozario"
+    },
+    {
+      "bn": "অ্যালিস পেরেরা",
+      "en": "Alice Pereira"
+    },
+    {
+      "bn": "অ্যালিস মণ্ডল",
+      "en": "Alice Mondal"
+    },
+    {
+      "bn": "অ্যালিস মল্লিক",
+      "en": "Alice Mallick"
+    },
+    {
+      "bn": "অ্যালিস ডি সিলভা",
+      "en": "Alice D'Silva"
+    },
+    {
+      "bn": "অ্যালিস কস্তা",
+      "en": "Alice Costa"
+    },
+    {
+      "bn": "অ্যালিস টেইলর",
+      "en": "Alice Taylor"
+    },
+    {
+      "bn": "অ্যালিস স্মিথ",
+      "en": "Alice Smith"
+    },
+    {
+      "bn": "অ্যামেলিয়া গোমেজ",
+      "en": "Amelia Gomes"
+    },
+    {
+      "bn": "অ্যামেলিয়া ডি কস্তা",
+      "en": "Amelia D'Costa"
+    },
+    {
+      "bn": "অ্যামেলিয়া রোজারিও",
+      "en": "Amelia Rozario"
+    },
+    {
+      "bn": "অ্যামেলিয়া পেরেরা",
+      "en": "Amelia Pereira"
+    },
+    {
+      "bn": "অ্যামেলিয়া মণ্ডল",
+      "en": "Amelia Mondal"
+    },
+    {
+      "bn": "অ্যামেলিয়া মল্লিক",
+      "en": "Amelia Mallick"
+    },
+    {
+      "bn": "অ্যামেলিয়া ডি সিলভা",
+      "en": "Amelia D'Silva"
+    },
+    {
+      "bn": "অ্যামেলিয়া কস্তা",
+      "en": "Amelia Costa"
+    },
+    {
+      "bn": "অ্যামেলিয়া টেইলর",
+      "en": "Amelia Taylor"
+    },
+    {
+      "bn": "অ্যামেলিয়া স্মিথ",
+      "en": "Amelia Smith"
+    },
+    {
+      "bn": "আগনেস গোমেজ",
+      "en": "Agnes Gomes"
+    },
+    {
+      "bn": "আগনেস ডি কস্তা",
+      "en": "Agnes D'Costa"
+    },
+    {
+      "bn": "আগনেস রোজারিও",
+      "en": "Agnes Rozario"
+    },
+    {
+      "bn": "আগনেস পেরেরা",
+      "en": "Agnes Pereira"
+    },
+    {
+      "bn": "আগনেস মণ্ডল",
+      "en": "Agnes Mondal"
+    },
+    {
+      "bn": "আগনেস মল্লিক",
+      "en": "Agnes Mallick"
+    },
+    {
+      "bn": "আগনেস ডি সিলভা",
+      "en": "Agnes D'Silva"
+    },
+    {
+      "bn": "আগনেস কস্তা",
+      "en": "Agnes Costa"
+    },
+    {
+      "bn": "আগনেস টেইলর",
+      "en": "Agnes Taylor"
+    },
+    {
+      "bn": "আগনেস স্মিথ",
+      "en": "Agnes Smith"
+    },
+    {
+      "bn": "ইসাবেলা গোমেজ",
+      "en": "Isabella Gomes"
+    },
+    {
+      "bn": "ইসাবেলা ডি কস্তা",
+      "en": "Isabella D'Costa"
+    },
+    {
+      "bn": "ইসাবেলা রোজারিও",
+      "en": "Isabella Rozario"
+    },
+    {
+      "bn": "ইসাবেলা পেরেরা",
+      "en": "Isabella Pereira"
+    },
+    {
+      "bn": "ইসাবেলা মণ্ডল",
+      "en": "Isabella Mondal"
+    },
+    {
+      "bn": "ইসাবেলা মল্লিক",
+      "en": "Isabella Mallick"
+    },
+    {
+      "bn": "ইসাবেলা ডি সিলভা",
+      "en": "Isabella D'Silva"
+    },
+    {
+      "bn": "ইসাবেলা কস্তা",
+      "en": "Isabella Costa"
+    },
+    {
+      "bn": "ইসাবেলা টেইলর",
+      "en": "Isabella Taylor"
+    },
+    {
+      "bn": "ইসাবেলা স্মিথ",
+      "en": "Isabella Smith"
+    },
+    {
+      "bn": "ইভা গোমেজ",
+      "en": "Eva Gomes"
+    },
+    {
+      "bn": "ইভা ডি কস্তা",
+      "en": "Eva D'Costa"
+    },
+    {
+      "bn": "ইভা রোজারিও",
+      "en": "Eva Rozario"
+    },
+    {
+      "bn": "ইভা পেরেরা",
+      "en": "Eva Pereira"
+    },
+    {
+      "bn": "ইভা মণ্ডল",
+      "en": "Eva Mondal"
+    },
+    {
+      "bn": "ইভা মল্লিক",
+      "en": "Eva Mallick"
+    },
+    {
+      "bn": "ইভা ডি সিলভা",
+      "en": "Eva D'Silva"
+    },
+    {
+      "bn": "ইভা কস্তা",
+      "en": "Eva Costa"
+    },
+    {
+      "bn": "ইভা টেইলর",
+      "en": "Eva Taylor"
+    },
+    {
+      "bn": "ইভা স্মিথ",
+      "en": "Eva Smith"
+    },
+    {
+      "bn": "এলিজাবেথ গোমেজ",
+      "en": "Elizabeth Gomes"
+    },
+    {
+      "bn": "এলিজাবেথ ডি কস্তা",
+      "en": "Elizabeth D'Costa"
+    },
+    {
+      "bn": "এলিজাবেথ রোজারিও",
+      "en": "Elizabeth Rozario"
+    },
+    {
+      "bn": "এলিজাবেথ পেরেরা",
+      "en": "Elizabeth Pereira"
+    },
+    {
+      "bn": "এলিজাবেথ মণ্ডল",
+      "en": "Elizabeth Mondal"
+    },
+    {
+      "bn": "এলিজাবেথ মল্লিক",
+      "en": "Elizabeth Mallick"
+    },
+    {
+      "bn": "এলিজাবেথ ডি সিলভা",
+      "en": "Elizabeth D'Silva"
+    },
+    {
+      "bn": "এলিজাবেথ কস্তা",
+      "en": "Elizabeth Costa"
+    },
+    {
+      "bn": "এলিজাবেথ টেইলর",
+      "en": "Elizabeth Taylor"
+    },
+    {
+      "bn": "এলিজাবেথ স্মিথ",
+      "en": "Elizabeth Smith"
+    },
+    {
+      "bn": "এমা গোমেজ",
+      "en": "Emma Gomes"
+    },
+    {
+      "bn": "এমা ডি কস্তা",
+      "en": "Emma D'Costa"
+    },
+    {
+      "bn": "এমা রোজারিও",
+      "en": "Emma Rozario"
+    },
+    {
+      "bn": "এমা পেরেরা",
+      "en": "Emma Pereira"
+    },
+    {
+      "bn": "এমা মণ্ডল",
+      "en": "Emma Mondal"
+    },
+    {
+      "bn": "এমা মল্লিক",
+      "en": "Emma Mallick"
+    },
+    {
+      "bn": "এমা ডি সিলভা",
+      "en": "Emma D'Silva"
+    },
+    {
+      "bn": "এমা কস্তা",
+      "en": "Emma Costa"
+    },
+    {
+      "bn": "এমা টেইলর",
+      "en": "Emma Taylor"
+    },
+    {
+      "bn": "এমা স্মিথ",
+      "en": "Emma Smith"
+    },
+    {
+      "bn": "এমিলি গোমেজ",
+      "en": "Emily Gomes"
+    },
+    {
+      "bn": "এমিলি ডি কস্তা",
+      "en": "Emily D'Costa"
+    },
+    {
+      "bn": "এমিলি রোজারিও",
+      "en": "Emily Rozario"
+    },
+    {
+      "bn": "এমিলি পেরেরা",
+      "en": "Emily Pereira"
+    },
+    {
+      "bn": "এমিলি মণ্ডল",
+      "en": "Emily Mondal"
+    },
+    {
+      "bn": "এমিলি মল্লিক",
+      "en": "Emily Mallick"
+    },
+    {
+      "bn": "এমিলি ডি সিলভা",
+      "en": "Emily D'Silva"
+    },
+    {
+      "bn": "এমিলি কস্তা",
+      "en": "Emily Costa"
+    },
+    {
+      "bn": "এমিলি টেইলর",
+      "en": "Emily Taylor"
+    },
+    {
+      "bn": "এমিলি স্মিথ",
+      "en": "Emily Smith"
+    },
+    {
+      "bn": "অলিভিয়া গোমেজ",
+      "en": "Olivia Gomes"
+    },
+    {
+      "bn": "অলিভিয়া ডি কস্তা",
+      "en": "Olivia D'Costa"
+    },
+    {
+      "bn": "অলিভিয়া রোজারিও",
+      "en": "Olivia Rozario"
+    },
+    {
+      "bn": "অলিভিয়া পেরেরা",
+      "en": "Olivia Pereira"
+    },
+    {
+      "bn": "অলিভিয়া মণ্ডল",
+      "en": "Olivia Mondal"
+    },
+    {
+      "bn": "অলিভিয়া মল্লিক",
+      "en": "Olivia Mallick"
+    },
+    {
+      "bn": "অলিভিয়া ডি সিলভা",
+      "en": "Olivia D'Silva"
+    },
+    {
+      "bn": "অলিভিয়া কস্তা",
+      "en": "Olivia Costa"
+    },
+    {
+      "bn": "অলিভিয়া টেইলর",
+      "en": "Olivia Taylor"
+    },
+    {
+      "bn": "অলিভিয়া স্মিথ",
+      "en": "Olivia Smith"
+    },
+    {
+      "bn": "ক্যাথরিন গোমেজ",
+      "en": "Catherine Gomes"
+    },
+    {
+      "bn": "ক্যাথরিন ডি কস্তা",
+      "en": "Catherine D'Costa"
+    },
+    {
+      "bn": "ক্যাথরিন রোজারিও",
+      "en": "Catherine Rozario"
+    },
+    {
+      "bn": "ক্যাথরিন পেরেরা",
+      "en": "Catherine Pereira"
+    },
+    {
+      "bn": "ক্যাথরিন মণ্ডল",
+      "en": "Catherine Mondal"
+    },
+    {
+      "bn": "ক্যাথরিন মল্লিক",
+      "en": "Catherine Mallick"
+    },
+    {
+      "bn": "ক্যাথরিন ডি সিলভা",
+      "en": "Catherine D'Silva"
+    },
+    {
+      "bn": "ক্যাথরিন কস্তা",
+      "en": "Catherine Costa"
+    },
+    {
+      "bn": "ক্যাথরিন টেইলর",
+      "en": "Catherine Taylor"
+    },
+    {
+      "bn": "ক্যাথরিন স্মিথ",
+      "en": "Catherine Smith"
+    },
+    {
+      "bn": "ক্যারোলিন গোমেজ",
+      "en": "Caroline Gomes"
+    },
+    {
+      "bn": "ক্যারোলিন ডি কস্তা",
+      "en": "Caroline D'Costa"
+    },
+    {
+      "bn": "ক্যারোলিন রোজারিও",
+      "en": "Caroline Rozario"
+    },
+    {
+      "bn": "ক্যারোলিন পেরেরা",
+      "en": "Caroline Pereira"
+    },
+    {
+      "bn": "ক্যারোলিন মণ্ডল",
+      "en": "Caroline Mondal"
+    },
+    {
+      "bn": "ক্যারোলিন মল্লিক",
+      "en": "Caroline Mallick"
+    },
+    {
+      "bn": "ক্যারোলিন ডি সিলভা",
+      "en": "Caroline D'Silva"
+    },
+    {
+      "bn": "ক্যারোলিন কস্তা",
+      "en": "Caroline Costa"
+    },
+    {
+      "bn": "ক্যারোলিন টেইলর",
+      "en": "Caroline Taylor"
+    },
+    {
+      "bn": "ক্যারোলিন স্মিথ",
+      "en": "Caroline Smith"
+    },
+    {
+      "bn": "ক্লারা গোমেজ",
+      "en": "Clara Gomes"
+    },
+    {
+      "bn": "ক্লারা ডি কস্তা",
+      "en": "Clara D'Costa"
+    },
+    {
+      "bn": "ক্লারা রোজারিও",
+      "en": "Clara Rozario"
+    },
+    {
+      "bn": "ক্লারা পেরেরা",
+      "en": "Clara Pereira"
+    },
+    {
+      "bn": "ক্লারা মণ্ডল",
+      "en": "Clara Mondal"
+    },
+    {
+      "bn": "ক্লারা মল্লিক",
+      "en": "Clara Mallick"
+    },
+    {
+      "bn": "ক্লারা ডি সিলভা",
+      "en": "Clara D'Silva"
+    },
+    {
+      "bn": "ক্লারা কস্তা",
+      "en": "Clara Costa"
+    },
+    {
+      "bn": "ক্লারা টেইলর",
+      "en": "Clara Taylor"
+    },
+    {
+      "bn": "ক্লারা স্মিথ",
+      "en": "Clara Smith"
+    },
+    {
+      "bn": "গ্রেস গোমেজ",
+      "en": "Grace Gomes"
+    },
+    {
+      "bn": "গ্রেস ডি কস্তা",
+      "en": "Grace D'Costa"
+    },
+    {
+      "bn": "গ্রেস রোজারিও",
+      "en": "Grace Rozario"
+    },
+    {
+      "bn": "গ্রেস পেরেরা",
+      "en": "Grace Pereira"
+    },
+    {
+      "bn": "গ্রেস মণ্ডল",
+      "en": "Grace Mondal"
+    },
+    {
+      "bn": "গ্রেস মল্লিক",
+      "en": "Grace Mallick"
+    },
+    {
+      "bn": "গ্রেস ডি সিলভা",
+      "en": "Grace D'Silva"
+    },
+    {
+      "bn": "গ্রেস কস্তা",
+      "en": "Grace Costa"
+    },
+    {
+      "bn": "গ্রেস টেইলর",
+      "en": "Grace Taylor"
+    },
+    {
+      "bn": "গ্রেস স্মিথ",
+      "en": "Grace Smith"
+    },
+    {
+      "bn": "জেনিফার গোমেজ",
+      "en": "Jennifer Gomes"
+    },
+    {
+      "bn": "জেনিফার ডি কস্তা",
+      "en": "Jennifer D'Costa"
+    },
+    {
+      "bn": "জেনিফার রোজারিও",
+      "en": "Jennifer Rozario"
+    },
+    {
+      "bn": "জেনিফার পেরেরা",
+      "en": "Jennifer Pereira"
+    },
+    {
+      "bn": "জেনিফার মণ্ডল",
+      "en": "Jennifer Mondal"
+    },
+    {
+      "bn": "জেনিফার মল্লিক",
+      "en": "Jennifer Mallick"
+    },
+    {
+      "bn": "জেনিফার ডি সিলভা",
+      "en": "Jennifer D'Silva"
+    },
+    {
+      "bn": "জেনিফার কস্তা",
+      "en": "Jennifer Costa"
+    },
+    {
+      "bn": "জেনিফার টেইলর",
+      "en": "Jennifer Taylor"
+    },
+    {
+      "bn": "জেনিফার স্মিথ",
+      "en": "Jennifer Smith"
+    },
+    {
+      "bn": "জেসিকা গোমেজ",
+      "en": "Jessica Gomes"
+    },
+    {
+      "bn": "জেসিকা ডি কস্তা",
+      "en": "Jessica D'Costa"
+    },
+    {
+      "bn": "জেসিকা রোজারিও",
+      "en": "Jessica Rozario"
+    },
+    {
+      "bn": "জেসিকা পেরেরা",
+      "en": "Jessica Pereira"
+    },
+    {
+      "bn": "জেসিকা মণ্ডল",
+      "en": "Jessica Mondal"
+    },
+    {
+      "bn": "জেসিকা মল্লিক",
+      "en": "Jessica Mallick"
+    },
+    {
+      "bn": "জেসিকা ডি সিলভা",
+      "en": "Jessica D'Silva"
+    },
+    {
+      "bn": "জেসিকা কস্তা",
+      "en": "Jessica Costa"
+    },
+    {
+      "bn": "জেসিকা টেইলর",
+      "en": "Jessica Taylor"
+    },
+    {
+      "bn": "জেসিকা স্মিথ",
+      "en": "Jessica Smith"
+    },
+    {
+      "bn": "জুলিয়া গোমেজ",
+      "en": "Julia Gomes"
+    },
+    {
+      "bn": "জুলিয়া ডি কস্তা",
+      "en": "Julia D'Costa"
+    },
+    {
+      "bn": "জুলিয়া রোজারিও",
+      "en": "Julia Rozario"
+    },
+    {
+      "bn": "জুলিয়া পেরেরা",
+      "en": "Julia Pereira"
+    },
+    {
+      "bn": "জুলিয়া মণ্ডল",
+      "en": "Julia Mondal"
+    },
+    {
+      "bn": "জুলিয়া মল্লিক",
+      "en": "Julia Mallick"
+    },
+    {
+      "bn": "জুলিয়া ডি সিলভা",
+      "en": "Julia D'Silva"
+    },
+    {
+      "bn": "জুলিয়া কস্তা",
+      "en": "Julia Costa"
+    },
+    {
+      "bn": "জুলিয়া টেইলর",
+      "en": "Julia Taylor"
+    },
+    {
+      "bn": "জুলিয়া স্মিথ",
+      "en": "Julia Smith"
+    },
+    {
+      "bn": "ডায়ানা গোমেজ",
+      "en": "Diana Gomes"
+    },
+    {
+      "bn": "ডায়ানা ডি কস্তা",
+      "en": "Diana D'Costa"
+    },
+    {
+      "bn": "ডায়ানা রোজারিও",
+      "en": "Diana Rozario"
+    },
+    {
+      "bn": "ডায়ানা পেরেরা",
+      "en": "Diana Pereira"
+    },
+    {
+      "bn": "ডায়ানা মণ্ডল",
+      "en": "Diana Mondal"
+    },
+    {
+      "bn": "ডায়ানা মল্লিক",
+      "en": "Diana Mallick"
+    },
+    {
+      "bn": "ডায়ানা ডি সিলভা",
+      "en": "Diana D'Silva"
+    },
+    {
+      "bn": "ডায়ানা কস্তা",
+      "en": "Diana Costa"
+    },
+    {
+      "bn": "ডায়ানা টেইলর",
+      "en": "Diana Taylor"
+    },
+    {
+      "bn": "ডায়ানা স্মিথ",
+      "en": "Diana Smith"
+    },
+    {
+      "bn": "তেরেসা গোমেজ",
+      "en": "Teresa Gomes"
+    },
+    {
+      "bn": "তেরেসা ডি কস্তা",
+      "en": "Teresa D'Costa"
+    },
+    {
+      "bn": "তেরেসা রোজারিও",
+      "en": "Teresa Rozario"
+    },
+    {
+      "bn": "তেরেসা পেরেরা",
+      "en": "Teresa Pereira"
+    },
+    {
+      "bn": "তেরেসা মণ্ডল",
+      "en": "Teresa Mondal"
+    },
+    {
+      "bn": "তেরেসা মল্লিক",
+      "en": "Teresa Mallick"
+    },
+    {
+      "bn": "তেরেসা ডি সিলভা",
+      "en": "Teresa D'Silva"
+    },
+    {
+      "bn": "তেরেসা কস্তা",
+      "en": "Teresa Costa"
+    },
+    {
+      "bn": "তেরেসা টেইলর",
+      "en": "Teresa Taylor"
+    },
+    {
+      "bn": "তেরেসা স্মিথ",
+      "en": "Teresa Smith"
+    }
+  ],
+  "buddhist_male_full_names": [
+    {
+      "bn": "অংশুমান বড়ুয়া",
+      "en": "Angshuman Barua"
+    },
+    {
+      "bn": "অংশুমান চাকমা",
+      "en": "Angshuman Chakma"
+    },
+    {
+      "bn": "অংশুমান তঞ্চঙ্গ্যা",
+      "en": "Angshuman Tanchangya"
+    },
+    {
+      "bn": "অংশুমান মারমা",
+      "en": "Angshuman Marma"
+    },
+    {
+      "bn": "অংশুমান মিত্র",
+      "en": "Angshuman Mitra"
+    },
+    {
+      "bn": "অংশুমান ত্রিপুরা",
+      "en": "Angshuman Tripura"
+    },
+    {
+      "bn": "অংশুমান ভিক্ষু",
+      "en": "Angshuman Bhikkhu"
+    },
+    {
+      "bn": "অংশুমান কান্তি বড়ুয়া",
+      "en": "Angshuman Kanti Barua"
+    },
+    {
+      "bn": "অংশুমান বিকাশ চাকমা",
+      "en": "Angshuman Bikash Chakma"
+    },
+    {
+      "bn": "অংশুমান শ্রীজ্ঞান",
+      "en": "Angshuman Srijnan"
+    },
+    {
+      "bn": "অক্ষয় বড়ুয়া",
+      "en": "Akshay Barua"
+    },
+    {
+      "bn": "অক্ষয় চাকমা",
+      "en": "Akshay Chakma"
+    },
+    {
+      "bn": "অক্ষয় তঞ্চঙ্গ্যা",
+      "en": "Akshay Tanchangya"
+    },
+    {
+      "bn": "অক্ষয় মারমা",
+      "en": "Akshay Marma"
+    },
+    {
+      "bn": "অক্ষয় মিত্র",
+      "en": "Akshay Mitra"
+    },
+    {
+      "bn": "অক্ষয় ত্রিপুরা",
+      "en": "Akshay Tripura"
+    },
+    {
+      "bn": "অক্ষয় ভিক্ষু",
+      "en": "Akshay Bhikkhu"
+    },
+    {
+      "bn": "অক্ষয় কান্তি বড়ুয়া",
+      "en": "Akshay Kanti Barua"
+    },
+    {
+      "bn": "অক্ষয় বিকাশ চাকমা",
+      "en": "Akshay Bikash Chakma"
+    },
+    {
+      "bn": "অক্ষয় শ্রীজ্ঞান",
+      "en": "Akshay Srijnan"
+    },
+    {
+      "bn": "অজিত বড়ুয়া",
+      "en": "Ajit Barua"
+    },
+    {
+      "bn": "অজিত চাকমা",
+      "en": "Ajit Chakma"
+    },
+    {
+      "bn": "অজিত তঞ্চঙ্গ্যা",
+      "en": "Ajit Tanchangya"
+    },
+    {
+      "bn": "অজিত মারমা",
+      "en": "Ajit Marma"
+    },
+    {
+      "bn": "অজিত মিত্র",
+      "en": "Ajit Mitra"
+    },
+    {
+      "bn": "অজিত ত্রিপুরা",
+      "en": "Ajit Tripura"
+    },
+    {
+      "bn": "অজিত ভিক্ষু",
+      "en": "Ajit Bhikkhu"
+    },
+    {
+      "bn": "অজিত কান্তি বড়ুয়া",
+      "en": "Ajit Kanti Barua"
+    },
+    {
+      "bn": "অজিত বিকাশ চাকমা",
+      "en": "Ajit Bikash Chakma"
+    },
+    {
+      "bn": "অজিত শ্রীজ্ঞান",
+      "en": "Ajit Srijnan"
+    },
+    {
+      "bn": "অনন্ত বড়ুয়া",
+      "en": "Ananta Barua"
+    },
+    {
+      "bn": "অনন্ত চাকমা",
+      "en": "Ananta Chakma"
+    },
+    {
+      "bn": "অনন্ত তঞ্চঙ্গ্যা",
+      "en": "Ananta Tanchangya"
+    },
+    {
+      "bn": "অনন্ত মারমা",
+      "en": "Ananta Marma"
+    },
+    {
+      "bn": "অনন্ত মিত্র",
+      "en": "Ananta Mitra"
+    },
+    {
+      "bn": "অনন্ত ত্রিপুরা",
+      "en": "Ananta Tripura"
+    },
+    {
+      "bn": "অনন্ত ভিক্ষু",
+      "en": "Ananta Bhikkhu"
+    },
+    {
+      "bn": "অনন্ত কান্তি বড়ুয়া",
+      "en": "Ananta Kanti Barua"
+    },
+    {
+      "bn": "অনন্ত বিকাশ চাকমা",
+      "en": "Ananta Bikash Chakma"
+    },
+    {
+      "bn": "অনন্ত শ্রীজ্ঞান",
+      "en": "Ananta Srijnan"
+    },
+    {
+      "bn": "অনুপম বড়ুয়া",
+      "en": "Anupam Barua"
+    },
+    {
+      "bn": "অনুপম চাকমা",
+      "en": "Anupam Chakma"
+    },
+    {
+      "bn": "অনুপম তঞ্চঙ্গ্যা",
+      "en": "Anupam Tanchangya"
+    },
+    {
+      "bn": "অনুপম মারমা",
+      "en": "Anupam Marma"
+    },
+    {
+      "bn": "অনুপম মিত্র",
+      "en": "Anupam Mitra"
+    },
+    {
+      "bn": "অনুপম ত্রিপুরা",
+      "en": "Anupam Tripura"
+    },
+    {
+      "bn": "অনুপম ভিক্ষু",
+      "en": "Anupam Bhikkhu"
+    },
+    {
+      "bn": "অনুপম কান্তি বড়ুয়া",
+      "en": "Anupam Kanti Barua"
+    },
+    {
+      "bn": "অনুপম বিকাশ চাকমা",
+      "en": "Anupam Bikash Chakma"
+    },
+    {
+      "bn": "অনুপম শ্রীজ্ঞান",
+      "en": "Anupam Srijnan"
+    },
+    {
+      "bn": "অভয় বড়ুয়া",
+      "en": "Abhay Barua"
+    },
+    {
+      "bn": "অভয় চাকমা",
+      "en": "Abhay Chakma"
+    },
+    {
+      "bn": "অভয় তঞ্চঙ্গ্যা",
+      "en": "Abhay Tanchangya"
+    },
+    {
+      "bn": "অভয় মারমা",
+      "en": "Abhay Marma"
+    },
+    {
+      "bn": "অভয় মিত্র",
+      "en": "Abhay Mitra"
+    },
+    {
+      "bn": "অভয় ত্রিপুরা",
+      "en": "Abhay Tripura"
+    },
+    {
+      "bn": "অভয় ভিক্ষু",
+      "en": "Abhay Bhikkhu"
+    },
+    {
+      "bn": "অভয় কান্তি বড়ুয়া",
+      "en": "Abhay Kanti Barua"
+    },
+    {
+      "bn": "অভয় বিকাশ চাকমা",
+      "en": "Abhay Bikash Chakma"
+    },
+    {
+      "bn": "অভয় শ্রীজ্ঞান",
+      "en": "Abhay Srijnan"
+    },
+    {
+      "bn": "অমিতাভ বড়ুয়া",
+      "en": "Amitabha Barua"
+    },
+    {
+      "bn": "অমিতাভ চাকমা",
+      "en": "Amitabha Chakma"
+    },
+    {
+      "bn": "অমিতাভ তঞ্চঙ্গ্যা",
+      "en": "Amitabha Tanchangya"
+    },
+    {
+      "bn": "অমিতাভ মারমা",
+      "en": "Amitabha Marma"
+    },
+    {
+      "bn": "অমিতাভ মিত্র",
+      "en": "Amitabha Mitra"
+    },
+    {
+      "bn": "অমিতাভ ত্রিপুরা",
+      "en": "Amitabha Tripura"
+    },
+    {
+      "bn": "অমিতাভ ভিক্ষু",
+      "en": "Amitabha Bhikkhu"
+    },
+    {
+      "bn": "অমিতাভ কান্তি বড়ুয়া",
+      "en": "Amitabha Kanti Barua"
+    },
+    {
+      "bn": "অমিতাভ বিকাশ চাকমা",
+      "en": "Amitabha Bikash Chakma"
+    },
+    {
+      "bn": "অমিতাভ শ্রীজ্ঞান",
+      "en": "Amitabha Srijnan"
+    },
+    {
+      "bn": "অরুণ বড়ুয়া",
+      "en": "Arun Barua"
+    },
+    {
+      "bn": "অরুণ চাকমা",
+      "en": "Arun Chakma"
+    },
+    {
+      "bn": "অরুণ তঞ্চঙ্গ্যা",
+      "en": "Arun Tanchangya"
+    },
+    {
+      "bn": "অরুণ মারমা",
+      "en": "Arun Marma"
+    },
+    {
+      "bn": "অরুণ মিত্র",
+      "en": "Arun Mitra"
+    },
+    {
+      "bn": "অরুণ ত্রিপুরা",
+      "en": "Arun Tripura"
+    },
+    {
+      "bn": "অরুণ ভিক্ষু",
+      "en": "Arun Bhikkhu"
+    },
+    {
+      "bn": "অরুণ কান্তি বড়ুয়া",
+      "en": "Arun Kanti Barua"
+    },
+    {
+      "bn": "অরুণ বিকাশ চাকমা",
+      "en": "Arun Bikash Chakma"
+    },
+    {
+      "bn": "অরুণ শ্রীজ্ঞান",
+      "en": "Arun Srijnan"
+    },
+    {
+      "bn": "অশোক বড়ুয়া",
+      "en": "Ashok Barua"
+    },
+    {
+      "bn": "অশোক চাকমা",
+      "en": "Ashok Chakma"
+    },
+    {
+      "bn": "অশোক তঞ্চঙ্গ্যা",
+      "en": "Ashok Tanchangya"
+    },
+    {
+      "bn": "অশোক মারমা",
+      "en": "Ashok Marma"
+    },
+    {
+      "bn": "অশোক মিত্র",
+      "en": "Ashok Mitra"
+    },
+    {
+      "bn": "অশোক ত্রিপুরা",
+      "en": "Ashok Tripura"
+    },
+    {
+      "bn": "অশোক ভিক্ষু",
+      "en": "Ashok Bhikkhu"
+    },
+    {
+      "bn": "অশোক কান্তি বড়ুয়া",
+      "en": "Ashok Kanti Barua"
+    },
+    {
+      "bn": "অশোক বিকাশ চাকমা",
+      "en": "Ashok Bikash Chakma"
+    },
+    {
+      "bn": "অশোক শ্রীজ্ঞান",
+      "en": "Ashok Srijnan"
+    },
+    {
+      "bn": "আদিত্য বড়ুয়া",
+      "en": "Aditya Barua"
+    },
+    {
+      "bn": "আদিত্য চাকমা",
+      "en": "Aditya Chakma"
+    },
+    {
+      "bn": "আদিত্য তঞ্চঙ্গ্যা",
+      "en": "Aditya Tanchangya"
+    },
+    {
+      "bn": "আদিত্য মারমা",
+      "en": "Aditya Marma"
+    },
+    {
+      "bn": "আদিত্য মিত্র",
+      "en": "Aditya Mitra"
+    },
+    {
+      "bn": "আদিত্য ত্রিপুরা",
+      "en": "Aditya Tripura"
+    },
+    {
+      "bn": "আদিত্য ভিক্ষু",
+      "en": "Aditya Bhikkhu"
+    },
+    {
+      "bn": "আদিত্য কান্তি বড়ুয়া",
+      "en": "Aditya Kanti Barua"
+    },
+    {
+      "bn": "আদিত্য বিকাশ চাকমা",
+      "en": "Aditya Bikash Chakma"
+    },
+    {
+      "bn": "আদিত্য শ্রীজ্ঞান",
+      "en": "Aditya Srijnan"
+    },
+    {
+      "bn": "আনন্দ বড়ুয়া",
+      "en": "Ananda Barua"
+    },
+    {
+      "bn": "আনন্দ চাকমা",
+      "en": "Ananda Chakma"
+    },
+    {
+      "bn": "আনন্দ তঞ্চঙ্গ্যা",
+      "en": "Ananda Tanchangya"
+    },
+    {
+      "bn": "আনন্দ মারমা",
+      "en": "Ananda Marma"
+    },
+    {
+      "bn": "আনন্দ মিত্র",
+      "en": "Ananda Mitra"
+    },
+    {
+      "bn": "আনন্দ ত্রিপুরা",
+      "en": "Ananda Tripura"
+    },
+    {
+      "bn": "আনন্দ ভিক্ষু",
+      "en": "Ananda Bhikkhu"
+    },
+    {
+      "bn": "আনন্দ কান্তি বড়ুয়া",
+      "en": "Ananda Kanti Barua"
+    },
+    {
+      "bn": "আনন্দ বিকাশ চাকমা",
+      "en": "Ananda Bikash Chakma"
+    },
+    {
+      "bn": "আনন্দ শ্রীজ্ঞান",
+      "en": "Ananda Srijnan"
+    },
+    {
+      "bn": "উদয় বড়ুয়া",
+      "en": "Uday Barua"
+    },
+    {
+      "bn": "উদয় চাকমা",
+      "en": "Uday Chakma"
+    },
+    {
+      "bn": "উদয় তঞ্চঙ্গ্যা",
+      "en": "Uday Tanchangya"
+    },
+    {
+      "bn": "উদয় মারমা",
+      "en": "Uday Marma"
+    },
+    {
+      "bn": "উদয় মিত্র",
+      "en": "Uday Mitra"
+    },
+    {
+      "bn": "উদয় ত্রিপুরা",
+      "en": "Uday Tripura"
+    },
+    {
+      "bn": "উদয় ভিক্ষু",
+      "en": "Uday Bhikkhu"
+    },
+    {
+      "bn": "উদয় কান্তি বড়ুয়া",
+      "en": "Uday Kanti Barua"
+    },
+    {
+      "bn": "উদয় বিকাশ চাকমা",
+      "en": "Uday Bikash Chakma"
+    },
+    {
+      "bn": "উদয় শ্রীজ্ঞান",
+      "en": "Uday Srijnan"
+    },
+    {
+      "bn": "ঋষভ বড়ুয়া",
+      "en": "Rishabh Barua"
+    },
+    {
+      "bn": "ঋষভ চাকমা",
+      "en": "Rishabh Chakma"
+    },
+    {
+      "bn": "ঋষভ তঞ্চঙ্গ্যা",
+      "en": "Rishabh Tanchangya"
+    },
+    {
+      "bn": "ঋষভ মারমা",
+      "en": "Rishabh Marma"
+    },
+    {
+      "bn": "ঋষভ মিত্র",
+      "en": "Rishabh Mitra"
+    },
+    {
+      "bn": "ঋষভ ত্রিপুরা",
+      "en": "Rishabh Tripura"
+    },
+    {
+      "bn": "ঋষভ ভিক্ষু",
+      "en": "Rishabh Bhikkhu"
+    },
+    {
+      "bn": "ঋষভ কান্তি বড়ুয়া",
+      "en": "Rishabh Kanti Barua"
+    },
+    {
+      "bn": "ঋষভ বিকাশ চাকমা",
+      "en": "Rishabh Bikash Chakma"
+    },
+    {
+      "bn": "ঋষভ শ্রীজ্ঞান",
+      "en": "Rishabh Srijnan"
+    },
+    {
+      "bn": "কমল বড়ুয়া",
+      "en": "Kamal Barua"
+    },
+    {
+      "bn": "কমল চাকমা",
+      "en": "Kamal Chakma"
+    },
+    {
+      "bn": "কমল তঞ্চঙ্গ্যা",
+      "en": "Kamal Tanchangya"
+    },
+    {
+      "bn": "কমল মারমা",
+      "en": "Kamal Marma"
+    },
+    {
+      "bn": "কমল মিত্র",
+      "en": "Kamal Mitra"
+    },
+    {
+      "bn": "কমল ত্রিপুরা",
+      "en": "Kamal Tripura"
+    },
+    {
+      "bn": "কমল ভিক্ষু",
+      "en": "Kamal Bhikkhu"
+    },
+    {
+      "bn": "কমল কান্তি বড়ুয়া",
+      "en": "Kamal Kanti Barua"
+    },
+    {
+      "bn": "কমল বিকাশ চাকমা",
+      "en": "Kamal Bikash Chakma"
+    },
+    {
+      "bn": "কমল শ্রীজ্ঞান",
+      "en": "Kamal Srijnan"
+    },
+    {
+      "bn": "কল্যাণ বড়ুয়া",
+      "en": "Kalyan Barua"
+    },
+    {
+      "bn": "কল্যাণ চাকমা",
+      "en": "Kalyan Chakma"
+    },
+    {
+      "bn": "কল্যাণ তঞ্চঙ্গ্যা",
+      "en": "Kalyan Tanchangya"
+    },
+    {
+      "bn": "কল্যাণ মারমা",
+      "en": "Kalyan Marma"
+    },
+    {
+      "bn": "কল্যাণ মিত্র",
+      "en": "Kalyan Mitra"
+    },
+    {
+      "bn": "কল্যাণ ত্রিপুরা",
+      "en": "Kalyan Tripura"
+    },
+    {
+      "bn": "কল্যাণ ভিক্ষু",
+      "en": "Kalyan Bhikkhu"
+    },
+    {
+      "bn": "কল্যাণ কান্তি বড়ুয়া",
+      "en": "Kalyan Kanti Barua"
+    },
+    {
+      "bn": "কল্যাণ বিকাশ চাকমা",
+      "en": "Kalyan Bikash Chakma"
+    },
+    {
+      "bn": "কল্যাণ শ্রীজ্ঞান",
+      "en": "Kalyan Srijnan"
+    },
+    {
+      "bn": "কিরণ বড়ুয়া",
+      "en": "Kiran Barua"
+    },
+    {
+      "bn": "কিরণ চাকমা",
+      "en": "Kiran Chakma"
+    },
+    {
+      "bn": "কিরণ তঞ্চঙ্গ্যা",
+      "en": "Kiran Tanchangya"
+    },
+    {
+      "bn": "কিরণ মারমা",
+      "en": "Kiran Marma"
+    },
+    {
+      "bn": "কিরণ মিত্র",
+      "en": "Kiran Mitra"
+    },
+    {
+      "bn": "কিরণ ত্রিপুরা",
+      "en": "Kiran Tripura"
+    },
+    {
+      "bn": "কিরণ ভিক্ষু",
+      "en": "Kiran Bhikkhu"
+    },
+    {
+      "bn": "কিরণ কান্তি বড়ুয়া",
+      "en": "Kiran Kanti Barua"
+    },
+    {
+      "bn": "কিরণ বিকাশ চাকমা",
+      "en": "Kiran Bikash Chakma"
+    },
+    {
+      "bn": "কিরণ শ্রীজ্ঞান",
+      "en": "Kiran Srijnan"
+    },
+    {
+      "bn": "কুণাল বড়ুয়া",
+      "en": "Kunal Barua"
+    },
+    {
+      "bn": "কুণাল চাকমা",
+      "en": "Kunal Chakma"
+    },
+    {
+      "bn": "কুণাল তঞ্চঙ্গ্যা",
+      "en": "Kunal Tanchangya"
+    },
+    {
+      "bn": "কুণাল মারমা",
+      "en": "Kunal Marma"
+    },
+    {
+      "bn": "কুণাল মিত্র",
+      "en": "Kunal Mitra"
+    },
+    {
+      "bn": "কুণাল ত্রিপুরা",
+      "en": "Kunal Tripura"
+    },
+    {
+      "bn": "কুণাল ভিক্ষু",
+      "en": "Kunal Bhikkhu"
+    },
+    {
+      "bn": "কুণাল কান্তি বড়ুয়া",
+      "en": "Kunal Kanti Barua"
+    },
+    {
+      "bn": "কুণাল বিকাশ চাকমা",
+      "en": "Kunal Bikash Chakma"
+    },
+    {
+      "bn": "কুণাল শ্রীজ্ঞান",
+      "en": "Kunal Srijnan"
+    },
+    {
+      "bn": "গৌতম বড়ুয়া",
+      "en": "Goutam Barua"
+    },
+    {
+      "bn": "গৌতম চাকমা",
+      "en": "Goutam Chakma"
+    },
+    {
+      "bn": "গৌতম তঞ্চঙ্গ্যা",
+      "en": "Goutam Tanchangya"
+    },
+    {
+      "bn": "গৌতম মারমা",
+      "en": "Goutam Marma"
+    },
+    {
+      "bn": "গৌতম মিত্র",
+      "en": "Goutam Mitra"
+    },
+    {
+      "bn": "গৌতম ত্রিপুরা",
+      "en": "Goutam Tripura"
+    },
+    {
+      "bn": "গৌতম ভিক্ষু",
+      "en": "Goutam Bhikkhu"
+    },
+    {
+      "bn": "গৌতম কান্তি বড়ুয়া",
+      "en": "Goutam Kanti Barua"
+    },
+    {
+      "bn": "গৌতম বিকাশ চাকমা",
+      "en": "Goutam Bikash Chakma"
+    },
+    {
+      "bn": "গৌতম শ্রীজ্ঞান",
+      "en": "Goutam Srijnan"
+    },
+    {
+      "bn": "চন্দন বড়ুয়া",
+      "en": "Chandan Barua"
+    },
+    {
+      "bn": "চন্দন চাকমা",
+      "en": "Chandan Chakma"
+    },
+    {
+      "bn": "চন্দন তঞ্চঙ্গ্যা",
+      "en": "Chandan Tanchangya"
+    },
+    {
+      "bn": "চন্দন মারমা",
+      "en": "Chandan Marma"
+    },
+    {
+      "bn": "চন্দন মিত্র",
+      "en": "Chandan Mitra"
+    },
+    {
+      "bn": "চন্দন ত্রিপুরা",
+      "en": "Chandan Tripura"
+    },
+    {
+      "bn": "চন্দন ভিক্ষু",
+      "en": "Chandan Bhikkhu"
+    },
+    {
+      "bn": "চন্দন কান্তি বড়ুয়া",
+      "en": "Chandan Kanti Barua"
+    },
+    {
+      "bn": "চন্দন বিকাশ চাকমা",
+      "en": "Chandan Bikash Chakma"
+    },
+    {
+      "bn": "চন্দন শ্রীজ্ঞান",
+      "en": "Chandan Srijnan"
+    },
+    {
+      "bn": "জয়ন্ত বড়ুয়া",
+      "en": "Jayanta Barua"
+    },
+    {
+      "bn": "জয়ন্ত চাকমা",
+      "en": "Jayanta Chakma"
+    },
+    {
+      "bn": "জয়ন্ত তঞ্চঙ্গ্যা",
+      "en": "Jayanta Tanchangya"
+    },
+    {
+      "bn": "জয়ন্ত মারমা",
+      "en": "Jayanta Marma"
+    },
+    {
+      "bn": "জয়ন্ত মিত্র",
+      "en": "Jayanta Mitra"
+    },
+    {
+      "bn": "জয়ন্ত ত্রিপুরা",
+      "en": "Jayanta Tripura"
+    },
+    {
+      "bn": "জয়ন্ত ভিক্ষু",
+      "en": "Jayanta Bhikkhu"
+    },
+    {
+      "bn": "জয়ন্ত কান্তি বড়ুয়া",
+      "en": "Jayanta Kanti Barua"
+    },
+    {
+      "bn": "জয়ন্ত বিকাশ চাকমা",
+      "en": "Jayanta Bikash Chakma"
+    },
+    {
+      "bn": "জয়ন্ত শ্রীজ্ঞান",
+      "en": "Jayanta Srijnan"
+    }
+  ],
+  "buddhist_female_full_names": [
+    {
+      "bn": "অঞ্জলি বড়ুয়া",
+      "en": "Anjali Barua"
+    },
+    {
+      "bn": "অঞ্জলি চাকমা",
+      "en": "Anjali Chakma"
+    },
+    {
+      "bn": "অঞ্জলি তঞ্চঙ্গ্যা",
+      "en": "Anjali Tanchangya"
+    },
+    {
+      "bn": "অঞ্জলি মারমা",
+      "en": "Anjali Marma"
+    },
+    {
+      "bn": "অঞ্জলি মিত্র",
+      "en": "Anjali Mitra"
+    },
+    {
+      "bn": "অঞ্জলি ত্রিপুরা",
+      "en": "Anjali Tripura"
+    },
+    {
+      "bn": "অঞ্জলি লতা বড়ুয়া",
+      "en": "Anjali Lata Barua"
+    },
+    {
+      "bn": "অঞ্জলি রানী চাকমা",
+      "en": "Anjali Rani Chakma"
+    },
+    {
+      "bn": "অঞ্জলি দেবী বড়ুয়া",
+      "en": "Anjali Devi Barua"
+    },
+    {
+      "bn": "অঞ্জলি কণা বড়ুয়া",
+      "en": "Anjali Kana Barua"
+    },
+    {
+      "bn": "অনন্যা বড়ুয়া",
+      "en": "Ananya Barua"
+    },
+    {
+      "bn": "অনন্যা চাকমা",
+      "en": "Ananya Chakma"
+    },
+    {
+      "bn": "অনন্যা তঞ্চঙ্গ্যা",
+      "en": "Ananya Tanchangya"
+    },
+    {
+      "bn": "অনন্যা মারমা",
+      "en": "Ananya Marma"
+    },
+    {
+      "bn": "অনন্যা মিত্র",
+      "en": "Ananya Mitra"
+    },
+    {
+      "bn": "অনন্যা ত্রিপুরা",
+      "en": "Ananya Tripura"
+    },
+    {
+      "bn": "অনন্যা লতা বড়ুয়া",
+      "en": "Ananya Lata Barua"
+    },
+    {
+      "bn": "অনন্যা রানী চাকমা",
+      "en": "Ananya Rani Chakma"
+    },
+    {
+      "bn": "অনন্যা দেবী বড়ুয়া",
+      "en": "Ananya Devi Barua"
+    },
+    {
+      "bn": "অনন্যা কণা বড়ুয়া",
+      "en": "Ananya Kana Barua"
+    },
+    {
+      "bn": "অনিতা বড়ুয়া",
+      "en": "Anita Barua"
+    },
+    {
+      "bn": "অনিতা চাকমা",
+      "en": "Anita Chakma"
+    },
+    {
+      "bn": "অনিতা তঞ্চঙ্গ্যা",
+      "en": "Anita Tanchangya"
+    },
+    {
+      "bn": "অনিতা মারমা",
+      "en": "Anita Marma"
+    },
+    {
+      "bn": "অনিতা মিত্র",
+      "en": "Anita Mitra"
+    },
+    {
+      "bn": "অনিতা ত্রিপুরা",
+      "en": "Anita Tripura"
+    },
+    {
+      "bn": "অনিতা লতা বড়ুয়া",
+      "en": "Anita Lata Barua"
+    },
+    {
+      "bn": "অনিতা রানী চাকমা",
+      "en": "Anita Rani Chakma"
+    },
+    {
+      "bn": "অনিতা দেবী বড়ুয়া",
+      "en": "Anita Devi Barua"
+    },
+    {
+      "bn": "অনিতা কণা বড়ুয়া",
+      "en": "Anita Kana Barua"
+    },
+    {
+      "bn": "অনুপমা বড়ুয়া",
+      "en": "Anupama Barua"
+    },
+    {
+      "bn": "অনুপমা চাকমা",
+      "en": "Anupama Chakma"
+    },
+    {
+      "bn": "অনুপমা তঞ্চঙ্গ্যা",
+      "en": "Anupama Tanchangya"
+    },
+    {
+      "bn": "অনুপমা মারমা",
+      "en": "Anupama Marma"
+    },
+    {
+      "bn": "অনুপমা মিত্র",
+      "en": "Anupama Mitra"
+    },
+    {
+      "bn": "অনুপমা ত্রিপুরা",
+      "en": "Anupama Tripura"
+    },
+    {
+      "bn": "অনুপমা লতা বড়ুয়া",
+      "en": "Anupama Lata Barua"
+    },
+    {
+      "bn": "অনুপমা রানী চাকমা",
+      "en": "Anupama Rani Chakma"
+    },
+    {
+      "bn": "অনুপমা দেবী বড়ুয়া",
+      "en": "Anupama Devi Barua"
+    },
+    {
+      "bn": "অনুপমা কণা বড়ুয়া",
+      "en": "Anupama Kana Barua"
+    },
+    {
+      "bn": "অপর্ণা বড়ুয়া",
+      "en": "Aparna Barua"
+    },
+    {
+      "bn": "অপর্ণা চাকমা",
+      "en": "Aparna Chakma"
+    },
+    {
+      "bn": "অপর্ণা তঞ্চঙ্গ্যা",
+      "en": "Aparna Tanchangya"
+    },
+    {
+      "bn": "অপর্ণা মারমা",
+      "en": "Aparna Marma"
+    },
+    {
+      "bn": "অপর্ণা মিত্র",
+      "en": "Aparna Mitra"
+    },
+    {
+      "bn": "অপর্ণা ত্রিপুরা",
+      "en": "Aparna Tripura"
+    },
+    {
+      "bn": "অপর্ণা লতা বড়ুয়া",
+      "en": "Aparna Lata Barua"
+    },
+    {
+      "bn": "অপর্ণা রানী চাকমা",
+      "en": "Aparna Rani Chakma"
+    },
+    {
+      "bn": "অপর্ণা দেবী বড়ুয়া",
+      "en": "Aparna Devi Barua"
+    },
+    {
+      "bn": "অপর্ণা কণা বড়ুয়া",
+      "en": "Aparna Kana Barua"
+    },
+    {
+      "bn": "অমিতা বড়ুয়া",
+      "en": "Amita Barua"
+    },
+    {
+      "bn": "অমিতা চাকমা",
+      "en": "Amita Chakma"
+    },
+    {
+      "bn": "অমিতা তঞ্চঙ্গ্যা",
+      "en": "Amita Tanchangya"
+    },
+    {
+      "bn": "অমিতা মারমা",
+      "en": "Amita Marma"
+    },
+    {
+      "bn": "অমিতা মিত্র",
+      "en": "Amita Mitra"
+    },
+    {
+      "bn": "অমিতা ত্রিপুরা",
+      "en": "Amita Tripura"
+    },
+    {
+      "bn": "অমিতা লতা বড়ুয়া",
+      "en": "Amita Lata Barua"
+    },
+    {
+      "bn": "অমিতা রানী চাকমা",
+      "en": "Amita Rani Chakma"
+    },
+    {
+      "bn": "অমিতা দেবী বড়ুয়া",
+      "en": "Amita Devi Barua"
+    },
+    {
+      "bn": "অমিতা কণা বড়ুয়া",
+      "en": "Amita Kana Barua"
+    },
+    {
+      "bn": "অর্চনা বড়ুয়া",
+      "en": "Archana Barua"
+    },
+    {
+      "bn": "অর্চনা চাকমা",
+      "en": "Archana Chakma"
+    },
+    {
+      "bn": "অর্চনা তঞ্চঙ্গ্যা",
+      "en": "Archana Tanchangya"
+    },
+    {
+      "bn": "অর্চনা মারমা",
+      "en": "Archana Marma"
+    },
+    {
+      "bn": "অর্চনা মিত্র",
+      "en": "Archana Mitra"
+    },
+    {
+      "bn": "অর্চনা ত্রিপুরা",
+      "en": "Archana Tripura"
+    },
+    {
+      "bn": "অর্চনা লতা বড়ুয়া",
+      "en": "Archana Lata Barua"
+    },
+    {
+      "bn": "অর্চনা রানী চাকমা",
+      "en": "Archana Rani Chakma"
+    },
+    {
+      "bn": "অর্চনা দেবী বড়ুয়া",
+      "en": "Archana Devi Barua"
+    },
+    {
+      "bn": "অর্চনা কণা বড়ুয়া",
+      "en": "Archana Kana Barua"
+    },
+    {
+      "bn": "আশা বড়ুয়া",
+      "en": "Asha Barua"
+    },
+    {
+      "bn": "আশা চাকমা",
+      "en": "Asha Chakma"
+    },
+    {
+      "bn": "আশা তঞ্চঙ্গ্যা",
+      "en": "Asha Tanchangya"
+    },
+    {
+      "bn": "আশা মারমা",
+      "en": "Asha Marma"
+    },
+    {
+      "bn": "আশা মিত্র",
+      "en": "Asha Mitra"
+    },
+    {
+      "bn": "আশা ত্রিপুরা",
+      "en": "Asha Tripura"
+    },
+    {
+      "bn": "আশা লতা বড়ুয়া",
+      "en": "Asha Lata Barua"
+    },
+    {
+      "bn": "আশা রানী চাকমা",
+      "en": "Asha Rani Chakma"
+    },
+    {
+      "bn": "আশা দেবী বড়ুয়া",
+      "en": "Asha Devi Barua"
+    },
+    {
+      "bn": "আশা কণা বড়ুয়া",
+      "en": "Asha Kana Barua"
+    },
+    {
+      "bn": "ইন্দ্রাণী বড়ুয়া",
+      "en": "Indrani Barua"
+    },
+    {
+      "bn": "ইন্দ্রাণী চাকমা",
+      "en": "Indrani Chakma"
+    },
+    {
+      "bn": "ইন্দ্রাণী তঞ্চঙ্গ্যা",
+      "en": "Indrani Tanchangya"
+    },
+    {
+      "bn": "ইন্দ্রাণী মারমা",
+      "en": "Indrani Marma"
+    },
+    {
+      "bn": "ইন্দ্রাণী মিত্র",
+      "en": "Indrani Mitra"
+    },
+    {
+      "bn": "ইন্দ্রাণী ত্রিপুরা",
+      "en": "Indrani Tripura"
+    },
+    {
+      "bn": "ইন্দ্রাণী লতা বড়ুয়া",
+      "en": "Indrani Lata Barua"
+    },
+    {
+      "bn": "ইন্দ্রাণী রানী চাকমা",
+      "en": "Indrani Rani Chakma"
+    },
+    {
+      "bn": "ইন্দ্রাণী দেবী বড়ুয়া",
+      "en": "Indrani Devi Barua"
+    },
+    {
+      "bn": "ইন্দ্রাণী কণা বড়ুয়া",
+      "en": "Indrani Kana Barua"
+    },
+    {
+      "bn": "উর্মি বড়ুয়া",
+      "en": "Urmi Barua"
+    },
+    {
+      "bn": "উর্মি চাকমা",
+      "en": "Urmi Chakma"
+    },
+    {
+      "bn": "উর্মি তঞ্চঙ্গ্যা",
+      "en": "Urmi Tanchangya"
+    },
+    {
+      "bn": "উর্মি মারমা",
+      "en": "Urmi Marma"
+    },
+    {
+      "bn": "উর্মি মিত্র",
+      "en": "Urmi Mitra"
+    },
+    {
+      "bn": "উর্মি ত্রিপুরা",
+      "en": "Urmi Tripura"
+    },
+    {
+      "bn": "উর্মি লতা বড়ুয়া",
+      "en": "Urmi Lata Barua"
+    },
+    {
+      "bn": "উর্মি রানী চাকমা",
+      "en": "Urmi Rani Chakma"
+    },
+    {
+      "bn": "উর্মি দেবী বড়ুয়া",
+      "en": "Urmi Devi Barua"
+    },
+    {
+      "bn": "উর্মি কণা বড়ুয়া",
+      "en": "Urmi Kana Barua"
+    },
+    {
+      "bn": "কনক বড়ুয়া",
+      "en": "Kanak Barua"
+    },
+    {
+      "bn": "কনক চাকমা",
+      "en": "Kanak Chakma"
+    },
+    {
+      "bn": "কনক তঞ্চঙ্গ্যা",
+      "en": "Kanak Tanchangya"
+    },
+    {
+      "bn": "কনক মারমা",
+      "en": "Kanak Marma"
+    },
+    {
+      "bn": "কনক মিত্র",
+      "en": "Kanak Mitra"
+    },
+    {
+      "bn": "কনক ত্রিপুরা",
+      "en": "Kanak Tripura"
+    },
+    {
+      "bn": "কনক লতা বড়ুয়া",
+      "en": "Kanak Lata Barua"
+    },
+    {
+      "bn": "কনক রানী চাকমা",
+      "en": "Kanak Rani Chakma"
+    },
+    {
+      "bn": "কনক দেবী বড়ুয়া",
+      "en": "Kanak Devi Barua"
+    },
+    {
+      "bn": "কনক কণা বড়ুয়া",
+      "en": "Kanak Kana Barua"
+    },
+    {
+      "bn": "কবিতা বড়ুয়া",
+      "en": "Kabita Barua"
+    },
+    {
+      "bn": "কবিতা চাকমা",
+      "en": "Kabita Chakma"
+    },
+    {
+      "bn": "কবিতা তঞ্চঙ্গ্যা",
+      "en": "Kabita Tanchangya"
+    },
+    {
+      "bn": "কবিতা মারমা",
+      "en": "Kabita Marma"
+    },
+    {
+      "bn": "কবিতা মিত্র",
+      "en": "Kabita Mitra"
+    },
+    {
+      "bn": "কবিতা ত্রিপুরা",
+      "en": "Kabita Tripura"
+    },
+    {
+      "bn": "কবিতা লতা বড়ুয়া",
+      "en": "Kabita Lata Barua"
+    },
+    {
+      "bn": "কবিতা রানী চাকমা",
+      "en": "Kabita Rani Chakma"
+    },
+    {
+      "bn": "কবিতা দেবী বড়ুয়া",
+      "en": "Kabita Devi Barua"
+    },
+    {
+      "bn": "কবিতা কণা বড়ুয়া",
+      "en": "Kabita Kana Barua"
+    },
+    {
+      "bn": "কল্যাণী বড়ুয়া",
+      "en": "Kalyani Barua"
+    },
+    {
+      "bn": "কল্যাণী চাকমা",
+      "en": "Kalyani Chakma"
+    },
+    {
+      "bn": "কল্যাণী তঞ্চঙ্গ্যা",
+      "en": "Kalyani Tanchangya"
+    },
+    {
+      "bn": "কল্যাণী মারমা",
+      "en": "Kalyani Marma"
+    },
+    {
+      "bn": "কল্যাণী মিত্র",
+      "en": "Kalyani Mitra"
+    },
+    {
+      "bn": "কল্যাণী ত্রিপুরা",
+      "en": "Kalyani Tripura"
+    },
+    {
+      "bn": "কল্যাণী লতা বড়ুয়া",
+      "en": "Kalyani Lata Barua"
+    },
+    {
+      "bn": "কল্যাণী রানী চাকমা",
+      "en": "Kalyani Rani Chakma"
+    },
+    {
+      "bn": "কল্যাণী দেবী বড়ুয়া",
+      "en": "Kalyani Devi Barua"
+    },
+    {
+      "bn": "কল্যাণী কণা বড়ুয়া",
+      "en": "Kalyani Kana Barua"
+    },
+    {
+      "bn": "কাকলি বড়ুয়া",
+      "en": "Kakoli Barua"
+    },
+    {
+      "bn": "কাকলি চাকমা",
+      "en": "Kakoli Chakma"
+    },
+    {
+      "bn": "কাকলি তঞ্চঙ্গ্যা",
+      "en": "Kakoli Tanchangya"
+    },
+    {
+      "bn": "কাকলি মারমা",
+      "en": "Kakoli Marma"
+    },
+    {
+      "bn": "কাকলি মিত্র",
+      "en": "Kakoli Mitra"
+    },
+    {
+      "bn": "কাকলি ত্রিপুরা",
+      "en": "Kakoli Tripura"
+    },
+    {
+      "bn": "কাকলি লতা বড়ুয়া",
+      "en": "Kakoli Lata Barua"
+    },
+    {
+      "bn": "কাকলি রানী চাকমা",
+      "en": "Kakoli Rani Chakma"
+    },
+    {
+      "bn": "কাকলি দেবী বড়ুয়া",
+      "en": "Kakoli Devi Barua"
+    },
+    {
+      "bn": "কাকলি কণা বড়ুয়া",
+      "en": "Kakoli Kana Barua"
+    },
+    {
+      "bn": "কিরণমালা বড়ুয়া",
+      "en": "Kiranmala Barua"
+    },
+    {
+      "bn": "কিরণমালা চাকমা",
+      "en": "Kiranmala Chakma"
+    },
+    {
+      "bn": "কিরণমালা তঞ্চঙ্গ্যা",
+      "en": "Kiranmala Tanchangya"
+    },
+    {
+      "bn": "কিরণমালা মারমা",
+      "en": "Kiranmala Marma"
+    },
+    {
+      "bn": "কিরণমালা মিত্র",
+      "en": "Kiranmala Mitra"
+    },
+    {
+      "bn": "কিরণমালা ত্রিপুরা",
+      "en": "Kiranmala Tripura"
+    },
+    {
+      "bn": "কিরণমালা লতা বড়ুয়া",
+      "en": "Kiranmala Lata Barua"
+    },
+    {
+      "bn": "কিরণমালা রানী চাকমা",
+      "en": "Kiranmala Rani Chakma"
+    },
+    {
+      "bn": "কিরণমালা দেবী বড়ুয়া",
+      "en": "Kiranmala Devi Barua"
+    },
+    {
+      "bn": "কিরণমালা কণা বড়ুয়া",
+      "en": "Kiranmala Kana Barua"
+    },
+    {
+      "bn": "গৌতমী বড়ুয়া",
+      "en": "Goutami Barua"
+    },
+    {
+      "bn": "গৌতমী চাকমা",
+      "en": "Goutami Chakma"
+    },
+    {
+      "bn": "গৌতমী তঞ্চঙ্গ্যা",
+      "en": "Goutami Tanchangya"
+    },
+    {
+      "bn": "গৌতমী মারমা",
+      "en": "Goutami Marma"
+    },
+    {
+      "bn": "গৌতমী মিত্র",
+      "en": "Goutami Mitra"
+    },
+    {
+      "bn": "গৌতমী ত্রিপুরা",
+      "en": "Goutami Tripura"
+    },
+    {
+      "bn": "গৌতমী লতা বড়ুয়া",
+      "en": "Goutami Lata Barua"
+    },
+    {
+      "bn": "গৌতমী রানী চাকমা",
+      "en": "Goutami Rani Chakma"
+    },
+    {
+      "bn": "গৌতমী দেবী বড়ুয়া",
+      "en": "Goutami Devi Barua"
+    },
+    {
+      "bn": "গৌতমী কণা বড়ুয়া",
+      "en": "Goutami Kana Barua"
+    },
+    {
+      "bn": "চন্দনা বড়ুয়া",
+      "en": "Chandana Barua"
+    },
+    {
+      "bn": "চন্দনা চাকমা",
+      "en": "Chandana Chakma"
+    },
+    {
+      "bn": "চন্দনা তঞ্চঙ্গ্যা",
+      "en": "Chandana Tanchangya"
+    },
+    {
+      "bn": "চন্দনা মারমা",
+      "en": "Chandana Marma"
+    },
+    {
+      "bn": "চন্দনা মিত্র",
+      "en": "Chandana Mitra"
+    },
+    {
+      "bn": "চন্দনা ত্রিপুরা",
+      "en": "Chandana Tripura"
+    },
+    {
+      "bn": "চন্দনা লতা বড়ুয়া",
+      "en": "Chandana Lata Barua"
+    },
+    {
+      "bn": "চন্দনা রানী চাকমা",
+      "en": "Chandana Rani Chakma"
+    },
+    {
+      "bn": "চন্দনা দেবী বড়ুয়া",
+      "en": "Chandana Devi Barua"
+    },
+    {
+      "bn": "চন্দনা কণা বড়ুয়া",
+      "en": "Chandana Kana Barua"
+    },
+    {
+      "bn": "জয়ন্তী বড়ুয়া",
+      "en": "Jayanti Barua"
+    },
+    {
+      "bn": "জয়ন্তী চাকমা",
+      "en": "Jayanti Chakma"
+    },
+    {
+      "bn": "জয়ন্তী তঞ্চঙ্গ্যা",
+      "en": "Jayanti Tanchangya"
+    },
+    {
+      "bn": "জয়ন্তী মারমা",
+      "en": "Jayanti Marma"
+    },
+    {
+      "bn": "জয়ন্তী মিত্র",
+      "en": "Jayanti Mitra"
+    },
+    {
+      "bn": "জয়ন্তী ত্রিপুরা",
+      "en": "Jayanti Tripura"
+    },
+    {
+      "bn": "জয়ন্তী লতা বড়ুয়া",
+      "en": "Jayanti Lata Barua"
+    },
+    {
+      "bn": "জয়ন্তী রানী চাকমা",
+      "en": "Jayanti Rani Chakma"
+    },
+    {
+      "bn": "জয়ন্তী দেবী বড়ুয়া",
+      "en": "Jayanti Devi Barua"
+    },
+    {
+      "bn": "জয়ন্তী কণা বড়ুয়া",
+      "en": "Jayanti Kana Barua"
+    },
+    {
+      "bn": "জ্যোৎস্না বড়ুয়া",
+      "en": "Jyotsna Barua"
+    },
+    {
+      "bn": "জ্যোৎস্না চাকমা",
+      "en": "Jyotsna Chakma"
+    },
+    {
+      "bn": "জ্যোৎস্না তঞ্চঙ্গ্যা",
+      "en": "Jyotsna Tanchangya"
+    },
+    {
+      "bn": "জ্যোৎস্না মারমা",
+      "en": "Jyotsna Marma"
+    },
+    {
+      "bn": "জ্যোৎস্না মিত্র",
+      "en": "Jyotsna Mitra"
+    },
+    {
+      "bn": "জ্যোৎস্না ত্রিপুরা",
+      "en": "Jyotsna Tripura"
+    },
+    {
+      "bn": "জ্যোৎস্না লতা বড়ুয়া",
+      "en": "Jyotsna Lata Barua"
+    },
+    {
+      "bn": "জ্যোৎস্না রানী চাকমা",
+      "en": "Jyotsna Rani Chakma"
+    },
+    {
+      "bn": "জ্যোৎস্না দেবী বড়ুয়া",
+      "en": "Jyotsna Devi Barua"
+    },
+    {
+      "bn": "জ্যোৎস্না কণা বড়ুয়া",
+      "en": "Jyotsna Kana Barua"
+    },
+    {
+      "bn": "তপতী বড়ুয়া",
+      "en": "Tapati Barua"
+    },
+    {
+      "bn": "তপতী চাকমা",
+      "en": "Tapati Chakma"
+    },
+    {
+      "bn": "তপতী তঞ্চঙ্গ্যা",
+      "en": "Tapati Tanchangya"
+    },
+    {
+      "bn": "তপতী মারমা",
+      "en": "Tapati Marma"
+    },
+    {
+      "bn": "তপতী মিত্র",
+      "en": "Tapati Mitra"
+    },
+    {
+      "bn": "তপতী ত্রিপুরা",
+      "en": "Tapati Tripura"
+    },
+    {
+      "bn": "তপতী লতা বড়ুয়া",
+      "en": "Tapati Lata Barua"
+    },
+    {
+      "bn": "তপতী রানী চাকমা",
+      "en": "Tapati Rani Chakma"
+    },
+    {
+      "bn": "তপতী দেবী বড়ুয়া",
+      "en": "Tapati Devi Barua"
+    },
+    {
+      "bn": "তপতী কণা বড়ুয়া",
+      "en": "Tapati Kana Barua"
+    }
+  ]
+}

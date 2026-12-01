@@ -8,20 +8,20 @@
     android:focusable="true"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingTop="8dp"
-    android:paddingBottom="8dp">
+    android:paddingTop="7dp"
+    android:paddingBottom="7dp">
 
     <ImageView
         android:id="@+id/ivRowIcon"
-        android:layout_width="32dp"
-        android:layout_height="32dp" />
+        android:layout_width="27dp"
+        android:layout_height="27dp" />
 
     <LinearLayout
         android:id="@+id/llRowValueBox"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="14dp"
-        android:layout_marginEnd="8dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="7dp"
         android:layout_weight="1"
         android:orientation="vertical">
 
@@ -36,29 +36,29 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textColor="#050505"
-                android:textSize="17sp"
+                android:textSize="15sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tvRowVerified"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
-                android:paddingStart="10dp"
+                android:layout_marginStart="8dp"
+                android:paddingStart="8dp"
                 android:paddingTop="2dp"
-                android:paddingEnd="10dp"
+                android:paddingEnd="8dp"
                 android:paddingBottom="2dp"
                 android:text="verified"
                 android:textColor="#FFFFFF"
-                android:textSize="12sp"
+                android:textSize="10.5sp"
                 android:textStyle="bold"
                 android:visibility="gone" />
 
             <ImageView
                 android:id="@+id/btnRowSync"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
-                android:layout_marginStart="10dp"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_marginStart="8dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="Load from registration"
                 android:padding="3dp"
@@ -80,24 +80,24 @@
                 android:layout_height="wrap_content"
                 android:text="Pivracy :"
                 android:textColor="#8A8D91"
-                android:textSize="13sp"
+                android:textSize="11.5sp"
                 android:textStyle="bold" />
 
             <ImageView
                 android:id="@+id/ivRowPrivacy"
-                android:layout_width="16dp"
-                android:layout_height="16dp"
-                android:layout_marginStart="6dp" />
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:layout_marginStart="5dp" />
         </LinearLayout>
     </LinearLayout>
 
     <ImageView
         android:id="@+id/btnRowEdit"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="Edit"
-        android:padding="8dp"
+        android:padding="7dp"
         android:src="@drawable/ic_edit"
         android:visibility="gone" />
 </LinearLayout>

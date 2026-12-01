@@ -158,6 +158,9 @@ final class ShortMenuSheet {
                 () -> toast("Save is coming soon"));
         row(R.drawable.ic_link_item, "Copy link", null, false, () -> PostOps.copyLink(a, p));
         row(R.drawable.ic_menu_share, "Share", null, false, () -> PostOps.share(a, p));
+        // সবার শেষে: Report (পোস্টের Report-এর মতোই আইকন সহ)
+        row(R.drawable.ic_menu_report, "Report", "Tell us what is wrong with this reel", true,
+                () -> ReportPostSheet.showShort(a, p));
     }
 
     // ------------------------------------------------------------ কাজ

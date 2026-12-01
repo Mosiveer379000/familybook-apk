@@ -116,7 +116,7 @@ public final class GroupsRepo {
             SupabaseRest.call("POST", "/rest/v1/groups", b.toString(), "return=minimal", true,
                     r -> cb.on(r.ok() ? null : SupabaseRest.errorText(r)));
         } catch (Exception e) {
-            cb.on(e.getMessage() == null ? "তৈরি করা যায়নি" : e.getMessage());
+            cb.on(e.getMessage() == null ? "Could not create" : e.getMessage());
         }
     }
 

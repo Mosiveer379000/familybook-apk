@@ -51,7 +51,7 @@ final class SettingsCache {
     /** Community Standards ভাঙার ওয়ার্নিং (Content Moderation.sql এর user_warnings টেবিল) */
     static String warningsPath(String me) {
         return "/rest/v1/user_warnings?user_id=eq." + me
-                + "&select=id,strike_number,severity,category,warning_message,source_type,created_at"
+                + "&select=id,strike_number,severity,category,warning_message,source_type,created_at,lifted,cycle_closed"
                 + "&order=created_at.desc&limit=50";
     }
 

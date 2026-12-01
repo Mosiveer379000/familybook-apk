@@ -488,7 +488,7 @@ public class CommentsActivity extends AppCompatActivity {
                 loadComments();
             });
         } catch (Exception e) {
-            Toast.makeText(this, "কমেন্ট পাঠানো যায়নি", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Comment could not be sent", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -519,7 +519,7 @@ public class CommentsActivity extends AppCompatActivity {
                         null, "return=minimal", true, x -> loadComments());
             });
         } catch (Exception e) {
-            Toast.makeText(this, "রিঅ্যাকশন সেভ হয়নি", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Reaction could not be saved", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -552,7 +552,7 @@ public class CommentsActivity extends AppCompatActivity {
                 }
             });
         } catch (Exception e) {
-            Toast.makeText(this, "সেভ হয়নি", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Could not save", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -1402,13 +1402,13 @@ public class CommentsActivity extends AppCompatActivity {
                 loadComments();
             });
         } catch (Exception e) {
-            Toast.makeText(this, "এডিট হয়নি", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Could not edit", Toast.LENGTH_SHORT).show();
         }
     }
 
     private void confirmDeleteComment(final Row r) {
         new androidx.appcompat.app.AlertDialog.Builder(this)
-                .setMessage(r.replies.isEmpty() ? "এই কমেন্টটি ডিলিট করবেন?" : "এই কমেন্ট ও এর সব রিপ্লাই ডিলিট করবেন?")
+                .setMessage(r.replies.isEmpty() ? "Delete this comment?" : "Delete this comment and all its replies?")
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Delete", (d, w) -> deleteComment(r))
                 .show();

@@ -197,14 +197,14 @@ public final class Media {
         try {
             body.put("action", "upload").put("kind", kind).put("name", name).put("contentType", type);
         } catch (Exception e) {
-            cb.on(null, "আপলোড শুরু করা যায়নি");
+            cb.on(null, "Could not start the upload");
             return;
         }
         callFunction(body, (json, err) -> {
             if (err != null) { cb.on(null, err); return; }
             final String key = json.optString("key", "");
             final String uploadUrl = json.optString("uploadUrl", "");
-            if (key.isEmpty() || uploadUrl.isEmpty()) { cb.on(null, "সার্ভার থেকে link পাওয়া যায়নি"); return; }
+            if (key.isEmpty() || uploadUrl.isEmpty()) { cb.on(null, "Could not get a link from the server"); return; }
             IO.execute(() -> {
                 try {
                     RequestBody rb = RequestBody.create(data, MediaType.parse(type));
@@ -215,11 +215,11 @@ public final class Media {
                         final int code = res.code();
                         MAIN.post(() -> {
                             if (ok) cb.on(key, null);
-                            else cb.on(null, "আপলোড ব্যর্থ (কোড " + code + ")");
+                            else cb.on(null, "Upload failed (code " + code + ")");
                         });
                     }
                 } catch (Exception e) {
-                    MAIN.post(() -> cb.on(null, "নেটওয়ার্ক সমস্যা, আবার চেষ্টা করুন"));
+                    MAIN.post(() -> cb.on(null, "Network problem, please try again"));
                 }
             });
         });
@@ -236,14 +236,14 @@ public final class Media {
         try {
             body.put("action", "upload").put("kind", kind).put("name", name).put("contentType", type);
         } catch (Exception e) {
-            cb.on(null, "আপলোড শুরু করা যায়নি");
+            cb.on(null, "Could not start the upload");
             return;
         }
         callFunction(body, (json, err) -> {
             if (err != null) { cb.on(null, err); return; }
             final String key = json.optString("key", "");
             final String uploadUrl = json.optString("uploadUrl", "");
-            if (key.isEmpty() || uploadUrl.isEmpty()) { cb.on(null, "সার্ভার থেকে link পাওয়া যায়নি"); return; }
+            if (key.isEmpty() || uploadUrl.isEmpty()) { cb.on(null, "Could not get a link from the server"); return; }
             IO.execute(() -> {
                 try {
                     RequestBody rb = RequestBody.create(file, MediaType.parse(type));
@@ -259,11 +259,11 @@ public final class Media {
                         final int code = res.code();
                         MAIN.post(() -> {
                             if (ok) cb.on(key, null);
-                            else cb.on(null, "আপলোড ব্যর্থ (কোড " + code + ")");
+                            else cb.on(null, "Upload failed (code " + code + ")");
                         });
                     }
                 } catch (Exception e) {
-                    MAIN.post(() -> cb.on(null, "নেটওয়ার্ক সমস্যা, আবার চেষ্টা করুন"));
+                    MAIN.post(() -> cb.on(null, "Network problem, please try again"));
                 }
             });
         });
@@ -288,14 +288,14 @@ public final class Media {
         try {
             body.put("action", "read").put("key", key);
         } catch (Exception e) {
-            cb.on(null, "দেখা যাচ্ছে না");
+            cb.on(null, "Cannot be displayed");
             return;
         }
         callFunction(body, (json, err) -> {
             if (err != null) { cb.on(null, err); return; }
             String url = json.optString("url", "");
             if (!url.isEmpty()) URL_CACHE.put(key, new Object[]{url, System.currentTimeMillis() + 8 * 60 * 1000L});
-            cb.on(url.isEmpty() ? null : url, url.isEmpty() ? "দেখা যাচ্ছে না" : null);
+            cb.on(url.isEmpty() ? null : url, url.isEmpty() ? "Cannot be displayed" : null);
         });
     }
 
@@ -319,14 +319,14 @@ public final class Media {
     private static void loadBitmapNet(final String key, final BitmapCb cb, final Cb errCb) {
         readUrl(key, (url, err) -> {
             if (err != null || url == null) {
-                if (errCb != null) errCb.on(null, err == null ? "ছবির লিংক পাওয়া যায়নি" : err);
+                if (errCb != null) errCb.on(null, err == null ? "Photo link not found" : err);
                 return;
             }
             IO.execute(() -> {
                 try (Response res = HTTP.newCall(new Request.Builder().url(url).build()).execute()) {
                     if (!res.isSuccessful() || res.body() == null) {
                         final int code = res.code();
-                        if (errCb != null) MAIN.post(() -> errCb.on(null, "ছবি আনা যায়নি (কোড " + code + ")"));
+                        if (errCb != null) MAIN.post(() -> errCb.on(null, "Could not load the photo (code " + code + ")"));
                         return;
                     }
                     byte[] bytes = res.body().bytes();
@@ -337,7 +337,7 @@ public final class Media {
                         MAIN.post(() -> cb.on(bm));
                     }
                 } catch (Exception e) {
-                    if (errCb != null) MAIN.post(() -> errCb.on(null, "নেটওয়ার্ক সমস্যা"));
+                    if (errCb != null) MAIN.post(() -> errCb.on(null, "Network problem"));
                 }
             });
         });
@@ -353,7 +353,7 @@ public final class Media {
         }
         readUrl(key, (url, err) -> {
             if (err != null || url == null) {
-                cb.on(null, err == null ? "ছবির লিংক পাওয়া যায়নি" : err);
+                cb.on(null, err == null ? "Photo link not found" : err);
                 return;
             }
             fetchBytes(url, cb);
@@ -365,13 +365,13 @@ public final class Media {
             try (Response res = HTTP.newCall(new Request.Builder().url(url).build()).execute()) {
                 if (!res.isSuccessful() || res.body() == null) {
                     final int code = res.code();
-                    MAIN.post(() -> cb.on(null, "ছবি আনা যায়নি (কোড " + code + ")"));
+                    MAIN.post(() -> cb.on(null, "Could not load the photo (code " + code + ")"));
                     return;
                 }
                 final byte[] bytes = res.body().bytes();
                 MAIN.post(() -> cb.on(bytes, null));
             } catch (Exception e) {
-                MAIN.post(() -> cb.on(null, "নেটওয়ার্ক সমস্যা"));
+                MAIN.post(() -> cb.on(null, "Network problem"));
             }
         });
     }
@@ -384,11 +384,11 @@ public final class Media {
             try {
                 json = new JSONObject(r.body);
             } catch (Exception e) {
-                cb.on(null, "সার্ভার থেকে বুঝতে পারা যায়নি");
+                cb.on(null, "Could not understand the server response");
                 return;
             }
             if (!r.ok()) {
-                cb.on(null, json.optString("error", "সমস্যা হয়েছে (কোড " + r.code + ")"));
+                cb.on(null, json.optString("error", "Something went wrong (code " + r.code + ")"));
                 return;
             }
             cb.on(json, null);

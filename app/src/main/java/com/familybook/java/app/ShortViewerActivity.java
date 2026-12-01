@@ -70,6 +70,10 @@ public class ShortViewerActivity extends AppCompatActivity implements PostOps.Re
     private int tabToken = 0;
     private TextView tvEmpty;
     private android.widget.HorizontalScrollView tabScroll;
+    private LinearLayout tabStrip;          // খোলা অবস্থায় ট্যাবের সারি (বন্ধ থাকলে GONE → শর্টস পরিষ্কার)
+    private TextView tabToggle;             // একটাই বাটন: চাপলে ট্যাব খোলে/বন্ধ হয়
+    private View toggleDot;                 // বন্ধ থাকা অবস্থায় অন্য ট্যাবে নতুন ভিডিও থাকলে লাল ডট
+    private boolean tabsOpen = false;
     private final List<TextView> tabViews = new ArrayList<>();
     private final java.util.Map<String, View> tabDots = new java.util.HashMap<>();   // নতুন ভিডিওর ছোট লাল ডট
     private static final String[] TAB_KEYS = {"your", "followers", "public", "familybook", "trending"};
@@ -102,6 +106,7 @@ public class ShortViewerActivity extends AppCompatActivity implements PostOps.Re
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        PostVisibility.loadLocked(null);   // Lock করা প্রোফাইলের ভিডিও (ফলো না করলে) বাদ দিতে
         Window w = getWindow();
         w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         w.setStatusBarColor(Color.BLACK);
@@ -138,10 +143,8 @@ public class ShortViewerActivity extends AppCompatActivity implements PostOps.Re
         });
         if (feed) {
             w.setStatusBarColor(Color.BLACK);
-            LinearLayout rootV = new LinearLayout(this);
-            rootV.setOrientation(LinearLayout.VERTICAL);
+            FrameLayout rootV = new FrameLayout(this);
             rootV.setBackgroundColor(Color.BLACK);
-            rootV.addView(buildFeedHeader(), new LinearLayout.LayoutParams(-1, -2));
             FrameLayout body = new FrameLayout(this);
             body.addView(rv, new FrameLayout.LayoutParams(-1, -1));
             tvEmpty = new TextView(this);
@@ -151,7 +154,9 @@ public class ShortViewerActivity extends AppCompatActivity implements PostOps.Re
             tvEmpty.setGravity(Gravity.CENTER);
             tvEmpty.setVisibility(View.GONE);
             body.addView(tvEmpty, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
-            rootV.addView(body, new LinearLayout.LayoutParams(-1, 0, 1f));
+            rootV.addView(body, new FrameLayout.LayoutParams(-1, -1));
+            // হেডার ভিডিওর ওপরে ভাসে (জায়গা নেয় না) — ট্যাব বন্ধ থাকলে শুধু back + ছোট বাটন
+            rootV.addView(buildFeedHeader(), new FrameLayout.LayoutParams(-1, -2, Gravity.TOP));
             setContentView(rootV);
             ShortBadge.markNavSeen(this);        // Shorts পেজ খুললাম: নিচের বারের ডট চলে যাবে
             loadFollowing();
@@ -241,11 +246,15 @@ public class ShortViewerActivity extends AppCompatActivity implements PostOps.Re
 
     private int dpi(float v) { return Math.round(v * getResources().getDisplayMetrics().density); }
 
-    /** হেডার: একটাই সারি — বামে back, তার ডানে অনুভূমিক স্ক্রল হওয়া ট্যাব (Shorts আইকন/লেখা নেই) */
+    /**
+     * হেডার (ভিডিওর ওপরে ভাসে): বামে back + একটাই বাটন (বর্তমান ট্যাবের নাম ▾)।
+     * বাটন চাপলে নিচে ট্যাবের সারি (Your Shorts · Followers · Public · FamilyBook · Trending) খোলে, আবার চাপলে বন্ধ।
+     * বন্ধ থাকলে পুরো Shorts পরিষ্কার। ডান দিকের search ও ⋯ আগের মতোই (ভিডিও পেজের ওভারলে)।
+     */
     private View buildFeedHeader() {
         LinearLayout h = new LinearLayout(this);
         h.setOrientation(LinearLayout.VERTICAL);
-        h.setBackgroundColor(FEED_BG);
+        h.setBackgroundColor(Color.TRANSPARENT);
 
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
@@ -258,13 +267,40 @@ public class ShortViewerActivity extends AppCompatActivity implements PostOps.Re
         back.setOnClickListener(v -> finish());
         row.addView(back, new LinearLayout.LayoutParams(dpi(44), dpi(44)));
 
+        // একটাই টগল বাটন
+        FrameLayout toggleCell = new FrameLayout(this);
+        tabToggle = new TextView(this);
+        tabToggle.setTextColor(Color.WHITE);
+        tabToggle.setTextSize(13);
+        tabToggle.setTypeface(null, Typeface.BOLD);
+        tabToggle.setGravity(Gravity.CENTER);
+        tabToggle.setSingleLine(true);
+        tabToggle.setPadding(dpi(14), 0, dpi(14), 0);
+        tabToggle.setOnClickListener(v -> setTabsOpen(!tabsOpen));
+        toggleCell.addView(tabToggle, new FrameLayout.LayoutParams(-2, dpi(30), Gravity.CENTER_VERTICAL));
+        toggleDot = new View(this);
+        toggleDot.setBackgroundResource(R.drawable.dot_red);
+        toggleDot.setVisibility(View.GONE);
+        FrameLayout.LayoutParams tdp = new FrameLayout.LayoutParams(dpi(7), dpi(7), Gravity.TOP | Gravity.END);
+        tdp.topMargin = dpi(2);
+        toggleCell.addView(toggleDot, tdp);
+        row.addView(toggleCell, new LinearLayout.LayoutParams(-2, dpi(42)));
+        h.addView(row, new LinearLayout.LayoutParams(-2, dpi(44)));
+
+        // ট্যাবের সারি — ডিফল্টে বন্ধ
+        tabStrip = new LinearLayout(this);
+        tabStrip.setOrientation(LinearLayout.VERTICAL);
+        tabStrip.setBackgroundColor(0xE6000000);
+        tabStrip.setClickable(true);                     // খোলা সারির নিচের ভিডিওতে টাচ যায় না
+        tabStrip.setVisibility(View.GONE);
+
         tabScroll = new android.widget.HorizontalScrollView(this);
         tabScroll.setHorizontalScrollBarEnabled(false);
         tabScroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
         LinearLayout tabs = new LinearLayout(this);
         tabs.setOrientation(LinearLayout.HORIZONTAL);
         tabs.setGravity(Gravity.CENTER_VERTICAL);
-        tabs.setPadding(dpi(2), 0, dpi(10), 0);
+        tabs.setPadding(dpi(8), 0, dpi(10), 0);
         for (int i = 0; i < TAB_KEYS.length; i++) {
             final String key = TAB_KEYS[i];
             TextView t = new TextView(this);
@@ -276,7 +312,10 @@ public class ShortViewerActivity extends AppCompatActivity implements PostOps.Re
             t.setSingleLine(true);
             t.setMinWidth(dpi(80));
             t.setPadding(dpi(12), 0, dpi(12), 0);
-            t.setOnClickListener(v -> { if (!key.equals(feedTab)) loadTab(key); });
+            t.setOnClickListener(v -> {
+                if (!key.equals(feedTab)) loadTab(key);
+                setTabsOpen(false);                      // বেছে নিলে নিজে বন্ধ হয়ে যায়
+            });
             FrameLayout cell = new FrameLayout(this);
             cell.addView(t, new FrameLayout.LayoutParams(-2, dpi(27), Gravity.CENTER_VERTICAL));
             if (!"your".equals(key)) {          // Your Shorts-এ ডট নেই
@@ -295,17 +334,38 @@ public class ShortViewerActivity extends AppCompatActivity implements PostOps.Re
             tabViews.add(t);
         }
         tabScroll.addView(tabs, new FrameLayout.LayoutParams(-2, -2));
-        row.addView(tabScroll, new LinearLayout.LayoutParams(0, -2, 1f));
-        h.addView(row, new LinearLayout.LayoutParams(-1, dpi(42)));
-
-        View band = new View(this);
-        band.setBackgroundColor(0xFF4A4546);
-        h.addView(band, new LinearLayout.LayoutParams(-1, dpi(3)));
+        tabStrip.addView(tabScroll, new LinearLayout.LayoutParams(-1, dpi(42)));
+        h.addView(tabStrip, new LinearLayout.LayoutParams(-1, -2));
         styleTabs();
         return h;
     }
 
+    /** টগল বাটন চাপলে ট্যাবের সারি খোলে/বন্ধ হয় */
+    private void setTabsOpen(boolean open) {
+        tabsOpen = open;
+        if (tabStrip != null) tabStrip.setVisibility(open ? View.VISIBLE : View.GONE);
+        styleTabs();
+        updateToggleDot();
+    }
+
+    /** বন্ধ থাকলে: অন্য কোনো ট্যাবে নতুন ভিডিও থাকলে বাটনে একটা লাল ডট */
+    private void updateToggleDot() {
+        if (toggleDot == null) return;
+        boolean any = false;
+        for (View d : tabDots.values()) if (d.getVisibility() == View.VISIBLE) { any = true; break; }
+        toggleDot.setVisibility(!tabsOpen && any ? View.VISIBLE : View.GONE);
+    }
+
     private void styleTabs() {
+        if (tabToggle != null) {
+            String nm = "";
+            for (int i = 0; i < TAB_KEYS.length; i++) if (TAB_KEYS[i].equals(feedTab)) nm = TAB_NAMES[i];
+            tabToggle.setText(nm + (tabsOpen ? "  \u25B4" : "  \u25BE"));
+            GradientDrawable tg = new GradientDrawable();
+            tg.setCornerRadius(dpi(15));
+            tg.setColor(tabsOpen ? 0xFF0A6BCF : 0x99444444);
+            tabToggle.setBackground(tg);
+        }
         for (int i = 0; i < tabViews.size(); i++) {
             GradientDrawable g = new GradientDrawable();
             g.setCornerRadius(dpi(4));
@@ -422,10 +482,12 @@ public class ShortViewerActivity extends AppCompatActivity implements PostOps.Re
                         boolean ok;
                         if ("your".equals(tab)) ok = true;
                         else if ("familybook".equals(tab))
-                            ok = x.uid != null && (x.uid.equals(myUid) || "public".equals(pv)
-                                    || (pv != null && !"me".equals(pv) && connected.contains(x.uid)));
-                        else if ("followers".equals(tab)) ok = pv != null && !"me".equals(pv);
-                        else ok = "public".equals(pv);
+                            ok = x.uid != null && (x.uid.equals(myUid)
+                                    || (pv != null && !PostVisibility.isOnlyMe(pv)
+                                        && PostVisibility.ownerAllowed(x.uid, connected.contains(x.uid))));
+                        else if ("followers".equals(tab)) ok = pv != null && !PostVisibility.isOnlyMe(pv);
+                        else ok = pv != null && !PostVisibility.isOnlyMe(pv)
+                                && PostVisibility.ownerAllowed(x.uid, false);
                         if (ok) list.add(x);
                     }
                     // Interested দেওয়া নির্মাতাদের ভিডিও সবার আগে (নতুন আপলোড সহ)
@@ -449,6 +511,7 @@ public class ShortViewerActivity extends AppCompatActivity implements PostOps.Re
     private void markTabSeen(String tab) {
         View d = tabDots.get(tab);
         if (d != null) d.setVisibility(View.GONE);
+        updateToggleDot();
         if ("your".equals(tab) || myUid == null) return;
         String f = (followLoaded && followersLoaded) ? ShortBadge.filterFor(tab, myUid, following, followersSet)
                 : (("followers".equals(tab) || "public".equals(tab)) ? null : "user_id=neq." + myUid);
@@ -461,10 +524,10 @@ public class ShortViewerActivity extends AppCompatActivity implements PostOps.Re
         for (final java.util.Map.Entry<String, View> e : tabDots.entrySet()) {
             final String tab = e.getKey();
             final View dot = e.getValue();
-            if (tab.equals(feedTab)) { dot.setVisibility(View.GONE); continue; }
+            if (tab.equals(feedTab)) { dot.setVisibility(View.GONE); updateToggleDot(); continue; }
             String f = ShortBadge.filterFor(tab, myUid, following, followersSet);
             ShortBadge.hasNew(this, tab, f, () -> {
-                if (!isFinishing() && !tab.equals(feedTab)) dot.setVisibility(View.VISIBLE);
+                if (!isFinishing() && !tab.equals(feedTab)) { dot.setVisibility(View.VISIBLE); updateToggleDot(); }
             });
         }
     }
@@ -1135,7 +1198,8 @@ public class ShortViewerActivity extends AppCompatActivity implements PostOps.Re
             searchBtn = new ImageView(c);
             searchBtn.setImageResource(R.drawable.ic_fb_cover_search);
             searchBtn.setPadding(Math.round(9 * d), Math.round(9 * d), Math.round(9 * d), Math.round(9 * d));
-            searchBtn.setOnClickListener(v -> { });        // ডেমো
+            searchBtn.setOnClickListener(v -> c.startActivity(new Intent(c, SearchActivity.class)
+                    .putExtra(SearchActivity.EXTRA_FILTER, SearchActivity.F_SHORTS)));
             FrameLayout.LayoutParams sbp = new FrameLayout.LayoutParams(Math.round(44 * d), Math.round(44 * d), Gravity.END | Gravity.CENTER_VERTICAL);
             sbp.setMarginEnd(Math.round(48 * d));
             topBar.addView(searchBtn, sbp);
@@ -1156,7 +1220,7 @@ public class ShortViewerActivity extends AppCompatActivity implements PostOps.Re
             rankTv.setBackground(rankBg);
             rankTv.setVisibility(View.GONE);
             FrameLayout.LayoutParams rkp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START);
-            rkp.setMargins(Math.round(12 * d), Math.round(10 * d), 0, 0);
+            rkp.setMargins(Math.round(12 * d), Math.round((feed ? 50 : 10) * d), 0, 0);   // ফিডে ভাসমান হেডারের নিচে
             box.addView(rankTv, rkp);
 
             chrome.add(scrimTop); chrome.add(scrimBottom); chrome.add(barBg); chrome.add(seek);

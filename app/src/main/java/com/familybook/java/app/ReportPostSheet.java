@@ -41,6 +41,18 @@ final class ReportPostSheet {
         new ReportPostSheet(a, p, "post", null).open();
     }
 
+    /** Short (reel) রিপোর্ট: একই কারণ-শিট, surface = "short" */
+    static void showShort(Activity a, Post p) {
+        if (a == null || a.isFinishing() || p == null || p.id == null) return;
+        new ReportPostSheet(a, p, "short", null).open();
+    }
+
+    /** Memory রিপোর্ট: p.id = memory id, p.uid/p.name = মালিক; surface = "memory" */
+    static void showMemory(Activity a, Post p) {
+        if (a == null || a.isFinishing() || p == null || p.id == null) return;
+        new ReportPostSheet(a, p, "memory", null).open();
+    }
+
     /** কমেন্ট রিপোর্ট: p.id = কমেন্টের id, p.uid/p.name = কমেন্টকারী; excerpt = কমেন্টের লেখা */
     static void showComment(Activity a, Post p, String excerpt) {
         if (a == null || a.isFinishing() || p == null || p.id == null) return;
@@ -87,7 +99,9 @@ final class ReportPostSheet {
         sheet.addView(title);
 
         TextView sub = new TextView(a);
-        sub.setText("comment".equals(surface) ? "Why are you reporting this comment?" : "Why are you reporting this post?");
+        sub.setText("comment".equals(surface) ? "Why are you reporting this comment?"
+                : "short".equals(surface) ? "Why are you reporting this reel?"
+                : "memory".equals(surface) ? "Why are you reporting this memory?" : "Why are you reporting this post?");
         sub.setTextColor(cc(R.color.c_text_sub));
         sub.setTextSize(14f);
         sub.setPadding(dp(10), dp(2), dp(10), dp(12));

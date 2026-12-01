@@ -77,7 +77,8 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".RegisterActivity" android:exported="false" />
+        <!-- Sign-up: assets/registe_html/step1..5.html (WebView) -->
+        <activity android:name=".RegisterActivity" android:exported="false" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
         <activity android:name=".ForgotPasswordActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
 
         <!-- ClayStore (HTML WebView): আপডেট/ডাউনলোড/ইনস্টল সব এখানে। পুরোনো UpdateActivity, ClayDownloadActivity ও UpdateRelaunchReceiver বাদ -->
@@ -162,7 +163,6 @@
         <activity android:name=".ContactFieldActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".RelationshipActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".LanguagesEditActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
-        <activity android:name=".NidScanActivity" android:exported="false" android:screenOrientation="portrait" />
         <activity android:name=".BioEditActivity" android:exported="false" />
         <activity android:name=".CategoryEditActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".BlockingActivity" android:exported="false" />

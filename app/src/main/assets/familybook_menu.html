@@ -15,11 +15,13 @@
   --bg:#FFFFFF; --text:#000000; --sub:#3C3C3C; --card:#FFFFFF; --line:#EFEFEF;
   --blue:#0072FF; --plus:#0057D9; --green:#1DCC24; --red:#F44336; --press:rgba(0,0,0,.06);
   --shadow:0 .4rem 1.4rem rgba(0,0,0,.13); --cardline:rgba(0,0,0,.04);
+  --logbg:#F7F8FA; --logline:#DADDE1; --logbtn:#E4E6EB;
 }
 html.dark{
   --bg:#18191A; --text:#E4E6EB; --sub:#B0B3B8; --card:#242526; --line:#3E4042;
   --blue:#2D88FF; --plus:#5AA2FF; --green:#2FD835; --red:#FF5A4D; --press:rgba(255,255,255,.08);
   --shadow:0 .4rem 1.4rem rgba(0,0,0,.5); --cardline:rgba(255,255,255,.06);
+  --logbg:#18191A; --logline:#3E4042; --logbtn:#3A3B3C;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{font-size:calc(100vw / 108);-webkit-text-size-adjust:100%;background:var(--bg)}
@@ -109,10 +111,30 @@ main.open #btnSeeMore .t-less{display:inline}
 .frow:active{background:var(--press)}
 .frow h3{margin-inline-start:1.8rem;font-size:3.8rem;font-weight:700;line-height:1}
 .frow + .frow{margin-top:1.8rem}
-.signwrap{display:flex;justify-content:center;margin:1.6rem 0 0 0;padding-bottom:5rem}
-#btnLogout{border:0;background:var(--blue);color:#fff;width:20.9rem;height:6.2rem;border-radius:1.6rem;
-           font-family:inherit;font-size:3.1rem;font-weight:700}
-#btnLogout:active{filter:brightness(.9)}
+/* ---------- Also from FamilyLAB (collapsible list of our other apps) ---------- */
+#alsoFrom{margin-top:3.4rem}
+#alsoHead{display:flex;align-items:center;height:7.2rem;margin:0 4.7rem;cursor:pointer;border-radius:1.6rem}
+#alsoHead:active{background:var(--press)}
+#alsoHead h3{flex:1;margin-inline-start:2.4rem;font-size:3.8rem;font-weight:700;line-height:1}
+.grid9{flex:none;width:6.6rem;height:6.6rem;display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;padding:.9rem}
+.grid9 i{display:block;border:.6rem solid var(--text);border-radius:.8rem}
+#alsoChev{flex:none;width:4.6rem;height:4.6rem;color:var(--sub);transition:transform .2s}
+#alsoFrom.closed #alsoChev{transform:rotate(180deg)}
+#alsoList{padding:0 4.7rem 3rem 4.7rem}
+#alsoFrom.closed #alsoList{display:none}
+.app{display:flex;align-items:center;height:12.6rem;padding-inline-start:2.4rem;cursor:pointer;border-radius:1.6rem}
+.app:active{background:var(--press)}
+.app .ic{width:6.6rem;height:6.6rem}
+.app span{margin-inline-start:3.4rem;font-size:3.8rem;font-weight:400;line-height:1}   /* app names: normal weight */
+
+/* ---------- Log out: full-width grey button sitting right above the bottom navigation ---------- */
+body{display:flex;flex-direction:column;min-height:100vh}
+.logwrap{margin-top:auto;position:sticky;bottom:0;z-index:5;background:var(--logbg);
+         border-top:.1rem solid var(--logline);padding:3.2rem 3.2rem 3.4rem 3.2rem}
+#btnLogout{display:block;width:100%;border:0;background:var(--logbtn);color:var(--text);height:10rem;border-radius:3.6rem;
+           font-family:inherit;font-size:4.2rem;font-weight:500;letter-spacing:0}
+#btnLogout:active{filter:brightness(.93)}
+.endpad{height:3rem}
 
 /* ---------- toast (only used when the page is opened in a normal browser) ---------- */
 #toast{position:fixed;left:50%;bottom:4rem;transform:translateX(-50%);background:rgba(30,30,30,.92);color:#fff;
@@ -229,7 +251,17 @@ header{padding-left:0;padding-right:0}
 <div class="frow" data-act="report"><i class="ic i-report"></i><h3 data-i="report">Report a problem</h3></div>
 <div class="frow" data-act="help"><i class="ic i-help"></i><h3 data-i="help">Help &amp; Support</h3></div>
 
-<div class="signwrap"><button id="btnLogout" data-act="signout" data-i="signout">Sign out</button></div>
+<!-- Also from FamilyLAB: add more apps by adding one object to APPS (script below) -->
+<div id="alsoFrom">
+  <div id="alsoHead" data-act="alsotoggle">
+    <div class="grid9" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <h3 data-i="also_from">Also from FamilyLAB</h3>
+    <svg id="alsoChev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg>
+  </div>
+  <div id="alsoList"></div>
+</div>
+
+<div class="logwrap"><button id="btnLogout" data-act="signout" data-i="signout">Log out</button></div>
 
 <div id="toast"></div>
 
@@ -248,10 +280,27 @@ header{padding-left:0;padding-right:0}
     var act=el.getAttribute('data-act');
     if(act==='profile' && e.target.closest('#btnAddAccount')) return;   // "+" has its own action
     if(act==='seemore'){ document.querySelector('main').classList.toggle('open'); return; }   // local only
+    if(act==='alsotoggle'){ document.getElementById('alsoFrom').classList.toggle('closed'); return; }   // local only
     if(bridge && bridge.open){ bridge.open(act); }
     else if(act==='terms'){ location.href='terms_conditions.html'; }   /* website */
     else { toast('Preview: '+act); }
   });
+
+
+  /* Other FamilyLAB apps. Messenger first (same logo as the Messenger row above).
+     To add an app later: push {act:'<action name>', name:'<App name>', icon:'<css class of its logo>'} here. */
+  var APPS=[
+    {act:'messenger', name:'Messenger', icon:'ic t t-green i-msg'}
+  ];
+  (function(){
+    var box=document.getElementById('alsoList'); if(!box) return;
+    APPS.forEach(function(a){
+      var d=document.createElement('div'); d.className='app'; d.setAttribute('data-act',a.act);
+      var i=document.createElement('i'); i.className=a.icon;
+      var n=document.createElement('span'); n.textContent=a.name;
+      d.appendChild(i); d.appendChild(n); box.appendChild(d);
+    });
+  })();
 
   /* translations: the app sends every text in the current app language ([[word]] = blue highlight) */
   function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}

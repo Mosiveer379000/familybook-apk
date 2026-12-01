@@ -4,8 +4,8 @@
     android:layout_height="wrap_content"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:paddingTop="16dp"
-    android:paddingBottom="16dp"
+    android:paddingTop="9dp"
+    android:paddingBottom="9dp"
     android:clickable="true"
     android:focusable="true"
     android:background="?attr/selectableItemBackground">
@@ -16,14 +16,14 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:text="Title"
-        android:textSize="17sp"
+        android:textSize="15sp"
         android:textStyle="bold"
         android:textColor="@color/d_text"/>
 
     <ImageView
         android:id="@+id/imgArrow"
-        android:layout_width="20dp"
-        android:layout_height="20dp"
+        android:layout_width="16dp"
+        android:layout_height="16dp"
         android:src="@drawable/ic_arrow_down"
         android:contentDescription="Expand"/>
 </LinearLayout>

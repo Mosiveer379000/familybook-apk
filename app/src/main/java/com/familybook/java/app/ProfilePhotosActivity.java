@@ -148,7 +148,7 @@ public class ProfilePhotosActivity extends Activity {
                 JSONObject o = rows.optJSONObject(i);
                 if (o == null) continue;
                 Post p = Post.from(o, Me.uid());
-                if ("active".equals(p.status) && (isMe || "public".equals(p.privacy))) list.add(p);
+                if ("active".equals(p.status) && (isMe || PostVisibility.postShown(p))) list.add(p);
             }
             BirthdayPosts.strip(list);            // জন্মদিনের শুভেচ্ছা-পোস্টের ছবি এখানে নয়
             BirthdayPosts.resolvePosts(list, () -> {

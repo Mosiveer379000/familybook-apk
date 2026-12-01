@@ -90,9 +90,44 @@ public final class NidTextParser {
     private static final Pattern DOB_TEXT = Pattern.compile("([0-9OIl]{1,2})\\s*[-/. ]?\\s*([A-Za-z0]{3,9})\\s*[-/. ]?\\s*([12][0-9OIl]{3})");
     private static final Pattern DOB_NUM = Pattern.compile("([0-9OIl]{1,2})\\s*[-/.]\\s*([0-9OIl]{1,2})\\s*[-/.]\\s*([12][0-9OIl]{3})");
 
-    /** returns "dd/MM/yyyy" or null. Handles "10 Oct 1996", "10-10-1996", "1O 0ct 1996" ... */
+    /**
+     * returns "dd/MM/yyyy" or null. Handles "10 Oct 1996", "10-10-1996", "1O 0ct 1996" ...
+     * জন্ম নিবন্ধনে Registration/Issuance তারিখও থাকে, তাই:
+     *   ১) "Date of Birth" লেবেলের লাইন (বা পরের ২ লাইন) আগে দেখা হয়;
+     *   ২) না পেলে Registration/Issue লাইন বাদ দিয়ে, বাকি তারিখের মধ্যে সবচেয়ে পুরনোটা (জন্ম সবার আগে)।
+     */
     public static String extractDob(String text) {
         if (text == null) return null;
+        String[] lines = text.split("\\r?\\n");
+        // ১) লেবেল ধরে
+        for (int i = 0; i < lines.length; i++) {
+            String low = lines[i].toLowerCase(Locale.ROOT);
+            if (!(low.contains("birth") || low.contains("b1rth") || low.contains("birtn"))) continue;
+            if (low.contains("regist") || low.contains("number") || low.contains("certif")) continue;
+            for (int j = i; j <= i + 2 && j < lines.length; j++) {
+                String lj = lines[j].toLowerCase(Locale.ROOT);
+                if (j > i && (lj.contains("regist") || lj.contains("issu"))) break;
+                String d = firstDate(lines[j]);
+                if (d != null) return d;
+            }
+        }
+        // ২) সব তারিখ থেকে (Registration/Issue বাদে) সবচেয়ে পুরনো
+        String best = null;
+        for (String line : lines) {
+            String low = line.toLowerCase(Locale.ROOT);
+            if (low.contains("regist") || low.contains("issu")) continue;
+            String d = firstDate(line);
+            if (d != null && (best == null || yearOf(d) < yearOf(best))) best = d;
+        }
+        if (best != null) return best;
+        return firstDate(text);
+    }
+
+    private static int yearOf(String d) {
+        try { return Integer.parseInt(d.substring(6)); } catch (Exception e) { return 9999; }
+    }
+
+    private static String firstDate(String text) {
         Matcher m = DOB_TEXT.matcher(text);
         while (m.find()) {
             int mon = monthIndex(m.group(2));
@@ -152,14 +187,40 @@ public final class NidTextParser {
     }
 
     // ------------------------------------------------------------ NID number
-    /** First 10/13/17 digit number (spaces allowed between groups). Returns digits only, or null. */
-    public static String extractNidNumber(String text) {
+    /** নম্বরের লেবেল: "NID No." (স্মার্ট কার্ড ১০ ডিজিট) / "ID NO" (পুরনো NID ১০ বা ১৩ ডিজিট) / "Birth Registration Number" (সনদ ১৭ ডিজিট) */
+    private static final Pattern NID_LABEL = Pattern.compile(
+            "(?i)(?<![a-z])(?:n[i1l]d|[i1l]d)(?![a-z])\\s*\\.?\\s*(?:no|n0|number)?(?![a-z])\\.?\\s*:?"
+            // জন্ম নিবন্ধন সনদ (১৭ ডিজিট): "Birth Registration Number"
+            + "|(?<![a-z])regist\\w*\\s*(?:no|n0|number)(?![a-z])\\.?\\s*:?");
+    private static final Pattern NUM_TOKEN = Pattern.compile("(?<![0-9])([0-9OIl][0-9OIl ]{8,20}[0-9OIl])(?![0-9])");
+
+    /** টেক্সটের প্রথম ১০/১৩/১৭ ডিজিটের সংখ্যা (গ্রুপের মাঝে স্পেস চলবে); ডিজিট-মাত্র ফেরত, নাহলে null */
+    private static String numberIn(String text) {
         if (text == null) return null;
-        Matcher m = Pattern.compile("(?<![0-9])([0-9OIl][0-9OIl ]{8,20}[0-9OIl])(?![0-9])").matcher(text);
+        Matcher m = NUM_TOKEN.matcher(text);
         while (m.find()) {
             String d = digits(m.group(1)).replace(" ", "");
             if (d.matches("[0-9]+") && (d.length() == 10 || d.length() == 13 || d.length() == 17)) return d;
         }
         return null;
+    }
+
+    /**
+     * কার্ডের নম্বর (শুধু ডিজিট) বা null।
+     *  ১) আগে লেবেল ধরে: "NID No." বা "ID NO"-এর পাশে (বা পরের ২ লাইনে) থাকা ১০/১৩/১৭ ডিজিট;
+     *  ২) না পেলে পুরো লেখা থেকে প্রথম ১০/১৩/১৭ ডিজিটের সংখ্যা।
+     */
+    public static String extractNidNumber(String text) {
+        if (text == null) return null;
+        String[] lines = text.split("\\r?\\n");
+        for (int i = 0; i < lines.length; i++) {
+            Matcher lm = NID_LABEL.matcher(lines[i]);
+            while (lm.find()) {
+                String d = numberIn(lines[i].substring(lm.end()));
+                for (int j = i + 1; d == null && j <= i + 2 && j < lines.length; j++) d = numberIn(lines[j]);
+                if (d != null) return d;
+            }
+        }
+        return numberIn(text);
     }
 }

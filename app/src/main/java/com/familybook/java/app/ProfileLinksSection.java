@@ -41,7 +41,7 @@ public class ProfileLinksSection {
 
     private final ArrayList<String[]> links = new ArrayList<>(); // {url, title}
     private boolean loaded = false;
-    private boolean open = false;
+    private boolean open = true;
 
     private View section;
     private LinearLayout items;

@@ -227,8 +227,8 @@ public final class PhotoListDialog {
         final View more = round(ctx, Icons.NAME_MORE, "\u2022\u2022\u2022", 12);
         more.setOnClickListener(v -> {
             PopupMenu pm = new PopupMenu(ctx, more);
-            pm.getMenu().add(0, 1, 0, "উপরে নিন");
-            pm.getMenu().add(0, 2, 1, "নিচে নিন");
+            pm.getMenu().add(0, 1, 0, "Move up");
+            pm.getMenu().add(0, 2, 1, "Move down");
             pm.setOnMenuItemClickListener(item -> {
                 int i = photos.indexOf(ph);
                 int j = item.getItemId() == 1 ? i - 1 : i + 1;

@@ -5,21 +5,21 @@
     android:background="?attr/selectableItemBackground"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingStart="16dp"
-    android:paddingTop="10dp"
-    android:paddingEnd="12dp"
-    android:paddingBottom="10dp">
+    android:paddingStart="14dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="10dp"
+    android:paddingBottom="8dp">
 
     <FrameLayout
-        android:layout_width="56dp"
-        android:layout_height="56dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:background="@drawable/bg_gp_avatar">
 
         <ImageView
             android:id="@+id/imgGroupLogo"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:padding="12dp"
+            android:padding="10dp"
             android:contentDescription="Group"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_tm_groups" />
@@ -28,7 +28,7 @@
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="14dp"
+        android:layout_marginStart="12dp"
         android:layout_weight="1"
         android:orientation="vertical">
 
@@ -39,7 +39,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:textColor="#111111"
-            android:textSize="18sp"
+            android:textSize="16sp"
             android:textStyle="bold" />
 
         <LinearLayout
@@ -51,9 +51,9 @@
 
             <ImageView
                 android:id="@+id/imgAdmin"
-                android:layout_width="18dp"
-                android:layout_height="18dp"
-                android:layout_marginEnd="6dp"
+                android:layout_width="15dp"
+                android:layout_height="15dp"
+                android:layout_marginEnd="5dp"
                 android:src="@drawable/ic_gp_admin"
                 android:visibility="gone" />
 
@@ -62,13 +62,13 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textColor="#65676B"
-                android:textSize="15sp" />
+                android:textSize="13sp" />
 
             <View
                 android:id="@+id/dotNew"
-                android:layout_width="9dp"
-                android:layout_height="9dp"
-                android:layout_marginStart="8dp"
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:layout_marginStart="7dp"
                 android:background="@drawable/bg_gp_dot"
                 android:visibility="gone" />
         </LinearLayout>
@@ -76,9 +76,9 @@
 
     <ImageView
         android:id="@+id/btnPin"
-        android:layout_width="44dp"
-        android:layout_height="44dp"
-        android:padding="10dp"
+        android:layout_width="37dp"
+        android:layout_height="37dp"
+        android:padding="8dp"
         android:contentDescription="Pin group"
         android:src="@drawable/ic_gp_pin" />
 </LinearLayout>

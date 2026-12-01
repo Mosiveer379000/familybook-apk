@@ -256,6 +256,7 @@ public class HomeActivity extends BaseActivity implements PostOps.Refreshable {
             fillSet(r.body, "friend_id", friendIds);
             render();
         });
+        PostVisibility.loadLocked(this::render);   // Lock করা প্রোফাইলের পোস্ট (ফলো না করলে) ফিডে নেই
         SupabaseRest.call("GET",
                 "/rest/v1/follows?follower_id=eq." + myUid + "&select=followee_id",
                 null, null, true, r -> {
@@ -379,11 +380,9 @@ public class HomeActivity extends BaseActivity implements PostOps.Refreshable {
                 continue;
             }
             if (!p.isMine(myUid)) {
-                // শুধু যাকে ফলো করি তার পোস্ট; প্রাইভেসিও মানতে হবে
-                if (!followingIds.contains(p.uid)) continue;
-                boolean visible = "public".equals(p.privacy)
-                        || ("friends".equals(p.privacy) && friendIds.contains(p.uid));
-                if (!visible) continue;
+                // ফলো না করলেও দেখাই। বাদ: Only me · Lock করা প্রোফাইল (ফলো না করলে) (প্রাইভেট গ্রুপ উপরে আলাদা)
+                if (!PostVisibility.postShown(p)) continue;
+                if (!PostVisibility.ownerAllowed(p.uid, followingIds.contains(p.uid))) continue;
             }
             p.hiddenByMe = !p.isMine(myUid) && hiddenIds.contains(p.id);
             if (p.hiddenByMe && !PostOps.sessionHidden.contains(p.id)) continue;   // রিফ্রেশের পর Hide করা পোস্ট ফিডে নেই

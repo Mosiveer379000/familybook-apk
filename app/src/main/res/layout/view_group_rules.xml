@@ -14,16 +14,16 @@
         android:id="@+id/rulesCard"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginLeft="12dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginRight="12dp"
-        android:layout_marginBottom="4dp"
+        android:layout_marginLeft="10dp"
+        android:layout_marginTop="7dp"
+        android:layout_marginRight="10dp"
+        android:layout_marginBottom="3dp"
         android:background="@drawable/bg_group_rules_card"
         android:orientation="vertical"
-        android:paddingLeft="14dp"
-        android:paddingTop="6dp"
-        android:paddingRight="4dp"
-        android:paddingBottom="12dp"
+        android:paddingLeft="12dp"
+        android:paddingTop="5dp"
+        android:paddingRight="3dp"
+        android:paddingBottom="10dp"
         android:visibility="gone">
 
         <LinearLayout
@@ -39,18 +39,18 @@
                 android:layout_weight="1"
                 android:text="&#128204; Group rules"
                 android:textColor="#111111"
-                android:textSize="15sp"
+                android:textSize="13sp"
                 android:textStyle="bold" />
 
             <!-- ৩ ডট মেনু: View full rules / Edit rules -->
             <TextView
                 android:id="@+id/rulesMenu"
-                android:layout_width="44dp"
-                android:layout_height="40dp"
+                android:layout_width="37dp"
+                android:layout_height="34dp"
                 android:gravity="center"
                 android:text="&#8942;"
                 android:textColor="#65676B"
-                android:textSize="22sp"
+                android:textSize="19.5sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -58,11 +58,11 @@
             android:id="@+id/rulesText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginRight="10dp"
+            android:layout_marginRight="8dp"
             android:ellipsize="end"
             android:maxLines="3"
             android:textColor="#3A3B3C"
-            android:textSize="14sp" />
+            android:textSize="12.5sp" />
     </LinearLayout>
 
     <!-- Description ট্যাবের পূর্ণ পেজ -->
@@ -70,10 +70,10 @@
         android:id="@+id/rulesFull"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="12dp"
+        android:layout_margin="10dp"
         android:background="@drawable/bg_group_rules_card"
         android:orientation="vertical"
-        android:padding="16dp"
+        android:padding="14dp"
         android:visibility="gone">
 
         <TextView
@@ -81,27 +81,27 @@
             android:layout_height="wrap_content"
             android:text="Group rules"
             android:textColor="#111111"
-            android:textSize="18sp"
+            android:textSize="16sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/rulesFullText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="8dp"
             android:lineSpacingExtra="3dp"
             android:textColor="#1C1E21"
             android:textIsSelectable="true"
-            android:textSize="15sp" />
+            android:textSize="13sp" />
 
         <TextView
             android:id="@+id/rulesEmpty"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="8dp"
             android:text="No group rules yet."
             android:textColor="#65676B"
-            android:textSize="15sp"
+            android:textSize="13sp"
             android:visibility="gone" />
 
         <!-- শুধু Admin / Moderator, রুলস খালি থাকলে -->
@@ -109,15 +109,15 @@
             android:id="@+id/rulesAdd"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="12dp"
             android:background="@drawable/bg_gp_btn_manage"
-            android:paddingLeft="18dp"
-            android:paddingTop="8dp"
-            android:paddingRight="18dp"
-            android:paddingBottom="8dp"
+            android:paddingLeft="15dp"
+            android:paddingTop="7dp"
+            android:paddingRight="15dp"
+            android:paddingBottom="7dp"
             android:text="Add rules"
             android:textColor="#FFFFFF"
-            android:textSize="14sp"
+            android:textSize="12.5sp"
             android:textStyle="bold"
             android:visibility="gone" />
     </LinearLayout>

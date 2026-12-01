@@ -48,7 +48,7 @@ public class ProfileCareerSection {
     private JSONArray list = new JSONArray();
     private boolean isFriend = false;
     private boolean loaded = false;
-    private boolean open = false;
+    private boolean open = true;
 
     private View section;
     private LinearLayout box;

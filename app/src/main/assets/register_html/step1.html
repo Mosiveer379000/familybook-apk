@@ -1,0 +1,2088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>family Book - SignUp</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #f4f6fa;
+      color: #111111;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 420px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: #ffffff;
+      padding: 10px 15px 28px 15px;
+      position: relative;
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.04);
+      overflow-x: hidden;
+    }
+
+    .fb-input {
+      height: 30px;
+      border: 1px solid #9e9e9e;
+      border-radius: 3px;
+      padding: 0 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #111111;
+      background-color: #ffffff;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .fb-input::placeholder {
+      color: #9e9e9e;
+      font-weight: 500;
+    }
+
+    .fb-input:focus {
+      border-color: #0055FF;
+      box-shadow: 0 0 0 2px rgba(0, 85, 255, 0.12);
+    }
+
+    .fb-select-trigger {
+      height: 30px;
+      width: 156px;
+      border: 1px solid #9e9e9e;
+      border-radius: 3px;
+      padding: 0 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #111111;
+      background-color: #ffffff;
+      cursor: pointer;
+      outline: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .fb-birthday-trigger {
+      height: 30px;
+      border: 1px solid #9e9e9e;
+      border-radius: 3px;
+      padding: 0 4px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #111111;
+      background-color: #ffffff;
+      cursor: pointer;
+      outline: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .fb-birthday-trigger .placeholder-text,
+    .fb-select-trigger .placeholder-text {
+      color: #9e9e9e;
+      font-weight: 500;
+    }
+
+    .fb-birthday-trigger .value-text,
+    .fb-select-trigger .value-text {
+      color: #111111 !important;
+      font-weight: 700;
+    }
+
+    .fb-select-trigger:focus,
+    .fb-select-trigger.is-open,
+    .fb-birthday-trigger:focus,
+    .fb-birthday-trigger.is-open {
+      border-color: #0055FF;
+      box-shadow: 0 0 0 2px rgba(0, 85, 255, 0.12);
+    }
+
+    .fb-dropdown-menu {
+      position: absolute;
+      top: calc(100% + 3px);
+      left: 0;
+      width: 100%;
+      min-width: 54px;
+      max-height: 185px;
+      overflow-y: auto;
+      background-color: #ffffff;
+      border: 1px solid #9e9e9e;
+      border-radius: 4px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      z-index: 45;
+      padding: 3px 0;
+      scroll-behavior: smooth;
+    }
+
+    /* Unified Horizontal-Tabbed Birthday Popup Card (Compact Outer Container) */
+    .fb-unified-dob-popup {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: -38px;
+      width: 234px;
+      background-color: #ffffff;
+      border: 1px solid #8c8c8c;
+      border-radius: 8px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+      z-index: 70;
+      overflow: hidden;
+    }
+
+    @media (max-width: 375px) {
+      .fb-unified-dob-popup {
+        left: -48px;
+        width: 228px;
+      }
+    }
+
+    .fb-dob-tabs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: #ffffff;
+      border-bottom: 1px solid #9e9e9e;
+      padding: 5px 4px;
+      user-select: none;
+    }
+
+    .fb-dob-tab-btn {
+      flex: 1;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #555555;
+      background: transparent;
+      border: none;
+      padding: 1px 2px;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .fb-dob-tab-btn:hover {
+      color: #111111;
+    }
+
+    .fb-dob-tab-btn.active {
+      color: #111111;
+      font-weight: 800;
+    }
+
+    .fb-dob-tab-divider {
+      width: 1px;
+      height: 13px;
+      background-color: #6b6b6b;
+      flex-shrink: 0;
+    }
+
+    .fb-dob-panel {
+      padding: 7px;
+      background-color: #ffffff;
+    }
+
+    /* Days 7-column square box grid */
+    .fb-day-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
+    }
+
+    /* Months 4x3 square box grid */
+    .fb-month-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      padding: 1px;
+    }
+
+    /* Years 5-column compact square box grid */
+    .fb-year-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 3px;
+      max-height: 132px;
+      overflow-y: auto;
+      padding-right: 2px;
+      scroll-behavior: smooth;
+    }
+
+    .fb-box-cell {
+      border: 1px solid #6b6b6b;
+      border-radius: 3px;
+      background-color: #ffffff;
+      color: #4a4a4a;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, transform 0.08s ease;
+    }
+
+    .fb-day-grid .fb-box-cell {
+      height: 25px;
+      font-size: 11px;
+    }
+
+    .fb-month-grid .fb-box-cell {
+      height: 36px;
+      font-size: 12px;
+      line-height: 1.1;
+    }
+
+    .fb-month-grid .fb-box-cell .month-name-sub {
+      font-size: 9px;
+      font-weight: 600;
+      color: #666666;
+      margin-top: 1px;
+    }
+
+    .fb-year-grid .fb-box-cell {
+      height: 23px;
+      font-size: 10.5px;
+    }
+
+    .fb-box-cell:hover {
+      background-color: #f0f5ff;
+      border-color: #0055FF;
+      color: #0055FF;
+    }
+
+    .fb-box-cell:hover .month-name-sub {
+      color: #0055FF;
+    }
+
+    .fb-box-cell.selected {
+      background-color: #e8f0fe;
+      border-color: #0055FF;
+      color: #0055FF;
+      box-shadow: inset 0 0 0 1px #0055FF;
+    }
+
+    .fb-box-cell.selected .month-name-sub {
+      color: #0055FF;
+    }
+
+    .fb-year-filter-input {
+      width: 100%;
+      height: 24px;
+      border: 1px solid #9e9e9e;
+      border-radius: 3px;
+      padding: 0 7px;
+      margin-bottom: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #111111;
+      background-color: #ffffff;
+      outline: none;
+    }
+
+    .fb-year-filter-input:focus {
+      border-color: #0055FF;
+    }
+
+    /* Nationality dropdown wider for country names + sticky search bar */
+    .fb-nationality-menu {
+      width: 188px;
+      max-height: 200px;
+      padding-top: 0;
+    }
+
+    .fb-dropdown-search-wrap {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      background-color: #ffffff;
+      padding: 4px;
+      border-bottom: 1px solid #e5e7eb;
+      z-index: 10;
+    }
+
+    .fb-dropdown-search {
+      width: 100%;
+      height: 26px;
+      border: 1px solid #9e9e9e;
+      border-radius: 3px;
+      padding: 0 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #111111;
+      background-color: #ffffff;
+      outline: none;
+    }
+
+    .fb-dropdown-search:focus {
+      border-color: #0055FF;
+    }
+
+    .fb-name-suggestions {
+      position: absolute;
+      top: calc(100% + 2px);
+      left: 0;
+      width: 100%;
+      max-height: 185px;
+      overflow-y: auto;
+      background-color: #ffffff;
+      border: 1px solid #9e9e9e;
+      border-radius: 4px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      z-index: 60;
+      padding: 3px 0;
+    }
+
+    .fb-name-suggestion-item {
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #111111;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .fb-name-suggestion-item:hover,
+    .fb-name-suggestion-item.active {
+      background-color: #f0f5ff;
+      color: #0055FF;
+    }
+
+    .fb-name-suggestion-sub {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: #6b7280;
+    }
+
+    .fb-dropdown-item {
+      padding: 5px 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #111111;
+      background-color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .fb-dropdown-item:hover {
+      background-color: #f0f5ff;
+      color: #0055FF;
+    }
+
+    .fb-dropdown-item.selected {
+      background-color: #e8f0fe;
+      color: #0055FF;
+    }
+
+    /* Blood group: 4 columns x 2 rows (A+ A- B+ B- / O+ O- AB+ AB-) */
+    .fb-menu-grid-4:not(.hidden) {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 4px;
+      overflow: visible;
+      max-height: none;
+    }
+
+    /* Gender: Male / Female / Other in one horizontal line */
+    .fb-menu-grid-3:not(.hidden) {
+      display: grid;
+      grid-template-columns: repeat(3, auto);
+      gap: 2px;
+      padding: 4px;
+      overflow: visible;
+      max-height: none;
+    }
+
+    /* Blood group: every option sits in its own bordered box */
+    .fb-menu-grid-4 .fb-dropdown-item {
+      border: 1px solid #b5b5b5;
+      border-radius: 3px;
+    }
+
+    .fb-menu-grid-4 .fb-dropdown-item:hover,
+    .fb-menu-grid-4 .fb-dropdown-item.selected {
+      border-color: #0055FF;
+    }
+
+    .fb-menu-grid-4 .fb-dropdown-item,
+    .fb-menu-grid-3 .fb-dropdown-item {
+      justify-content: center;
+      padding: 6px 2px;
+      border-radius: 3px;
+      text-align: center;
+    }
+
+    /* Verified green state for NID/BRC verification */
+    .verified-green-field {
+      border-color: #28a745 !important;
+      background-color: #f3fbf5 !important;
+      color: #111111 !important;
+    }
+
+    .verified-green-label {
+      color: #28a745 !important;
+    }
+
+    /* Required field asterisk transitions smoothly between Red (#e53935) and Green (#28a745) */
+    .req-star {
+      color: #e53935;
+      font-weight: 700;
+      font-size: 14px;
+      margin-left: 14px;
+      line-height: 1;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+
+    .req-star.is-valid {
+      color: #28a745;
+      transform: scale(1.1);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+    .input-error {
+      border-color: #e53935 !important;
+      animation: shake 0.25s ease-in-out;
+    }
+
+
+    /* Hometown: location suggestion menu */
+    .fb-place-menu {
+      position: absolute;
+      top: calc(100% + 2px);
+      left: 0;
+      width: 236px;
+      max-height: 230px;
+      overflow-y: auto;
+      background-color: #ffffff;
+      border: 1px solid #9e9e9e;
+      border-radius: 4px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      z-index: 60;
+      padding: 3px 0;
+    }
+    .fb-place-head {
+      padding: 4px 9px 3px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #6b7280;
+      letter-spacing: 0.3px;
+    }
+    .fb-place-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 9px;
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+    .fb-place-item:hover, .fb-place-item:active { background-color: #f0f5ff; }
+    .fb-place-item svg { flex-shrink: 0; width: 16px; height: 16px; }
+    .fb-place-title { font-size: 12.5px; font-weight: 700; color: #111111; line-height: 1.2; }
+    .fb-place-sub { font-size: 10.5px; font-weight: 500; color: #6b7280; line-height: 1.2; margin-top: 1px; }
+    .fb-place-msg { padding: 8px 9px; font-size: 11.5px; font-weight: 600; color: #6b7280; }
+
+    .step-circle {
+      width: 19px;
+      height: 19px;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      z-index: 2;
+    }
+
+    .step-circle.active {
+      background-color: #1A66FF;
+      color: #ffffff;
+      border: 1.5px solid #1A66FF;
+      box-shadow: 0 0 0 2px rgba(26, 102, 255, 0.22);
+    }
+
+    .step-circle.inactive {
+      background-color: #ffffff;
+      color: #1A66FF;
+      border: 1.3px solid #1A66FF;
+    }
+
+    .step-circle.completed {
+      background-color: #28a745;
+      color: #ffffff;
+      border: 1.5px solid #28a745;
+    }
+
+    .step-circle.active-green {
+      background-color: #28a745;
+      color: #ffffff;
+      border: 1.5px solid #28a745;
+      box-shadow: 0 0 0 2px rgba(40, 167, 69, 0.25);
+    }
+
+    .step-line {
+      height: 1px;
+      background-color: #9cbcf0;
+      flex: 1;
+      margin: 0 -2px;
+      transform: translateY(-7px);
+      z-index: 1;
+      transition: background-color 0.25s ease;
+    }
+
+    .step-line.completed-line {
+      background-color: #28a745;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Header: ONLY Logo on Left & Close ('X') Button on Right -->
+    <header class="flex items-start justify-between pt-0 pb-1.5">
+      <a href="#" onclick="resetToStep1(event)" aria-label="family Book Home" class="inline-block select-none focus:outline-none">
+        <svg width="108" height="39" viewBox="0 0 445 156" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M58 10C34 10 22 23 22 47V54H11L16 74H22V132H47V74H64L59 54H47V47C47 38 51 34 61 34H67V10H58Z" fill="#0055FF"/>
+          <path d="M120 48C93 48 75 66 75 91C75 116 93 134 118 134C130 134 140 130 146 123V132H170V91C170 65 150 48 120 48ZM122 112C109 112 100 103 100 91C100 79 109 70 122 70C135 70 145 79 145 91C145 103 135 112 122 112Z" fill="#0055FF"/>
+          <path d="M255 48C242 48 232 53 226 62C220 53 210 48 197 48C184 48 176 54 176 68V132H201V84C201 75 206 70 214 70C222 70 226 75 226 84V132H251V84C251 75 256 70 264 70C272 70 276 75 276 84V132H301V80C301 59 286 48 255 48Z" fill="#0055FF"/>
+          <circle cx="323" cy="24" r="14" fill="#0055FF"/>
+          <rect x="310" y="51" width="25" height="81" rx="2" fill="#0055FF"/>
+          <rect x="345" y="13" width="25" height="119" rx="2" fill="#0055FF"/>
+          <path d="M380 65C378 58 383 51 391 51C397 51 402 55 404 61L421 113C427 132 423 153 396 153H388C380 153 375 148 375 141C375 134 380 129 388 129H392C398 129 401 125 399 118L380 65Z" fill="#0055FF"/>
+          <path d="M425 99L439 62C442 55 437 51 430 51C424 51 419 55 417 61L407 88L422 132L425 99Z" fill="#0055FF"/>
+          <text x="374" y="42" fill="#0055FF" font-family="'Inter', 'Arial Rounded MT Bold', sans-serif" font-weight="800" font-size="31" letter-spacing="-0.5">Book</text>
+        </svg>
+      </a>
+
+      <div class="flex items-center mt-0.5">
+        <button
+          type="button"
+          id="closeBtn"
+          onclick="handleCloseApp()"
+          aria-label="Close SignUp"
+          title="Close"
+          class="p-1 text-[#222222] hover:bg-gray-100 rounded-full transition-colors focus:outline-none cursor-pointer"
+        >
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#222222" stroke-width="2" stroke-linecap="round">
+            <line x1="5" y1="5" x2="19" y2="19"></line>
+            <line x1="19" y1="5" x2="5" y2="19"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="text-center mt-0 mb-1.5">
+      <h1 class="text-[15.5px] font-bold text-[#222222] tracking-tight leading-tight">SignUp :</h1>
+    </div>
+
+    <!-- 4-Step Progress Indicator -->
+    <div class="max-w-[248px] mx-auto mb-4 px-1">
+      <div class="flex items-center justify-between">
+        <div class="flex flex-col items-center cursor-pointer" onclick="goToStep(1)">
+          <div id="stepCircle1" class="step-circle active">1</div>
+          <span id="stepLabel1" class="text-[9.5px] font-bold text-[#1A66FF] mt-0.5 transition-colors">Name</span>
+        </div>
+        <div id="stepLine1" class="step-line"></div>
+        <div class="flex flex-col items-center cursor-pointer" onclick="goToStep(2)">
+          <div id="stepCircle2" class="step-circle inactive">2</div>
+          <span id="stepLabel2" class="text-[9.5px] font-semibold text-[#1A66FF] mt-0.5 transition-colors">Contacts</span>
+        </div>
+        <div id="stepLine2" class="step-line"></div>
+        <div class="flex flex-col items-center cursor-pointer" onclick="goToStep(3)">
+          <div id="stepCircle3" class="step-circle inactive">3</div>
+          <span id="stepLabel3" class="text-[9.5px] font-semibold text-[#1A66FF] mt-0.5 transition-colors">Verify</span>
+        </div>
+        <div id="stepLine3" class="step-line"></div>
+        <div class="flex flex-col items-center cursor-pointer" onclick="goToStep(4)">
+          <div id="stepCircle4" class="step-circle inactive">4</div>
+          <span id="stepLabel4" class="text-[9.5px] font-semibold text-[#1A66FF] mt-0.5 transition-colors">Terms</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 1 FORM -->
+    <form id="step1Form" novalidate class="w-full">
+      <!-- Row 1: Full name -->
+      <div class="flex items-center mb-2.5">
+        <label id="labelFullName" for="fullName" class="form-field-label w-[88px] shrink-0 text-[13.5px] font-bold text-[#3d3d3d] transition-colors">
+          Full name
+        </label>
+        <div class="flex-1 flex items-center">
+          <div class="relative w-full max-w-[225px]" id="fullNameWrapper">
+            <input
+              type="text"
+              id="fullName"
+              name="fullName"
+              autocomplete="off"
+              placeholder="Enter full name"
+              class="fb-input w-full"
+            />
+            <div id="fullNameSuggestions" role="listbox" class="fb-name-suggestions hidden"></div>
+          </div>
+          <span id="starFullName" class="req-star">*</span>
+        </div>
+      </div>
+
+      <!-- Row 2: Nationality -->
+      <div class="flex items-center mb-2.5">
+        <label id="labelNationality" class="form-field-label w-[88px] shrink-0 text-[13.5px] font-bold text-[#3d3d3d] transition-colors">
+          Nationality
+        </label>
+        <div class="flex items-center">
+          <div class="relative w-[156px]" id="nationalityDropdownWrapper">
+            <input type="hidden" id="nationality" name="nationality" value="" />
+            <div
+              id="nationalityTrigger"
+              role="button"
+              tabindex="0"
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              aria-labelledby="labelNationality"
+              class="fb-select-trigger"
+            >
+              <span id="nationalityDisplayText" class="truncate placeholder-text">Select</span>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#666666" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 ml-1">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </div>
+            <div id="nationalityMenu" role="listbox" class="fb-dropdown-menu fb-nationality-menu hidden">
+              <div class="fb-dropdown-search-wrap" onclick="event.stopPropagation()">
+                <input
+                  type="text"
+                  id="nationalitySearchInput"
+                  placeholder="Search country..."
+                  autocomplete="off"
+                  class="fb-dropdown-search"
+                />
+              </div>
+              <div id="nationalityOptionsList"></div>
+            </div>
+          </div>
+          <span id="starNationality" class="req-star">*</span>
+        </div>
+      </div>
+
+      <!-- Row 3: Birthday (Unified Horizontal-Tabbed Box Menu: Days | Months | Years) -->
+      <div class="flex items-center mb-2.5">
+        <label id="labelBirthday" class="form-field-label w-[88px] shrink-0 text-[13.5px] font-bold text-[#3d3d3d] transition-colors">
+          Birthday
+        </label>
+        <div class="flex items-center">
+          <div class="relative flex items-center gap-[5px]" id="birthdayUnifiedWrapper">
+            <input type="hidden" id="birthDay" name="birthDay" value="" />
+            <input type="hidden" id="birthMonth" name="birthMonth" value="" />
+            <input type="hidden" id="birthYear" name="birthYear" value="" />
+
+            <!-- Day Trigger (dd) -->
+            <div class="w-[49px]">
+              <div
+                id="dayTrigger"
+                role="button"
+                tabindex="0"
+                aria-haspopup="dialog"
+                aria-expanded="false"
+                aria-label="Day"
+                class="fb-birthday-trigger w-full"
+              >
+                <span id="dayDisplayText" class="placeholder-text">dd</span>
+              </div>
+            </div>
+
+            <!-- Month Trigger (mm) -->
+            <div class="w-[49px]">
+              <div
+                id="monthTrigger"
+                role="button"
+                tabindex="0"
+                aria-haspopup="dialog"
+                aria-expanded="false"
+                aria-label="Month"
+                class="fb-birthday-trigger w-full"
+              >
+                <span id="monthDisplayText" class="placeholder-text">mm</span>
+              </div>
+            </div>
+
+            <!-- Year Trigger (yyy) -->
+            <div class="w-[48px]">
+              <div
+                id="yearTrigger"
+                role="button"
+                tabindex="0"
+                aria-haspopup="dialog"
+                aria-expanded="false"
+                aria-label="Year"
+                class="fb-birthday-trigger w-full"
+              >
+                <span id="yearDisplayText" class="placeholder-text">yyy</span>
+              </div>
+            </div>
+
+            <!-- Unified Horizontal-Tabbed Birthday Popup Card -->
+            <div id="unifiedDobPopup" role="dialog" aria-label="Select Birthday" class="fb-unified-dob-popup hidden">
+              <!-- Horizontal Tab Bar: Days | Months | Years -->
+              <div class="fb-dob-tabs-bar">
+                <button type="button" id="dobTabDays" class="fb-dob-tab-btn active" onclick="switchDobTab('days')">Days</button>
+                <span class="fb-dob-tab-divider"></span>
+                <button type="button" id="dobTabMonths" class="fb-dob-tab-btn" onclick="switchDobTab('months')">Months</button>
+                <span class="fb-dob-tab-divider"></span>
+                <button type="button" id="dobTabYears" class="fb-dob-tab-btn" onclick="switchDobTab('years')">Years</button>
+              </div>
+
+              <!-- Panel 1: Days (01 - 31 Grid Boxes) -->
+              <div id="dobPanelDays" class="fb-dob-panel">
+                <div id="dayGridContainer" class="fb-day-grid"></div>
+              </div>
+
+              <!-- Panel 2: Months (01 - 12 Grid Boxes) -->
+              <div id="dobPanelMonths" class="fb-dob-panel hidden">
+                <div id="monthGridContainer" class="fb-month-grid"></div>
+              </div>
+
+              <!-- Panel 3: Years (2026 - 1920 Grid Boxes) -->
+              <div id="dobPanelYears" class="fb-dob-panel hidden">
+                <input
+                  type="text"
+                  id="yearSearchInput"
+                  placeholder="Filter year (e.g. 1998)..."
+                  inputmode="numeric"
+                  maxlength="4"
+                  autocomplete="off"
+                  class="fb-year-filter-input"
+                />
+                <div id="yearGridContainer" class="fb-year-grid"></div>
+              </div>
+            </div>
+          </div>
+          <span id="starBirthday" class="req-star">*</span>
+        </div>
+      </div>
+
+      <!-- Row 4: Gender -->
+      <div class="flex items-center mb-2.5">
+        <label id="genderLabel" class="form-field-label w-[88px] shrink-0 text-[13.5px] font-bold text-[#3d3d3d] transition-colors">
+          Gender
+        </label>
+        <div class="flex items-center">
+          <div class="relative w-[156px]" id="genderDropdownWrapper">
+            <input type="hidden" id="gender" name="gender" value="" />
+            <div
+              id="genderTrigger"
+              role="button"
+              tabindex="0"
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              aria-labelledby="genderLabel"
+              class="fb-select-trigger"
+            >
+              <span id="genderDisplayText" class="placeholder-text">Select</span>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#666666" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 ml-1">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </div>
+            <div id="genderMenu" role="listbox" class="fb-dropdown-menu fb-menu-grid-3 hidden">
+              <div class="fb-dropdown-item" data-value="Male"><span>Male</span></div>
+              <div class="fb-dropdown-item" data-value="Female"><span>Female</span></div>
+              <div class="fb-dropdown-item" data-value="Other"><span>Other</span></div>
+            </div>
+          </div>
+          <span id="starGender" class="req-star">*</span>
+        </div>
+      </div>
+
+      <!-- Row 5: Blood -->
+      <div class="flex items-center mb-2.5">
+        <label id="bloodLabel" class="form-field-label w-[88px] shrink-0 text-[13.5px] font-bold text-[#3d3d3d] transition-colors">
+          Blood
+        </label>
+        <div class="flex items-center">
+          <div class="relative w-[156px]" id="bloodDropdownWrapper">
+            <input type="hidden" id="bloodGroup" name="bloodGroup" value="" />
+            <div
+              id="bloodTrigger"
+              role="button"
+              tabindex="0"
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              aria-labelledby="bloodLabel"
+              class="fb-select-trigger"
+            >
+              <span id="bloodDisplayText" class="placeholder-text">Select</span>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#666666" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 ml-1">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </div>
+            <div id="bloodMenu" role="listbox" class="fb-dropdown-menu fb-menu-grid-4 hidden">
+              <div class="fb-dropdown-item" data-value="A+"><span>A+</span></div>
+              <div class="fb-dropdown-item" data-value="A-"><span>A-</span></div>
+              <div class="fb-dropdown-item" data-value="B+"><span>B+</span></div>
+              <div class="fb-dropdown-item" data-value="B-"><span>B-</span></div>
+              <div class="fb-dropdown-item" data-value="O+"><span>O+</span></div>
+              <div class="fb-dropdown-item" data-value="O-"><span>O-</span></div>
+              <div class="fb-dropdown-item" data-value="AB+"><span>AB+</span></div>
+              <div class="fb-dropdown-item" data-value="AB-"><span>AB-</span></div>
+            </div>
+          </div>
+          <span class="text-[#7c7c7c] text-[11px] ml-2 select-none">(optional)</span>
+        </div>
+      </div>
+
+      <!-- Row 5b: Hometown (Say what's good-এর Add location-এর মতোই: ট্যাপ = ফোনের কাছাকাছি জায়গা, লিখলে = শহরের নাম) -->
+      <div class="flex items-center mb-5">
+        <label id="hometownLabel" for="hometown" class="form-field-label w-[88px] shrink-0 text-[13.5px] font-bold text-[#3d3d3d] transition-colors">
+          Hometown
+        </label>
+        <div class="flex items-center">
+          <div class="relative w-[156px]" id="hometownWrapper">
+            <input
+              type="text"
+              id="hometown"
+              name="hometown"
+              autocomplete="off"
+              autocapitalize="words"
+              placeholder="Select or type city"
+              class="fb-input w-full"
+            />
+            <div id="hometownMenu" role="listbox" class="fb-place-menu hidden"></div>
+          </div>
+          <span class="text-[#7c7c7c] text-[11px] ml-2 select-none">(optional)</span>
+        </div>
+      </div>
+
+      <!-- Row 6: NID/BRC Upload -->
+      <div class="flex items-start mb-6">
+        <label id="labelNid" for="nidUpload" class="form-field-label w-[88px] shrink-0 text-[13.5px] font-bold text-[#3d3d3d] pt-1 transition-colors">
+          NID/BRC
+        </label>
+        <div class="flex-1">
+          <div class="flex items-center">
+            <button
+              type="button"
+              id="uploadTriggerBtn"
+              onclick="onNidClick()"
+              class="w-[156px] h-[30px] bg-[#548CE0] hover:bg-[#4178d4] active:scale-[0.99] text-white text-[11.5px] font-bold rounded-[5px] transition-all shadow-xs flex items-center justify-center px-2 cursor-pointer truncate"
+            >
+              Upload NID or BRC
+            </button>
+            <span class="text-[#7c7c7c] text-[11px] ml-2 select-none">(optional)</span>
+          </div>
+          <p id="nidHelperText" class="text-[10px] leading-[1.25] text-[#666666] mt-1 max-w-[198px]">
+            All fields become green, after your NID/BRC verification successful.
+          </p>
+        </div>
+      </div>
+
+      <!-- Navigation Row: Back & Next -->
+      <div class="flex items-center justify-between pt-0.5 mb-3.5">
+        <button
+          type="button"
+          id="backBtn"
+          onclick="handleBack()"
+          class="bg-[#DCDCDC] text-[#a3a3a3] font-bold text-[12.5px] px-[15px] py-[6px] rounded-[3px] cursor-not-allowed transition-colors"
+        >
+          Back
+        </button>
+
+        <button
+          type="submit"
+          id="nextBtn"
+          class="bg-[#0066FF] hover:bg-[#0052cc] active:scale-[0.98] text-white font-bold text-[12.5px] px-[15px] py-[6px] rounded-[3px] shadow-xs transition-all cursor-pointer"
+        >
+          Next
+        </button>
+      </div>
+    </form>
+
+    <!-- Bottom Login Prompt -->
+    <div class="text-center mt-0.5">
+      <div class="text-[17px] font-normal text-[#333333] leading-tight mb-0.5">or</div>
+      <p class="text-[12.5px] text-[#333333] leading-[1.3]">
+        Do you have any family account<br />
+        before? simply just
+        <a
+          href="#login"
+          id="loginHereLink"
+          class="text-[#0066FF] font-bold hover:underline"
+        >Login here.</a>
+      </p>
+    </div>
+
+    <!-- Toast Banner -->
+    <div
+      id="toastBanner"
+      class="fixed top-3 left-1/2 -translate-x-1/2 w-[90%] max-w-[380px] bg-[#222222] text-white text-[13px] px-4 py-3 rounded-lg shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50 flex items-center justify-between"
+    >
+      <span id="toastMessage">Message</span>
+      <button type="button" onclick="hideToast()" class="ml-3 text-gray-300 hover:text-white font-bold text-xs cursor-pointer">OK</button>
+    </div>
+
+  </div>
+
+  <script>
+    const COUNTRIES = [
+      "Afghanistan", "Albania", "Algeria", "Argentina", "Australia", "Austria",
+      "Bahrain", "Bangladesh", "Belgium", "Bhutan", "Brazil", "Brunei",
+      "Cambodia", "Canada", "China", "Colombia", "Denmark", "Egypt",
+      "Finland", "France", "Germany", "Ghana", "Greece", "Hungary",
+      "Iceland", "India", "Indonesia", "Iran", "Iraq", "Ireland", "Italy",
+      "Japan", "Jordan", "Kazakhstan", "Kenya", "Kuwait", "Laos", "Lebanon",
+      "Libya", "Malaysia", "Maldives", "Mexico", "Mongolia", "Morocco",
+      "Myanmar", "Nepal", "Netherlands", "New Zealand", "Nigeria", "Norway",
+      "Oman", "Pakistan", "Palestine", "Philippines", "Poland", "Portugal",
+      "Qatar", "Romania", "Russia", "Saudi Arabia", "Singapore", "Somalia",
+      "South Africa", "South Korea", "Spain", "Sri Lanka", "Sudan", "Sweden",
+      "Switzerland", "Syria", "Taiwan", "Tajikistan", "Tanzania", "Thailand",
+      "Tunisia", "Turkey", "Turkmenistan", "Uganda", "Ukraine",
+      "United Arab Emirates", "United Kingdom", "United States", "Uzbekistan",
+      "Venezuela", "Vietnam", "Yemen", "Zimbabwe"
+    ];
+
+    const MONTHS_SHORT = [
+      "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+      "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+    ];
+
+    const formState = {
+      currentStep: 1,
+      activeDobTab: "days",
+      genderManuallySet: false,
+      nidUploaded: false,
+      nidFileName: ""
+    };
+
+    // Built-in fallback dataset for standalone/live preview environments when Names_register.json isn't hosted
+    const FALLBACK_NAMES_DATA = {
+      male_names: [
+        { bn: "মোহাম্মদ রহিম", en: "Mohammad Rahim" },
+        { bn: "আব্দুল্লাহ আল মামুন", en: "Abdullah Al Mamun" },
+        { bn: "তানভীর আহমেদ", en: "Tanvir Ahmed" },
+        { bn: "সাকিব আল হাসান", en: "Shakib Al Hasan" },
+        { bn: "আরিফুল ইসলাম", en: "Ariful Islam" },
+        { bn: "মাহমুদুল হাসান", en: "Mahmudul Hasan" },
+        { bn: "জুবায়ের হোসেন", en: "Zubayer Hossain" },
+        { bn: "রাকিবুল ইসলাম", en: "Rakibul Islam" },
+        { bn: "আব্দুর রহমান", en: "Abdur Rahman" },
+        { bn: "ফারহান সাদিক", en: "Farhan Sadik" }
+      ],
+      female_names: [
+        { bn: "ফাতেমা আক্তার", en: "Fatema Akter" },
+        { bn: "আয়েশা সিদ্দিকা", en: "Ayesha Siddika" },
+        { bn: "নুসরাত জাহান", en: "Nusrat Jahan" },
+        { bn: "মারিয়া ইসলাম", en: "Maria Islam" },
+        { bn: "জান্নাতুল ফেরদৌস", en: "Jannatul Ferdous" },
+        { bn: "সাদিয়া আফরিন", en: "Sadia Afrin" },
+        { bn: "তাসনিম তাবাসসুম", en: "Tasnim Tabassum" },
+        { bn: "সুমাইয়া আক্তার", en: "Sumaiya Akter" },
+        { bn: "মিম আক্তার", en: "Mim Akter" },
+        { bn: "রাবেয়া বসরী", en: "Rabeya Basri" }
+      ]
+    };
+
+    // Parse categorized name objects into a deduplicated flat lookup array
+    function parseNamesPayload(data) {
+      const seen = new Set();
+      const list = [];
+
+      Object.entries(data).forEach(([category, items]) => {
+        if (!Array.isArray(items)) return;
+        items.forEach(item => {
+          if (!item || typeof item !== "object") return;
+          const bn = (item.bn || "").trim();
+          const en = (item.en || "").trim();
+          const key = `${bn}|${en.toLowerCase()}`;
+          if (!seen.has(key) && (bn || en)) {
+            seen.add(key);
+            list.push({ bn, en, category });
+          }
+        });
+      });
+
+      return list;
+    }
+
+    // Load Names_register.json dynamically from same folder for Full Name autocomplete
+    let NAMES_DATABASE = [];
+    let activeSuggestionIdx = -1;
+
+    async function loadNamesRegister() {
+      try {
+        // WebView: Java bridge থেকে (assets/registe_html/names_register.json)
+        if (typeof Android !== "undefined" && Android.names) {
+          const txt = Android.names();
+          if (txt) { NAMES_DATABASE = parseNamesPayload(JSON.parse(txt)); return; }
+        }
+        const res = await fetch("./names_register.json");
+        if (!res.ok) throw new Error("Failed to load names_register.json");
+        NAMES_DATABASE = parseNamesPayload(await res.json());
+      } catch (err) {
+        console.warn("names_register.json could not be loaded (using built-in fallback names):", err);
+        NAMES_DATABASE = parseNamesPayload(FALLBACK_NAMES_DATA);
+      }
+    }
+
+    function hideNameSuggestions() {
+      const box = document.getElementById("fullNameSuggestions");
+      if (box) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+      }
+      activeSuggestionIdx = -1;
+    }
+
+    function applySelectedName(selectedText, category) {
+      const input = document.getElementById("fullName");
+      input.value = selectedText;
+      hideNameSuggestions();
+
+      // Auto-select gender if category indicates male/female and user hasn't manually set gender
+      if (!formState.genderManuallySet && category) {
+        if (category.includes("female") || category.includes("women")) {
+          setGenderValue("Female", false);
+        } else if (category.includes("male") || category.includes("prophets") || category.includes("sahaba")) {
+          setGenderValue("Male", false);
+        }
+      }
+
+      handleFullNameInput();
+      input.focus();
+    }
+
+    function renderNameSuggestions(query) {
+      const box = document.getElementById("fullNameSuggestions");
+      if (!box) return;
+
+      const raw = query.trim();
+      // Trigger suggestions once 2 or more characters are typed
+      if (raw.length < 2 || NAMES_DATABASE.length === 0) {
+        hideNameSuggestions();
+        return;
+      }
+
+      const qLower = raw.toLowerCase();
+      const isBanglaQuery = /[\u0980-\u09FF]/.test(raw);
+
+      // Prioritize prefix matches (first 2-3 letters matching), then word-start matches
+      const prefixMatches = [];
+      const wordMatches = [];
+
+      for (const item of NAMES_DATABASE) {
+        const enLower = item.en.toLowerCase();
+        const bnStr = item.bn;
+
+        if (isBanglaQuery) {
+          if (bnStr.startsWith(raw)) {
+            prefixMatches.push({ display: bnStr, sub: item.en, category: item.category });
+          } else if (bnStr.split(/\s+/).some(w => w.startsWith(raw))) {
+            wordMatches.push({ display: bnStr, sub: item.en, category: item.category });
+          }
+        } else {
+          if (enLower.startsWith(qLower)) {
+            prefixMatches.push({ display: item.en, sub: item.bn, category: item.category });
+          } else if (enLower.split(/\s+/).some(w => w.startsWith(qLower))) {
+            wordMatches.push({ display: item.en, sub: item.bn, category: item.category });
+          }
+        }
+      }
+
+      const combined = [...prefixMatches, ...wordMatches].slice(0, 25);
+      if (combined.length === 0) {
+        hideNameSuggestions();
+        return;
+      }
+
+      activeSuggestionIdx = -1;
+      box.innerHTML = combined.map((m, idx) => `
+        <div
+          class="fb-name-suggestion-item"
+          data-idx="${idx}"
+          data-name="${escapeHtml(m.display)}"
+          data-cat="${escapeHtml(m.category)}"
+        >
+          <span class="truncate">${escapeHtml(m.display)}</span>
+          ${m.sub ? `<span class="fb-name-suggestion-sub shrink-0">${escapeHtml(m.sub)}</span>` : ""}
+        </div>
+      `).join("");
+
+      box.classList.remove("hidden");
+    }
+
+    function initFullNameAutocomplete() {
+      const input = document.getElementById("fullName");
+      const box = document.getElementById("fullNameSuggestions");
+      const wrapper = document.getElementById("fullNameWrapper");
+
+      input.addEventListener("input", () => {
+        renderNameSuggestions(input.value);
+      });
+
+      input.addEventListener("focus", () => {
+        if (input.value.trim().length >= 2) {
+          renderNameSuggestions(input.value);
+        }
+      });
+
+      input.addEventListener("keydown", (e) => {
+        if (box.classList.contains("hidden")) return;
+        const items = box.querySelectorAll(".fb-name-suggestion-item");
+        if (!items.length) return;
+
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          activeSuggestionIdx = (activeSuggestionIdx + 1) % items.length;
+          items.forEach((el, i) => el.classList.toggle("active", i === activeSuggestionIdx));
+          items[activeSuggestionIdx].scrollIntoView({ block: "nearest" });
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          activeSuggestionIdx = (activeSuggestionIdx - 1 + items.length) % items.length;
+          items.forEach((el, i) => el.classList.toggle("active", i === activeSuggestionIdx));
+          items[activeSuggestionIdx].scrollIntoView({ block: "nearest" });
+        } else if (e.key === "Enter" && activeSuggestionIdx >= 0) {
+          e.preventDefault();
+          const chosen = items[activeSuggestionIdx];
+          applySelectedName(chosen.getAttribute("data-name"), chosen.getAttribute("data-cat"));
+        } else if (e.key === "Escape") {
+          hideNameSuggestions();
+        }
+      });
+
+      box.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        const item = e.target.closest(".fb-name-suggestion-item");
+        if (!item) return;
+        applySelectedName(item.getAttribute("data-name"), item.getAttribute("data-cat"));
+      });
+
+      document.addEventListener("pointerdown", (e) => {
+        if (wrapper && !wrapper.contains(e.target)) {
+          hideNameSuggestions();
+        }
+      });
+    }
+
+    // Detect Male gender automatically from common English & Bangla male name prefixes/words
+    function detectMaleGenderFromName(name) {
+      const trimmed = name.trim();
+      if (!trimmed) return false;
+
+      // English whole-word/prefix match (case-insensitive)
+      const enRegex = /(?:^|[\s.-])(md\.?|mohammad|muhammad|mohammed|ahmad|ahmed|mahmud|mahmood|abdullah|abdur\s+rahman|abdur|abdul)(?=$|[\s.-])/i;
+      if (enRegex.test(trimmed)) return true;
+
+      // Bangla word/prefix match
+      const bnWords = [
+        "মোহাম্মদ", "মুহাম্মদ", "আহমদ", "আহমেদ", "মাহমুদ",
+        "আব্দুল্লাহ", "আবদুল্লাহ", "আব্দুর রহমান", "আবদুর রহমান",
+        "আব্দুল", "আবদুল", "মোঃ", "মো."
+      ];
+      return bnWords.some(w => {
+        const escaped = w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const bnRegex = new RegExp(`(?:^|[\\s.-])${escaped}(?=$|[\\s.-])`);
+        return bnRegex.test(trimmed);
+      });
+    }
+
+    function setGenderValue(val, isManual = false) {
+      const hiddenInput = document.getElementById("gender");
+      const displayEl = document.getElementById("genderDisplayText");
+      const trigger = document.getElementById("genderTrigger");
+      const menu = document.getElementById("genderMenu");
+
+      if (isManual) {
+        formState.genderManuallySet = true;
+      }
+
+      hiddenInput.value = val;
+      if (val) {
+        displayEl.textContent = val;
+        displayEl.classList.remove("placeholder-text");
+        displayEl.classList.add("value-text");
+        displayEl.style.color = "#111111";
+        trigger.style.color = "#111111";
+        trigger.classList.remove("input-error");
+      } else {
+        displayEl.textContent = "Select";
+        displayEl.classList.remove("value-text");
+        displayEl.classList.add("placeholder-text");
+        displayEl.style.color = "";
+        trigger.style.color = "";
+      }
+
+      if (menu) {
+        menu.querySelectorAll(".fb-dropdown-item").forEach(el => {
+          el.classList.toggle("selected", el.getAttribute("data-value") === val);
+        });
+      }
+
+      evaluateStep1Completion();
+    }
+
+    function handleFullNameInput() {
+      const fullNameVal = document.getElementById("fullName").value;
+      if (!fullNameVal.trim()) {
+        formState.genderManuallySet = false;
+      } else if (!formState.genderManuallySet && detectMaleGenderFromName(fullNameVal)) {
+        if (document.getElementById("gender").value !== "Male") {
+          setGenderValue("Male", false);
+          return;
+        }
+      }
+      evaluateStep1Completion();
+    }
+
+    // Switch active tab inside the horizontal-tabbed Birthday popup card
+    function switchDobTab(tabName) {
+      formState.activeDobTab = tabName;
+      const tabs = {
+        days: {
+          btn: document.getElementById("dobTabDays"),
+          panel: document.getElementById("dobPanelDays"),
+          trigger: document.getElementById("dayTrigger")
+        },
+        months: {
+          btn: document.getElementById("dobTabMonths"),
+          panel: document.getElementById("dobPanelMonths"),
+          trigger: document.getElementById("monthTrigger")
+        },
+        years: {
+          btn: document.getElementById("dobTabYears"),
+          panel: document.getElementById("dobPanelYears"),
+          trigger: document.getElementById("yearTrigger")
+        }
+      };
+
+      Object.entries(tabs).forEach(([key, obj]) => {
+        const isCurrent = key === tabName;
+        obj.btn.classList.toggle("active", isCurrent);
+        obj.panel.classList.toggle("hidden", !isCurrent);
+        obj.trigger.classList.toggle("is-open", isCurrent);
+        obj.trigger.setAttribute("aria-expanded", isCurrent ? "true" : "false");
+      });
+    }
+
+    function openUnifiedDobPopup(tabName) {
+      // Close regular dropdowns first
+      ["nationality", "gender", "blood"].forEach(prefix => {
+        document.getElementById(`${prefix}Menu`)?.classList.add("hidden");
+        document.getElementById(`${prefix}Trigger`)?.classList.remove("is-open");
+        document.getElementById(`${prefix}Trigger`)?.setAttribute("aria-expanded", "false");
+      });
+
+      const popup = document.getElementById("unifiedDobPopup");
+      const isAlreadyOpen = !popup.classList.contains("hidden");
+
+      if (isAlreadyOpen && formState.activeDobTab === tabName) {
+        closeUnifiedDobPopup();
+        return;
+      }
+
+      popup.classList.remove("hidden");
+      switchDobTab(tabName);
+    }
+
+    function closeUnifiedDobPopup() {
+      const popup = document.getElementById("unifiedDobPopup");
+      popup.classList.add("hidden");
+      ["dayTrigger", "monthTrigger", "yearTrigger"].forEach(id => {
+        const el = document.getElementById(id);
+        el?.classList.remove("is-open");
+        el?.setAttribute("aria-expanded", "false");
+      });
+    }
+
+    function initDropdowns() {
+      const natList = document.getElementById("nationalityOptionsList");
+      const natSearch = document.getElementById("nationalitySearchInput");
+      const dayGrid = document.getElementById("dayGridContainer");
+      const monthGrid = document.getElementById("monthGridContainer");
+      const yearGrid = document.getElementById("yearGridContainer");
+      const yearSearch = document.getElementById("yearSearchInput");
+
+      function renderCountries(filter = "") {
+        const q = filter.trim().toLowerCase();
+        const matches = COUNTRIES.filter(c => c.toLowerCase().includes(q));
+        if (matches.length === 0) {
+          natList.innerHTML = `<div class="px-3 py-2 text-[11.5px] text-gray-400 text-center">No country found</div>`;
+          return;
+        }
+        const currentVal = document.getElementById("nationality").value;
+        natList.innerHTML = matches.map(c =>
+          `<div class="fb-dropdown-item ${c === currentVal ? "selected" : ""}" data-value="${escapeHtml(c)}"><span>${escapeHtml(c)}</span></div>`
+        ).join("");
+      }
+
+      renderCountries();
+      natSearch.addEventListener("input", () => renderCountries(natSearch.value));
+
+      // 1. Render 7-column box grid for Days (01 to 31)
+      dayGrid.innerHTML = Array.from({ length: 31 }, (_, i) => {
+        const val = String(i + 1).padStart(2, "0");
+        return `<div class="fb-box-cell" data-value="${val}">${val}</div>`;
+      }).join("");
+
+      dayGrid.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const cell = e.target.closest(".fb-box-cell");
+        if (!cell) return;
+        const val = cell.getAttribute("data-value");
+
+        document.getElementById("birthDay").value = val;
+        const displayEl = document.getElementById("dayDisplayText");
+        displayEl.textContent = val;
+        displayEl.classList.remove("placeholder-text");
+        displayEl.classList.add("value-text");
+        displayEl.style.color = "#111111";
+
+        const trigger = document.getElementById("dayTrigger");
+        trigger.style.color = "#111111";
+        trigger.classList.remove("input-error");
+
+        dayGrid.querySelectorAll(".fb-box-cell").forEach(el => el.classList.remove("selected"));
+        cell.classList.add("selected");
+
+        evaluateStep1Completion();
+        // Smoothly advance to Months tab inside the same horizontal menu
+        switchDobTab("months");
+      });
+
+      // 2. Render 4x3 box grid for Months (01 to 12 with short month names)
+      monthGrid.innerHTML = Array.from({ length: 12 }, (_, i) => {
+        const val = String(i + 1).padStart(2, "0");
+        const label = MONTHS_SHORT[i];
+        return `<div class="fb-box-cell" data-value="${val}"><span>${val}</span><span class="month-name-sub">${label}</span></div>`;
+      }).join("");
+
+      monthGrid.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const cell = e.target.closest(".fb-box-cell");
+        if (!cell) return;
+        const val = cell.getAttribute("data-value");
+
+        document.getElementById("birthMonth").value = val;
+        const displayEl = document.getElementById("monthDisplayText");
+        displayEl.textContent = val;
+        displayEl.classList.remove("placeholder-text");
+        displayEl.classList.add("value-text");
+        displayEl.style.color = "#111111";
+
+        const trigger = document.getElementById("monthTrigger");
+        trigger.style.color = "#111111";
+        trigger.classList.remove("input-error");
+
+        monthGrid.querySelectorAll(".fb-box-cell").forEach(el => el.classList.remove("selected"));
+        cell.classList.add("selected");
+
+        evaluateStep1Completion();
+        // Smoothly advance to Years tab inside the same horizontal menu
+        switchDobTab("years");
+      });
+
+      // 3. Render 5-column box grid for Years (2026 down to 1920)
+      const currentYear = 2026;
+      function renderYears(filter = "") {
+        const q = filter.trim();
+        const years = [];
+        for (let y = currentYear; y >= 1920; y--) {
+          const s = String(y);
+          if (!q || s.includes(q)) years.push(s);
+        }
+        if (years.length === 0) {
+          yearGrid.innerHTML = `<div class="col-span-5 py-3 text-[11.5px] text-gray-400 text-center">No year found</div>`;
+          return;
+        }
+        const currentVal = document.getElementById("birthYear").value;
+        yearGrid.innerHTML = years.map(y =>
+          `<div class="fb-box-cell ${y === currentVal ? "selected" : ""}" data-value="${y}">${y}</div>`
+        ).join("");
+      }
+
+      renderYears();
+      yearSearch.addEventListener("input", () => renderYears(yearSearch.value));
+
+      yearGrid.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const cell = e.target.closest(".fb-box-cell");
+        if (!cell) return;
+        const val = cell.getAttribute("data-value");
+
+        document.getElementById("birthYear").value = val;
+        const displayEl = document.getElementById("yearDisplayText");
+        displayEl.textContent = val;
+        displayEl.classList.remove("placeholder-text");
+        displayEl.classList.add("value-text");
+        displayEl.style.color = "#111111";
+
+        const trigger = document.getElementById("yearTrigger");
+        trigger.style.color = "#111111";
+        trigger.classList.remove("input-error");
+
+        yearGrid.querySelectorAll(".fb-box-cell").forEach(el => el.classList.remove("selected"));
+        cell.classList.add("selected");
+
+        evaluateStep1Completion();
+        closeUnifiedDobPopup();
+      });
+
+      // Bind the 3 Birthday trigger buttons (dd, mm, yyy) to open the matching active tab
+      const dobTriggerMap = [
+        { id: "dayTrigger", tab: "days" },
+        { id: "monthTrigger", tab: "months" },
+        { id: "yearTrigger", tab: "years" }
+      ];
+
+      dobTriggerMap.forEach(({ id, tab }) => {
+        const trig = document.getElementById(id);
+        trig.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openUnifiedDobPopup(tab);
+        });
+        trig.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openUnifiedDobPopup(tab);
+          }
+        });
+      });
+
+      const unifiedPopup = document.getElementById("unifiedDobPopup");
+      unifiedPopup.addEventListener("pointerdown", (e) => e.stopPropagation());
+      unifiedPopup.addEventListener("click", (e) => e.stopPropagation());
+
+      // Guard mobile hardware Back button when search input has focus
+      [natSearch, yearSearch].forEach(searchInput => {
+        searchInput.addEventListener("focus", () => {
+          try {
+            if (!window.history.state || !window.history.state.fbKeyboardGuard) {
+              window.history.pushState({ fbKeyboardGuard: true }, "");
+            }
+          } catch (_) {}
+        });
+
+        searchInput.addEventListener("blur", (e) => {
+          e.stopPropagation();
+        });
+
+        searchInput.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            e.preventDefault();
+            e.stopPropagation();
+            searchInput.blur();
+          }
+        });
+      });
+
+      window.addEventListener("popstate", () => {
+        if (document.activeElement === natSearch || document.activeElement === yearSearch) {
+          document.activeElement.blur();
+        }
+      });
+
+      // Standard dropdowns (Nationality, Gender, Blood)
+      const standardConfigs = [
+        { wrapperId: "nationalityDropdownWrapper", triggerId: "nationalityTrigger", menuId: "nationalityMenu", inputId: "nationality", displayId: "nationalityDisplayText" },
+        { wrapperId: "genderDropdownWrapper", triggerId: "genderTrigger", menuId: "genderMenu", inputId: "gender", displayId: "genderDisplayText" },
+        { wrapperId: "bloodDropdownWrapper", triggerId: "bloodTrigger", menuId: "bloodMenu", inputId: "bloodGroup", displayId: "bloodDisplayText" }
+      ];
+
+      function closeAllStandardMenus(exceptMenuId = null) {
+        standardConfigs.forEach(cfg => {
+          const menu = document.getElementById(cfg.menuId);
+          const trigger = document.getElementById(cfg.triggerId);
+          if (menu && cfg.menuId !== exceptMenuId) {
+            menu.classList.add("hidden");
+            trigger?.classList.remove("is-open");
+            trigger?.setAttribute("aria-expanded", "false");
+          }
+        });
+      }
+
+      standardConfigs.forEach(cfg => {
+        const trigger = document.getElementById(cfg.triggerId);
+        const menu = document.getElementById(cfg.menuId);
+        const hiddenInput = document.getElementById(cfg.inputId);
+        const displayEl = document.getElementById(cfg.displayId);
+
+        const toggleMenu = (e) => {
+          e.stopPropagation();
+          closeUnifiedDobPopup();
+          const willOpen = menu.classList.contains("hidden");
+          closeAllStandardMenus(willOpen ? cfg.menuId : null);
+          if (willOpen) {
+            menu.classList.remove("hidden");
+            trigger.classList.add("is-open");
+            trigger.setAttribute("aria-expanded", "true");
+          } else {
+            menu.classList.add("hidden");
+            trigger.classList.remove("is-open");
+            trigger.setAttribute("aria-expanded", "false");
+          }
+        };
+
+        trigger.addEventListener("click", toggleMenu);
+        trigger.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            toggleMenu(e);
+          }
+        });
+
+        menu.addEventListener("pointerdown", (e) => e.stopPropagation());
+        menu.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const item = e.target.closest(".fb-dropdown-item");
+          if (!item) return;
+          const val = item.getAttribute("data-value");
+          if (cfg.inputId === "gender") {
+            formState.genderManuallySet = true;
+          }
+          hiddenInput.value = val;
+
+          displayEl.textContent = val;
+          displayEl.classList.remove("placeholder-text");
+          displayEl.classList.add("value-text");
+          displayEl.style.color = "#111111";
+          trigger.style.color = "#111111";
+          trigger.classList.remove("input-error");
+
+          menu.querySelectorAll(".fb-dropdown-item").forEach(el => el.classList.remove("selected"));
+          item.classList.add("selected");
+
+          menu.classList.add("hidden");
+          trigger.classList.remove("is-open");
+          trigger.setAttribute("aria-expanded", "false");
+          evaluateStep1Completion();
+        });
+      });
+
+      // Close open dropdown/calendar popup ONLY when user taps/clicks outside
+      document.addEventListener("pointerdown", (e) => {
+        const dobWrapper = document.getElementById("birthdayUnifiedWrapper");
+        if (dobWrapper && !dobWrapper.contains(e.target)) {
+          closeUnifiedDobPopup();
+        }
+
+        const clickedInsideStandard = standardConfigs.some(cfg => {
+          const wrapper = document.getElementById(cfg.wrapperId);
+          return wrapper && wrapper.contains(e.target);
+        });
+        if (!clickedInsideStandard) {
+          closeAllStandardMenus();
+        }
+      });
+    }
+
+    // =====================================================================
+    // Java bridge (WebView "Android") — browser-এ খুললে localStorage fallback
+    // =====================================================================
+    const HAS_ANDROID = typeof Android !== "undefined";
+    const $ = (id) => document.getElementById(id);
+
+    function bridgeLoad() {
+      try {
+        if (HAS_ANDROID) return JSON.parse(Android.load() || "{}");
+        return JSON.parse(localStorage.getItem("fb_form") || "{}");
+      } catch (_) { return {}; }
+    }
+
+    function bridgeSave(obj) {
+      try {
+        if (HAS_ANDROID) { Android.save(JSON.stringify(obj)); return; }
+        localStorage.setItem("fb_form", JSON.stringify(Object.assign(bridgeLoad(), obj)));
+      } catch (_) {}
+    }
+
+    function closeSignup() {
+      if (HAS_ANDROID) Android.close();
+    }
+
+
+    // ---------------- Hometown (Java bridge: PlaceLookup — Say what's good-এর Add location-এর একই ডাটা) ----------------
+    const PIN_SVG = '<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="#888"/></svg>';
+    const placeState = { req: 0, timer: null, mode: "" };
+
+    function placeMenu() { return $("hometownMenu"); }
+    function hidePlaceMenu() { const m = placeMenu(); m.classList.add("hidden"); m.innerHTML = ""; }
+
+    function renderPlaceHead(text) {
+      const h = document.createElement("div");
+      h.className = "fb-place-head";
+      h.textContent = text;
+      return h;
+    }
+
+    function renderPlaceMsg(head, msg) {
+      const m = placeMenu();
+      m.innerHTML = "";
+      m.appendChild(renderPlaceHead(head));
+      const d = document.createElement("div");
+      d.className = "fb-place-msg";
+      d.textContent = msg;
+      m.appendChild(d);
+      m.classList.remove("hidden");
+    }
+
+    function renderPlaces(head, list) {
+      const m = placeMenu();
+      m.innerHTML = "";
+      m.appendChild(renderPlaceHead(head));
+      list.forEach(p => {
+        const row = document.createElement("div");
+        row.className = "fb-place-item";
+        row.innerHTML = PIN_SVG + '<div class="min-w-0"><div class="fb-place-title"></div>' + (p.sub ? '<div class="fb-place-sub"></div>' : "") + "</div>";
+        row.querySelector(".fb-place-title").textContent = p.title;
+        if (p.sub) row.querySelector(".fb-place-sub").textContent = p.sub;
+        row.addEventListener("pointerdown", e => e.preventDefault());
+        row.addEventListener("click", () => {
+          $("hometown").value = p.label;
+          hidePlaceMenu();
+          $("hometown").blur();
+          saveDraft();
+        });
+        m.appendChild(row);
+      });
+      m.classList.remove("hidden");
+    }
+
+    // Java → JS: নেট/পারমিশন/ফলাফল (status: ok | offline | noperm | noloc | fail | empty)
+    window.onPlaces = function (req, json, status) {
+      if (req !== placeState.req) return;                    // পুরনো উত্তর বাদ
+      const head = placeState.mode === "search" ? "Results" : "Suggestions";
+      if (status === "offline") { renderPlaceMsg(head, "No internet connection"); return; }
+      if (status === "noperm") { renderPlaceMsg(head, "Location permission is off. Type your city name above."); return; }
+      if (status === "noloc") { renderPlaceMsg(head, "Phone location not found (is GPS on?). Type your city name."); return; }
+      let list = [];
+      try { list = JSON.parse(json || "[]"); } catch (_) { list = []; }
+      if (!list.length) {
+        renderPlaceMsg(head, placeState.mode === "search" ? "Nothing found" : "Could not load suggestions. Type your city name.");
+        return;
+      }
+      renderPlaces(head, list);
+    };
+
+    function askPlaces() {
+      const q = $("hometown").value.trim();
+      clearTimeout(placeState.timer);
+      if (!HAS_ANDROID) { hidePlaceMenu(); return; }          // শুধু অ্যাপের ভেতরে চলে
+      placeState.req++;
+      const req = placeState.req;
+      if (!q) {
+        placeState.mode = "nearby";
+        renderPlaceMsg("Suggestions", "Searching...");
+        Android.placeNearby(req);
+      } else {
+        placeState.mode = "search";
+        renderPlaceMsg("Results", "Searching...");
+        placeState.timer = setTimeout(() => Android.placeSearch(req, q), 400);
+      }
+    }
+
+    function initHometown() {
+      const input = $("hometown");
+      input.addEventListener("focus", askPlaces);
+      input.addEventListener("click", () => { if (placeMenu().classList.contains("hidden")) askPlaces(); });
+      input.addEventListener("input", askPlaces);
+      input.addEventListener("blur", () => setTimeout(() => { hidePlaceMenu(); saveDraft(); }, 160));
+    }
+
+    function collect1() {
+      return {
+        name: $("fullName").value.trim(),
+        nation: $("nationality").value,
+        day: $("birthDay").value,
+        month: $("birthMonth").value,
+        year: $("birthYear").value,
+        gender: $("gender").value,
+        blood: $("bloodGroup").value,
+        home: $("hometown").value.trim()
+      };
+    }
+
+    function setBusy(b) {
+      const n = $("nextBtn");
+      n.disabled = !!b;
+      n.style.opacity = b ? "0.6" : "1";
+    }
+    // Java: নেট নেই / যাচাই ব্যর্থ / কাজ চলছে
+    window.fbBusy = setBusy;
+    window.fbErr = function (field) {
+      const map = { name: "fullName", nation: "nationalityTrigger", gender: "genderTrigger", dob: "dayTrigger" };
+      const el = $(map[field] || "");
+      if (el) {
+        el.classList.add("input-error");
+        if (field === "dob") { $("monthTrigger").classList.add("input-error"); $("yearTrigger").classList.add("input-error"); }
+      }
+    };
+
+    // ---------------- NID / BRC ----------------
+    const nidState = { verified: false, loading: false, verName: "", verNation: "", verDob: "", verGender: "" };
+
+    function pad2(s) { s = String(s || ""); return s.length === 1 ? "0" + s : s; }
+
+    function setNidUi(state) {
+      const btn = $("uploadTriggerBtn");
+      const helper = $("nidHelperText");
+      btn.classList.remove("bg-[#28a745]", "hover:bg-[#218838]", "bg-[#548CE0]", "hover:bg-[#4178d4]");
+      helper.classList.remove("text-[#28a745]", "font-semibold");
+      if (state === "loading") {
+        btn.textContent = "Verifying...";
+        btn.classList.add("bg-[#548CE0]");
+        helper.textContent = "Reading your NID/BRC, please wait...";
+      } else if (state === "verified") {
+        btn.textContent = "Verified \u2714 (tap to change)";
+        btn.classList.add("bg-[#28a745]", "hover:bg-[#218838]");
+        helper.textContent = "Verified. Matching fields are green.";
+        helper.classList.add("text-[#28a745]", "font-semibold");
+      } else {
+        btn.textContent = "Upload NID or BRC";
+        btn.classList.add("bg-[#548CE0]", "hover:bg-[#4178d4]");
+        helper.textContent = "All fields become green, after your NID/BRC verification successful.";
+      }
+    }
+
+    function onNidClick() {
+      if (nidState.loading) return;
+      if (HAS_ANDROID) Android.pickNid();      // নেট না থাকলে Java উপরে "No internet" toast দেখাবে
+      else showToast("NID/BRC scan works inside the app.");
+    }
+
+    window.onNidLoading = function () {
+      nidState.loading = true;
+      setNidUi("loading");
+    };
+
+    // Java: OCR শেষ — {state, msg, form, ver}
+    window.onNid = function (r) {
+      if (typeof r === "string") { try { r = JSON.parse(r); } catch (_) { return; } }
+      nidState.loading = false;
+      if (r.form) restoreForm(r.form, true);
+      const v = r.ver || {};
+      if (r.state === "verified") {
+        nidState.verified = true;
+        nidState.verName = v.name || ""; nidState.verNation = v.nation || "";
+        nidState.verDob = v.dob || ""; nidState.verGender = v.gender || "";
+        setNidUi("verified");
+      } else {
+        nidState.verified = false;
+        setNidUi("idle");
+      }
+      if (r.msg) showToast(r.msg);
+      evaluateStep1Completion();
+    };
+
+    // NID ভেরিফাই হওয়া ঘর সবুজ; হাতে বদলালে সাধারণ রঙে ফেরে
+    function applyVerifiedGreen() {
+      const g = nidState.verified;
+      const name = $("fullName").value.trim();
+      const nat = $("nationality").value.trim();
+      const dob = pad2($("birthDay").value) + "/" + pad2($("birthMonth").value) + "/" + $("birthYear").value;
+      const gen = $("gender").value;
+      const m = {
+        name: g && !!name && name === nidState.verName,
+        nat: g && !!nat && nat.toLowerCase() === (nidState.verNation || "").toLowerCase(),
+        dob: g && dob === nidState.verDob,
+        gen: g && !!gen && gen === nidState.verGender
+      };
+      const tog = (id, on) => { const el = $(id); if (el) el.classList.toggle("verified-green-field", !!on); };
+      tog("fullName", m.name); tog("nationalityTrigger", m.nat);
+      ["dayTrigger", "monthTrigger", "yearTrigger"].forEach(id => tog(id, m.dob));
+      tog("genderTrigger", m.gen);
+      const lab = (id, on) => { const el = $(id); if (el) el.classList.toggle("verified-green-label", !!on); };
+      lab("labelFullName", m.name); lab("labelNationality", m.nat); lab("labelBirthday", m.dob);
+      lab("genderLabel", m.gen); lab("labelNid", g);
+    }
+
+    // ---------------- ফর্ম পূরণ (Java-র জমা মান থেকে) ----------------
+    function showVal(displayId, triggerId, val) {
+      const el = $(displayId);
+      el.textContent = val;
+      el.classList.remove("placeholder-text");
+      el.classList.add("value-text");
+      el.style.color = "#111111";
+      $(triggerId).style.color = "#111111";
+      $(triggerId).classList.remove("input-error");
+    }
+
+    function markSelected(containerSel, attr, val) {
+      document.querySelectorAll(containerSel).forEach(el =>
+        el.classList.toggle("selected", el.getAttribute(attr) === val));
+    }
+
+    function restoreForm(d, fromNid) {
+      if (!d) return;
+      if (d.name) $("fullName").value = d.name;
+      if (d.nation) {
+        $("nationality").value = d.nation;
+        showVal("nationalityDisplayText", "nationalityTrigger", d.nation);
+        $("nationalitySearchInput").dispatchEvent(new Event("input"));
+      }
+      if (d.day) {
+        $("birthDay").value = d.day; showVal("dayDisplayText", "dayTrigger", d.day);
+        markSelected("#dayGridContainer .fb-box-cell", "data-value", d.day);
+      }
+      if (d.month) {
+        $("birthMonth").value = d.month; showVal("monthDisplayText", "monthTrigger", d.month);
+        markSelected("#monthGridContainer .fb-box-cell", "data-value", d.month);
+      }
+      if (d.year) {
+        $("birthYear").value = d.year; showVal("yearDisplayText", "yearTrigger", d.year);
+        $("yearSearchInput").dispatchEvent(new Event("input"));
+      }
+      if (d.blood) {
+        $("bloodGroup").value = d.blood;
+        showVal("bloodDisplayText", "bloodTrigger", d.blood);
+        markSelected("#bloodMenu .fb-dropdown-item", "data-value", d.blood);
+      }
+      if (d.home) $("hometown").value = d.home;
+      if (d.gender) setGenderValue(d.gender, !fromNid);
+      evaluateStep1Completion();
+    }
+
+    function saveDraft() { bridgeSave(collect1()); }
+
+    function evaluateStep1Completion() {
+      const fullNameInput = document.getElementById("fullName");
+      const hasName = fullNameInput.value.trim().length > 0;
+      const hasNationality = document.getElementById("nationality").value.trim().length > 0;
+      const hasDay = document.getElementById("birthDay").value.trim().length > 0;
+      const hasMonth = document.getElementById("birthMonth").value.trim().length > 0;
+      const hasYear = document.getElementById("birthYear").value.trim().length > 0;
+      const hasBirthday = hasDay && hasMonth && hasYear;
+      const hasGender = document.getElementById("gender").value.trim().length > 0;
+
+      fullNameInput.style.color = "#111111";
+      if (hasName) fullNameInput.classList.remove("input-error");
+
+      const starMap = [
+        { valid: hasName, starId: "starFullName" },
+        { valid: hasNationality, starId: "starNationality" },
+        { valid: hasBirthday, starId: "starBirthday" },
+        { valid: hasGender, starId: "starGender" }
+      ];
+
+      starMap.forEach(({ valid, starId }) => {
+        const star = document.getElementById(starId);
+        if (star) star.classList.toggle("is-valid", valid);
+      });
+
+      const allRequiredFull = hasName && hasNationality && hasBirthday && hasGender;
+      const stepCircle1 = document.getElementById("stepCircle1");
+      const stepLabel1 = document.getElementById("stepLabel1");
+
+      if (stepCircle1) {
+        if (formState.currentStep === 1) {
+          stepCircle1.className = allRequiredFull ? "step-circle active-green" : "step-circle active";
+        } else {
+          stepCircle1.className = allRequiredFull ? "step-circle completed" : "step-circle inactive";
+        }
+      }
+
+      if (stepLabel1) {
+        stepLabel1.classList.toggle("text-[#28a745]", allRequiredFull);
+        stepLabel1.classList.toggle("text-[#1A66FF]", !allRequiredFull);
+      }
+
+      applyVerifiedGreen();
+
+      return allRequiredFull;
+    }
+
+    function updateStepIndicators() {
+      const step1Valid = evaluateStep1Completion();
+      for (let i = 1; i <= 4; i++) {
+        const circle = document.getElementById(`stepCircle${i}`);
+        const label = document.getElementById(`stepLabel${i}`);
+        if (!circle || !label) continue;
+
+        if (i === 1) {
+          if (formState.currentStep === 1) {
+            circle.className = step1Valid ? "step-circle active-green" : "step-circle active";
+          } else {
+            circle.className = step1Valid ? "step-circle completed" : "step-circle inactive";
+          }
+          label.classList.toggle("text-[#28a745]", step1Valid);
+          label.classList.toggle("text-[#1A66FF]", !step1Valid);
+        } else if (i < formState.currentStep) {
+          circle.className = "step-circle completed";
+          label.className = "text-[9.5px] font-bold text-[#28a745] mt-0.5 transition-colors";
+        } else if (i === formState.currentStep) {
+          circle.className = "step-circle active";
+          label.className = "text-[9.5px] font-bold text-[#1A66FF] mt-0.5 transition-colors";
+        } else {
+          circle.className = "step-circle inactive";
+          label.className = "text-[9.5px] font-semibold text-[#1A66FF] mt-0.5 transition-colors";
+        }
+
+        if (i < 4) {
+          const line = document.getElementById(`stepLine${i}`);
+          if (line) {
+            line.classList.toggle("completed-line", i < formState.currentStep || (i === 1 && step1Valid));
+          }
+        }
+      }
+    }
+
+    function validateStep1WithFeedback() {
+      const fullNameInput = document.getElementById("fullName");
+      const natTrigger = document.getElementById("nationalityTrigger");
+      const dayTrigger = document.getElementById("dayTrigger");
+      const monthTrigger = document.getElementById("monthTrigger");
+      const yearTrigger = document.getElementById("yearTrigger");
+      const genderTrigger = document.getElementById("genderTrigger");
+
+      let valid = true;
+      if (!fullNameInput.value.trim()) {
+        fullNameInput.classList.add("input-error");
+        valid = false;
+      }
+      if (!document.getElementById("nationality").value.trim()) {
+        natTrigger.classList.add("input-error");
+        valid = false;
+      }
+      if (!document.getElementById("birthDay").value.trim()) {
+        dayTrigger.classList.add("input-error");
+        valid = false;
+      }
+      if (!document.getElementById("birthMonth").value.trim()) {
+        monthTrigger.classList.add("input-error");
+        valid = false;
+      }
+      if (!document.getElementById("birthYear").value.trim()) {
+        yearTrigger.classList.add("input-error");
+        valid = false;
+      }
+      if (!document.getElementById("gender").value.trim()) {
+        genderTrigger.classList.add("input-error");
+        valid = false;
+      }
+
+      if (!valid) {
+        showToast("Please fill all required (*) fields first.");
+      }
+      return valid;
+    }
+
+    function goToStep(targetStep) {
+      if (targetStep === 1) {
+        formState.currentStep = 1;
+        updateStepIndicators();
+        return;
+      }
+      if (targetStep === 2) {
+        if (!validateStep1WithFeedback()) return;
+        submitNext();
+      }
+      // Steps 3, 4 শুধু Next দিয়ে খোলে
+    }
+
+    // Next: Java নেট দেখে; নেট না থাকলে উপরে "No internet" toast আসে ও এই পেজেই থাকে
+    function submitNext() {
+      const data = collect1();
+      if (HAS_ANDROID) {
+        setBusy(true);
+        Android.next(1, JSON.stringify(data));
+      } else {
+        bridgeSave(data);
+        window.location.href = "step2.html";
+      }
+    }
+
+    function handleBack() {
+      // Step 1 is the first page, so there is nothing to go back to.
+    }
+
+    function resetToStep1(e) {
+      if (e) e.preventDefault();
+      goToStep(1);
+    }
+
+    function handleCloseApp() {
+      closeSignup();
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById("toastBanner");
+      const text = document.getElementById("toastMessage");
+      text.textContent = msg;
+      banner.classList.remove("opacity-0", "pointer-events-none");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(hideToast, 3200);
+    }
+
+    function hideToast() {
+      const banner = document.getElementById("toastBanner");
+      banner.classList.add("opacity-0", "pointer-events-none");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadNamesRegister();
+      initFullNameAutocomplete();
+      initDropdowns();
+      initHometown();
+
+      $("fullName").addEventListener("input", handleFullNameInput);
+
+      $("loginHereLink")?.addEventListener("click", (e) => {
+        e.preventDefault();
+        closeSignup();           // আগের RegisterActivity-র "Login here" = finish()
+      });
+
+      $("step1Form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (validateStep1WithFeedback()) submitNext();
+      });
+
+      // আগের জমা মান + NID অবস্থা ফেরানো (Back করে এলে)
+      const d = bridgeLoad();
+      if (d.ver) {
+        nidState.verName = d.ver.name || ""; nidState.verNation = d.ver.nation || "";
+        nidState.verDob = d.ver.dob || ""; nidState.verGender = d.ver.gender || "";
+      }
+      nidState.verified = !!d.nidVerified;
+      setNidUi(nidState.verified ? "verified" : "idle");
+      restoreForm(d, true);
+
+      window.addEventListener("pagehide", saveDraft);
+      document.addEventListener("visibilitychange", () => { if (document.hidden) saveDraft(); });
+
+      evaluateStep1Completion();
+    });
+  </script>
+</body>
+</html>

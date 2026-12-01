@@ -145,14 +145,30 @@ public final class SupabaseRest {
 
     /** ব্যবহারকারীকে দেখানোর মতো error বার্তা। */
     public static String errorText(Resp r) {
-        if (r.code == -1) return "ইন্টারনেট নেই বা সার্ভারে পৌঁছানো যায়নি";
+        if (r.code == -1) return "No internet or the server could not be reached";
         try {
             JSONObject j = new JSONObject(r.body);
             for (String k : new String[]{"error_description", "msg", "message", "error"}) {
                 String v = j.optString(k, "");
-                if (!v.isEmpty()) return v;
+                if (!v.isEmpty()) return friendly(v);
             }
         } catch (Exception ignored) { }
         return "HTTP " + r.code;
+    }
+
+    /** Community Standards ব্লক: সার্ভারের "POSTING_BLOCKED_UNTIL:<সময়>" এরর ইউজারের বোঝার মতো বার্তায় */
+    private static String friendly(String msg) {
+        int i = msg.indexOf("POSTING_BLOCKED_UNTIL:");
+        if (i < 0) return msg;
+        String ts = msg.substring(i + "POSTING_BLOCKED_UNTIL:".length()).trim().split("\\s+(?=\\d{4}-)")[0];
+        try {
+            String iso = ts.replace(' ', 'T').replaceFirst("\\.\\d+", "");
+            java.util.Date d = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssX", java.util.Locale.ENGLISH).parse(iso);
+            String when = new java.text.SimpleDateFormat("hh:mm a, dd MMM", java.util.Locale.ENGLISH).format(d);
+            return "Your account is restricted after Community Standards violations. "
+                    + "You can post, comment, like and share again after " + when + ".";
+        } catch (Exception e) {
+            return "Your account is restricted after Community Standards violations. Please try again later.";
+        }
     }
 }

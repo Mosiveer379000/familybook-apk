@@ -271,7 +271,7 @@ final class ProfileMedia {
             TextView del = actionBtn("🗑 Delete");
             del.setTextColor(0xFFFF6B6B);
             del.setOnClickListener(v -> new AlertDialog.Builder(act)
-                    .setMessage("এই ছবিটি FamilyBook থেকে ডিলেট করবেন?")
+                    .setMessage("Delete this photo from FamilyBook?")
                     .setPositiveButton("Delete", (dd, w) -> { d.dismiss(); deleteItem(it); })
                     .setNegativeButton("Cancel", null)
                     .show());
@@ -349,7 +349,7 @@ final class ProfileMedia {
 
     private void download(String key) {
         Bitmap bm = AvatarLoader.cached(key);
-        if (bm == null) { Toast.makeText(act, "ছবি এখনও লোড হয়নি", Toast.LENGTH_SHORT).show(); return; }
+        if (bm == null) { Toast.makeText(act, "Photo has not loaded yet", Toast.LENGTH_SHORT).show(); return; }
         String name = "FamilyBook_" + System.currentTimeMillis() + ".jpg";
         try {
             if (Build.VERSION.SDK_INT >= 29) {
@@ -366,7 +366,7 @@ final class ProfileMedia {
                 if (act.checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
                         != PackageManager.PERMISSION_GRANTED) {
                     act.requestPermissions(new String[]{android.Manifest.permission.WRITE_EXTERNAL_STORAGE}, 7731);
-                    Toast.makeText(act, "অনুমতি দিয়ে আবার Download চাপুন", Toast.LENGTH_LONG).show();
+                    Toast.makeText(act, "Allow permission, then tap Download again", Toast.LENGTH_LONG).show();
                     return;
                 }
                 File dir = new File(Environment.getExternalStoragePublicDirectory(
@@ -378,9 +378,9 @@ final class ProfileMedia {
                 }
                 MediaScannerConnection.scanFile(act, new String[]{f.getAbsolutePath()}, null, null);
             }
-            Toast.makeText(act, "ছবি গ্যালারিতে সেভ হয়েছে (Pictures/FamilyBook)", Toast.LENGTH_LONG).show();
+            Toast.makeText(act, "Photo saved to gallery (Pictures/FamilyBook)", Toast.LENGTH_LONG).show();
         } catch (Exception e) {
-            Toast.makeText(act, "ছবি সেভ করা যায়নি", Toast.LENGTH_SHORT).show();
+            Toast.makeText(act, "Could not save the photo", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -388,7 +388,7 @@ final class ProfileMedia {
     private void deleteItem(final Item it) {
         Db.getMine("profiles", (p, err) -> {
             if (err != null || p == null) {
-                Toast.makeText(act, "ডিলেট করা যায়নি", Toast.LENGTH_SHORT).show();
+                Toast.makeText(act, "Could not delete", Toast.LENGTH_SHORT).show();
                 return;
             }
             try {
@@ -412,14 +412,14 @@ final class ProfileMedia {
                 }
                 Db.patchMyProfile(f, e -> {
                     if (e != null) {
-                        Toast.makeText(act, "ডিলেট করা যায়নি", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(act, "Could not delete", Toast.LENGTH_SHORT).show();
                         return;
                     }
-                    Toast.makeText(act, "ছবি ডিলেট হয়েছে", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(act, "Photo deleted", Toast.LENGTH_SHORT).show();
                     if (onChanged != null) onChanged.run();
                 });
             } catch (Exception e) {
-                Toast.makeText(act, "ডিলেট করা যায়নি", Toast.LENGTH_SHORT).show();
+                Toast.makeText(act, "Could not delete", Toast.LENGTH_SHORT).show();
             }
         });
     }

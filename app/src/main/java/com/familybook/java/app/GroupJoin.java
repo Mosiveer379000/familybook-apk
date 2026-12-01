@@ -85,7 +85,7 @@ public final class GroupJoin {
                 if (invited) insert(ctx, gid, my, inviteNeedsApproval ? "pending" : "active", true, fOwner, fName, done);
                 else if ("public".equals(fVis) || "friends".equals(fVis))
                     insert(ctx, gid, my, needApproval ? "pending" : "active", false, fOwner, fName, done);
-                else Toast.makeText(ctx, "এটি শুধু ইনভাইটে জয়েন করা যায়", Toast.LENGTH_SHORT).show();
+                else Toast.makeText(ctx, "This group can only be joined by invitation", Toast.LENGTH_SHORT).show();
             });
         });
     }
@@ -106,19 +106,19 @@ public final class GroupJoin {
                             + "&invitee_id=eq." + my, "{\"status\":\"accepted\"}", "return=minimal", true, x -> { });
                 }
                 if ("pending".equals(status)) {
-                    Toast.makeText(ctx, "Join request পাঠানো হয়েছে। অ্যাডমিন approve করলে সদস্য হবেন।",
+                    Toast.makeText(ctx, "Join request sent. You will become a member once an admin approves it.",
                             Toast.LENGTH_LONG).show();
                     if (owner != null && !owner.isEmpty()) {
                         PostOps.loadMyName(my, n -> NotificationHelper.sendGroup(owner, "group_join_request", gid,
                                 (n == null || n.isEmpty() ? "Someone" : n) + " wants to join your group \"" + gname + "\""));
                     }
                 } else {
-                    Toast.makeText(ctx, "আপনি গ্রুপে যোগ দিয়েছেন", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(ctx, "You joined the group", Toast.LENGTH_SHORT).show();
                 }
                 if (done != null) done.run();
             });
         } catch (Exception e) {
-            Toast.makeText(ctx, "জয়েন করা যায়নি", Toast.LENGTH_SHORT).show();
+            Toast.makeText(ctx, "Could not join", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -133,7 +133,7 @@ public final class GroupJoin {
                 return;
             }
             STATUS.remove(gid);
-            Toast.makeText(ctx, "রিকোয়েস্ট বাতিল হয়েছে", Toast.LENGTH_SHORT).show();
+            Toast.makeText(ctx, "Request cancelled", Toast.LENGTH_SHORT).show();
             if (done != null) done.run();
         });
     }

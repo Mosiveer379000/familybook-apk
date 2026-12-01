@@ -274,20 +274,24 @@ body .hero{padding:28px 32px}
 </div>
 <p class="note"><span class="bn">প্রতিটি ক্যাটাগরি তিনটি তীব্রতার যেকোনো একটিতে চিহ্নিত হতে পারে।</span><span class="en">Each category can be flagged at any of the three severity levels.</span></p></div>
 </section><section class="card open" id="strikes">
-  <header class="sec-h" role="button" tabindex="0" aria-expanded="true"><i class="cic c-react_stop"></i><h2><span class="bn">৪. তিন-স্ট্রাইক ক্রমবর্ধমান সতর্কতা ব্যবস্থা</span><span class="en">4. Three-Strike Progressive Warning System</span></h2><i class="chev"></i></header>
+  <header class="sec-h" role="button" tabindex="0" aria-expanded="true"><i class="cic c-react_stop"></i><h2><span class="bn">৪. চার-স্ট্রাইক ক্রমবর্ধমান সতর্কতা ব্যবস্থা</span><span class="en">4. Four-Strike Progressive Warning System</span></h2><i class="chev"></i></header>
   <div class="body"><div class="steps">
   <div class="step s1"><span class="sn">1</span><div><b><span class="bn">স্ট্রাইক ১ (প্রথম সতর্কতা)</span><span class="en">Strike 1 (First Warning)</span></b>
     <p><span class="bn">প্রথম ভায়োলেশনেই কার্যকর হয়। ইউজার নোটিফিকেশন অ্যালার্ট পান এবং চিহ্নিত কনটেন্ট অবশ্যই দেখে নিতে হবে।</span><span class="en">Triggered upon the first violation. The user receives a notification alert and must review the flagged content.</span></p></div></div>
   <div class="step s2"><span class="sn">2</span><div><b><span class="bn">স্ট্রাইক ২ (দ্বিতীয় সতর্কতা)</span><span class="en">Strike 2 (Second Warning)</span></b>
     <p><span class="bn">কোনো সক্রিয় স্ট্রাইক থাকা অবস্থায় ৩০ দিনের মধ্যে দ্বিতীয় ভায়োলেশন হলে কার্যকর হয়।</span><span class="en">Triggered upon a second violation within 30 days of an active strike.</span></p></div></div>
-  <div class="step s3"><span class="sn">3</span><div><b><span class="bn">স্ট্রাইক ৩ (চূড়ান্ত সতর্কতা)</span><span class="en">Strike 3 (Final Warning)</span></b>
-    <p><span class="bn">৩০ দিনের মধ্যে তৃতীয় ভায়োলেশনে কার্যকর হয়। নিয়ম মানতে ব্যর্থতা চলতে থাকলে প্ল্যাটফর্মে ইউজারের অ্যাকাউন্ট কার্যক্রমের বিরুদ্ধে গুরুতর ব্যবস্থা নেওয়া হবে।</span><span class="en">Triggered upon a third violation within 30 days. Continued failure to follow these rules will result in serious enforcement action against the user's account activity on the platform.</span></p></div></div>
+  <div class="step s3"><span class="sn">3</span><div><b><span class="bn">স্ট্রাইক ৩ (তৃতীয় সতর্কতা)</span><span class="en">Strike 3 (Third Warning)</span></b>
+    <p><span class="bn">৩০ দিনের মধ্যে তৃতীয় ভায়োলেশনে কার্যকর হয়। প্রোফাইল হেলথ ১০%-এ নামে।</span><span class="en">Triggered upon a third violation within 30 days. Profile Health drops to 10%.</span></p></div></div>
+  <div class="step s3"><span class="sn">4</span><div><b><span class="bn">স্ট্রাইক ৪ (চূড়ান্ত সতর্কতা)</span><span class="en">Strike 4 (Final Warning)</span></b>
+    <p><span class="bn">চিহ্নিত পোস্ট বা কমেন্ট ১ ঘণ্টা এডিট বা ডিলিট করা যায় না, এবং আপনার পোস্ট, কমেন্ট, লাইক ও শেয়ার ১ ঘণ্টা বন্ধ থাকে। ১ ঘণ্টা পর ওই কনটেন্ট ডিলিট করলে সব স্বাভাবিক হয় ও হেলথ ১০০% ফেরে।</span><span class="en">The flagged post or comment cannot be edited or deleted for 1 hour, and your posting, commenting, liking and sharing are paused for 1 hour. After the hour, deleting that content returns everything to normal and Health to 100%.</span></p></div></div>
 </div></div>
 </section><section class="card open" id="health">
   <header class="sec-h" role="button" tabindex="0" aria-expanded="true"><i class="ic m-ic_profile_locked"></i><h2><span class="bn">৫. স্বীকারোক্তি ও অ্যাকাউন্ট হেলথ পুনরুদ্ধার</span><span class="en">5. Acknowledgment & Account Health Recovery</span></h2><i class="chev"></i></header>
   <div class="body"><ul class="list">
 <li><span class="bn">সতর্কতা পেলে ইউজারকে হাইলাইট করা শব্দগুলো দেখে অনুশোচনার প্রম্পটে (“Yes” বা “No”) সাড়া দিতে হবে। দুটি উত্তরই মডারেশন লগে সংরক্ষিত হয়।</span><span class="en">When warned, users must review the highlighted flagged words and respond to the remorse acknowledgment prompt (“Yes” or “No”). Both responses are recorded in the moderation log.</span></li>
-<li><span class="bn">প্রতিটি স্ট্রাইক ৩০ দিন অ্যাকাউন্টে সক্রিয় থাকে এবং প্রোফাইল হেলথ কমায়।</span><span class="en">Each strike remains active on the account for 30 days and reduces Profile Health.</span></li>
+<li><span class="bn">প্রতিটি স্ট্রাইক ৩০ দিন অ্যাকাউন্টে সক্রিয় থাকে এবং প্রোফাইল হেলথ কমায়। স্ট্রাইক পড়া পোস্ট বা কমেন্টে লাল সতর্কতা চিহ্ন থাকে।</span><span class="en">Each strike remains active on the account for 30 days and reduces Profile Health. Content that received a strike carries a red warning mark.</span></li>
+<li><span class="bn">স্ট্রাইক পড়া কনটেন্ট ডিলিট করলে ওই স্ট্রাইক উঠে যায় এবং হেলথ ফিরে আসে। তবে স্ট্রাইক ১-৩ মাসিক হিসাবে জমা থাকে।</span><span class="en">Deleting content that received a strike removes that strike and restores Health. Strikes 1-3 still count toward the monthly total.</span></li>
+<li><span class="bn">মাসিক পর্যালোচনা: প্রথম স্ট্রাইক ১-৩ থেকে ৩০ দিনের মেয়াদ শুরু হয়। মেয়াদ পূর্ণ হলে ৯টি বা বেশি ভায়োলেশন (৩+৩+৩; ডিলিট করলেও গোনা থাকে; স্ট্রাইক ৪ গোনা হয় না) থাকলে পরবর্তী ৩০ দিন পোস্ট, কমেন্ট, লাইক ও শেয়ার বন্ধ থাকে। ৯-এর কম হলে মাসিক রেট ভালো। ৯টি ৫ দিনে এলেও ৩০ দিন পূর্ণ হওয়ার আগে নিষেধাজ্ঞা শুরু হয় না।</span><span class="en">Monthly review: a 30-day period starts with your first Strike 1-3. When the period is complete, 9 or more violations (3+3+3; deleted content still counts; Strike 4 is not counted) pause posting, commenting, liking and sharing for the next 30 days. Fewer than 9 means a Good monthly rate. Even if 9 come within 5 days, nothing starts before the 30 days are complete.</span></li>
 <li><span class="bn">টানা ৩০ দিন কোনো নতুন ভায়োলেশন না হলে সক্রিয় স্ট্রাইকগুলোর মেয়াদ শেষ হয় এবং প্রোফাইল স্ট্যাটাস স্বয়ংক্রিয়ভাবে ১০০% হেলথসহ সবুজে ফিরে আসে।</span><span class="en">If a user commits no new violations for 30 consecutive days, active strikes expire and Profile Status automatically resets to Green with 100% Health.</span></li>
 </ul>
 <div class="health" id="healthBox">
@@ -300,7 +304,7 @@ body .hero{padding:28px 32px}
   </div>
   <div class="hside">
     <div class="seg" role="group" aria-label="Active strikes">
-      <button data-s="0" class="on">0</button><button data-s="1">1</button><button data-s="2">2</button><button data-s="3">3</button>
+      <button data-s="0" class="on">0</button><button data-s="1">1</button><button data-s="2">2</button><button data-s="3">3</button><button data-s="4">4</button>
     </div>
     <div class="hstat" id="hStat"></div>
   </div>
@@ -311,7 +315,8 @@ body .hero{padding:28px 32px}
     <tr><td><span class="bn">০</span><span class="en">0</span></td><td><span class="pill g"><span class="bn">সবুজ</span><span class="en">Green</span></span> <span class="bn">১০০%</span><span class="en">100%</span></td></tr>
     <tr><td><span class="bn">১</span><span class="en">1</span></td><td><span class="pill a"><span class="bn">৭০%</span><span class="en">70%</span></span></td></tr>
     <tr><td><span class="bn">২</span><span class="en">2</span></td><td><span class="pill o"><span class="bn">৪০%</span><span class="en">40%</span></span></td></tr>
-    <tr><td><span class="bn">৩</span><span class="en">3</span></td><td><span class="pill r"><span class="bn">১০%</span><span class="en">10%</span></span> <span class="bn">(চূড়ান্ত সতর্কতা অবস্থা)</span><span class="en">(Final Warning State)</span></td></tr>
+    <tr><td><span class="bn">৩</span><span class="en">3</span></td><td><span class="pill r"><span class="bn">১০%</span><span class="en">10%</span></span> </td></tr>
+    <tr><td><span class="bn">৪</span><span class="en">4</span></td><td><span class="pill r"><span class="bn">১০%</span><span class="en">10%</span></span> <span class="bn">(চূড়ান্ত সতর্কতা: ১ ঘণ্টা ব্লক)</span><span class="en">(Final Warning: 1-hour pause)</span></td></tr>
   </tbody>
 </table></div>
 </section><section class="card open" id="accounts">
@@ -412,7 +417,7 @@ body .hero{padding:28px 32px}
   document.getElementById('mDay').onclick=function(){theme(false)};
   document.getElementById('mNight').onclick=function(){theme(true)};
   document.getElementById('lBtn').onclick=function(){lang(root.lang==='bn'?'en':'bn')};
-  var H=[[100,'#2e9e5b',{bn:'সবুজ · ১০০% হেলথ',en:'Green · 100% Health'}],[70,'#8bb43a',{bn:'১টি সক্রিয় স্ট্রাইক · ৭০%',en:'1 active strike · 70%'}],[40,'#f0a500',{bn:'২টি সক্রিয় স্ট্রাইক · ৪০%',en:'2 active strikes · 40%'}],[10,'#e41e3f',{bn:'৩টি সক্রিয় স্ট্রাইক · ১০% (চূড়ান্ত সতর্কতা)',en:'3 active strikes · 10% (Final Warning State)'}]];
+  var H=[[100,'#2e9e5b',{bn:'সবুজ · ১০০% হেলথ',en:'Green · 100% Health'}],[70,'#8bb43a',{bn:'১টি সক্রিয় স্ট্রাইক · ৭০%',en:'1 active strike · 70%'}],[40,'#f0a500',{bn:'২টি সক্রিয় স্ট্রাইক · ৪০%',en:'2 active strikes · 40%'}],[10,'#e41e3f',{bn:'৩টি সক্রিয় স্ট্রাইক · ১০%',en:'3 active strikes · 10%'}],[10,'#e41e3f',{bn:'৪টি স্ট্রাইক · ১০% (চূড়ান্ত সতর্কতা, ১ ঘণ্টা ব্লক)',en:'4 strikes · 10% (Final Warning, 1-hour pause)'}]];
   var cur=0;
   function health(n){cur=n;var h=H[n];var fg=document.getElementById('ringFg');fg.style.strokeDashoffset=314.16*(1-h[0]/100);fg.style.stroke=h[1];
     var bn=root.lang==='bn';var d=['০','১','২','৩','৪','৫','৬','৭','৮','৯'];

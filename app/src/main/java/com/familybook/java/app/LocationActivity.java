@@ -78,7 +78,7 @@ public class LocationActivity extends AppCompatActivity {
     private final ActivityResultLauncher<String> permLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
                 if (granted) loadNearby();
-                else showStatus("লোকেশন পারমিশন দেওয়া নেই। উপরে সার্চ করে জায়গা বেছে নিন।");
+                else showStatus("Location permission is not granted. Search above to choose a place.");
             });
 
     @Override
@@ -162,12 +162,12 @@ public class LocationActivity extends AppCompatActivity {
             Log.w(TAG, "last location failed", e);
         }
         if (best == null) {
-            showStatus("ফোনের লোকেশন পাওয়া যায়নি (GPS/Location চালু আছে?)। সার্চ করুন।");
+            showStatus("Could not get your phone's location (is GPS/Location on?). Please search.");
             return;
         }
         final double lat = best.getLatitude(), lon = best.getLongitude();
         final int my = ++seq;
-        showStatus("খোঁজা হচ্ছে…");
+        showStatus("Searching…");
         new Thread(() -> {
             List<Place> out = new ArrayList<>();
             try {
@@ -182,7 +182,7 @@ public class LocationActivity extends AppCompatActivity {
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed() || my != seq) return;
                 if (res.isEmpty()) {
-                    showStatus("সাজেশন আনা যায়নি। ইন্টারনেট দেখুন বা সার্চ করুন।");
+                    showStatus("Could not load suggestions. Check your internet or search.");
                 } else {
                     showPlaces(res);
                 }
@@ -221,7 +221,7 @@ public class LocationActivity extends AppCompatActivity {
     private void search(final String q) {
         final int my = ++seq;
         tvHeader.setText("Results");
-        showStatus("খোঁজা হচ্ছে…");
+        showStatus("Searching…");
         new Thread(() -> {
             List<Place> out = new ArrayList<>();
             try {
@@ -247,7 +247,7 @@ public class LocationActivity extends AppCompatActivity {
             final List<Place> res = out;
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed() || my != seq) return;
-                if (res.isEmpty()) showStatus("কিছু পাওয়া যায়নি");
+                if (res.isEmpty()) showStatus("Nothing found");
                 else showPlaces(res);
             });
         }).start();

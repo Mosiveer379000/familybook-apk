@@ -172,7 +172,7 @@ public class ShortSoundActivity extends AppCompatActivity {
                 if (origVideoKey == null) return;
                 Media.readUrl(origVideoKey, (u, err) -> {
                     if (isFinishing()) return;
-                    if (u == null) { Toast.makeText(this, "সাউন্ড লোড হয়নি", Toast.LENGTH_SHORT).show(); return; }
+                    if (u == null) { Toast.makeText(this, "Could not load the sound", Toast.LENGTH_SHORT).show(); return; }
                     MusicPlayer.play(this, key, u, 0, 0);
                 });
                 return;

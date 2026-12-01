@@ -168,6 +168,9 @@ public final class WebGuard {
             v.post(() -> v.loadUrl(target));
         }
 
+        /** Tailwind না পেলে ডিফল্টে offline.html; Register-এর মতো পেজ এটা override করে একই পেজে থাকে */
+        protected void onTailwindMissing(WebView v) { goOffline(v); }
+
         @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
             if (r != null && r.isForMainFrame() && !String.valueOf(r.getUrl()).startsWith(OFFLINE)) goOffline(v);
             super.onReceivedError(v, r, e);
@@ -201,7 +204,7 @@ public final class WebGuard {
                     if (d != null) return respond(mimeOf(d, url), new FileInputStream(d));
                 }
                 // ৪) পাওয়া গেল না
-                if (tailwind) { goOffline(v); }
+                if (tailwind) { onTailwindMissing(v); }
                 return empty(url);   // ফন্ট/CSS হলে সাথে সাথে খালি উত্তর → সিস্টেম ফন্ট, অপেক্ষা নেই
             } catch (Exception e) {
                 return super.shouldInterceptRequest(v, r);

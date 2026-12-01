@@ -50,7 +50,7 @@ public class PhotoUploader {
         File tmp = new File(c.getCacheDir(), "pick_" + System.currentTimeMillis() + ".img");
         try (InputStream in = c.getContentResolver().openInputStream(uri);
              OutputStream out = new FileOutputStream(tmp)) {
-            if (in == null) throw new Exception("ছবি পড়া যায়নি");
+            if (in == null) throw new Exception("Could not read the photo");
             byte[] buf = new byte[16 * 1024];
             int n;
             while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
@@ -59,7 +59,7 @@ public class PhotoUploader {
             BitmapFactory.Options o = new BitmapFactory.Options();
             o.inJustDecodeBounds = true;
             BitmapFactory.decodeFile(tmp.getAbsolutePath(), o);
-            if (o.outWidth <= 0 || o.outHeight <= 0) throw new Exception("এটা ছবি নয়");
+            if (o.outWidth <= 0 || o.outHeight <= 0) throw new Exception("This is not a photo");
 
             final int ow = o.outWidth, oh = o.outHeight;
             final String m0 = o.outMimeType;
@@ -97,7 +97,7 @@ public class PhotoUploader {
             BitmapFactory.Options d = new BitmapFactory.Options();
             d.inSampleSize = sample;
             Bitmap bmp = BitmapFactory.decodeFile(tmp.getAbsolutePath(), d);
-            if (bmp == null) throw new Exception("ছবি খোলা যায়নি");
+            if (bmp == null) throw new Exception("Could not open the photo");
 
             float scale = Math.min(1f, (float) tgtSide / Math.max(bmp.getWidth(), bmp.getHeight()));
             if (scale < 1f || rot != 0) {
@@ -151,7 +151,7 @@ public class PhotoUploader {
     /** pr != null হলে আপলোডের সাথে সাথে (পাঠানো বাইট, মোট বাইট) জানায় */
     public static void upload(final Context ctx, final Compressed comp, final Callback cb,
                               final Media.Progress pr) {
-        if (SupabaseRest.uid() == null) { cb.done(null, "লগইন করা নেই"); return; }
+        if (SupabaseRest.uid() == null) { cb.done(null, "You are not logged in"); return; }
         String name = System.currentTimeMillis() + "_" + (1000 + new Random().nextInt(9000)) + "." + comp.ext;
         Media.upload(comp.bytes, "post", name, comp.mime, (key, err) -> cb.done(key, err), pr);
     }
@@ -165,7 +165,7 @@ public class PhotoUploader {
             try {
                 r = compress(app, uri);
             } catch (Throwable e) {
-                err = e.getMessage() == null ? "ছবি প্রস্তুত করা যায়নি" : e.getMessage();
+                err = e.getMessage() == null ? "Could not prepare the photo" : e.getMessage();
             }
             final Compressed fr = r;
             final String fe = err;

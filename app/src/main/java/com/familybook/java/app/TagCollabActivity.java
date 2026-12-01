@@ -166,7 +166,7 @@ public class TagCollabActivity extends AppCompatActivity {
             if (seq != requestSeq) return;   // পুরনো রেসপন্স বাদ
             if (!r.ok()) {
                 Log.w(TAG, "candidates failed: " + r.code + " " + r.body);
-                Toast.makeText(this, "লোড হয়নি: " + SupabaseRest.errorText(r), Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Could not load: " + SupabaseRest.errorText(r), Toast.LENGTH_LONG).show();
                 return;
             }
             try {

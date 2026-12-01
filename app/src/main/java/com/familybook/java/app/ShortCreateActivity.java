@@ -121,7 +121,7 @@ public class ShortCreateActivity extends BaseActivity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         if (ShortUploader.isSubmitted()) {
-            Toast.makeText(this, "আগের Short আপলোড শেষ হওয়া পর্যন্ত অপেক্ষা করুন", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Please wait until the previous Short finishes uploading", Toast.LENGTH_SHORT).show();
             finish();
             return;
         }
@@ -165,7 +165,7 @@ public class ShortCreateActivity extends BaseActivity {
         super.onRequestPermissionsResult(code, perms, res);
         if (code == REQ_PERM) {
             if (hasPerms()) startCamera();
-            else { Toast.makeText(this, "ক্যামেরা ও মাইক্রোফোনের অনুমতি দরকার", Toast.LENGTH_LONG).show(); finish(); }
+            else { Toast.makeText(this, "Camera and microphone permission is required", Toast.LENGTH_LONG).show(); finish(); }
         }
     }
 
@@ -176,7 +176,7 @@ public class ShortCreateActivity extends BaseActivity {
                 ProcessCameraProvider.getInstance(this);
         f.addListener(() -> {
             try { provider = f.get(); bind(); }
-            catch (Exception e) { Toast.makeText(this, "ক্যামেরা চালু করা যায়নি", Toast.LENGTH_SHORT).show(); }
+            catch (Exception e) { Toast.makeText(this, "Could not start the camera", Toast.LENGTH_SHORT).show(); }
         }, ContextCompat.getMainExecutor(this));
     }
 
@@ -209,7 +209,7 @@ public class ShortCreateActivity extends BaseActivity {
             camera = provider.bindToLifecycle(this, sel, gb.build());
             applyTorch();
         } catch (Exception e) {
-            Toast.makeText(this, "এই ক্যামেরা চালানো যাচ্ছে না", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "This camera cannot be used", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -225,7 +225,7 @@ public class ShortCreateActivity extends BaseActivity {
     private void toggleRecord() {
         if (busy || vc == null) return;
         if (recording != null) { stopRecording(false); return; }
-        if (total() >= MAX) { Toast.makeText(this, "সর্বোচ্চ সময় শেষ", Toast.LENGTH_SHORT).show(); return; }
+        if (total() >= MAX) { Toast.makeText(this, "Maximum time reached", Toast.LENGTH_SHORT).show(); return; }
         File dir = new File(getCacheDir(), "shorts");
         //noinspection ResultOfMethodCallIgnored
         dir.mkdirs();
@@ -236,7 +236,7 @@ public class ShortCreateActivity extends BaseActivity {
             if (mUrl == null) pr = pr.withAudioEnabled();   // গান থাকলে মাইক বন্ধ: গান আলাদা মিক্স হবে
             recording = pr.start(ContextCompat.getMainExecutor(this), this::onRecEvent);
         } catch (SecurityException e) {
-            Toast.makeText(this, "মাইক্রোফোনের অনুমতি দরকার", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Microphone permission is required", Toast.LENGTH_SHORT).show();
             return;
         }
         clipStartRt = SystemClock.elapsedRealtime();
@@ -329,7 +329,7 @@ public class ShortCreateActivity extends BaseActivity {
     private void goNext() {
         if (clips.isEmpty()) return;
         if (doneMs < ShortUploader.MIN_MS) {
-            Toast.makeText(this, "কমপক্ষে ৩ সেকেন্ড রেকর্ড করুন", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Record at least 3 seconds", Toast.LENGTH_SHORT).show();
             return;
         }
         // ইফেক্ট রেকর্ডেই বসে গেছে, তাই এডিটে ফিল্টার 0
@@ -348,7 +348,7 @@ public class ShortCreateActivity extends BaseActivity {
             }
             @Override public void onError(Composition c, ExportResult r, ExportException e) {
                 busy = false; tvBusy.setVisibility(View.GONE);
-                Toast.makeText(ShortCreateActivity.this, "ক্লিপ জোড়া লাগানো যায়নি", Toast.LENGTH_SHORT).show();
+                Toast.makeText(ShortCreateActivity.this, "Could not join the clips", Toast.LENGTH_SHORT).show();
             }
         }).build();
         t.start(new Composition.Builder(seqs).build(), out.getAbsolutePath());
@@ -556,7 +556,7 @@ public class ShortCreateActivity extends BaseActivity {
         View musicBtn = toolButton(R.drawable.cam_music, "Music", v -> {
             if (recording != null) return;
             if (!clips.isEmpty()) {
-                Toast.makeText(this, "ক্লিপ রেকর্ড হওয়ার পর গান বদলানো যায় না", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "The song cannot be changed after a clip is recorded", Toast.LENGTH_SHORT).show();
                 return;
             }
             if (mUrl != null) openTrim();
@@ -566,7 +566,7 @@ public class ShortCreateActivity extends BaseActivity {
         dimWhenRec.add(musicBtn);
         tvMusic = lbl[0];
         View spd = toolButton(R.drawable.cam_speed, "Speed", v ->
-                Toast.makeText(this, "Speed সুবিধা পরের ধাপে আসছে", Toast.LENGTH_SHORT).show(), null);
+                Toast.makeText(this, "Speed option is coming in the next step", Toast.LENGTH_SHORT).show(), null);
         View eff = toolButton(R.drawable.cam_effects, "Effects", v -> toggleFx(), null);
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-2, dp(30));
         tl.topMargin = dp(16);
@@ -685,7 +685,7 @@ public class ShortCreateActivity extends BaseActivity {
         np.gravity = Gravity.BOTTOM | Gravity.END; np.rightMargin = dp(20); np.bottomMargin = dp(18);
         root.addView(tvNext, np);
 
-        tvBusy = text("প্রসেসিং…", 16, Color.WHITE);
+        tvBusy = text("Processing…", 16, Color.WHITE);
         tvBusy.setBackgroundColor(0xAA000000);
         tvBusy.setVisibility(View.GONE);
         tvBusy.setClickable(true);

@@ -277,10 +277,10 @@ final class ProfileShorts {
         btn.setClickable(true);
         btn.setOnClickListener(v -> {
             if (limitReached) {
-                Toast.makeText(act, "এই সপ্তাহে ৮টি Shorts আপলোড হয়ে গেছে। কিছুদিন পরে আবার চেষ্টা করুন।",
+                Toast.makeText(act, "You have uploaded 8 Shorts this week. Please try again in a few days.",
                         Toast.LENGTH_LONG).show();
             } else if (ShortUploader.isSubmitted()) {
-                Toast.makeText(act, "আগের Short আপলোড চলছে, শেষ হওয়া পর্যন্ত অপেক্ষা করুন", Toast.LENGTH_SHORT).show();
+                Toast.makeText(act, "Previous Short is still uploading, please wait until it finishes", Toast.LENGTH_SHORT).show();
             } else {
                 act.startActivity(new Intent(act, ShortCreateActivity.class));
             }
@@ -400,18 +400,18 @@ final class ProfileShorts {
     /** লং-প্রেসে ডিলিট: মুছলে সাপ্তাহিক সংখ্যা কমে, সীমা খুলে যায় */
     private void confirmDelete(final Item it) {
         new android.app.AlertDialog.Builder(act)
-                .setMessage("এই Short ডিলিট করবেন? এটা আর ফেরানো যাবে না।")
-                .setPositiveButton("ডিলিট", (d, w) -> ShortUploader.delete(it.id, it.thumbKey, err -> {
+                .setMessage("Delete this Short? This cannot be undone.")
+                .setPositiveButton("Delete", (d, w) -> ShortUploader.delete(it.id, it.thumbKey, err -> {
                     if (err != null) {
                         Toast.makeText(act, err, Toast.LENGTH_SHORT).show();
                         return;
                     }
                     items.remove(it);
-                    Toast.makeText(act, "Short ডিলিট হয়েছে", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(act, "Short deleted", Toast.LENGTH_SHORT).show();
                     if (visible) build();
                     refresh();   // সার্ভার থেকে আবার গুনে +New short খুলে দেয়
                 }))
-                .setNegativeButton("বাদ", null)
+                .setNegativeButton("Cancel", null)
                 .show();
     }
 

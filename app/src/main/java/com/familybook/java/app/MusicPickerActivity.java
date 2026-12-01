@@ -192,13 +192,13 @@ public class MusicPickerActivity extends AppCompatActivity {
         if (items.isEmpty() && progress.getVisibility() != View.VISIBLE) {
             String msg;
             if (failed) {
-                msg = "গান লোড হয়নি — টেনে নামিয়ে আবার চেষ্টা করুন";
+                msg = "Could not load songs — pull down to try again";
             } else if (!q.isEmpty()) {
-                msg = "কোনো গান পাওয়া যায়নি";
+                msg = "No songs found";
             } else if (trendingTab) {
-                msg = "কোনো গান নেই। টেনে নামিয়ে রিফ্রেশ দিন";
+                msg = "No songs yet. Pull down to refresh";
             } else {
-                msg = "কোনো গান নেই। Family Song অ্যাপে গান আপলোড করুন, তারপর টেনে নামিয়ে রিফ্রেশ দিন";
+                msg = "No songs yet. Upload songs in the Family Song app, then pull down to refresh";
             }
             tvEmpty.setText(msg);
             tvEmpty.setVisibility(View.VISIBLE);

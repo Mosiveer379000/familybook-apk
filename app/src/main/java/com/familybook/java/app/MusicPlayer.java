@@ -104,12 +104,12 @@ public class MusicPlayer {
         if (url.startsWith(MusicApi.PREFIX)) {
             String id = url.substring(MusicApi.PREFIX.length());
             if (!MusicApi.isCached(app, id)) {
-                Toast.makeText(app, "গান লোড হচ্ছে...", Toast.LENGTH_SHORT).show();
+                Toast.makeText(app, "Loading song...", Toast.LENGTH_SHORT).show();
             }
             MusicApi.fetchAudio(app, id, (file, err) -> {
                 if (my != gen) return;            // এর মধ্যে বন্ধ/বদলে গেছে
                 if (file == null) {
-                    Toast.makeText(app, "গান লোড হয়নি", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(app, "Could not load the song", Toast.LENGTH_SHORT).show();
                     stop();
                     return;
                 }
@@ -120,7 +120,7 @@ public class MusicPlayer {
             DeezerApi.resolvePreview(id, preview -> {
                 if (my != gen) return;            // এর মধ্যে বন্ধ/বদলে গেছে
                 if (preview == null) {
-                    Toast.makeText(app, "গান লোড হয়নি", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(app, "Could not load the song", Toast.LENGTH_SHORT).show();
                     stop();
                     return;
                 }
@@ -158,7 +158,7 @@ public class MusicPlayer {
             });
             m.setOnErrorListener((x, what, extra) -> {
                 if (x == mp) {
-                    Toast.makeText(app, "গান চালানো যাচ্ছে না", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(app, "Could not play the song", Toast.LENGTH_SHORT).show();
                     stop();
                 }
                 return true;

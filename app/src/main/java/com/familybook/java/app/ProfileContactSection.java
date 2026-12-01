@@ -41,7 +41,7 @@ public class ProfileContactSection {
     private JSONObject contact = new JSONObject();
     private boolean isFriend = false;
     private boolean loaded = false;
-    private boolean open = false;
+    private boolean open = true;
 
     private View section;
     private LinearLayout items;

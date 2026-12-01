@@ -4,7 +4,7 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@color/d_bg"
-    android:padding="20dp">
+    android:padding="14dp">
 
     <!-- Top Header Bar -->
     <LinearLayout
@@ -12,12 +12,12 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingBottom="16dp">
+        android:paddingBottom="8dp">
 
         <ImageView
             android:id="@+id/btnClose"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
             android:src="@drawable/ic_back_left"
             android:contentDescription="Close"
             android:clickable="true"
@@ -32,8 +32,8 @@
 
             <!-- Updated Icon to ic_account_setting -->
             <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
                 android:src="@drawable/ic_account_settings"
                 android:contentDescription="Profile Info Icon"
                 android:layout_marginEnd="8dp"/>
@@ -42,7 +42,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Profile info :"
-                android:textSize="20sp"
+                android:textSize="17sp"
                 android:textStyle="bold"
                 android:textColor="@color/d_text"/>
         </LinearLayout>
@@ -76,14 +76,14 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- 1. Intro -->
+            <!-- 1. Personal info (সবার আগে) -->
+            <include layout="@layout/item_profile_info_row" android:id="@+id/rowPersonalDetails"/>
+
+            <!-- 2. Intro -->
             <include layout="@layout/item_profile_info_row" android:id="@+id/rowIntro"/>
             
             <!-- 2. Category -->
             <include layout="@layout/item_profile_info_row" android:id="@+id/rowCategory"/>
-            
-            <!-- 3. Personal details -->
-            <include layout="@layout/item_profile_info_row" android:id="@+id/rowPersonalDetails"/>
             
             <!-- 4. Links -->
             <include layout="@layout/item_profile_info_row" android:id="@+id/rowLinks"/>

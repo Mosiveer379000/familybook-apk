@@ -36,7 +36,7 @@ public class ProfileCategorySection {
 
     private final ArrayList<String> categories = new ArrayList<>();
     private boolean loaded = false;
-    private boolean open = false;
+    private boolean open = true;
 
     private View section;
     private LinearLayout items;
@@ -81,7 +81,7 @@ public class ProfileCategorySection {
     private void onRowTap() {
         if (!isMe) return;
         if (!loaded) {
-            Toast.makeText(act, "লোড হচ্ছে, একটু অপেক্ষা করুন", Toast.LENGTH_SHORT).show();
+            Toast.makeText(act, "Loading, please wait", Toast.LENGTH_SHORT).show();
             load();
             return;
         }

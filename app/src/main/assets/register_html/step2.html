@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>family Book - SignUp (Contacts)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    html, body {
+      background-color: #f4f6fa !important;
+      color: #111111;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: #ffffff;
+      padding: 10px 15px 28px 15px;
+      position: relative;
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.04);
+      overflow-x: hidden;
+    }
+
+    .fb-input {
+      height: 34px;
+      border: 1.2px solid #9e9e9e;
+      border-radius: 5px;
+      padding: 0 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #111111;
+      background-color: #ffffff;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .fb-input::placeholder {
+      color: #a3a3a3;
+      font-weight: 500;
+      font-size: 12px;
+    }
+
+    .fb-input:focus {
+      border-color: #0055FF;
+      box-shadow: 0 0 0 2px rgba(0, 85, 255, 0.12);
+    }
+
+    .fb-input:disabled {
+      background-color: #f5f7fa;
+      color: #4b5563;
+      cursor: not-allowed;
+    }
+
+    .fb-input.pw-strong-text {
+      color: #28a745;
+      border-color: #28a745;
+      background-color: #f7fcf8;
+    }
+
+    .fb-input.verified-green {
+      border-color: #28a745 !important;
+      background-color: #f3fbf5 !important;
+      color: #111111 !important;
+    }
+
+    /* 50/50 Split AGU Number Box */
+    .agu-split-box {
+      width: 100%;
+      min-width: 0;
+      height: 34px;
+      border: 1.2px solid #9e9e9e;
+      border-radius: 5px;
+      overflow: hidden;
+      display: flex;
+      align-items: stretch;
+      background-color: #ffffff;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .agu-split-box:focus-within {
+      border-color: #0055FF;
+      box-shadow: 0 0 0 2px rgba(0, 85, 255, 0.12);
+    }
+
+    .agu-split-box.input-error {
+      border-color: #e53935 !important;
+      animation: shake 0.25s ease-in-out;
+    }
+
+    /* Left Half (50%): White Username Area */
+    .agu-user-half {
+      flex: 1 1 50%;
+      width: 50%;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      background-color: #ffffff;
+      position: relative;
+    }
+
+    .agu-user-input {
+      width: 100%;
+      min-width: 0;
+      height: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      padding: 0 22px 0 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #111111;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .agu-user-input::placeholder {
+      color: #a3a3a3;
+      font-weight: 500;
+      font-size: 11.5px;
+    }
+
+    /* Right Half (50%): Solid Black Area with Bold White Auto AGN Number */
+    .agu-agn-half {
+      flex: 1 1 50%;
+      width: 50%;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #111111;
+      color: #ffffff;
+      border-left: 1.5px solid #27272a;
+      position: relative;
+      transition: background-color 0.2s ease;
+    }
+
+    .agu-agn-half.free-edit-mode {
+      background-color: #1f2937;
+    }
+
+    .agu-agn-input {
+      width: 100%;
+      min-width: 0;
+      height: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      text-align: center;
+      padding: 0 8px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.3px;
+      -moz-appearance: textfield;
+    }
+
+    .agu-agn-input::-webkit-outer-spin-button,
+    .agu-agn-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .agu-agn-input[readonly] {
+      cursor: default;
+      user-select: none;
+    }
+
+    .req-star {
+      color: #e53935;
+      font-weight: 800;
+      font-size: 14px;
+      margin-left: 7px;
+      width: 10px;
+      flex-shrink: 0;
+      line-height: 1;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+
+    .req-star.is-valid {
+      color: #28a745;
+      transform: scale(1.1);
+    }
+
+    .opt-spacer {
+      margin-left: 7px;
+      width: 10px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    .input-error {
+      border-color: #e53935 !important;
+      animation: shake 0.25s ease-in-out;
+    }
+
+    .step-circle {
+      width: 21px;
+      height: 21px;
+      border-radius: 9999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      z-index: 2;
+    }
+
+    .step-circle.completed {
+      background-color: #28a745;
+      color: #ffffff;
+      border: 1.5px solid #28a745;
+    }
+
+    .step-circle.active {
+      background-color: #1A66FF;
+      color: #ffffff;
+      border: 1.5px solid #1A66FF;
+      box-shadow: 0 0 0 2px rgba(26, 102, 255, 0.2);
+    }
+
+    .step-circle.inactive {
+      background-color: #ffffff;
+      color: #1A66FF;
+      border: 1.4px solid #1A66FF;
+    }
+
+    .step-line {
+      height: 1.5px;
+      background-color: #9cbcf0;
+      flex: 1;
+      margin: 0 -2px;
+      transform: translateY(-7px);
+      z-index: 1;
+      transition: background-color 0.25s ease;
+    }
+
+    .step-line.completed-line {
+      background-color: #28a745;
+    }
+
+    .pw-rule {
+      font-size: 8.5px;
+      line-height: 1.3;
+      font-weight: 600;
+      color: #d9534f;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      transition: color 0.2s ease;
+    }
+
+    .pw-rule.valid {
+      color: #28a745;
+    }
+
+    .next-btn-disabled {
+      background-color: #DCDCDC;
+      color: #9e9e9e;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .next-btn-active {
+      background-color: #0055FF;
+      color: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 85, 255, 0.28);
+    }
+
+    .next-btn-active:hover {
+      background-color: #0044CC;
+    }
+
+    .next-btn-active:active {
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Header -->
+    <header class="flex items-start justify-between pt-0 pb-1.5">
+      <a href="step1.html" onclick="goBack(event)" aria-label="family Book Home" class="inline-block select-none focus:outline-none">
+        <svg width="112" height="40" viewBox="0 0 445 156" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M58 10C34 10 22 23 22 47V54H11L16 74H22V132H47V74H64L59 54H47V47C47 38 51 34 61 34H67V10H58Z" fill="#0055FF"/>
+          <path d="M120 48C93 48 75 66 75 91C75 116 93 134 118 134C130 134 140 130 146 123V132H170V91C170 65 150 48 120 48ZM122 112C109 112 100 103 100 91C100 79 109 70 122 70C135 70 145 79 145 91C145 103 135 112 122 112Z" fill="#0055FF"/>
+          <path d="M255 48C242 48 232 53 226 62C220 53 210 48 197 48C184 48 176 54 176 68V132H201V84C201 75 206 70 214 70C222 70 226 75 226 84V132H251V84C251 75 256 70 264 70C272 70 276 75 276 84V132H301V80C301 59 286 48 255 48Z" fill="#0055FF"/>
+          <circle cx="323" cy="24" r="14" fill="#0055FF"/>
+          <rect x="310" y="51" width="25" height="81" rx="2" fill="#0055FF"/>
+          <rect x="345" y="13" width="25" height="119" rx="2" fill="#0055FF"/>
+          <path d="M380 65C378 58 383 51 391 51C397 51 402 55 404 61L421 113C427 132 423 153 396 153H388C380 153 375 148 375 141C375 134 380 129 388 129H392C398 129 401 125 399 118L380 65Z" fill="#0055FF"/>
+          <path d="M425 99L439 62C442 55 437 51 430 51C424 51 419 55 417 61L407 88L422 132L425 99Z" fill="#0055FF"/>
+          <text x="374" y="42" fill="#0055FF" font-family="'Inter', 'Arial Rounded MT Bold', sans-serif" font-weight="800" font-size="31" letter-spacing="-0.5">Book</text>
+        </svg>
+      </a>
+
+      <button
+        type="button"
+        id="closeBtn"
+        onclick="closeSignup()"
+        aria-label="Close SignUp"
+        title="Close"
+        class="p-1 text-[#222222] hover:bg-gray-100 rounded-full transition-colors focus:outline-none cursor-pointer"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#222222" stroke-width="2" stroke-linecap="round">
+          <line x1="5" y1="5" x2="19" y2="19"></line>
+          <line x1="19" y1="5" x2="5" y2="19"></line>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Centered Title -->
+    <div class="text-center mt-0 mb-2">
+      <h1 class="text-[16.5px] font-bold text-[#222222] tracking-tight leading-tight">SignUp :</h1>
+    </div>
+
+    <!-- 4-Step Progress Indicator -->
+    <div class="max-w-[260px] mx-auto mb-5 px-1">
+      <div class="flex items-center justify-between">
+        <a href="step1.html" onclick="goBack(event)" class="flex flex-col items-center no-underline" title="Back to Step 1: Name">
+          <div id="stepCircle1" class="step-circle completed">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <span class="text-[9.5px] font-bold text-[#28a745] mt-0.5">Name</span>
+        </a>
+
+        <div id="stepLine1" class="step-line completed-line"></div>
+
+        <div class="flex flex-col items-center">
+          <div id="stepCircle2" class="step-circle active">2</div>
+          <span id="stepLabel2" class="text-[9.5px] font-bold text-[#1A66FF] mt-0.5 transition-colors">Contacts</span>
+        </div>
+
+        <div id="stepLine2" class="step-line"></div>
+
+        <div class="flex flex-col items-center">
+          <div id="stepCircle3" class="step-circle inactive">3</div>
+          <span class="text-[9.5px] font-semibold text-[#1A66FF] mt-0.5">Verify</span>
+        </div>
+
+        <div id="stepLine3" class="step-line"></div>
+
+        <div class="flex flex-col items-center">
+          <div id="stepCircle4" class="step-circle inactive">4</div>
+          <span class="text-[9.5px] font-semibold text-[#1A66FF] mt-0.5">Terms</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2 FORM -->
+    <form id="step2Form" novalidate class="w-full">
+      <!-- Primary Email -->
+      <div class="flex items-center mb-3">
+        <div class="w-[126px] shrink-0 flex items-center justify-between pr-2.5">
+          <label for="primaryEmail" class="text-[13px] font-bold text-[#2d2d2d] leading-tight">Primary Email</label>
+          <span class="text-[13px] font-bold text-[#2d2d2d]">:</span>
+        </div>
+        <div class="flex-1 min-w-0 flex items-center">
+          <input
+            type="email"
+            id="primaryEmail"
+            name="primaryEmail"
+            autocomplete="email"
+            placeholder="Enter primary email"
+            class="fb-input w-full"
+          />
+          <span id="starEmail" class="req-star" title="Compulsory field">*</span>
+        </div>
+      </div>
+
+      <p id="emailHint" class="text-[10.5px] font-semibold text-[#666666] -mt-2 mb-3 pl-[126px]">One Email for One Account</p>
+
+      <!-- Strong password -->
+      <div class="flex items-start mb-3">
+        <div class="w-[126px] shrink-0 flex items-center justify-between pr-2.5 pt-1.5">
+          <label for="strongPassword" class="text-[13px] font-bold text-[#2d2d2d] leading-tight">Strong password</label>
+          <span class="text-[13px] font-bold text-[#2d2d2d]">:</span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center">
+            <div class="relative w-full">
+              <input
+                type="password"
+                id="strongPassword"
+                name="strongPassword"
+                autocomplete="new-password"
+                placeholder="Create strong password"
+                class="fb-input w-full pr-8 tracking-wider"
+              />
+              <button
+                type="button"
+                id="togglePwBtn"
+                onclick="togglePasswordVisibility()"
+                aria-label="Show or hide password"
+                title="Show / Hide Password"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#444444] hover:text-[#111111] cursor-pointer focus:outline-none p-0.5"
+              >
+                <svg id="eyeOpenIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg id="eyeOffIcon" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              </button>
+            </div>
+            <span id="starPassword" class="req-star" title="Compulsory field">*</span>
+          </div>
+
+          <div class="mt-1.5 pl-1 space-y-[1px]">
+            <div id="ruleLength" class="pw-rule"><span class="rule-mark font-bold">x</span><span>8 Letters,</span></div>
+            <div id="ruleUpper" class="pw-rule"><span class="rule-mark font-bold">x</span><span>1 UperCase (A-Z),</span></div>
+            <div id="ruleLower" class="pw-rule"><span class="rule-mark font-bold">x</span><span>LowerCase (a-z),</span></div>
+            <div id="ruleNumber" class="pw-rule"><span class="rule-mark font-bold">x</span><span>Numbers (0-9),</span></div>
+            <div id="ruleSpecial" class="pw-rule"><span class="rule-mark font-bold">x</span><span>Special Character (@#%&amp;..)</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AGU Number (Moved above Recovery Email; 50/50 Split: Left White Username | Right Solid Black with Bold White Auto AGN Number) -->
+      <div class="flex items-center mb-3">
+        <div class="w-[126px] shrink-0 flex items-center justify-between pr-2.5">
+          <label for="aguUsername" class="text-[13px] font-bold text-[#2d2d2d] leading-tight">AGU Number</label>
+          <span class="text-[13px] font-bold text-[#2d2d2d]">:</span>
+        </div>
+        <div class="flex-1 min-w-0 flex items-center">
+          <div id="aguSplitContainer" class="agu-split-box">
+            <!-- Left Half (50%): White Username Input -->
+            <div class="agu-user-half">
+              <input
+                type="text"
+                id="aguUsername"
+                name="aguUsername"
+                maxlength="8"
+                autocomplete="username"
+                placeholder="username"
+                class="agu-user-input lowercase"
+              />
+              <button
+                type="button"
+                onclick="autoFillUsernameOnly()"
+                title="Auto-generate username"
+                aria-label="Auto-generate username"
+                class="absolute right-1.5 top-1/2 -translate-y-1/2 p-0.5 text-gray-400 hover:text-[#0066FF] rounded transition-colors cursor-pointer"
+              >
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Right Half (50%): Solid Black Box with Bold White Auto AGN Number -->
+            <div id="aguAgnHalf" class="agu-agn-half">
+              <input
+                type="text"
+                id="aguNumber"
+                name="aguNumber"
+                readonly
+                aria-label="Auto AGN Number"
+                class="agu-agn-input"
+              />
+            </div>
+          </div>
+          <span id="starAgu" class="req-star" title="Compulsory Username & AGU Number">*</span>
+        </div>
+      </div>
+
+      <!-- Phone (Optional) — Recovery Email-এর আগে -->
+      <div class="flex items-center mb-3">
+        <div class="w-[126px] shrink-0 flex items-center justify-between pr-2.5">
+          <label for="phoneNumber" class="text-[13px] font-bold text-[#2d2d2d] leading-tight">Phone</label>
+          <span class="text-[13px] font-bold text-[#2d2d2d]">:</span>
+        </div>
+        <div class="flex-1 min-w-0 flex items-center">
+          <input
+            type="tel"
+            id="phoneNumber"
+            name="phoneNumber"
+            inputmode="tel"
+            autocomplete="tel"
+            maxlength="20"
+            placeholder="Optional phone number"
+            class="fb-input w-full"
+          />
+          <span class="opt-spacer"></span>
+        </div>
+      </div>
+      <!-- Recovery Email (Optional, grouped with NID / BRC Name) -->
+      <div class="flex items-center mb-3">
+        <div class="w-[126px] shrink-0 flex items-center justify-between pr-2.5">
+          <label for="recoveryEmail" class="text-[13px] font-bold text-[#2d2d2d] leading-tight">Recovery Email</label>
+          <span class="text-[13px] font-bold text-[#2d2d2d]">:</span>
+        </div>
+        <div class="flex-1 min-w-0 flex items-center">
+          <input
+            type="email"
+            id="recoveryEmail"
+            name="recoveryEmail"
+            placeholder="Optional recovery email"
+            class="fb-input w-full"
+          />
+          <span class="opt-spacer"></span>
+        </div>
+      </div>
+
+      <!-- NID / BRC Name (Optional Demo Field, grouped right below Recovery Email) -->
+      <div class="flex items-center mb-5">
+        <div class="w-[126px] shrink-0 flex items-center justify-between pr-2.5">
+          <label for="nidBrcName" class="text-[13px] font-bold text-[#2d2d2d] leading-tight">NID / BRC Name</label>
+          <span class="text-[13px] font-bold text-[#2d2d2d]">:</span>
+        </div>
+        <div class="flex-1 min-w-0 flex items-center">
+          <input
+            type="text"
+            id="nidBrcName"
+            name="nidBrcName"
+            placeholder="Auto-filled from NID / BRC"
+            readonly
+            class="fb-input w-full"
+          />
+          <span class="opt-spacer"></span>
+        </div>
+      </div>
+
+      <!-- Bottom Navigation Row -->
+      <div class="flex items-center justify-between pt-1">
+        <a
+          href="step1.html"
+          id="backBtn"
+          onclick="goBack(event)"
+          class="bg-[#3d3d3d] hover:bg-[#2b2b2b] active:scale-[0.98] text-white font-bold text-[11.5px] px-[16px] py-[6px] rounded-[3px] transition-all cursor-pointer inline-flex items-center justify-center no-underline"
+        >
+          Back
+        </a>
+
+        <button
+          type="submit"
+          id="nextBtn"
+          disabled
+          class="next-btn-disabled font-bold text-[11px] px-[16px] py-[6px] rounded-[3px] transition-all"
+        >
+          Next
+        </button>
+      </div>
+    </form>
+
+    <!-- Toast Notification Banner -->
+    <div
+      id="toastBanner"
+      class="fixed top-3 left-1/2 -translate-x-1/2 w-[90%] max-w-[390px] bg-[#222222] text-white text-[12px] px-4 py-2.5 rounded-lg shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50 flex items-center justify-between"
+    >
+      <span id="toastMessage">Message</span>
+      <button type="button" onclick="hideToast()" class="ml-3 text-gray-300 hover:text-white font-bold text-xs cursor-pointer">OK</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // Java bridge — WebView "Android"; browser-এ খুললে localStorage fallback
+    // =========================================================================
+    const HAS_ANDROID = typeof Android !== "undefined";
+    const $ = (id) => document.getElementById(id);
+
+    function bridgeLoad() {
+      try {
+        if (HAS_ANDROID) return JSON.parse(Android.load() || "{}");
+        return JSON.parse(localStorage.getItem("fb_form") || "{}");
+      } catch (_) { return {}; }
+    }
+    function bridgeSave(obj) {
+      try {
+        if (HAS_ANDROID) { Android.save(JSON.stringify(obj)); return; }
+        localStorage.setItem("fb_form", JSON.stringify(Object.assign(bridgeLoad(), obj)));
+      } catch (_) {}
+    }
+    function closeSignup() { if (HAS_ANDROID) Android.close(); }
+
+    // =========================================================================
+    // AGN rules (AgnRules.java-র সাথে মিল): Admin = 379; বাকিদের নম্বর সার্ভার দেয় (157 থেকে ক্রম)
+    // Username: শুধু a-z, ৪-৮ অক্ষর
+    // =========================================================================
+    const AgnRules = Object.freeze({
+      ADMIN_EMAIL: "masudd16@gmail.com",
+      ADMIN_AGN: 379,
+      USERNAME_AGN: /^[a-z]{4,8}$/,
+      handle(username, agn) {
+        const u = (username || "").trim();
+        return Number(agn) > 0 ? `${u}${Number(agn)}` : u;
+      }
+    });
+
+    let aguTouched = false;       // ইউজার নিজে username বদলালে আর অটো বসবে না
+    let aguSetByCode = false;
+    let aguTimer = null;
+    let emailLocked = false;      // ইমেইল verified হলে Email/Password/AGU লক
+    let busy = false;
+
+    function togglePasswordVisibility() {
+      const pwInput = $("strongPassword");
+      const eyeOpen = $("eyeOpenIcon");
+      const eyeOff = $("eyeOffIcon");
+      const isPassword = pwInput.type === "password";
+      pwInput.type = isPassword ? "text" : "password";
+      eyeOpen.classList.toggle("hidden", isPassword);
+      eyeOff.classList.toggle("hidden", !isPassword);
+    }
+
+    function validatePasswordRules(password) {
+      const checks = {
+        length: password.length >= 8,
+        upper: /[A-Z]/.test(password),
+        lower: /[a-z]/.test(password),
+        number: /[0-9]/.test(password),
+        special: /[^A-Za-z0-9]/.test(password)
+      };
+      [["length", "ruleLength"], ["upper", "ruleUpper"], ["lower", "ruleLower"],
+       ["number", "ruleNumber"], ["special", "ruleSpecial"]].forEach(([key, id]) => {
+        const el = $(id);
+        if (!el) return;
+        el.classList.toggle("valid", checks[key]);
+        const mark = el.querySelector(".rule-mark");
+        if (mark) mark.textContent = checks[key] ? "\u2713" : "x";
+      });
+      return checks.length && checks.upper && checks.lower && checks.number && checks.special;
+    }
+
+    function isValidEmail(val) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val.trim()); }
+
+    function setEmailHint(mode) {
+      const h = $("emailHint");
+      if (mode === "taken") { h.textContent = "This Gmail is already associated with an account"; h.style.color = "#e53935"; }
+      else if (mode === "verified") { h.textContent = "Email verified"; h.style.color = "#28a745"; }
+      else { h.textContent = "One Email for One Account"; h.style.color = "#666666"; }
+    }
+
+    // ---------------- AGU অটো (Email লেখার সাথে সাথে) ----------------
+    function deriveUsername(email) {
+      const at = email.indexOf("@");
+      const local = at >= 0 ? email.slice(0, at) : email;
+      return local.replace(/[^a-z]/g, "").slice(0, 8);
+    }
+
+    function setAguNumber(n) {
+      $("aguNumber").value = n > 0 ? String(n) : "---";
+      evaluateFormState();
+    }
+    window.onAgn = function (n) { setAguNumber(Number(n) || 0); };
+
+    function autoAgu() {
+      if (emailLocked) return;
+      const email = $("primaryEmail").value.trim().toLowerCase();
+      if (!aguTouched) {
+        aguSetByCode = true;
+        $("aguUsername").value = deriveUsername(email);
+        aguSetByCode = false;
+      }
+      clearTimeout(aguTimer);
+      if (email === AgnRules.ADMIN_EMAIL) { setAguNumber(AgnRules.ADMIN_AGN); return; }
+      if (!isValidEmail(email)) { setAguNumber(0); return; }
+      // টাইপ থামার ০.৫ সেকেন্ড পর সার্ভার থেকে পরের নম্বর (নেট না থাকলে চুপচাপ ফাঁকা)
+      aguTimer = setTimeout(() => { if (HAS_ANDROID) Android.agnLookup(email); }, 500);
+    }
+
+    function autoFillUsernameOnly() {
+      if (emailLocked) return;
+      aguTouched = false;
+      autoAgu();
+      evaluateFormState();
+    }
+
+    // নেট ফিরলে নম্বর আনা আবার চেষ্টা
+    window.onNetChange = function (online) {
+      if (online && $("aguNumber").value === "---") autoAgu();
+    };
+
+    // ---------------- যাচাই / UI ----------------
+    function evaluateFormState() {
+      const emailInput = $("primaryEmail");
+      const pwInput = $("strongPassword");
+      const userInput = $("aguUsername");
+      const nidInput = $("nidBrcName");
+      const nextBtn = $("nextBtn");
+
+      const normalized = userInput.value.toLowerCase().replace(/[^a-z]/g, "").slice(0, 8);
+      if (userInput.value !== normalized) userInput.value = normalized;
+
+      const emailValid = isValidEmail(emailInput.value);
+      const pwValid = validatePasswordRules(pwInput.value);
+      const userValid = AgnRules.USERNAME_AGN.test(normalized);
+
+      $("starEmail").classList.toggle("is-valid", emailValid);
+      $("starPassword").classList.toggle("is-valid", pwValid);
+      $("starAgu").classList.toggle("is-valid", userValid);
+
+      if (emailValid) emailInput.classList.remove("input-error");
+      pwInput.classList.toggle("pw-strong-text", pwValid);
+      if (pwValid) pwInput.classList.remove("input-error");
+      if (userValid) $("aguSplitContainer").classList.remove("input-error");
+
+      nidInput.classList.toggle("verified-green", nidInput.value.trim().length >= 2);
+
+      const allValid = emailValid && pwValid && userValid;
+      const stepCircle2 = $("stepCircle2");
+      stepCircle2.className = "step-circle active";
+
+      const enable = allValid && !busy;
+      nextBtn.disabled = !enable;
+      nextBtn.classList.toggle("next-btn-active", enable);
+      nextBtn.classList.toggle("next-btn-disabled", !enable);
+      return allValid;
+    }
+
+    function lockAccountFields() {
+      ["primaryEmail", "strongPassword", "aguUsername"].forEach(id => {
+        const el = $(id);
+        el.disabled = true;
+        el.style.opacity = "0.6";
+      });
+      setEmailHint("verified");
+    }
+
+    function collect2() {
+      const n = parseInt($("aguNumber").value, 10);
+      return {
+        email: $("primaryEmail").value.trim().toLowerCase(),
+        pass: $("strongPassword").value,
+        phone: $("phoneNumber").value.replace(/[\s\-()]/g, ""),
+        recovery: $("recoveryEmail").value.trim(),
+        agu: $("aguUsername").value.trim().toLowerCase(),
+        aguNo: Number.isInteger(n) && n > 0 ? n : 0,
+        aguTouched: aguTouched
+      };
+    }
+
+    function saveDraft() { bridgeSave(collect2()); }
+
+    // Java: কাজ চলছে / নেট নেই (ফিরে এলে Next আবার চালু) / সার্ভারের ত্রুটি
+    window.fbBusy = function (b) {
+      busy = !!b;
+      $("nextBtn").style.opacity = b ? "0.6" : "1";
+      evaluateFormState();
+    };
+    window.fbErr = function (field) {
+      if (field === "emailTaken") {
+        setEmailHint("taken");
+        $("primaryEmail").classList.add("input-error");
+        $("primaryEmail").focus();
+      } else if (field === "email") $("primaryEmail").classList.add("input-error");
+      else if (field === "pass") $("strongPassword").classList.add("input-error");
+      else if (field === "agu") $("aguSplitContainer").classList.add("input-error");
+      else if (field === "phone") $("phoneNumber").classList.add("input-error");
+      else if (field === "recovery") $("recoveryEmail").classList.add("input-error");
+    };
+
+    function initPageData() {
+      const d = bridgeLoad();
+      emailLocked = !!d.emailVerified;
+      if (d.email) $("primaryEmail").value = d.email;
+      if (d.pass) $("strongPassword").value = d.pass;
+      if (d.phone) $("phoneNumber").value = d.phone;
+      if (d.recovery) $("recoveryEmail").value = d.recovery;
+      if (d.nidName) $("nidBrcName").value = d.nidName;      // NID/BRC verify থেকে (Java-র মান)
+      aguTouched = !!d.aguTouched;
+      if (d.agu) $("aguUsername").value = d.agu;
+      if (d.aguNo > 0) $("aguNumber").value = String(d.aguNo); else $("aguNumber").value = "---";
+
+      if (emailLocked) lockAccountFields();
+      else if (!d.agu) autoAgu();
+      else if (!(d.aguNo > 0)) autoAgu();
+
+      evaluateFormState();
+    }
+
+    // Next: Java নেট দেখে; নেট না থাকলে উপরে "No internet" toast, এই পেজেই থাকে
+    function handleStep2Submit(e) {
+      e.preventDefault();
+      if (busy) return;
+
+      const emailInput = $("primaryEmail");
+      const pwInput = $("strongPassword");
+      const recoveryInput = $("recoveryEmail");
+
+      if (!evaluateFormState()) {
+        if (!isValidEmail(emailInput.value)) emailInput.classList.add("input-error");
+        if (!validatePasswordRules(pwInput.value)) pwInput.classList.add("input-error");
+        if (!AgnRules.USERNAME_AGN.test($("aguUsername").value)) $("aguSplitContainer").classList.add("input-error");
+        showToast("Check Email, Password & Username (4-8 small letters).");
+        return;
+      }
+      const phoneRaw = $("phoneNumber").value.replace(/[\s\-()]/g, "");
+      if (phoneRaw && !/^\+?[0-9]{7,15}$/.test(phoneRaw)) {
+        $("phoneNumber").classList.add("input-error");
+        showToast("Please enter a valid phone number or leave it blank.");
+        return;
+      }
+      if (recoveryInput.value.trim() && !isValidEmail(recoveryInput.value)) {
+        recoveryInput.classList.add("input-error");
+        showToast("Please enter a valid Recovery Email or leave it blank.");
+        return;
+      }
+
+      const data = collect2();
+      if (HAS_ANDROID) {
+        window.fbBusy(true);
+        Android.next(2, JSON.stringify(data));
+      } else {
+        bridgeSave(data);
+        window.location.href = "step3.html";
+      }
+    }
+
+    // Back / Step-1 লিংক: নেট লাগে না
+    function goBack(e) {
+      if (e) e.preventDefault();
+      saveDraft();
+      if (HAS_ANDROID) Android.go(1); else window.location.href = "step1.html";
+    }
+
+    function showToast(msg) {
+      const banner = $("toastBanner");
+      $("toastMessage").textContent = msg;
+      banner.classList.remove("opacity-0", "pointer-events-none");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(hideToast, 3200);
+    }
+    function hideToast() { $("toastBanner").classList.add("opacity-0", "pointer-events-none"); }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      initPageData();
+
+      $("primaryEmail").addEventListener("input", () => { setEmailHint("normal"); autoAgu(); });
+
+      $("aguUsername").addEventListener("input", () => {
+        if (aguSetByCode) return;
+        aguTouched = $("aguUsername").value.length > 0;   // একেবারে মুছে দিলে আবার অটো চালু
+        if (!aguTouched) autoAgu();
+      });
+
+      ["primaryEmail", "strongPassword", "phoneNumber", "recoveryEmail", "aguUsername"].forEach(id => {
+        $(id).addEventListener("input", () => {
+          $(id).classList.remove("input-error");
+          $("aguSplitContainer").classList.remove("input-error");
+          evaluateFormState();
+        });
+      });
+
+      $("step2Form").addEventListener("submit", handleStep2Submit);
+      window.addEventListener("pagehide", saveDraft);
+      document.addEventListener("visibilitychange", () => { if (document.hidden) saveDraft(); });
+    });
+  </script>
+</body>
+</html>

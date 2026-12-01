@@ -42,9 +42,9 @@ public class NewGroupActivity extends BaseActivity {
     private static final String[] VIS_LABELS = {"Public", "Friends", "Group members"};
     private static final String[] VIS_VALUES = {"public", "friends", "members"};
     private static final String[] VIS_HELP = {
-            "Public \u2014 সবাই গ্রুপ ও পোস্ট দেখতে পারবে",
-            "Friends \u2014 শুধু আপনার বন্ধুরা দেখতে পারবে",
-            "Group members \u2014 শুধু গ্রুপের সদস্যরা দেখতে পারবে"
+            "Public \u2014 anyone can see the group and its posts",
+            "Friends \u2014 only your friends can see it",
+            "Group members \u2014 only group members can see it"
     };
 
     private String myUid;
@@ -130,13 +130,13 @@ public class NewGroupActivity extends BaseActivity {
         if (saving) return;
         String name = etName.getText().toString().trim();
         if (name.isEmpty()) {
-            etName.setError("Group name লিখুন");
+            etName.setError("Enter a group name");
             etName.requestFocus();
             return;
         }
         String desc = etDesc.getText().toString().trim();
         if (!desc.isEmpty() && desc.length() < DESC_MIN) {
-            etDesc.setError("Description কমপক্ষে " + DESC_MIN + " অক্ষরের হতে হবে (এখন "
+            etDesc.setError("Description must be at least " + DESC_MIN + " characters (now "
                     + desc.length() + ")");
             etDesc.requestFocus();
             return;
@@ -154,7 +154,7 @@ public class NewGroupActivity extends BaseActivity {
                 Toast.makeText(this, err, Toast.LENGTH_LONG).show();
                 return;
             }
-            Toast.makeText(getApplicationContext(), "গ্রুপ তৈরি হয়েছে", Toast.LENGTH_SHORT).show();
+            Toast.makeText(getApplicationContext(), "Group created", Toast.LENGTH_SHORT).show();
             setResult(RESULT_OK);
             finish();
         });

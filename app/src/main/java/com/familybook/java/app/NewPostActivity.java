@@ -651,18 +651,18 @@ public class NewPostActivity extends AppCompatActivity {
         if (editId != null) { submitEdit(text); return; }
         boolean hasPhoto = !photos.isEmpty();
         if (TextUtils.isEmpty(text) && !hasPhoto) {
-            etText.setError("কিছু লিখুন");
+            etText.setError("Write something");
             etText.requestFocus();
             return;
         }
         if (anyPhotoBusy()) {
-            Toast.makeText(this, "ছবি প্রস্তুত হচ্ছে, একটু অপেক্ষা করুন", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Preparing photo, please wait", Toast.LENGTH_SHORT).show();
             return;
         }
 
         final String uid = SupabaseRest.uid();
         if (!SupabaseRest.isLoggedIn() || uid == null) {
-            Toast.makeText(this, "লগইন করা নেই, আবার লগইন করুন", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "You are not logged in, please log in again", Toast.LENGTH_LONG).show();
             return;
         }
 
@@ -676,11 +676,11 @@ public class NewPostActivity extends AppCompatActivity {
         ((TextView) findViewById(R.id.tvTitle)).setText("Edit post");
         btnPost.setText("Save");
         btnPost.setEnabled(false);
-        Toast.makeText(this, "লোড হচ্ছে…", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "Loading…", Toast.LENGTH_SHORT).show();
         PostOps.loadForEdit(this, editId, (l, err) -> {
             if (isFinishing() || isDestroyed()) return;
             if (l == null) {
-                Toast.makeText(this, err == null ? "পোস্ট লোড করা যায়নি" : err, Toast.LENGTH_LONG).show();
+                Toast.makeText(this, err == null ? "Could not load the post" : err, Toast.LENGTH_LONG).show();
                 finish();
                 return;
             }
@@ -726,7 +726,7 @@ public class NewPostActivity extends AppCompatActivity {
     private void submitEdit(final String text) {
         if (editLoaded == null) return;
         if (anyPhotoBusy()) {
-            Toast.makeText(this, "ছবি প্রস্তুত হচ্ছে, একটু অপেক্ষা করুন", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Preparing photo, please wait", Toast.LENGTH_SHORT).show();
             return;
         }
         PostEditExtras ex = new PostEditExtras();
@@ -778,7 +778,7 @@ public class NewPostActivity extends AppCompatActivity {
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), res -> {
                 if (res.getResultCode() == RESULT_OK) {
                     if (!Net.isOnline()) {
-                        Toast.makeText(this, "ইন্টারনেট নেই — Draft হিসেবে সেভ হয়েছে, নেট এলেই পোস্ট হবে", Toast.LENGTH_LONG).show();
+                        Toast.makeText(this, "No internet — saved as a draft, it will be posted when you are online", Toast.LENGTH_LONG).show();
                     }
                     finishOk();
                 } else {
@@ -790,7 +790,7 @@ public class NewPostActivity extends AppCompatActivity {
     /** Next: জব ফোনে সেভ করে Post settings পেজ খোলে; SHARE চাপলে তবেই পোস্ট হয় */
     private void startPostJob(String text, String uid) {
         if (PostQueue.isBusy()) {
-            Toast.makeText(this, "আগের পোস্ট এখনও আপলোড হচ্ছে, একটু অপেক্ষা করুন", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Previous post is still uploading, please wait", Toast.LENGTH_SHORT).show();
             return;
         }
         PostQueue.Job j = new PostQueue.Job();
@@ -876,7 +876,7 @@ public class NewPostActivity extends AppCompatActivity {
         ep.leftMargin = dp(10);
         right.addView(circleBtn(Icons.pencil(this, dp(24), Color.WHITE), v -> {
             if (anyPhotoBusy()) {
-                Toast.makeText(this, "ছবি প্রস্তুত হচ্ছে, একটু অপেক্ষা করুন", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Preparing photo, please wait", Toast.LENGTH_SHORT).show();
                 return;
             }
             PhotoListDialog.show(this, photos, this::refreshPreview);
@@ -939,11 +939,11 @@ public class NewPostActivity extends AppCompatActivity {
     private void addPhotos(java.util.List<Uri> uris) {
         int room = MAX_PHOTOS - photos.size();
         if (room <= 0) {
-            Toast.makeText(this, "সর্বোচ্চ " + MAX_PHOTOS + "টি ছবি দেওয়া যাবে", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "You can add up to " + MAX_PHOTOS + " photos", Toast.LENGTH_SHORT).show();
             return;
         }
         if (uris.size() > room) {
-            Toast.makeText(this, "সর্বোচ্চ " + MAX_PHOTOS + "টি ছবি; প্রথম " + room + "টি নেওয়া হলো",
+            Toast.makeText(this, "Up to " + MAX_PHOTOS + " photos; added the first " + room,
                     Toast.LENGTH_SHORT).show();
             uris = uris.subList(0, room);
         }
@@ -956,7 +956,7 @@ public class NewPostActivity extends AppCompatActivity {
                 if (c == null) {
                     photos.remove(it);
                     refreshPreview();
-                    Toast.makeText(this, err == null ? "ছবি প্রস্তুত করা যায়নি" : err, Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, err == null ? "Could not prepare the photo" : err, Toast.LENGTH_LONG).show();
                     return;
                 }
                 it.comp = c;
@@ -986,13 +986,13 @@ public class NewPostActivity extends AppCompatActivity {
     // ---------------------------------------------------------
     private void togglePrivacy() {
         if (bdayFor != null) {
-            Toast.makeText(this, "Birthday wish: সবাই দেখবে (Public)", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Birthday wish: everyone can see it (Public)", Toast.LENGTH_SHORT).show();
             return;
         }
         if (inGroup()) {
             Toast.makeText(this, groupPublic
-                    ? "Public group: গ্রুপের সদস্যরা দেখবে, আর নিউজ ফিডেও আসবে"
-                    : "Private group: শুধু গ্রুপের সদস্যরা দেখবে", Toast.LENGTH_SHORT).show();
+                    ? "Public group: group members can see it, and it appears in the news feed"
+                    : "Private group: only group members can see it", Toast.LENGTH_SHORT).show();
             return;
         }
         switch (currentPrivacy) {

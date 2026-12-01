@@ -38,7 +38,7 @@ public class ProfileCommunitiesSection {
 
     private final ArrayList<String[]> items = new ArrayList<>();   // {groupId, name}
     private boolean loaded = false;
-    private boolean open = false;
+    private boolean open = true;
 
     private View section;
     private LinearLayout list;

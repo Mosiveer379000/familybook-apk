@@ -248,6 +248,7 @@ public class TreedotActivity extends BaseActivity {
             o.put("report", getString(R.string.tm_report));
             o.put("help", getString(R.string.tm_help));
             o.put("signout", getString(R.string.tm_signout));
+            o.put("also_from", getString(R.string.tm_also_from));
             o.put("see_more", getString(R.string.tm_see_more));
             o.put("see_less", getString(R.string.tm_see_less));
             android.content.res.Configuration cfg = getResources().getConfiguration();

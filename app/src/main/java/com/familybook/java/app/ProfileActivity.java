@@ -1156,7 +1156,7 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
                 JSONObject o = rows.optJSONObject(i);
                 if (o == null) continue;
                 Post p = Post.from(o, Me.uid());
-                if ("active".equals(p.status) && (this.isMe || "public".equals(p.privacy))) {
+                if ("active".equals(p.status) && (this.isMe || PostVisibility.postShown(p))) {
                     list.add(p);
                 }
             }
@@ -1527,7 +1527,7 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
         String nm = this.pName != null && !this.pName.isEmpty() ? this.pName : "this user";
         new AlertDialog.Builder(this)
                 .setTitle("Block " + nm + "?")
-                .setMessage("তিনি আপনাকে সার্চে খুঁজে পাবেন না এবং ফলো করতে পারবেন না। আপনারা একে অপরকে আর ফলো করবেন না।")
+                .setMessage("They won't be able to find you in search or follow you. You will no longer follow each other.")
                 .setPositiveButton("Block", (d, w) -> blockThisUser())
                 .setNegativeButton("Cancel", null)
                 .show();
@@ -1784,7 +1784,7 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
         preview.setAdjustViewBounds(true);
         preview.setPadding(dp(16), dp(16), dp(16), dp(16));
         new AlertDialog.Builder(this)
-                .setTitle("ছবি সেভ করবেন?")
+                .setTitle("Save photo?")
                 .setView(preview)
                 .setPositiveButton("Save", (d, w) -> uploadPhoto(bitmap, target, column))
                 .setNegativeButton("Cancel", null)

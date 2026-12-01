@@ -73,7 +73,7 @@ public final class PhotoEditorDialog {
     public static void show(final Context ctx, final PostPhoto ph, final Runnable onDone) {
         final Bitmap src = ph.decode(1600);
         if (src == null) {
-            Toast.makeText(ctx, "ছবি খোলা যায়নি", Toast.LENGTH_SHORT).show();
+            Toast.makeText(ctx, "Could not open the photo", Toast.LENGTH_SHORT).show();
             return;
         }
         final ColorMatrix[] FILTERS = filters();
@@ -250,7 +250,7 @@ public final class PhotoEditorDialog {
                     prev = s < 1f ? Bitmap.createScaledBitmap(out, Math.max(1, Math.round(w * s)),
                             Math.max(1, Math.round(h * s)), true) : out;
                 } catch (Throwable e) {
-                    err = "ছবি সেভ করা যায়নি";
+                    err = "Could not save the photo";
                 }
                 final byte[] fd = data;
                 final String fm = newMime, fx = newExt;
@@ -258,7 +258,7 @@ public final class PhotoEditorDialog {
                 final String fe = err;
                 MAIN.post(() -> {
                     if (fe != null || fd == null) {
-                        Toast.makeText(ctx, fe == null ? "ছবি সেভ করা যায়নি" : fe, Toast.LENGTH_SHORT).show();
+                        Toast.makeText(ctx, fe == null ? "Could not save the photo" : fe, Toast.LENGTH_SHORT).show();
                         done.setEnabled(true);
                         done.setText("DONE");
                         return;

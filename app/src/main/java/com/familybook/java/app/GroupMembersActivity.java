@@ -61,7 +61,7 @@ public class GroupMembersActivity extends BaseActivity {
         tvTitle = new TextView(this);
         tvTitle.setText("Members");
         tvTitle.setTextColor(cText);
-        tvTitle.setTextSize(22);
+        tvTitle.setTextSize(19.5f);
         tvTitle.setTypeface(Typeface.DEFAULT_BOLD);
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, -2, 1f);
         tp.setMarginStart(dp(6));
@@ -130,7 +130,7 @@ public class GroupMembersActivity extends BaseActivity {
 
         TextView nm = new TextView(this);
         nm.setText(nameOf(uid) + (uid.equals(myUid) ? " (You)" : ""));
-        nm.setTextSize(18);
+        nm.setTextSize(16);
         nm.setTypeface(Typeface.DEFAULT_BOLD);
         nm.setTextColor(cText);
         LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(0, -2, 1f);
@@ -141,7 +141,7 @@ public class GroupMembersActivity extends BaseActivity {
             TextView chip = new TextView(this);
             boolean adm = "admin".equals(role);
             chip.setText(adm ? "Admin" : "Moderator");
-            chip.setTextSize(13);
+            chip.setTextSize(11.5f);
             chip.setTypeface(Typeface.DEFAULT_BOLD);
             chip.setTextColor(adm ? 0xFF1877F2 : 0xFF1B7F3B);
             GradientDrawable g = new GradientDrawable();
@@ -157,7 +157,7 @@ public class GroupMembersActivity extends BaseActivity {
         if (!acts.isEmpty()) {
             TextView menu = new TextView(this);
             menu.setText("\u22EE");
-            menu.setTextSize(24);
+            menu.setTextSize(21);
             menu.setTypeface(Typeface.DEFAULT_BOLD);
             menu.setTextColor(cText);
             menu.setGravity(Gravity.CENTER);
@@ -265,6 +265,6 @@ public class GroupMembersActivity extends BaseActivity {
     }
 
     private int dp(int v) {
-        return Math.round(v * getResources().getDisplayMetrics().density);
+        return Math.round(v * 0.85f * getResources().getDisplayMetrics().density);   // কম্পেক্ট: সব মাপ ১৫% ছোট
     }
 }

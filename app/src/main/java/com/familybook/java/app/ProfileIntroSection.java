@@ -36,7 +36,7 @@ public class ProfileIntroSection {
 
     private String currentBio = "";
     private String currentPrivacy = "public";
-    private boolean open = false;
+    private boolean open = true;
 
     private View section;
     private ImageView arrow;
@@ -86,6 +86,10 @@ public class ProfileIntroSection {
 
         // সারির ডান পাশের তীর (সারির শেষ ImageView)
         arrow = lastImageView(rowIntro);
+        if (open) {      // Edit পেজ খুললে Intro আগে থেকেই খোলা
+            section.setVisibility(View.VISIBLE);
+            if (arrow != null) arrow.setRotation(180f);
+        }
 
         // Intro সারির যেকোনো জায়গায় চাপলে খুলবে/বন্ধ হবে
         bindClick(rowIntro, v -> toggle());

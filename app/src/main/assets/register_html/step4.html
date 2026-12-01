@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="family_header.png" />
+  <title>FamilyBook - Terms of Conditions</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", "Noto Sans Devanagari", "Noto Naskh Arabic", Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #f3f5f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* Mobile Screen Container */
+    .phone-frame {
+      width: 100%;
+      max-width: 410px;
+      min-height: 760px;
+      background: #ffffff;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.08);
+      border-radius: 24px;
+    }
+
+    /* Top Brand Bar (Left Logo + Right Language Dropdown) */
+    .top-brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px 6px;
+      direction: ltr;
+    }
+
+    .top-brand-bar img {
+      height: 44px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    /* Fallback styled logo if family_header.png is missing in preview */
+    .brand-logo-fallback {
+      display: none;
+      align-items: flex-start;
+      color: #0b57f4;
+      font-weight: 800;
+      font-size: 34px;
+      letter-spacing: -1.2px;
+      line-height: 1;
+    }
+    .brand-logo-fallback span {
+      font-size: 10px;
+      font-weight: 700;
+      margin-left: 2px;
+      margin-top: 4px;
+      letter-spacing: 0;
+    }
+
+    .lang-wrapper {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .lang-select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding: 8px 34px 8px 14px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      outline: none;
+      min-width: 125px;
+    }
+
+    .lang-wrapper::after {
+      content: "⌄";
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-60%);
+      color: #64748b;
+      font-size: 16px;
+      pointer-events: none;
+    }
+
+    /* SignUp Stepper Progress Bar */
+    .signup-stepper-section {
+      padding: 10px 20px 14px;
+      text-align: center;
+      direction: ltr;
+    }
+
+    .signup-heading {
+      font-size: 15px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .signup-heading .dot {
+      width: 4px;
+      height: 4px;
+      background-color: #111827;
+      border-radius: 50%;
+      display: inline-block;
+      margin-bottom: 4px;
+    }
+
+    .stepper-track {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      max-width: 260px;
+      margin: 0 auto;
+    }
+
+    .stepper-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 44px;
+      flex-shrink: 0;
+    }
+
+    .step-circle {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background-color: #16a34a;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 0 1px 3px rgba(22, 163, 74, 0.3);
+    }
+
+    .step-circle svg {
+      width: 12px;
+      height: 12px;
+      stroke: #ffffff;
+      stroke-width: 3;
+      fill: none;
+    }
+
+    .step-label {
+      font-size: 9.5px;
+      font-weight: 600;
+      color: #0b57f4;
+      margin-top: 5px;
+      white-space: nowrap;
+    }
+
+    .stepper-line {
+      height: 2px;
+      flex: 1;
+      background-color: #16a34a;
+      margin-top: 9px;
+      margin-left: -10px;
+      margin-right: -10px;
+    }
+
+    /* Title & 3-Step Terms Progress Header */
+    .header {
+      padding: 6px 22px 10px;
+      text-align: center;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .question-badge {
+      width: 22px;
+      height: 22px;
+      border: 2px solid #111827;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* 3-Step Progress Bar */
+    .progress-bar {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 14px;
+      direction: ltr;
+    }
+
+    .step-pill {
+      width: 68px;
+      height: 10px;
+      border-radius: 5px;
+      background-color: #dbe6fd;
+      cursor: pointer;
+      transition: background-color 0.25s ease;
+    }
+
+    .step-pill.active {
+      background-color: #0b57f4;
+    }
+
+    /* Main Content Area */
+    .content {
+      padding: 14px 24px 36px;
+      flex: 1;
+    }
+
+    .updated-badge {
+      display: inline-block;
+      background: #f1f3f5;
+      color: #4b5563;
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 99px;
+      margin-bottom: 14px;
+    }
+
+    .updated-badge strong {
+      color: #111827;
+    }
+
+    .step-panel {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .step-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 10px;
+    }
+
+    .card {
+      background: #f8faff;
+      border-inline-start: 4px solid #0b57f4;
+      border-radius: 10px;
+      padding: 13px 14px;
+      margin-bottom: 12px;
+    }
+
+    .card h4 {
+      font-size: 14px;
+      color: #0b57f4;
+      margin-bottom: 5px;
+    }
+
+    .card p, .card li {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #374151;
+    }
+
+    .card ul {
+      padding-inline-start: 18px;
+      margin-top: 4px;
+    }
+
+    .card li {
+      margin-bottom: 5px;
+    }
+
+    .pill-tags {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .tag.low { background: #dcfce7; color: #166534; }
+    .tag.med { background: #fef3c7; color: #92400e; }
+    .tag.crit { background: #fee2e2; color: #991b1b; }
+
+    /* Navigation & Agreement Controls */
+    .nav-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-secondary {
+      background: #4b5563;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .btn-primary {
+      background: #0b57f4;
+      color: #ffffff;
+      margin-inline-start: auto;
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .agree-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      border: 1.5px solid #d1d5db;
+      padding: 11px 14px;
+      border-radius: 12px;
+      margin-top: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #0b57f4;
+      cursor: pointer;
+    }
+
+    .agree-box input {
+      width: 18px;
+      height: 18px;
+      accent-color: #0b57f4;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="phone-frame" id="appContainer" dir="ltr">
+    <!-- Top Left Header Logo (family_header.png) & Right Language Switcher -->
+    <div class="top-brand-bar">
+      <img src="family_header.png" alt="FamilyBook" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='inline-flex';" />
+      <div id="logoFallback" class="brand-logo-fallback">family<span>Book</span></div>
+
+      <div class="lang-wrapper">
+        <select id="langSelect" class="lang-select" onchange="changeLanguage(this.value)" aria-label="Select Language">
+          <option value="en" selected>English</option>
+          <option value="bn">বাংলা</option>
+          <option value="ar">العربية</option>
+          <option value="hi">हिन्दी</option>
+          <option value="ur">اردو</option>
+          <option value="ps">پښتو</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- SignUp 4-Step Progress Indicator (Matches Screenshot) -->
+    <div class="signup-stepper-section">
+      <div class="signup-heading" id="signupHeading">SignUp <span class="dot"></span></div>
+      <div class="stepper-track">
+        <div class="stepper-node">
+          <div class="step-circle">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </div>
+          <span class="step-label" id="stepLbl1">Name</span>
+        </div>
+        <div class="stepper-line"></div>
+
+        <div class="stepper-node">
+          <div class="step-circle">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </div>
+          <span class="step-label" id="stepLbl2">Contacts</span>
+        </div>
+        <div class="stepper-line"></div>
+
+        <div class="stepper-node">
+          <div class="step-circle">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </div>
+          <span class="step-label" id="stepLbl3">Verify</span>
+        </div>
+        <div class="stepper-line"></div>
+
+        <div class="stepper-node">
+          <div class="step-circle">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </div>
+          <span class="step-label" id="stepLbl4">Terms</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Title & 3-Step Terms Progress Bar -->
+    <div class="header">
+      <div class="title-row">
+        <span class="question-badge">?</span>
+        <span id="pageTitle">Terms of Conditions.</span>
+      </div>
+
+      <div class="progress-bar">
+        <div class="step-pill active" onclick="goToStep(0)"></div>
+        <div class="step-pill" onclick="goToStep(1)"></div>
+        <div class="step-pill" onclick="goToStep(2)"></div>
+      </div>
+    </div>
+
+    <!-- Content Sections -->
+    <div class="content">
+      <div class="updated-badge" id="updatedText"><strong>Last updated</strong> 23 June 2026</div>
+
+      <!-- STEP 1: Account & Privacy -->
+      <div class="step-panel active" id="step-0">
+        <div class="section-title" id="s1Title">1. Account & Your Privacy</div>
+
+        <div class="card">
+          <h4 id="s1Card1Title">What We Collect</h4>
+          <p id="s1Card1Body">Name, username, email, phone number, date of birth, gender, nationality, blood group, encrypted password, and your assigned <strong>AGU</strong> ID.</p>
+        </div>
+
+        <div class="card">
+          <h4 id="s1Card2Title">Default Privacy & Verification</h4>
+          <ul id="s1Card2List">
+            <li>Phone & email are set to <strong>Only me</strong> by default; AGU is <strong>Public</strong>.</li>
+            <li><strong>NID / BRC</strong> check is optional and deleted automatically <strong>5 minutes</strong> after sign-up.</li>
+            <li>We do not sell or misuse your personal information.</li>
+          </ul>
+        </div>
+
+        <div class="nav-controls">
+          <button class="btn btn-secondary" id="btnBack0" onclick="leaveTerms()"><strong>Back</strong></button>
+          <button class="btn btn-primary" id="btnNext1" onclick="goToStep(1)">Next: Content Rules →</button>
+        </div>
+      </div>
+
+      <!-- STEP 2: Community & Content Standards -->
+      <div class="step-panel" id="step-1">
+        <div class="section-title" id="s2Title">2. Family-Safe Content Rules</div>
+
+        <div class="card">
+          <h4 id="s2Card1Title">Respectful Posting</h4>
+          <p id="s2Card1Body">FamilyBook is a free, open-source platform for the whole family. All posts, photos, and captions must stay safe and respectful.</p>
+        </div>
+
+        <div class="card">
+          <h4 id="s2Card2Title">Strictly Prohibited</h4>
+          <ul id="s2Card2List">
+            <li>No <strong>Hate Speech</strong>, <strong>Abusive Language</strong>, <strong>Harassment</strong>, <strong>Violence</strong>, or <strong>Sexually Explicit</strong> content.</li>
+            <li>Do not bypass word filters using symbols, spaces, or altered spelling.</li>
+            <li>Posts are scanned automatically by <em>FamilyBook Intelligence</em>.</li>
+          </ul>
+          <div class="pill-tags">
+            <span class="tag low" id="tagLow">Low</span>
+            <span class="tag med" id="tagMed">Medium</span>
+            <span class="tag crit" id="tagCrit">Critical</span>
+          </div>
+        </div>
+
+        <div class="nav-controls">
+          <button class="btn btn-secondary" id="btnBack1" onclick="goToStep(0)"><strong>Back</strong></button>
+          <button class="btn btn-primary" id="btnNext2" onclick="goToStep(2)">Next: Strikes →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: Strikes & Agreement -->
+      <div class="step-panel" id="step-2">
+        <div class="section-title" id="s3Title">3. Strikes & Account Health</div>
+
+        <div class="card">
+          <h4 id="s3Card1Title">Three-Strike System (30 Days)</h4>
+          <ul id="s3Card1List">
+            <li><strong>Strike 1:</strong> First warning & content review.</li>
+            <li><strong>Strike 2:</strong> Second violation within 30 days.</li>
+            <li><strong>Strike 3:</strong> Final warning before account action.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h4 id="s3Card2Title">Account Recovery</h4>
+          <p id="s3Card2Body">Review flagged words and confirm acknowledgment. Go <strong>30 days</strong> with zero violations to reset to <strong>Green · 100% Health</strong>.</p>
+        </div>
+
+        <label class="agree-box">
+          <input type="checkbox" id="agreeCheck" onchange="toggleSubmit()" />
+          <span id="agreeLabel">Do you agree with our Terms of Service?</span>
+        </label>
+
+        <div class="nav-controls">
+          <button class="btn btn-secondary" id="btnBack2" onclick="goToStep(1)"><strong>Back</strong></button>
+          <button class="btn btn-primary" id="submitBtn" disabled onclick="submitTerms()">Agree & Register</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const translations = {
+      en: {
+        dir: "ltr",
+        signupHeading: 'SignUp <span class="dot"></span>',
+        steps: ["Name", "Contacts", "Verify", "Terms"],
+        pageTitle: "Terms of Conditions.",
+        updatedText: "<strong>Last updated</strong> 23 June 2026",
+        s1Title: "1. Account & Your Privacy",
+        s1Card1Title: "What We Collect",
+        s1Card1Body: "Name, username, email, phone number, date of birth, gender, nationality, blood group, encrypted password, and your assigned <strong>AGU</strong> ID.",
+        s1Card2Title: "Default Privacy & Verification",
+        s1Card2List: [
+          "Phone & email are set to <strong>Only me</strong> by default; AGU is <strong>Public</strong>.",
+          "<strong>NID / BRC</strong> check is optional and deleted automatically <strong>5 minutes</strong> after sign-up.",
+          "We do not sell or misuse your personal information."
+        ],
+        btnNext1: "Next: Content Rules →",
+        s2Title: "2. Family-Safe Content Rules",
+        s2Card1Title: "Respectful Posting",
+        s2Card1Body: "FamilyBook is a free, open-source platform for the whole family. All posts, photos, and captions must stay safe and respectful.",
+        s2Card2Title: "Strictly Prohibited",
+        s2Card2List: [
+          "No <strong>Hate Speech</strong>, <strong>Abusive Language</strong>, <strong>Harassment</strong>, <strong>Violence</strong>, or <strong>Sexually Explicit</strong> content.",
+          "Do not bypass word filters using symbols, spaces, or altered spelling.",
+          "Posts are scanned automatically by <em>FamilyBook Intelligence</em>."
+        ],
+        tagLow: "Low",
+        tagMed: "Medium",
+        tagCrit: "Critical",
+        btnBack1: "Back",
+        btnNext2: "Next: Strikes →",
+        s3Title: "3. Strikes & Account Health",
+        s3Card1Title: "Three-Strike System (30 Days)",
+        s3Card1List: [
+          "<strong>Strike 1:</strong> First warning & content review.",
+          "<strong>Strike 2:</strong> Second violation within 30 days.",
+          "<strong>Strike 3:</strong> Final warning before account action."
+        ],
+        s3Card2Title: "Account Recovery",
+        s3Card2Body: "Review flagged words and confirm acknowledgment. Go <strong>30 days</strong> with zero violations to reset to <strong>Green · 100% Health</strong>.",
+        agreeLabel: "Do you agree with our Terms of Service?",
+        btnBack2: "Back",
+        submitBtn: "Agree & Register",
+        alertMsg: "Thank you! You have agreed to the FamilyBook Terms of Conditions."
+      },
+      bn: {
+        dir: "ltr",
+        signupHeading: 'সাইন-আপ <span class="dot"></span>',
+        steps: ["নাম", "যোগাযোগ", "যাচাই", "শর্তাবলী"],
+        pageTitle: "শর্তাবলী (Terms of Conditions).",
+        updatedText: "<strong>সর্বশেষ আপডেট</strong> ২৩ জুন ২০২৬",
+        s1Title: "১. অ্যাকাউন্ট ও আপনার গোপনীয়তা",
+        s1Card1Title: "আমরা যা সংগ্রহ করি",
+        s1Card1Body: "নাম, ইউজারনেম, ইমেইল, মোবাইল নম্বর, জন্ম তারিখ, লিঙ্গ, জাতীয়তা, রক্তের গ্রুপ, এনক্রিপ্টেড পাসওয়ার্ড এবং আপনার নির্ধারিত <strong>AGU</strong> আইডি।",
+        s1Card2Title: "ডিফল্ট প্রাইভেসি ও ভেরিফিকেশন",
+        s1Card2List: [
+          "ফোন নম্বর ও ইমেইল ডিফল্টভাবে <strong>Only me</strong> থাকে; AGU <strong>Public</strong> থাকে।",
+          "<strong>NID / BRC</strong> যাচাইকরণ ঐচ্ছিক এবং সাইন-আপের <strong>৫ মিনিট</strong> পর স্বয়ংক্রিয়ভাবে মুছে যায়।",
+          "আমরা আপনার ব্যক্তিগত তথ্য বিক্রি বা অপব্যবহার করি না।"
+        ],
+        btnNext1: "পরবর্তী: কন্টেন্ট নিয়ম →",
+        s2Title: "২. পরিবার-বান্ধব কন্টেন্ট নিয়মাবলী",
+        s2Card1Title: "সম্মানজনক পোস্ট",
+        s2Card1Body: "FamilyBook পুরো পরিবারের জন্য একটি ফ্রি ও ওপেন-সোর্স প্ল্যাটফর্ম। সব পোস্ট, ছবি ও ক্যাপশন নিরাপদ ও শালীন হতে হবে।",
+        s2Card2Title: "কঠোরভাবে নিষিদ্ধ",
+        s2Card2List: [
+          "<strong>ঘৃণামূলক বক্তব্য</strong>, <strong>অশালীন ভাষা</strong>, <strong>হয়রানি</strong>, <strong>সহিংসতা</strong> বা <strong>যৌন উত্তেজক</strong> কন্টেন্ট নিষিদ্ধ।",
+          "চিহ্ন, অতিরিক্ত স্পেস বা বানান পরিবর্তন করে ওয়ার্ড ফিল্টার এড়ানোর চেষ্টা করবেন না।",
+          "<em>FamilyBook Intelligence</em> দ্বারা প্রতিটি পোস্ট স্বয়ংক্রিয়ভাবে স্ক্যান করা হয়।"
+        ],
+        tagLow: "কম (Low)",
+        tagMed: "মাঝারি (Medium)",
+        tagCrit: "গুরুতর (Critical)",
+        btnBack1: "পিছনে",
+        btnNext2: "পরবর্তী: স্ট্রাইক →",
+        s3Title: "৩. স্ট্রাইক ও অ্যাকাউন্ট হেলথ",
+        s3Card1Title: "তিন-স্ট্রাইক সিস্টেম (৩০ দিন)",
+        s3Card1List: [
+          "<strong>স্ট্রাইক ১:</strong> প্রথম সতর্কবার্তা ও কন্টেন্ট পর্যালোচনা।",
+          "<strong>স্ট্রাইক ২:</strong> ৩০ দিনের মধ্যে দ্বিতীয়বার নিয়ম ভঙ্গ।",
+          "<strong>স্ট্রাইক ৩:</strong> অ্যাকাউন্টের বিরুদ্ধে কঠোর পদক্ষেপের আগে চূড়ান্ত সতর্কতা।"
+        ],
+        s3Card2Title: "অ্যাকাউন্ট রিকভারি",
+        s3Card2Body: "ফ্ল্যাগ করা শব্দ পর্যালোচনা করে স্বীকারোক্তি দিন। টানা <strong>৩০ দিন</strong> কোনো নিয়ম ভঙ্গ না করলে প্রোফাইল <strong>Green · 100% Health</strong>-এ ফিরে আসবে।",
+        agreeLabel: "আপনি কি আমাদের শর্তাবলীতে সম্মত?",
+        btnBack2: "পিছনে",
+        submitBtn: "সম্মত ও রেজিস্টার করুন",
+        alertMsg: "ধন্যবাদ! আপনি FamilyBook-এর শর্তাবলীতে সম্মত হয়েছেন।"
+      },
+      ar: {
+        dir: "rtl",
+        signupHeading: 'التسجيل <span class="dot"></span>',
+        steps: ["الاسم", "التواصل", "التحقق", "الشروط"],
+        pageTitle: "الشروط والأحكام.",
+        updatedText: "<strong>آخر تحديث</strong> 23 يونيو 2026",
+        s1Title: "١. الحساب وخصوصيتك",
+        s1Card1Title: "المعلومات التي نجمعها",
+        s1Card1Body: "الاسم، اسم المستخدم، البريد الإلكتروني، رقم الهاتف، تاريخ الميلاد، الجنس، الجنسية، فصيلة الدم، كلمة المرور المشفرة، ومعرّف <strong>AGU</strong> الخاص بك.",
+        s1Card2Title: "الخصوصية الافتراضية والتحقق",
+        s1Card2List: [
+          "يتم ضبط الهاتف والبريد الإلكتروني على <strong>أنا فقط</strong> افتراضيًا، بينما يكون AGU <strong>عامًا</strong>.",
+          "التحقق عبر <strong>NID / BRC</strong> اختياري ويُحذف تلقائيًا بعد <strong>5 دقائق</strong> من التسجيل.",
+          "نحن لا نبيع معلوماتك الشخصية أو نسيء استخدامها."
+        ],
+        btnNext1: "التالي: قواعد المحتوى ←",
+        s2Title: "٢. قواعد المحتوى الآمن للعائلة",
+        s2Card1Title: "النشر المحترم",
+        s2Card1Body: "FamilyBook منصة مجانية ومفتوحة المصدر لجميع أفراد العائلة. يجب أن تظل جميع المنشورات والصور والتعليقات آمنة ومحترمة.",
+        s2Card2Title: "ممنوع تمامًا",
+        s2Card2List: [
+          "يُمنع <strong>خطاب الكراهية</strong>، <strong>الألفاظ المسيئة</strong>، <strong>التحرش</strong>، <strong>العنف</strong>، أو المحتوى <strong>الجنسي الصريح</strong>.",
+          "لا تحاول تجاوز فلاتر الكلمات باستخدام الرموز أو المسافات أو تغيير التهجئة.",
+          "يتم فحص المنشورات تلقائيًا بواسطة <em>FamilyBook Intelligence</em>."
+        ],
+        tagLow: "منخفض",
+        tagMed: "متوسط",
+        tagCrit: "حرج",
+        btnBack1: "رجوع",
+        btnNext2: "التالي: المخالفات ←",
+        s3Title: "٣. نظام المخالفات وصحة الحساب",
+        s3Card1Title: "نظام الثلاث مخالفات (30 يومًا)",
+        s3Card1List: [
+          "<strong>المخالفة 1:</strong> التنبيه الأول ومراجعة المحتوى.",
+          "<strong>المخالفة 2:</strong> تكرار المخالفة خلال 30 يومًا.",
+          "<strong>المخالفة 3:</strong> التحذير الأخير قبل اتخاذ إجراء ضد الحساب."
+        ],
+        s3Card2Title: "استعادة صحة الحساب",
+        s3Card2Body: "راجع الكلمات المحددة وأكّد الإقرار. الاستمرار لمدة <strong>30 يومًا</strong> دون مخالفات يعيد الحساب إلى <strong>الأخضر · 100% صحة</strong>.",
+        agreeLabel: "هل توافق على شروط الخدمة الخاصة بنا؟",
+        btnBack2: "رجوع",
+        submitBtn: "موافق وتسجيل",
+        alertMsg: "شكرًا لك! لقد وافقت على شروط وأحكام FamilyBook."
+      },
+      hi: {
+        dir: "ltr",
+        signupHeading: 'साइन-अप <span class="dot"></span>',
+        steps: ["नाम", "संपर्क", "सत्यापन", "शर्तें"],
+        pageTitle: "नियम और शर्तें (Terms of Conditions).",
+        updatedText: "<strong>अंतिम अपडेट</strong> 23 जून 2026",
+        s1Title: "१. खाता और आपकी गोपनीयता",
+        s1Card1Title: "हम क्या जानकारी लेते हैं",
+        s1Card1Body: "नाम, यूज़रनेम, ईमेल, मोबाइल नंबर, जन्म तिथि, लिंग, राष्ट्रीयता, ब्लड ग्रुप, एन्क्रिप्टेड पासवर्ड और आपकी <strong>AGU</strong> आईडी।",
+        s1Card2Title: "डिफ़ॉल्ट गोपनीयता और सत्यापन",
+        s1Card2List: [
+          "फ़ोन और ईमेल डिफ़ॉल्ट रूप से <strong>Only me</strong> पर सेट रहते हैं; AGU <strong>Public</strong> रहता है।",
+          "<strong>NID / BRC</strong> सत्यापन वैकल्पिक है और साइन-अप के <strong>5 मिनट</strong> बाद अपने आप हट जाता है।",
+          "हम आपकी व्यक्तिगत जानकारी का दुरुपयोग या बिक्री नहीं करते हैं।"
+        ],
+        btnNext1: "अगला: सामग्री नियम →",
+        s2Title: "२. परिवार-सुरक्षित सामग्री नियम",
+        s2Card1Title: "सम्मानजनक पोस्टिंग",
+        s2Card1Body: "FamilyBook पूरे परिवार के लिए एक निःशुल्क, ओपन-सोर्स प्लेटफ़ॉर्म है। सभी पोस्ट, फ़ोटो और कैप्शन सुरक्षित और शालीन होने चाहिए।",
+        s2Card2Title: "सख्त वर्जित",
+        s2Card2List: [
+          "<strong>नफ़रत फैलाने वाले भाषण</strong>, <strong>अपमानजनक भाषा</strong>, <strong>उत्पीड़न</strong>, <strong>हिंसा</strong> या <strong>अश्लील</strong> सामग्री की अनुमति नहीं है।",
+          "प्रतीकों, स्पेस या गलत वर्तनी का उपयोग करके वर्ड फ़िल्टर को बायपास न करें।",
+          "<em>FamilyBook Intelligence</em> द्वारा सभी पोस्ट स्वतः स्कैन किए जाते हैं।"
+        ],
+        tagLow: "कम (Low)",
+        tagMed: "मध्यम (Medium)",
+        tagCrit: "गंभीर (Critical)",
+        btnBack1: "पीछे",
+        btnNext2: "अगला: स्ट्राइक →",
+        s3Title: "३. स्ट्राइक और खाता स्वास्थ्य",
+        s3Card1Title: "तीन-स्ट्राइक प्रणाली (30 दिन)",
+        s3Card1List: [
+          "<strong>स्ट्राइक 1:</strong> पहली चेतावनी और सामग्री की समीक्षा।",
+          "<strong>स्ट्राइक 2:</strong> 30 दिनों के भीतर दूसरा उल्लंघन।",
+          "<strong>स्ट्राइक 3:</strong> खाता कार्रवाई से पहले अंतिम चेतावनी।"
+        ],
+        s3Card2Title: "खाता रिकवरी",
+        s3Card2Body: "चिह्नित शब्दों की समीक्षा करें और पुष्टि करें। लगातार <strong>30 दिनों</strong> तक बिना किसी उल्लंघन के रहने पर प्रोफ़ाइल <strong>Green · 100% Health</strong> पर रीसेट हो जाती है।",
+        agreeLabel: "क्या आप हमारी सेवा की शर्तों से सहमत हैं?",
+        btnBack2: "पीछे",
+        submitBtn: "सहमत और रजिस्टर करें",
+        alertMsg: "धन्यवाद! आपने FamilyBook की शर्तों पर सहमति दे दी है।"
+      },
+      ur: {
+        dir: "rtl",
+        signupHeading: 'سائن اپ <span class="dot"></span>',
+        steps: ["نام", "رابطہ", "تصدیق", "شرائط"],
+        pageTitle: "شرائط و ضوابط۔",
+        updatedText: "<strong>آخری اپ ڈیٹ</strong> 23 جون 2026",
+        s1Title: "۱. اکاؤنٹ اور آپ کی رازداری",
+        s1Card1Title: "ہم کیا معلومات جمع کرتے ہیں",
+        s1Card1Body: "نام، یوزرنیم، ای میل، موبائل نمبر، تاریخِ پیدائش، جنس، قومیت، بلڈ گروپ، خفیہ پاس ورڈ، اور آپ کی <strong>AGU</strong> آئی ڈی۔",
+        s1Card2Title: "ڈیفالٹ پرائیویسی اور تصدیق",
+        s1Card2List: [
+          "فون اور ای میل ڈیفالٹ طور پر <strong>صرف میں (Only me)</strong> پر سیٹ ہوتے ہیں؛ AGU <strong>عوامی (Public)</strong> ہوتا ہے۔",
+          "<strong>NID / BRC</strong> کی تصدیق اختیاری ہے اور رجسٹریشن کے <strong>5 منٹ</strong> بعد خود بخود حذف ہو جاتی ہے۔",
+          "ہم آپ کی ذاتی معلومات فروخت یا غلط استعمال نہیں کرتے۔"
+        ],
+        btnNext1: "اگلا: مواد کے اصول ←",
+        s2Title: "۲. خاندان کے لیے محفوظ مواد کے اصول",
+        s2Card1Title: "باوقار پوسٹنگ",
+        s2Card1Body: "FamilyBook پورے خاندان کے لیے ایک مفت، اوپن سورس پلیٹ فارم ہے۔ تمام پوسٹس، تصاویر اور کیپشنز محفوظ اور باوقار ہونے چاہئیں۔",
+        s2Card2Title: "سختی سے ممنوع",
+        s2Card2List: [
+          "<strong>نفرت انگیز تقریر</strong>، <strong>نازیبا زبان</strong>، <strong>ہراسانی</strong>، <strong>تشدد</strong> یا <strong>فحش</strong> مواد کی اجازت نہیں ہے۔",
+          "علامتوں، اضافی فاصلوں یا ہجے بدل کر ورڈ فلٹرز کو دھوکہ نہ دیں۔",
+          "تمام پوسٹس <em>FamilyBook Intelligence</em> کے ذریعے خودکار طور پر اسکین کی جاتی ہیں۔"
+        ],
+        tagLow: "کم",
+        tagMed: "درمیانہ",
+        tagCrit: "شدید",
+        btnBack1: "واپس",
+        btnNext2: "اگلا: اسٹرائیکس ←",
+        s3Title: "۳. اسٹرائیکس اور اکاؤنٹ ہیلتھ",
+        s3Card1Title: "تین اسٹرائیک سسٹم (30 دن)",
+        s3Card1List: [
+          "<strong>اسٹرائیک 1:</strong> پہلی تنبیہ اور مواد کا جائزہ۔",
+          "<strong>اسٹرائیک 2:</strong> 30 دنوں کے اندر دوسری خلاف ورزی۔",
+          "<strong>اسٹرائیک 3:</strong> اکاؤنٹ کے خلاف کارروائی سے قبل آخری تنبیہ۔"
+        ],
+        s3Card2Title: "اکاؤنٹ کی بحالی",
+        s3Card2Body: "نشان زدہ الفاظ کا جائزہ لیں اور تصدیق کریں۔ مسلسل <strong>30 دن</strong> بغیر کسی خلاف ورزی کے گزارنے پر پروفائل <strong>Green · 100% Health</strong> پر بحال ہو جاتی ہے۔",
+        agreeLabel: "کیا آپ ہماری سروس کی شرائط سے متفق ہیں؟",
+        btnBack2: "واپس",
+        submitBtn: "متفق ہوں اور رجسٹر کریں",
+        alertMsg: "شکریہ! آپ نے FamilyBook کی شرائط و ضوابط سے اتفاق کر لیا ہے۔"
+      },
+      ps: {
+        dir: "rtl",
+        signupHeading: 'نوم لیکنه <span class="dot"></span>',
+        steps: ["نوم", "اړیکه", "تایید", "شرطونه"],
+        pageTitle: "شرایط او مقررات.",
+        updatedText: "<strong>وروستی تازه کول</strong> ۲۳ جون ۲۰۲۶",
+        s1Title: "۱. حساب او ستاسو محرمیت",
+        s1Card1Title: "موږ کوم معلومات راټولوو",
+        s1Card1Body: "نوم، کارن نوم، برېښنالیک، د موبایل شمېره، د زیږون نېټه، جنس، تابعیت، د وینې ګروپ، پټنوم او ستاسو ځانګړې <strong>AGU</strong> پېژندنه.",
+        s1Card2Title: "اصلي محرمیت او تایید",
+        s1Card2List: [
+          "تلیفون او برېښنالیک په اصلي ډول <strong>یوازې زه (Only me)</strong> وي؛ AGU <strong>عامه (Public)</strong> وي.",
+          "د <strong>NID / BRC</strong> تایید اختیاري دی او د نوم لیکنې <strong>۵ دقیقې</strong> وروسته په اتومات ډول حذف کېږي.",
+          "موږ ستاسو شخصي معلومات نه پلورو او ناوړه ګټه ترې نه اخلو."
+        ],
+        btnNext1: "بل: د منځپانګې اصول ←",
+        s2Title: "۲. د کورنۍ لپاره خوندي اصول",
+        s2Card1Title: "درناوی لرونکي پوسټونه",
+        s2Card1Body: "FamilyBook د ټولې کورنۍ لپاره وړیا پلیټ فارم دی. ټول پوسټونه، انځورونه او لیکنې باید خوندي او باعزته وي.",
+        s2Card2Title: "په کلکه منع دي",
+        s2Card2List: [
+          "<strong>کرکجنې خبرې</strong>، <strong>ناوړه ژبه</strong>، <strong>ځورونه</strong>، <strong>تاوتریخوالی</strong> یا <strong>غیراخلاقي</strong> مواد منع دي.",
+          "د نښو، تشو یا د املا بدلولو له لارې د کلمو فلټر مه تېر باسئ.",
+          "ټول پوسټونه د <em>FamilyBook Intelligence</em> لخوا په اتومات ډول کتل کېږي."
+        ],
+        tagLow: "ټیټ",
+        tagMed: "منځنی",
+        tagCrit: "جدي",
+        btnBack1: "شاته",
+        btnNext2: "بل: سرغړونې ←",
+        s3Title: "۳. سرغړونې او د حساب روغتیا",
+        s3Card1Title: "د درې سرغړونو سیسټم (۳۰ ورځې)",
+        s3Card1List: [
+          "<strong>لومړۍ سرغړونه:</strong> لومړی خبرداری او د منځپانګې کتنه.",
+          "<strong>دویمه سرغړونه:</strong> په ۳۰ ورځو کې دننه دویمه سرغړونه.",
+          "<strong>درېیمه سرغړونه:</strong> پر حساب د اقدام دمخه وروستی خبرداری."
+        ],
+        s3Card2Title: "د حساب بېرته رغونه",
+        s3Card2Body: "نښه شوې کلمې وګورئ او تایید یې کړئ. د <strong>۳۰ ورځو</strong> لپاره له سرغړونې پرته پاتې کېدل حساب بېرته <strong>Green · 100% Health</strong> ته راولي.",
+        agreeLabel: "ایا تاسو زموږ د خدماتو له شرایطو سره موافق یاست؟",
+        btnBack2: "شاته",
+        submitBtn: "موافق یم او ثبت کړئ",
+        alertMsg: "مننه! تاسو د FamilyBook له شرایطو او مقرراتو سره موافقه وکړه."
+      }
+    };
+
+    let currentStep = 0;
+    let currentLang = "en";
+    const panels = document.querySelectorAll('.step-panel');
+    const pills = document.querySelectorAll('.step-pill');
+
+    function changeLanguage(lang) {
+      currentLang = lang;
+      const t = translations[lang];
+      const container = document.getElementById('appContainer');
+
+      document.documentElement.lang = lang;
+      container.setAttribute('dir', t.dir);
+
+      document.getElementById('signupHeading').innerHTML = t.signupHeading;
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`stepLbl${i + 1}`).textContent = t.steps[i];
+      }
+
+      document.getElementById('pageTitle').textContent = t.pageTitle;
+      document.getElementById('updatedText').innerHTML = t.updatedText;
+
+      // Step 1
+      document.getElementById('s1Title').textContent = t.s1Title;
+      document.getElementById('s1Card1Title').textContent = t.s1Card1Title;
+      document.getElementById('s1Card1Body').innerHTML = t.s1Card1Body;
+      document.getElementById('s1Card2Title').textContent = t.s1Card2Title;
+      document.getElementById('s1Card2List').innerHTML = t.s1Card2List.map(item => `<li>${item}</li>`).join('');
+      document.getElementById('btnNext1').textContent = t.btnNext1;
+      document.getElementById('btnBack0').innerHTML = `<strong>${t.btnBack1}</strong>`;
+
+      // Step 2
+      document.getElementById('s2Title').textContent = t.s2Title;
+      document.getElementById('s2Card1Title').textContent = t.s2Card1Title;
+      document.getElementById('s2Card1Body').innerHTML = t.s2Card1Body;
+      document.getElementById('s2Card2Title').textContent = t.s2Card2Title;
+      document.getElementById('s2Card2List').innerHTML = t.s2Card2List.map(item => `<li>${item}</li>`).join('');
+      document.getElementById('tagLow').textContent = t.tagLow;
+      document.getElementById('tagMed').textContent = t.tagMed;
+      document.getElementById('tagCrit').textContent = t.tagCrit;
+      document.getElementById('btnBack1').innerHTML = `<strong>${t.btnBack1}</strong>`;
+      document.getElementById('btnNext2').textContent = t.btnNext2;
+
+      // Step 3
+      document.getElementById('s3Title').textContent = t.s3Title;
+      document.getElementById('s3Card1Title').textContent = t.s3Card1Title;
+      document.getElementById('s3Card1List').innerHTML = t.s3Card1List.map(item => `<li>${item}</li>`).join('');
+      document.getElementById('s3Card2Title').textContent = t.s3Card2Title;
+      document.getElementById('s3Card2Body').innerHTML = t.s3Card2Body;
+      document.getElementById('agreeLabel').textContent = t.agreeLabel;
+      document.getElementById('btnBack2').innerHTML = `<strong>${t.btnBack2}</strong>`;
+      document.getElementById('submitBtn').textContent = t.submitBtn;
+    }
+
+    let maxStep = 0;   // যতদূর পড়া হয়েছে; এর বেশি এগোতে হলে Next চাপতে হবে
+    function goToStep(step) {
+      if (step > maxStep + 1) return;
+      if (step > maxStep) maxStep = step;
+      currentStep = step;
+      panels.forEach((p, i) => p.classList.toggle('active', i === step));
+      pills.forEach((pill, i) => pill.classList.toggle('active', i === step));
+    }
+
+    function toggleSubmit() {
+      const checked = document.getElementById('agreeCheck').checked;
+      document.getElementById('submitBtn').disabled = !checked || (typeof busy !== 'undefined' && busy);
+    }
+
+    const HAS = typeof Android !== 'undefined';
+    let busy = false;
+
+    // Back (Step-3 Verify): নেট লাগে না
+    function leaveTerms() {
+      if (HAS) Android.go(3); else window.location.href = 'step3.html';
+    }
+
+    // Java: কাজ চলছে / ত্রুটি (ফিরে এলে বাটন আবার চালু)
+    window.fbBusy = function (b) {
+      busy = !!b;
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = busy || !document.getElementById('agreeCheck').checked;
+      btn.style.opacity = busy ? '0.6' : '1';
+    };
+
+    // হার্ডওয়্যার Back: আগে Terms-এর আগের ধাপে, না থাকলে Java Step-3 এ নিয়ে যায়
+    window.fbBack = function () {
+      if (currentStep > 0) { goToStep(currentStep - 1); return true; }
+      return false;
+    };
+
+    // Agree & Register: Java নেট দেখে; নেট না থাকলে উপরে "No internet" toast, এই পেজেই থাকে
+    function submitTerms() {
+      if (busy || !document.getElementById('agreeCheck').checked) return;
+      if (HAS) { window.fbBusy(true); Android.next(4, '{}'); }
+      else alert(translations[currentLang].alertMsg);
+    }
+  </script>
+</body>
+</html>

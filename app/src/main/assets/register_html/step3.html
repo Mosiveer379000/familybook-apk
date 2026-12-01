@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>SignUp - Verify</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: #fff; font-family: Roboto, "Segoe UI", Arial, sans-serif; color: #333; }
+  .page { width: 100%; max-width: 440px; margin: 0 auto; position: relative; min-height: 100vh; padding-bottom: 40px; }
+
+  /* ---------- Header ---------- */
+  .header { height: 70px; position: relative; }
+  .logo { position: absolute; left: 20px; top: 18px; height: 48px; width: auto; }
+  .close { position: absolute; right: 22px; top: 31px; width: 24px; height: 24px; background: none; border: 0; padding: 0; }
+  .close svg { width: 24px; height: 24px; }
+  .title { text-align: center; font-size: 17px; font-weight: 700; color: #111; margin: 0; line-height: 22px; }
+
+  /* ---------- Stepper ---------- */
+  .stepper { display: flex; justify-content: center; margin-top: 11px; }
+  .st { width: 38px; display: flex; flex-direction: column; align-items: center; position: relative; }
+  .st .c { width: 19px; height: 19px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+           font-size: 11px; font-weight: 700; position: relative; z-index: 2; background: #fff; }
+  .st .c svg { width: 11px; height: 11px; }
+  .st .lb { margin-top: 7px; font-size: 10.5px; font-weight: 700; color: #1565e8; white-space: nowrap; }
+  .st::before { content: ""; position: absolute; top: 9px; right: 50%; width: 38px; height: 2px; background: #a9c4f5; z-index: 1; }
+  .st:first-child::before { display: none; }
+  .st.done .c { background: #1b8a2b; }
+  .st.done::before, .st.active::before { background: #3cb043; }
+  .st.active .c { background: #1565e8; color: #fff; box-shadow: 0 0 0 4px #dbe8ff; }
+  .st.todo .c { border: 1.5px solid #1565e8; color: #1565e8; }
+
+  /* ---------- Content ---------- */
+  .content { padding: 0 16px; margin-top: 18px; }
+  .h1 { font-size: 19px; font-weight: 700; color: #444; margin: 0 0 6px; }
+  .info { font-size: 15px; line-height: 1.22; color: #555; margin: 0; }
+  .info b { color: #1565e8; font-weight: 700; }
+
+  .codes { display: flex; gap: 4px; margin: 17px 0 0 16px; }
+  .codes input { width: 35.5px; height: 33px; border: 1.5px solid #aaa; border-radius: 1px; text-align: center;
+                 font-size: 18px; font-weight: 700; color: #222; padding: 0; outline: none; background: #fff; }
+  .codes input:focus { border-color: #1565e8; }
+
+  .pw { margin: 52px 0 0 9px; }
+  .pw .h2 { font-size: 18px; font-weight: 700; color: #444; margin: 0 0 3px; }
+  .pw .hint { font-size: 13px; line-height: 1.2; color: #666; margin: 0; }
+  .pw .hint b { color: #1565e8; font-weight: 700; }
+  .pw input { margin-top: 10px; width: 200px; height: 30px; border: 2px solid #888; border-radius: 9px; padding: 0 10px;
+              font-size: 15px; outline: none; background: #fff; }
+  .pw input:focus { border-color: #1565e8; }
+
+  .pw .err { display: none; margin: 5px 0 0 2px; font-size: 12px; font-weight: 400; color: #e02020; line-height: 1.2; }
+  .pw .err.show { display: block; }
+  .pw input.bad { border-color: #e02020; }
+
+  /* ---------- Buttons ---------- */
+  .btns { display: flex; justify-content: space-between; align-items: center; margin: 48px 33px 0 30px; }
+  .btn { border: 0; font-weight: 700; font-size: 15px; color: #fff; height: 25px; padding: 0 11px; border-radius: 2px; }
+  .back { background: #444; }
+  .next { background: #aaa; pointer-events: none; }
+  .next.on { background: #1565e8; pointer-events: auto; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <!-- লোগো: প্রয়োজনে path বদলে নিও -->
+    <img class="logo" src="family_header.png" alt="FamilyBook">
+    <button class="close" id="btnClose" aria-label="Close">
+      <svg viewBox="0 0 24 24"><path d="M3 3 L21 21 M21 3 L3 21" stroke="#111" stroke-width="2.6" stroke-linecap="butt" fill="none"/></svg>
+    </button>
+  </div>
+
+  <h1 class="title">SignUp :</h1>
+
+  <div class="stepper">
+    <div class="st done"><div class="c"><svg viewBox="0 0 24 24"><path d="M4 12.5 L9.5 18 L20 6.5" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="lb">Name</div></div>
+    <div class="st done"><div class="c"><svg viewBox="0 0 24 24"><path d="M4 12.5 L9.5 18 L20 6.5" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="lb">Contacts</div></div>
+    <div class="st active"><div class="c">3</div><div class="lb">Verify</div></div>
+    <div class="st todo"><div class="c">4</div><div class="lb">Terms</div></div>
+  </div>
+
+  <div class="content">
+    <h2 class="h1">Verification :</h2>
+    <p class="info">We've just sent a verification code to your email <b id="maskedEmail">'md...@gmail.com'</b><br>Enter the 8-digit code below from your Gmail inbox. Check it out.</p>
+
+    <div class="codes" id="codes">
+      <input type="text" inputmode="numeric" maxlength="1" autocomplete="one-time-code">
+      <input type="text" inputmode="numeric" maxlength="1">
+      <input type="text" inputmode="numeric" maxlength="1">
+      <input type="text" inputmode="numeric" maxlength="1">
+      <input type="text" inputmode="numeric" maxlength="1">
+      <input type="text" inputmode="numeric" maxlength="1">
+      <input type="text" inputmode="numeric" maxlength="1">
+      <input type="text" inputmode="numeric" maxlength="1">
+    </div>
+
+    <div class="pw">
+      <div class="h2">Password :</div>
+      <p class="hint">The password that you've just created in <b>Step-2.</b><br>Enter it into the box below.</p>
+      <input type="password" id="pw" autocomplete="current-password">
+      <div class="err" id="pwErr">The password you entered in Step-2 is incorrect.</div>
+    </div>
+  </div>
+
+  <div class="btns">
+    <button class="btn back" id="btnBack">Back</button>
+    <button class="btn next" id="btnNext">Next</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var HAS = typeof Android !== 'undefined';
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('#codes input'));
+  var pw = document.getElementById('pw');
+  var next = document.getElementById('btnNext');
+  var verified = false;   // কোড আগেই মিলে গেছে (Back করে ফিরলে)
+  var busy = false;
+
+  function code() { return boxes.map(function (b) { return b.value; }).join(''); }
+
+  // সব ফিল্ড পূর্ণ হলে Next নীল হবে
+  function check() {
+    var ok = (verified || (code().length === 8 && /^\d{8}$/.test(code()))) && pw.value.length > 0;
+    next.classList.toggle('on', ok);
+  }
+
+  boxes.forEach(function (b, i) {
+    b.addEventListener('input', function () {
+      b.value = b.value.replace(/\D/g, '').slice(-1);
+      if (b.value && i < boxes.length - 1) boxes[i + 1].focus();
+      check();
+    });
+    b.addEventListener('keydown', function (e) {
+      if (e.key === 'Backspace' && !b.value && i > 0) { boxes[i - 1].focus(); boxes[i - 1].value = ''; check(); }
+    });
+    b.addEventListener('paste', function (e) {
+      var t = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 8);
+      if (!t) return;
+      e.preventDefault();
+      boxes.forEach(function (x, k) { x.value = t[k] || ''; });
+      boxes[Math.min(t.length, 8) - 1].focus();
+      check();
+    });
+  });
+  pw.addEventListener('input', function () { hideErr(); check(); });
+
+  var defaultErr = document.getElementById('pwErr').textContent;
+  function showErr(msg) {
+    var e = document.getElementById('pwErr');
+    e.textContent = msg || defaultErr;
+    e.classList.add('show');
+    pw.classList.add('bad');
+  }
+  function hideErr() { document.getElementById('pwErr').classList.remove('show'); pw.classList.remove('bad'); }
+
+  // মাস্ক করা ইমেইল (Java: signedEmail → "ma...@gmail.com")
+  window.setMaskedEmail = function (s) { document.getElementById('maskedEmail').textContent = "'" + s + "'"; };
+
+  function saveDraft() {
+    try { if (HAS) Android.save(JSON.stringify({ verPass: pw.value, code: code() })); } catch (e) {}
+  }
+
+  // Java থেকে: কাজ চলছে / ত্রুটি
+  window.fbBusy = function (b) { busy = !!b; next.style.opacity = b ? '0.6' : '1'; };
+  window.fbErr = function (f, msg) {
+    if (f === 'pw') showErr(msg);
+    else if (f === 'code') { for (var i = 0; i < boxes.length; i++) if (!boxes[i].value) { boxes[i].focus(); break; } }
+  };
+
+  // Next: Java নেট দেখে; নেট না থাকলে উপরে "No internet" toast, এই পেজেই থাকে
+  next.addEventListener('click', function () {
+    if (!next.classList.contains('on') || busy) return;
+    var data = { code: verified ? '' : code(), verPass: pw.value };
+    if (HAS) { window.fbBusy(true); Android.next(3, JSON.stringify(data)); }
+    else { window.location.href = 'step4.html'; }
+  });
+
+  // Back: আগের পেজ (Step 2) — নেট লাগে না
+  document.getElementById('btnBack').addEventListener('click', function () {
+    saveDraft();
+    if (HAS) Android.go(2); else window.location.href = 'step2.html';
+  });
+
+  // X বাটন: সাইনআপ বন্ধ
+  document.getElementById('btnClose').addEventListener('click', function () {
+    if (HAS) Android.close();
+  });
+
+  window.addEventListener('pagehide', saveDraft);
+
+  // শুরুর অবস্থা
+  try {
+    if (HAS) {
+      window.setMaskedEmail(Android.maskedEmail());
+      var d = JSON.parse(Android.load() || '{}');
+      if (d.verPass) pw.value = d.verPass;
+      if (d.emailVerified) {
+        verified = true;
+        boxes.forEach(function (b) { b.disabled = true; b.style.opacity = '0.6'; });
+      }
+    }
+  } catch (e) {}
+  check();
+})();
+</script>
+</body>
+</html>

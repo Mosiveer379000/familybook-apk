@@ -58,7 +58,7 @@ public class Net {
     /** অফলাইনে কোনো কাজ করতে দেয় না। */
     public static boolean check(Context c) {
         if (online) return true;
-        Toast.makeText(c, "ইন্টারনেট নেই — নেট এলে আবার চেষ্টা করুন", Toast.LENGTH_SHORT).show();
+        Toast.makeText(c, "No internet connection — try again when you are online", Toast.LENGTH_SHORT).show();
         return false;
     }
 }

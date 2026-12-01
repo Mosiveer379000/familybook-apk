@@ -295,9 +295,9 @@ public class MusicApi {
         }
         if (tmp.length() < 100) {
             tmp.delete();
-            throw new Exception("গানের ফাইল পাওয়া যায়নি");
+            throw new Exception("Song file not found");
         }
         if (target.exists()) target.delete();
-        if (!tmp.renameTo(target)) throw new Exception("ফাইল সেভ করা যায়নি");
+        if (!tmp.renameTo(target)) throw new Exception("Could not save the file");
     }
 }

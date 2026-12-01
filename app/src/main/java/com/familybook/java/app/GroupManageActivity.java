@@ -98,7 +98,7 @@ public class GroupManageActivity extends BaseActivity {
         bar.addView(back, new LinearLayout.LayoutParams(dp(44), dp(48)));
         tvTitle = new TextView(this);
         tvTitle.setTextColor(cText);
-        tvTitle.setTextSize(17);
+        tvTitle.setTextSize(15);
         tvTitle.setTypeface(Typeface.DEFAULT_BOLD);
         tvTitle.setSingleLine(true);
         tvTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -297,7 +297,7 @@ public class GroupManageActivity extends BaseActivity {
         LinearLayout nameRow = row();
         TextView nm = new TextView(this);
         nm.setText("Change group name");
-        nm.setTextSize(14);
+        nm.setTextSize(12.5f);
         nm.setTypeface(Typeface.DEFAULT_BOLD);
         nm.setTextColor(cText);
         nameRow.addView(nm, new LinearLayout.LayoutParams(0, -2, 1f));
@@ -308,7 +308,7 @@ public class GroupManageActivity extends BaseActivity {
         LinearLayout locRow = row();
         TextView loc = new TextView(this);
         loc.setText(gLocation.isEmpty() ? "Add location" : gLocation);
-        loc.setTextSize(13);
+        loc.setTextSize(11.5f);
         loc.setTextColor(gLocation.isEmpty() ? 0xFF9AA0A6 : cSub);
         locRow.addView(loc, new LinearLayout.LayoutParams(0, -2, 1f));
         locRow.addView(editIcon(), new LinearLayout.LayoutParams(dp(18), dp(18)));
@@ -318,7 +318,7 @@ public class GroupManageActivity extends BaseActivity {
         LinearLayout descRow = row();
         TextView dt = new TextView(this);
         dt.setText(gDesc.isEmpty() ? "Add description" : gDesc);
-        dt.setTextSize(14);
+        dt.setTextSize(12.5f);
         dt.setTextColor(gDesc.isEmpty() ? 0xFF1877F2 : cText);
         if (gDesc.isEmpty()) dt.setTypeface(Typeface.DEFAULT_BOLD);
         else {
@@ -348,7 +348,7 @@ public class GroupManageActivity extends BaseActivity {
                 rc.addView(divider());
                 TextView more = new TextView(this);
                 more.setText("See more (" + (pendingUids.size() - 3) + ")");
-                more.setTextSize(13);
+                more.setTextSize(11.5f);
                 more.setTypeface(Typeface.DEFAULT_BOLD);
                 more.setTextColor(0xFF1877F2);
                 more.setGravity(Gravity.CENTER);
@@ -383,7 +383,7 @@ public class GroupManageActivity extends BaseActivity {
             if (txt != null) {
                 TextView jt = new TextView(this);
                 jt.setText(txt);
-                jt.setTextSize(13);
+                jt.setTextSize(11.5f);
                 jt.setTextColor(cSub);
                 LinearLayout.LayoutParams jp = new LinearLayout.LayoutParams(-1, -2);
                 jp.topMargin = dp(6);
@@ -400,7 +400,7 @@ public class GroupManageActivity extends BaseActivity {
             ar.addView(avatarStrip(admins, 28, 6));
             TextView at = new TextView(this);
             at.setText(adminText(admins));
-            at.setTextSize(13);
+            at.setTextSize(11.5f);
             at.setTextColor(cSub);
             LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(0, -2, 1f);
             ap.setMarginStart(dp(8));
@@ -417,7 +417,7 @@ public class GroupManageActivity extends BaseActivity {
         tot.addView(pi, new LinearLayout.LayoutParams(dp(18), dp(18)));
         TextView t1 = new TextView(this);
         t1.setText(roles.size() + " total member" + (roles.size() == 1 ? "" : "s"));
-        t1.setTextSize(14);
+        t1.setTextSize(12.5f);
         t1.setTypeface(Typeface.DEFAULT_BOLD);
         t1.setTextColor(cText);
         LinearLayout.LayoutParams t1p = new LinearLayout.LayoutParams(0, -2, 1f);
@@ -426,7 +426,7 @@ public class GroupManageActivity extends BaseActivity {
         if (weekCount >= 0) {
             TextView t2 = new TextView(this);
             t2.setText("+" + weekCount + " this week");
-            t2.setTextSize(12);
+            t2.setTextSize(10.5f);
             t2.setTextColor(0xFF2E7D32);
             tot.addView(t2);
         }
@@ -452,13 +452,13 @@ public class GroupManageActivity extends BaseActivity {
         dr.setClickable(true);
         TextView del = new TextView(this);
         del.setText("Delete group");
-        del.setTextSize(15);
+        del.setTextSize(13);
         del.setTypeface(Typeface.DEFAULT_BOLD);
         del.setTextColor(0xFFE53935);
         dr.addView(del);
         TextView dn = new TextView(this);
         dn.setText("[ Delete group permanently. only admin can delete ]");
-        dn.setTextSize(11);
+        dn.setTextSize(9.5f);
         dn.setTextColor(0xFF9AA0A6);
         LinearLayout.LayoutParams dnp = new LinearLayout.LayoutParams(-2, -2);
         dnp.topMargin = dp(2);
@@ -508,14 +508,14 @@ public class GroupManageActivity extends BaseActivity {
         h.setGravity(Gravity.CENTER_VERTICAL);
         TextView t = new TextView(this);
         t.setText(title);
-        t.setTextSize(15);
+        t.setTextSize(13);
         t.setTypeface(Typeface.DEFAULT_BOLD);
         t.setTextColor(cText);
         h.addView(t, new LinearLayout.LayoutParams(0, -2, 1f));
         if (right != null) {
             TextView r = new TextView(this);
             r.setText(right);
-            r.setTextSize(13);
+            r.setTextSize(11.5f);
             r.setTextColor(0xFF1877F2);
             r.setPadding(dp(8), dp(4), 0, dp(4));
             r.setOnClickListener(onRight);
@@ -536,14 +536,14 @@ public class GroupManageActivity extends BaseActivity {
         col.setOrientation(LinearLayout.VERTICAL);
         TextView t = new TextView(this);
         t.setText(title);
-        t.setTextSize(14);
+        t.setTextSize(12.5f);
         t.setTypeface(Typeface.DEFAULT_BOLD);
         t.setTextColor(cText);
         col.addView(t);
         if (sub != null && !sub.isEmpty()) {
             TextView s = new TextView(this);
             s.setText(sub);
-            s.setTextSize(12);
+            s.setTextSize(10.5f);
             s.setTextColor(cSub);
             LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-2, -2);
             sp.topMargin = dp(2);
@@ -552,7 +552,7 @@ public class GroupManageActivity extends BaseActivity {
         r.addView(col, new LinearLayout.LayoutParams(0, -2, 1f));
         TextView arrow = new TextView(this);
         arrow.setText("›");
-        arrow.setTextSize(22);
+        arrow.setTextSize(19.5f);
         arrow.setTextColor(0xFF9AA0A6);
         r.addView(arrow);
         r.setOnClickListener(click);
@@ -590,7 +590,7 @@ public class GroupManageActivity extends BaseActivity {
         sb.setSpan(new StyleSpan(Typeface.BOLD), 0, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         sb.append(" wants to join this group");
         t.setText(sb);
-        t.setTextSize(13);
+        t.setTextSize(11.5f);
         t.setTextColor(cText);
         col.addView(t);
 
@@ -621,12 +621,12 @@ public class GroupManageActivity extends BaseActivity {
         sb.setSpan(new StyleSpan(Typeface.BOLD), 0, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         sb.append("1".equals(post[3]) ? " edited a post" : " wants to post");
         who.setText(sb);
-        who.setTextSize(13);
+        who.setTextSize(11.5f);
         who.setTextColor(cText);
         row.addView(who);
         TextView body = new TextView(this);
         body.setText(post[2].isEmpty() ? "(photo)" : post[2]);
-        body.setTextSize(12);
+        body.setTextSize(10.5f);
         body.setTextColor(cSub);
         body.setMaxLines(3);
         body.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -746,14 +746,14 @@ public class GroupManageActivity extends BaseActivity {
                 head.setGravity(Gravity.CENTER_VERTICAL);
                 TextView h = new TextView(this);
                 h.setText(heads[i]);
-                h.setTextSize(14);
+                h.setTextSize(12.5f);
                 h.setTypeface(Typeface.DEFAULT_BOLD);
                 h.setTextColor(cText);
                 head.addView(h);
                 if (key.equals(defKey)) {
                     TextView df = new TextView(this);
                     df.setText("Default");
-                    df.setTextSize(10);
+                    df.setTextSize(9);
                     df.setTextColor(0xFF1877F2);
                     df.setPadding(dp(6), dp(1), dp(6), dp(1));
                     GradientDrawable dbg = new GradientDrawable();
@@ -767,7 +767,7 @@ public class GroupManageActivity extends BaseActivity {
                 col.addView(head);
                 TextView sb = new TextView(this);
                 sb.setText(subs[i]);
-                sb.setTextSize(12);
+                sb.setTextSize(10.5f);
                 sb.setTextColor(cSub);
                 LinearLayout.LayoutParams sbp = new LinearLayout.LayoutParams(-2, -2);
                 sbp.topMargin = dp(2);
@@ -786,7 +786,7 @@ public class GroupManageActivity extends BaseActivity {
             btns.setOrientation(LinearLayout.HORIZONTAL);
             TextView cancel = new TextView(this);
             cancel.setText("Cancel");
-            cancel.setTextSize(14);
+            cancel.setTextSize(12.5f);
             cancel.setTypeface(Typeface.DEFAULT_BOLD);
             cancel.setGravity(Gravity.CENTER);
             cancel.setTextColor(0xFF4B4C4F);
@@ -798,7 +798,7 @@ public class GroupManageActivity extends BaseActivity {
             btns.addView(cancel, new LinearLayout.LayoutParams(0, dp(42), 1f));
             TextView save = new TextView(this);
             save.setText("Save");
-            save.setTextSize(14);
+            save.setTextSize(12.5f);
             save.setTypeface(Typeface.DEFAULT_BOLD);
             save.setGravity(Gravity.CENTER);
             save.setTextColor(Color.WHITE);
@@ -870,7 +870,7 @@ public class GroupManageActivity extends BaseActivity {
         AvatarLoader.load(av, uid);
         TextView t = new TextView(this);
         t.setText(nameOf(uid));
-        t.setTextSize(14);
+        t.setTextSize(12.5f);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1f);
         lp.leftMargin = dp(10);
         row.addView(t, lp);
@@ -1026,7 +1026,7 @@ public class GroupManageActivity extends BaseActivity {
         et.setSelection(et.getText().length());
         et.setHint(multi ? "Write something about this group..." : ("name".equals(column) ? "Group name" : "Add location"));
         et.setGravity(multi ? (Gravity.TOP | Gravity.START) : Gravity.START);
-        et.setTextSize(14);
+        et.setTextSize(12.5f);
         et.setTextColor(cText);
         et.setHintTextColor(0xFF9AA0A6);
         et.setBackground(null);
@@ -1057,7 +1057,7 @@ public class GroupManageActivity extends BaseActivity {
         outer.addView(boxFrame, bfp);
         TextView label = new TextView(this);
         label.setText(multi ? "Description" : title);
-        label.setTextSize(12);
+        label.setTextSize(10.5f);
         label.setTextColor(0xFF1877F2);
         label.setBackgroundColor(0xFFFFFFFF);
         label.setPadding(dp(6), 0, dp(6), 0);
@@ -1066,7 +1066,7 @@ public class GroupManageActivity extends BaseActivity {
         outer.addView(label, lbp);
         wrap.addView(outer, new LinearLayout.LayoutParams(-1, -2));
         final TextView counter = new TextView(this);
-        counter.setTextSize(11);
+        counter.setTextSize(9.5f);
         counter.setTextColor(0xFF9AA0A6);
         counter.setGravity(Gravity.END);
         final boolean isDesc = multi;
@@ -1089,7 +1089,7 @@ public class GroupManageActivity extends BaseActivity {
             TextView note = new TextView(this);
             note.setText("After you change the name, you must wait " + (30 * (nameChanges + 1))
                     + " days before you can change it again.");
-            note.setTextSize(12);
+            note.setTextSize(10.5f);
             note.setTextColor(cSub);
             LinearLayout.LayoutParams np2 = new LinearLayout.LayoutParams(-1, -2);
             np2.topMargin = dp(8);
@@ -1149,7 +1149,7 @@ public class GroupManageActivity extends BaseActivity {
     private TextView chip(String label, boolean primary) {
         TextView b = new TextView(this);
         b.setText(label);
-        b.setTextSize(12);
+        b.setTextSize(10.5f);
         b.setTypeface(Typeface.DEFAULT_BOLD);
         b.setGravity(Gravity.CENTER);
         b.setPadding(dp(14), dp(5), dp(14), dp(5));
@@ -1228,6 +1228,6 @@ public class GroupManageActivity extends BaseActivity {
     }
 
     private int dp(int v) {
-        return Math.round(v * getResources().getDisplayMetrics().density);
+        return Math.round(v * 0.85f * getResources().getDisplayMetrics().density);   // কম্পেক্ট: সব মাপ ১৫% ছোট
     }
 }

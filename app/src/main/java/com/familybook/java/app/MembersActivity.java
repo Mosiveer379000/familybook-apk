@@ -537,7 +537,7 @@ public class MembersActivity extends BaseActivity {
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(intent);
         } else {
-            Toast.makeText(this, "Family Chat অ্যাপ ইনস্টল করা নেই", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Family Chat app is not installed", Toast.LENGTH_SHORT).show();
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW,
                         android.net.Uri.parse("market://details?id=" + FAMILY_CHAT_PKG)));
@@ -553,7 +553,7 @@ public class MembersActivity extends BaseActivity {
     private void confirmBlock(final MemberItem m) {
         new AlertDialog.Builder(this)
                 .setTitle("Block " + m.name + "?")
-                .setMessage("তিনি আপনাকে সার্চে খুঁজে পাবেন না এবং ফলো করতে পারবেন না। আপনারা একে অপরকে আর ফলো করবেন না।")
+                .setMessage("They won't be able to find you in search or follow you. You will no longer follow each other.")
                 .setPositiveButton("Block", (d, w) -> blockUser(m))
                 .setNegativeButton("Cancel", null)
                 .show();

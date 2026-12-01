@@ -59,7 +59,8 @@ public class GroupsActivity extends BaseActivity {
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         findViewById(R.id.btnPlus).setOnClickListener(v ->
                 startActivity(new Intent(this, NewGroupActivity.class)));
-        findViewById(R.id.btnSearch).setOnClickListener(v -> soon("Search groups"));
+        findViewById(R.id.btnSearch).setOnClickListener(v -> startActivity(new Intent(this, SearchActivity.class)
+                .putExtra(SearchActivity.EXTRA_FILTER, SearchActivity.F_GROUPS)));
 
         tabYour.setOnClickListener(v -> selectTab(TAB_YOUR));
         tabPublic.setOnClickListener(v -> selectTab(TAB_PUBLIC));
@@ -180,12 +181,12 @@ public class GroupsActivity extends BaseActivity {
         pin.setImageResource(pinned ? R.drawable.ic_gp_pin_on : R.drawable.ic_gp_pin);
         pin.setOnClickListener(v -> {
             if (g.isAdmin) {
-                Toast.makeText(this, "আপনার তৈরি গ্রুপ সবসময় পিন থাকে", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Groups you created are always pinned", Toast.LENGTH_SHORT).show();
                 return;
             }
             boolean ok = GroupsRepo.togglePin(this, myUid, g.id);
             if (!ok) {
-                Toast.makeText(this, "সর্বোচ্চ " + GroupsRepo.MAX_PINS + "টি গ্রুপ পিন করা যায়",
+                Toast.makeText(this, "You can pin up to " + GroupsRepo.MAX_PINS + " groups",
                         Toast.LENGTH_SHORT).show();
                 return;
             }
@@ -262,6 +263,6 @@ public class GroupsActivity extends BaseActivity {
     }
 
     private void soon(String what) {
-        Toast.makeText(this, what + " \u2014 শীঘ্রই আসছে (Demo)", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, what + " \u2014 coming soon (Demo)", Toast.LENGTH_SHORT).show();
     }
 }

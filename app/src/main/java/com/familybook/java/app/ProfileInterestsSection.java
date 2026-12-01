@@ -41,7 +41,7 @@ public class ProfileInterestsSection {
     @SuppressWarnings("unchecked")
     private final ArrayList<String>[] items = new ArrayList[InterestKind.KEY.length];
     private boolean loaded = false;
-    private boolean open = false;
+    private boolean open = true;
 
     private View section;
     private LinearLayout list;

@@ -127,58 +127,55 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal">
 
+            <!-- "Add Memory" কার্ড: উপরে নিজের ছবি, নিচে সাদা অংশ; নীল (+) বাটন ছবি ও সাদা অংশের সীমায় বসে।
+                 কার্ডের মাপ (104dp x 175dp) আগের মতোই। -->
             <FrameLayout
                 android:id="@+id/cardCreateMemory"
                 android:layout_width="104dp"
                 android:layout_height="175dp"
                 android:layout_marginEnd="8dp"
-                android:background="@drawable/bg_mem_card_round"
+                android:background="@drawable/bg_mem_add_card"
                 android:clickable="true"
                 android:focusable="true"
                 android:clipToOutline="true">
 
-                <!-- ১. ব্যাকগ্রাউন্ডে ইউজারের নিজের ছবি (HomeActivity-তে AvatarLoader দিয়ে রানটাইমে বসে) -->
+                <!-- ১. উপরের ~৬৮% জুড়ে ইউজারের নিজের ছবি (HomeActivity-তে AvatarLoader দিয়ে রানটাইমে বসে) -->
                 <ImageView
                     android:id="@+id/ivMyProfileBg"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_height="119dp"
+                    android:layout_gravity="top"
                     android:scaleType="centerCrop"
                     android:src="@drawable/bg_mem_placeholder" />
 
-                <!-- লেখার নিচে হালকা শেড (যাতে টেক্সট স্পষ্ট দেখা যায়) -->
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="64dp"
-                    android:layout_gravity="bottom"
-                    android:background="@drawable/bg_mem_shade" />
-
-                <!-- ২. একদম মাঝখানে সাদা বৃত্তের ভেতরে নীল প্লাস (+) আইকন -->
+                <!-- ২. ছবি ও সাদা অংশের সীমায় নীল বৃত্ত + সাদা প্লাস (সাদা রিং সহ) -->
                 <FrameLayout
                     android:layout_width="36dp"
                     android:layout_height="36dp"
-                    android:layout_gravity="center"
-                    android:background="@drawable/bg_circle_white"
-                    android:elevation="4dp">
+                    android:layout_gravity="top|center_horizontal"
+                    android:layout_marginTop="101dp"
+                    android:background="@drawable/bg_mem_add_plus"
+                    android:elevation="2dp">
 
                     <ImageView
                         android:id="@+id/ivCreatePlusIcon"
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
                         android:layout_gravity="center"
-                        android:src="@drawable/ic_h_create_plus"
-                        app:tint="#0055FE" />
+                        android:src="@drawable/ic_mem_add_plus" />
                 </FrameLayout>
 
-                <!-- ৩. একদম নিচে সাদা রঙের "Add memory" টেক্সট -->
+                <!-- ৩. সাদা অংশে নিচে কালো "Add Memory" -->
                 <TextView
                     android:id="@+id/tvAddMemory"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_gravity="bottom"
-                    android:layout_marginBottom="10dp"
+                    android:layout_marginBottom="8dp"
                     android:gravity="center"
-                    android:text="Add memory"
-                    android:textColor="#FFFFFF"
+                    android:singleLine="true"
+                    android:text="Add Memory"
+                    android:textColor="@color/c_ink"
                     android:textSize="12sp"
                     android:textStyle="bold" />
             </FrameLayout>

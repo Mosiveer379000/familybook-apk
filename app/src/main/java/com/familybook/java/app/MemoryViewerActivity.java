@@ -542,8 +542,16 @@ public class MemoryViewerActivity extends BaseActivity {
     // ------------------------------------------------------------ মালিকের অপশন
 
     private void menu() {
-        if (!mine || idx >= mems.size()) {
-            Toast.makeText(this, "Only the owner can change this Memory", Toast.LENGTH_SHORT).show();
+        if (idx >= mems.size()) return;
+        if (!mine) {
+            // অন্যের Memory: নিচ থেকে ওঠা মেনু শিট (Interested / Mute / Report ...)
+            pause(true);
+            final int gen = loadGen;
+            MemoryMenuSheet.show(this, curUid, tvName.getText().toString(), mems.get(idx).id, skip -> {
+                if (isFinishing()) return;
+                if (skip && gen == loadGen) { pause(false); nextUser(); }   // Not interested / Mute → পরের মানুষ
+                else pause(false);
+            });
             return;
         }
         pause(true);

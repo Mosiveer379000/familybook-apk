@@ -227,7 +227,7 @@ public class GroupDetailActivity extends BaseActivity implements PostOps.Refresh
     private void syncPostBanner() {
         if (postingBanner == null) {
             postingBanner = new TextView(this);
-            postingBanner.setTextSize(15);
+            postingBanner.setTextSize(13);
             postingBanner.setTypeface(Typeface.DEFAULT_BOLD);
             postingBanner.setTextColor(Color.parseColor("#1877F2"));
             postingBanner.setPadding(dp(14), dp(10), dp(14), dp(4));
@@ -366,7 +366,7 @@ public class GroupDetailActivity extends BaseActivity implements PostOps.Refresh
 
         TextView chip = new TextView(this);
         chip.setText("Pending approval");
-        chip.setTextSize(13);
+        chip.setTextSize(11.5f);
         chip.setTypeface(Typeface.DEFAULT_BOLD);
         chip.setTextColor(Color.parseColor("#B26A00"));
         card.addView(chip);
@@ -376,7 +376,7 @@ public class GroupDetailActivity extends BaseActivity implements PostOps.Refresh
         boolean hasPhoto = p[2] != null && !p[2].isEmpty();
         body.setText(hasText ? p[1].trim() : (hasPhoto ? "(Photo post)" : ""));
         if (hasText && hasPhoto) body.setText(p[1].trim() + "\n(with photo)");
-        body.setTextSize(15);
+        body.setTextSize(13);
         body.setTextColor(Color.parseColor("#111111"));
         body.setMaxLines(6);
         body.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -387,7 +387,7 @@ public class GroupDetailActivity extends BaseActivity implements PostOps.Refresh
 
         TextView note = new TextView(this);
         note.setText("Only you can see this until an Admin approves it.");
-        note.setTextSize(12);
+        note.setTextSize(10.5f);
         note.setTextColor(Color.parseColor("#65676B"));
         LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -396,7 +396,7 @@ public class GroupDetailActivity extends BaseActivity implements PostOps.Refresh
 
         TextView del = new TextView(this);
         del.setText("Delete");
-        del.setTextSize(14);
+        del.setTextSize(12.5f);
         del.setTypeface(Typeface.DEFAULT_BOLD);
         del.setTextColor(Color.parseColor("#D8000C"));
         del.setBackgroundResource(R.drawable.bg_gp_chip_off);
@@ -852,7 +852,7 @@ public class GroupDetailActivity extends BaseActivity implements PostOps.Refresh
         TextView nm = new TextView(this);
         nm.setText(nameOf(uid));
         nm.setTextColor(Color.parseColor("#111111"));
-        nm.setTextSize(16);
+        nm.setTextSize(14);
         nm.setTypeface(Typeface.DEFAULT_BOLD);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -885,7 +885,7 @@ public class GroupDetailActivity extends BaseActivity implements PostOps.Refresh
             chip.setBackgroundResource(R.drawable.bg_gp_role_member);
             chip.setTextColor(Color.parseColor("#65676B"));
         }
-        chip.setTextSize(11);
+        chip.setTextSize(9.5f);
         chip.setTypeface(Typeface.DEFAULT_BOLD);
         chip.setPadding(dp(6), dp(1), dp(6), dp(1));
     }
@@ -1106,7 +1106,7 @@ public class GroupDetailActivity extends BaseActivity implements PostOps.Refresh
 
         TextView t = new TextView(this);
         t.setText(nm);
-        t.setTextSize(16);
+        t.setTextSize(14);
         t.setTextColor(Color.parseColor("#111111"));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         lp.leftMargin = dp(10);
@@ -1114,7 +1114,7 @@ public class GroupDetailActivity extends BaseActivity implements PostOps.Refresh
 
         final TextView btn = new TextView(this);
         btn.setGravity(Gravity.CENTER);
-        btn.setTextSize(14);
+        btn.setTextSize(12.5f);
         btn.setTypeface(Typeface.DEFAULT_BOLD);
         btn.setPadding(dp(16), dp(7), dp(16), dp(7));
         row.addView(btn);
@@ -1187,7 +1187,7 @@ public class GroupDetailActivity extends BaseActivity implements PostOps.Refresh
 
         TextView t = new TextView(this);
         t.setText(nameOf(uid));
-        t.setTextSize(16);
+        t.setTextSize(14);
         t.setTextColor(Color.parseColor("#111111"));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         lp.leftMargin = dp(10);
@@ -1225,7 +1225,7 @@ public class GroupDetailActivity extends BaseActivity implements PostOps.Refresh
     private TextView smallBtn(String label, boolean primary) {
         TextView b = new TextView(this);
         b.setText(label);
-        b.setTextSize(13);
+        b.setTextSize(11.5f);
         b.setTypeface(Typeface.DEFAULT_BOLD);
         b.setPadding(dp(10), dp(6), dp(10), dp(6));
         if (primary) { b.setBackgroundResource(R.drawable.bg_gp_btn_manage); b.setTextColor(Color.WHITE); }
@@ -1271,7 +1271,7 @@ public class GroupDetailActivity extends BaseActivity implements PostOps.Refresh
     }
 
     private int dp(int v) {
-        return Math.round(v * getResources().getDisplayMetrics().density);
+        return Math.round(v * 0.85f * getResources().getDisplayMetrics().density);   // কম্পেক্ট: সব মাপ ১৫% ছোট
     }
 
     private void toast(String m) { TopToast.show(this, m); }

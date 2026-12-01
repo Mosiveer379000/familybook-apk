@@ -45,7 +45,7 @@ public class MusicTrimActivity extends AppCompatActivity {
                     updateInfo();
                 }
             } else {
-                tvInfo.setText("গান লোড হচ্ছে…");
+                tvInfo.setText("Loading song…");
             }
             if (MusicPlayer.isActive(KEY)) {
                 wave.setProgressMs(MusicPlayer.position() - wave.getStartMs());

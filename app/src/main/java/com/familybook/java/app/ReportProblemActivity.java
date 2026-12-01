@@ -180,14 +180,14 @@ public class ReportProblemActivity extends AppCompatActivity {
                 int comma = dataUrl.indexOf(',');
                 String head = dataUrl.substring(0, Math.max(comma, 0));
                 String mime = head.startsWith("data:") && head.contains(";") ? head.substring(5, head.indexOf(';')) : "image/jpeg";
-                if (!mime.startsWith("image/")) { reply(cb, 400, "শুধু ছবি দেওয়া যাবে"); return; }
+                if (!mime.startsWith("image/")) { reply(cb, 400, "Only photos are allowed"); return; }
                 byte[] bytes = android.util.Base64.decode(dataUrl.substring(comma + 1), android.util.Base64.DEFAULT);
-                if (bytes.length > 12 * 1024 * 1024) { reply(cb, 400, "ছবি অনেক বড় (১২ MB-এর বেশি)"); return; }
+                if (bytes.length > 12 * 1024 * 1024) { reply(cb, 400, "Photo is too large (over 12 MB)"); return; }
                 String nm = name == null || name.isEmpty() ? "report.jpg" : name.replaceAll("[^A-Za-z0-9._-]", "_");
                 h.post(() -> Media.upload(bytes, "post", "report_" + nm, mime,
                         (key, err) -> reply(cb, err == null ? 200 : 500, err == null ? key : err)));
             } catch (Exception e) {
-                reply(cb, 400, "ছবি পড়া যায়নি");
+                reply(cb, 400, "Could not read the photo");
             }
         }
 

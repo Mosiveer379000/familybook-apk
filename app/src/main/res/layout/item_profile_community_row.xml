@@ -5,12 +5,12 @@
     android:background="?attr/selectableItemBackground"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingTop="8dp"
-    android:paddingBottom="8dp">
+    android:paddingTop="7dp"
+    android:paddingBottom="7dp">
 
     <FrameLayout
-        android:layout_width="40dp"
-        android:layout_height="40dp"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
         android:background="@drawable/bg_gp_avatar">
 
         <ImageView
@@ -18,7 +18,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:contentDescription="Group"
-            android:padding="8dp"
+            android:padding="7dp"
             android:src="@drawable/ic_tm_groups" />
     </FrameLayout>
 
@@ -26,8 +26,8 @@
         android:id="@+id/llCommunityText"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="14dp"
-        android:layout_marginEnd="8dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="7dp"
         android:layout_weight="1"
         android:orientation="vertical">
 
@@ -38,7 +38,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:textColor="#050505"
-            android:textSize="17sp"
+            android:textSize="15sp"
             android:textStyle="bold" />
 
         <TextView
@@ -46,18 +46,18 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textColor="#65676B"
-            android:textSize="14sp"
+            android:textSize="12.5sp"
             android:visibility="gone" />
     </LinearLayout>
 
     <TextView
         android:id="@+id/btnRemoveCommunity"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:gravity="center"
         android:text="✕"
         android:textColor="#65676B"
-        android:textSize="16sp"
+        android:textSize="14sp"
         android:visibility="gone" />
 </LinearLayout>

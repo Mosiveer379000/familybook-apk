@@ -8,18 +8,18 @@
     <!-- টপ বার -->
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:paddingStart="6dp"
-        android:paddingEnd="8dp">
+        android:layout_height="44dp"
+        android:paddingStart="5dp"
+        android:paddingEnd="7dp">
 
         <ImageView
             android:id="@+id/btnBack"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="31dp"
+            android:layout_height="31dp"
             android:layout_gravity="start|center_vertical"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Back"
-            android:padding="8dp"
+            android:padding="7dp"
             android:src="@drawable/ic_back_left"
             android:tint="@color/m_text" />
 
@@ -31,18 +31,18 @@
             android:orientation="horizontal">
 
             <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
+                android:layout_width="19dp"
+                android:layout_height="19dp"
                 android:src="@drawable/ic_m_people"
                 android:tint="@color/m_text" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
+                android:layout_marginStart="3dp"
                 android:text="Members"
                 android:textColor="@color/m_text"
-                android:textSize="18sp"
+                android:textSize="16sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -55,19 +55,19 @@
 
             <ImageView
                 android:id="@+id/btnTopSearch"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
+                android:layout_width="31dp"
+                android:layout_height="31dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="Search"
-                android:padding="7dp"
+                android:padding="6dp"
                 android:src="@drawable/ic_h_search"
                 android:tint="@color/m_text" />
 
             <ImageView
                 android:id="@+id/imgTopAvatar"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:layout_marginStart="4dp"
+                android:layout_width="31dp"
+                android:layout_height="31dp"
+                android:layout_marginStart="3dp"
                 android:background="@drawable/bg_avatar_ring"
                 android:padding="2dp" />
         </LinearLayout>
@@ -78,15 +78,15 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:paddingStart="8dp"
-        android:paddingTop="4dp"
-        android:paddingEnd="8dp"
-        android:paddingBottom="8dp">
+        android:paddingStart="7dp"
+        android:paddingTop="3dp"
+        android:paddingEnd="7dp"
+        android:paddingBottom="7dp">
 
         <LinearLayout
             android:id="@+id/tabOnline"
             android:layout_width="0dp"
-            android:layout_height="38dp"
+            android:layout_height="32dp"
             android:layout_marginStart="3dp"
             android:layout_marginEnd="3dp"
             android:layout_weight="1"
@@ -95,25 +95,25 @@
             android:orientation="horizontal">
 
             <View
-                android:layout_width="9dp"
-                android:layout_height="9dp"
+                android:layout_width="8dp"
+                android:layout_height="8dp"
                 android:background="@drawable/m_dot_green" />
 
             <TextView
                 android:id="@+id/tvOnlineLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
+                android:layout_marginStart="5dp"
                 android:text="0 Online"
                 android:textColor="@color/m_text"
-                android:textSize="14sp"
+                android:textSize="12.5sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
         <TextView
             android:id="@+id/tabFollowers"
             android:layout_width="0dp"
-            android:layout_height="38dp"
+            android:layout_height="32dp"
             android:layout_marginStart="3dp"
             android:layout_marginEnd="3dp"
             android:layout_weight="1"
@@ -121,13 +121,13 @@
             android:gravity="center"
             android:text="Followers"
             android:textColor="@color/m_text"
-            android:textSize="14sp"
+            android:textSize="12.5sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tabAll"
             android:layout_width="0dp"
-            android:layout_height="38dp"
+            android:layout_height="32dp"
             android:layout_marginStart="3dp"
             android:layout_marginEnd="3dp"
             android:layout_weight="1"
@@ -135,7 +135,7 @@
             android:gravity="center"
             android:text="All"
             android:textColor="@color/m_text"
-            android:textSize="14sp"
+            android:textSize="12.5sp"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -159,18 +159,18 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingStart="12dp"
-                android:paddingTop="10dp"
-                android:paddingEnd="12dp"
+                android:paddingStart="10dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="10dp"
                 android:text="Notifications"
                 android:textColor="@color/m_text"
-                android:textSize="18sp"
+                android:textSize="16sp"
                 android:textStyle="bold" />
 
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="70dp">
+                android:minHeight="60dp">
 
                 <TextView
                     android:id="@+id/tvNotifEmpty"
@@ -178,17 +178,17 @@
                     android:layout_height="match_parent"
                     android:alpha="0.45"
                     android:gravity="center"
-                    android:padding="12dp"
+                    android:padding="10dp"
                     android:text="No recent notifications"
                     android:textColor="@color/m_hint"
-                    android:textSize="13sp" />
+                    android:textSize="11.5sp" />
 
                 <LinearLayout
                     android:id="@+id/cardRecent"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="12dp"
+                    android:padding="10dp"
                     android:visibility="gone">
 
                     <TextView
@@ -196,15 +196,15 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:textColor="@color/m_text_soft"
-                        android:textSize="14sp" />
+                        android:textSize="12.5sp" />
 
                     <TextView
                         android:id="@+id/tvRecentTime"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="3dp"
                         android:textColor="@color/m_time"
-                        android:textSize="12sp"
+                        android:textSize="10.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </FrameLayout>
@@ -216,25 +216,25 @@
                 android:enabled="false"
                 android:alpha="0.35"
                 android:gravity="end"
-                android:paddingStart="12dp"
-                android:paddingTop="4dp"
-                android:paddingEnd="16dp"
-                android:paddingBottom="10dp"
+                android:paddingStart="10dp"
+                android:paddingTop="3dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="8dp"
                 android:text="see more"
                 android:textColor="@color/m_text_soft"
-                android:textSize="13sp"
+                android:textSize="11.5sp"
                 android:textStyle="bold" />
 
             <View
                 android:layout_width="match_parent"
-                android:layout_height="6dp"
+                android:layout_height="5dp"
                 android:background="@color/m_sep" />
 
             <!-- সদস্য তালিকা -->
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="140dp">
+                android:minHeight="119dp">
 
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/rvMembers"
@@ -246,9 +246,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:gravity="center"
-                    android:padding="20dp"
+                    android:padding="17dp"
                     android:textColor="@color/m_empty"
-                    android:textSize="16sp" />
+                    android:textSize="14sp" />
             </FrameLayout>
 
             <TextView
@@ -258,18 +258,18 @@
                 android:enabled="false"
                 android:alpha="0.35"
                 android:gravity="end"
-                android:paddingStart="12dp"
-                android:paddingTop="4dp"
-                android:paddingEnd="16dp"
-                android:paddingBottom="10dp"
+                android:paddingStart="10dp"
+                android:paddingTop="3dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="8dp"
                 android:text="see more"
                 android:textColor="@color/m_text_soft"
-                android:textSize="13sp"
+                android:textSize="11.5sp"
                 android:textStyle="bold" />
 
             <View
                 android:layout_width="match_parent"
-                android:layout_height="6dp"
+                android:layout_height="5dp"
                 android:background="@color/m_sep" />
 
             <!-- People you may know -->
@@ -284,24 +284,24 @@
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingStart="12dp"
-                    android:paddingTop="10dp"
-                    android:paddingEnd="12dp"
-                    android:paddingBottom="8dp">
+                    android:paddingStart="10dp"
+                    android:paddingTop="8dp"
+                    android:paddingEnd="10dp"
+                    android:paddingBottom="7dp">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="19dp"
+                        android:layout_height="19dp"
                         android:src="@drawable/ic_m_people"
                 android:tint="@color/m_text" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
+                        android:layout_marginStart="5dp"
                         android:text="People you may know"
                         android:textColor="@color/m_text"
-                        android:textSize="18sp"
+                        android:textSize="16sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
@@ -310,9 +310,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:clipToPadding="false"
-                    android:paddingStart="10dp"
-                    android:paddingEnd="10dp"
-                    android:paddingBottom="4dp" />
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
+                    android:paddingBottom="3dp" />
 
                 <TextView
                     android:id="@+id/tvPeopleSeeAll"
@@ -321,11 +321,11 @@
                     android:drawableEnd="@drawable/ic_chevron_right_gray"
                     android:drawablePadding="2dp"
                     android:gravity="center"
-                    android:paddingTop="10dp"
-                    android:paddingBottom="14dp"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="12dp"
                     android:text="See all"
                     android:textColor="@color/m_sub"
-                    android:textSize="17sp"
+                    android:textSize="15sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -339,19 +339,19 @@
 
                 <View
                     android:layout_width="match_parent"
-                    android:layout_height="6dp"
+                    android:layout_height="5dp"
                     android:background="@color/m_sep" />
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:paddingStart="12dp"
-                    android:paddingTop="10dp"
-                    android:paddingEnd="12dp"
-                    android:paddingBottom="4dp"
+                    android:paddingStart="10dp"
+                    android:paddingTop="8dp"
+                    android:paddingEnd="10dp"
+                    android:paddingBottom="3dp"
                     android:text="Suggested for you"
                     android:textColor="@color/m_text"
-                    android:textSize="18sp"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <androidx.recyclerview.widget.RecyclerView

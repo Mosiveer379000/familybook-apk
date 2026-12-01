@@ -631,8 +631,8 @@ public class AccountsPrivacyActivity extends AppCompatActivity {
 
     private void onOcr(String text, boolean isBidDoc) {
         final NidAutoFill.Result r = NidAutoFill.parse(text);
-        if (!r.bangladeshi && r.name == null && r.dob == null) {
-            verifyFailed("This does not look like a Bangladeshi NID or birth certificate. Try a sharper photo.");
+        if (r.country == null) {
+            verifyFailed("This does not look like a supported NID or birth certificate (Bangladesh). Try a sharper photo.");
             return;
         }
         if (!r.verified()) {
@@ -664,7 +664,7 @@ public class AccountsPrivacyActivity extends AppCompatActivity {
     private void completeVerify(NidAutoFill.Result r, String idNumber, boolean isBidDoc) {
         // অটো জেনারেট: NID/BRC Name, Nationality, Gender, Birthday, NID/BRC No
         if (r.name != null) etNidName.setText(r.name);
-        etNationality.setText("Bangladeshi");
+        etNationality.setText(r.country != null ? r.country.demonym : "Bangladeshi");
         if (r.male) { gender = "Male"; tvGender.setText(gender); genderVerified = true; }
         if (r.dob != null) setDobFields(r.dob);
         etNidNumber.setText(idNumber == null ? "" : idNumber);

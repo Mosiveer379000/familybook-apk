@@ -137,7 +137,7 @@ public class CategoryEditActivity extends BaseActivity {
                 }
             }
         } catch (Exception e) {
-            toast("ক্যাটাগরি লিস্ট লোড হয়নি");
+            toast("Could not load the category list");
         }
         set.remove("");
         allNames.addAll(set);
@@ -246,7 +246,7 @@ public class CategoryEditActivity extends BaseActivity {
         dropList.removeAllViews();
         if (starts.isEmpty()) {
             TextView none = new TextView(this);
-            none.setText("কিছু পাওয়া যায়নি");
+            none.setText("Nothing found");
             none.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
             none.setTextColor(DC.c("#65676B"));
             none.setPadding(dp(12), dp(14), dp(12), dp(14));
@@ -287,7 +287,7 @@ public class CategoryEditActivity extends BaseActivity {
     private boolean addCategory(String name) {
         if (containsIgnoreCase(selected, name)) return true;
         if (selected.size() >= MAX) {
-            toast("সর্বোচ্চ " + MAX + "টা ক্যাটাগরি নেওয়া যাবে");
+            toast("You can choose up to " + MAX + " categories");
             return false;
         }
         selected.add(name);
@@ -334,7 +334,7 @@ public class CategoryEditActivity extends BaseActivity {
                 JSONArray a = null;
                 try { a = new JSONArray(r.body); } catch (Exception ignored) { }
                 if (a == null || a.length() == 0) {
-                    toast("সেভ হয়নি, আবার চেষ্টা করুন");
+                    toast("Could not save, please try again");
                     return;
                 }
                 setResult(RESULT_OK, new Intent()
@@ -343,7 +343,7 @@ public class CategoryEditActivity extends BaseActivity {
             });
         } catch (Exception e) {
             saving = false;
-            toast("সেভ হয়নি");
+            toast("Could not save");
         }
     }
 
