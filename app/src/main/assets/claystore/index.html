@@ -3,62 +3,186 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#121212">
+<meta name="theme-color" content="#ffffff">
 <title>Clay Bd App Store</title>
 <link rel="stylesheet" href="style.css">
+<script>try{if(localStorage.getItem("clay:dark")==="1")document.documentElement.classList.add("dark")}catch(e){}</script>
 </head>
-
 <body>
-<!-- হোম -->
-<section id="home">
+
+<!-- Apps (হোম) -->
+<section id="home" class="view">
   <header class="hd">
-  <img src="clay_logo.png" alt="Clay Bd App Store">
-  <button id="avatarBtn" class="av" aria-label="Profile">
-  </button></header>
-  
-  <nav id="chips" class="chips"></nav>
-  <div class="banner"><b>family<small>Book</small>
-  </b><p>Update from <img src="clay_logo.png" alt="Clay"></p></div>
-  <h2><img src="clay_logo.png" alt="">Suggested :</h2>
-  <main id="list"></main>
-  <p id="msg">Loading…</p>
-  <nav class="tabs">
-    <button data-tab="games">Games</button>
-    <button data-tab="apps" class="on">Apps</button>
-    <button data-tab="search">Search</button>
-    <button data-tab="you">You</button>
+    <img class="logo" src="clay_logo.png" alt="Clay Bd App Store">
+    <button id="bell" class="bell" aria-label="Notifications">
+      <svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v3.5L4.5 16h15L18 12.5V9a6 6 0 0 0-6-6z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>
+      <b id="badge" hidden>0</b>
+    </button>
+  </header>
+  <nav class="chips">
+    <button class="chip" data-c="top"><svg viewBox="0 0 24 24"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/></svg><span data-i18n="top">Top charts</span></button>
+    <button class="chip" data-c="kids"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/></svg><span data-i18n="kids">Kids</span></button>
+    <button class="chip" data-c="cat"><svg viewBox="0 0 24 24"><path d="M7 3l4 7H3zM15 4h6v6h-6zM6 14a3.5 3.5 0 1 0 .01 0z"/></svg><span data-i18n="cats">Categories</span></button>
   </nav>
-  <div class="search" id="searchBox" hidden><input id="q" type="search" placeholder="Search apps" autocomplete="off"></div>
-</section>
-
-<!-- অ্যাপ পেজ -->
-<section id="page" class="full" hidden>
-  <header class="hd"><img src="clay_logo.png" alt=""><button id="back" class="x">&#8594;</button></header>
-  <div class="ptop">
-    <div id="pIcon" class="ring"></div>
-    <div class="pinfo"><b id="pName"></b><small id="pVer"></small><div>Dev : <a id="pDev"></a></div></div>
+  <div class="gap"></div>
+  <div id="hl" class="hl"></div>
+  <input id="hlFile" type="file" accept="image/png,image/gif" hidden>
+  <div class="gap" id="hlGap"></div>
+  <div class="sec">
+    <svg class="grid" viewBox="0 0 24 24"><path d="M3 3h5v5H3zM9.5 3h5v5h-5zM16 3h5v5h-5zM3 9.5h5v5H3zM9.5 9.5h5v5h-5zM16 9.5h5v5h-5zM3 16h5v5H3zM9.5 16h5v5h-5zM16 16h5v5h-5z"/></svg>
+    <h2 data-i18n="suggested">Suggested for you :</h2>
+    <button id="dots" class="dots" aria-label="More"><i></i><i></i><i></i></button>
   </div>
-  <div id="pBtns" class="pbtns"></div>
-  <div id="pProg" class="pg" hidden><div class="tr" id="pTr"><i id="pBar"></i></div><span id="pPct">0%</span></div>
-  <div class="stats"><span id="stDl"></span><span id="stRv"></span><span id="stRt"></span></div>
-  <p class="note">ⓘ You're a beta tester for this app.<br>Future updates will include beta versions.</p>
-  <div class="wn"><h4>What's New</h4><p id="pNewTxt"></p></div>
-  <div id="sugg"></div>
-  <h3>Rate this App :</h3>
-  <div id="stars" class="stars"></div>
-  <h3>Write A Review here :</h3>
-  <textarea id="rvText" placeholder="whats on your mind?"></textarea>
-  <button id="rvSend" class="btn small">Post</button>
-  <h3>Recent Ratings &amp; Reviews :</h3>
-  <div id="reviews"></div>
+  <main id="list"></main>
+  <p id="msg" class="msg">Loading…</p>
 </section>
 
-<!-- প্রোফাইল / ডেভেলপার মেনু -->
-<section id="me" class="full dark2" hidden>
-  <header class="hd"><img src="clay_logo.png" alt=""><button id="meClose" class="x">X</button></header>
+<!-- Games -->
+<section id="games" class="view" hidden>
+  <header class="hd"><img class="logo" src="clay_logo.png" alt=""></header>
+  <p class="empty" data-i18n="nogame">No game update</p>
+</section>
+
+<!-- Search -->
+<section id="search" class="view" hidden>
+  <header class="hd"><img class="logo" src="clay_logo.png" alt=""></header>
+  <div class="sbox"><input id="q" type="search" placeholder="Search apps" data-i18n-ph="search" autocomplete="off"></div>
+  <div id="sList"></div>
+</section>
+
+<!-- You -->
+<section id="you" class="view" hidden>
+  <header class="hd">
+    <img class="logo" src="clay_logo.png" alt="">
+    <button id="gear" class="gear" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.5-2-3.4-2.3.9a7.5 7.5 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.5 7.5 0 0 0-1.7 1l-2.3-.9-2 3.4 2 1.5a7.6 7.6 0 0 0 0 2l-2 1.5 2 3.4 2.3-.9a7.5 7.5 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 1.7-1l2.3.9 2-3.4z"/></svg></button>
+  </header>
   <div id="meBody"></div>
 </section>
 
+
+<!-- ClayStore Settings -->
+<section id="settings" class="view" hidden>
+  <div class="sbar">
+    <button id="stBack" class="ib" data-i18n-al="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <img class="logo logoS" src="clay_logo.png" alt="Clay Bd App Store">
+    <span class="sp"></span>
+  </div>
+
+  <div class="srow">
+    <svg class="si" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M4.8 19.2l1.7-1.7M17.5 6.5l1.7-1.7"/><path class="fillp" d="M12 7.8a4.2 4.2 0 0 0 0 8.4z"/></svg>
+    <b data-i18n="dark">Dark mode</b>
+    <label class="sw"><input id="darkSw" type="checkbox"><i></i></label>
+  </div>
+
+  <div class="srow lang">
+    <svg class="si" viewBox="0 0 24 24"><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3h6A2.5 2.5 0 0 1 14 5.5v4A2.5 2.5 0 0 1 11.5 12H8l-3 2.6V12A2.5 2.5 0 0 1 3 9.5z"/><path d="M14.5 10.5h4A2.5 2.5 0 0 1 21 13v3.5a2.5 2.5 0 0 1-2 2.4V21l-3-2.5h-3A2.5 2.5 0 0 1 10.5 16"/><path d="M5.6 6.2l1.7 4.1M9.4 6.2l-1.7 4.1M6 9h2.8"/></svg>
+    <b data-i18n="language">Language</b>
+  </div>
+  <div id="langBox" class="lgs">
+    <label class="lg"><input type="radio" name="lang" value="en"><i></i><span>English</span></label>
+    <label class="lg"><input type="radio" name="lang" value="bn"><i></i><span>বাংলা</span></label>
+    <label class="lg"><input type="radio" name="lang" value="ur"><i></i><span>Urdu</span></label>
+    <label class="lg"><input type="radio" name="lang" value="ps"><i></i><span>Pashto</span></label>
+  </div>
+
+  <button class="srow acc" id="accGuide" aria-expanded="true">
+    <svg class="si" viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="3.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+    <b data-i18n="guide">Installation guide</b>
+    <svg class="chev" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>
+  </button>
+  <div id="guideBox" class="cbox"><p id="guideTxt"></p></div>
+
+  <button class="srow acc" id="accAbout" aria-expanded="false">
+    <svg class="si" viewBox="0 0 24 24"><rect x="2.8" y="4.5" width="18.4" height="15" rx="3"/><circle cx="9" cy="10.4" r="2.2"/><path d="M5.2 16.4c.5-1.7 1.8-2.6 3.8-2.6s3.3.9 3.8 2.6M14.5 9.5h4M14.5 12.5h4"/></svg>
+    <b data-i18n="about">About ClayStore</b>
+    <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+  </button>
+  <div id="aboutBox" class="cbox" hidden><p id="aboutTxt"></p></div>
+
+  <p class="ver"><span data-i18n="version">version</span> : <span id="verNo">1.0</span></p>
+</section>
+
+<!-- অ্যাপ পেজ -->
+<section id="page" class="view" hidden>
+  <div class="bar2">
+    <button id="back" class="ib" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+    <button id="pMore" class="dots" aria-label="More"><i></i><i></i><i></i></button>
+  </div>
+  <div class="ptop">
+    <div id="pIcon" class="ic big"></div>
+    <div class="pinfo"><b id="pName"></b><div class="pdev"><span data-i18n="dev">Dev :</span> <a id="pDev"></a></div><small data-i18n="adsfree">ads free application.</small></div>
+  </div>
+  <div id="pBtns" class="pbtns"></div>
+  <div id="pProg" class="pg" hidden><div class="tr" id="pTr"><i id="pBar"></i></div><span id="pPct">0%</span></div>
+  <div class="note"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg><p id="pDesc"></p></div>
+  <div class="stats">
+    <div><b id="stRt">–</b><small id="stRv">reviews</small></div>
+    <div><b class="age"><i>12+</i></b><small><span data-i18n="rated">Rated for 12+</span> <u>ⓘ</u></small></div>
+    <div><b id="stDl">–</b><small data-i18n="downloads">Downloads</small></div>
+  </div>
+  <div id="shots" class="shots"></div>
+  <div class="wn"><h4 data-i18n="whatsnew">What's New</h4><p id="pNewTxt"></p></div>
+  <div id="sugg"></div>
+  <h3 data-i18n="rate">Rate this App :</h3>
+  <div id="stars" class="stars"></div>
+  <h3 data-i18n="write">Write A Review here :</h3>
+  <textarea id="rvText" placeholder="whats on your mind?" data-i18n-ph="mind"></textarea>
+  <button id="rvSend" class="pill small" data-i18n="post">Post</button>
+  <h3 data-i18n="recent">Recent Ratings &amp; Reviews :</h3>
+  <div id="reviews"></div>
+</section>
+
+<!-- Edit পেজ (Admin) -->
+<section id="edit" class="view" hidden>
+  <div class="bar2">
+    <button id="edBack" class="ib" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+    <b id="edTitle" class="edt"></b><span></span>
+  </div>
+  <h3>Description :</h3>
+  <textarea id="edDesc" class="big"></textarea>
+  <p class="hint">এই লেখা অ্যাপ পেজের "You're a beta tester…" জায়গায় দেখাবে।</p>
+  <h3>Screenshots / GIF :</h3>
+  <div id="edShots" class="edshots"></div>
+  <input id="edFile" type="file" accept="image/*" multiple hidden>
+  <button id="edAdd" class="pill ghost">+ Add images / GIF</button>
+  <p id="edMsg" class="hint"></p>
+  <button id="edSave" class="pill wide">Save</button>
+</section>
+
+<!-- নোটিফিকেশন -->
+<section id="notif" class="view" hidden>
+  <div class="bar2">
+    <button id="nBack" class="ib" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+    <b class="edt" data-i18n="notifs">Notifications</b><span></span>
+  </div>
+  <div id="nList"></div>
+</section>
+
+<div id="lb" class="lb" hidden><button id="lbX" aria-label="Close">✕</button><div id="lbTrack" class="lbt"></div><span id="lbN"></span></div>
+<div id="menu" class="menu" hidden></div>
+<div id="sheet" class="sheet" hidden><div class="card"></div></div>
+
+<nav class="tabs">
+  <button data-tab="games">
+    <svg viewBox="0 0 24 24"><path d="M7 8h10a4 4 0 0 1 4 4.3l-.5 4.2a2.2 2.2 0 0 1-3.8 1.3L15 16H9l-1.7 1.8a2.2 2.2 0 0 1-3.8-1.3L3 12.3A4 4 0 0 1 7 8z"/><path d="M8 10.5v3M6.5 12h3M15.5 11.2v.01M17.5 13v.01"/></svg>
+    <span data-i18n="tGames">Games</span>
+  </button>
+  <button data-tab="apps" class="on">
+    <svg viewBox="0 0 24 24"><rect x="2" y="3.5" width="20" height="17" rx="4"/><path d="M7 8h3.5v3.5H7zM13.5 8H17v3.5h-3.5zM7 13.5h3.5V17H7zM13.5 13.5H17V17h-3.5z"/></svg>
+    <svg class="fillbox" viewBox="0 0 24 24"><rect x="1.5" y="3" width="21" height="18" rx="4"/><path class="w" d="M6.5 7h4.2v4.2H6.5zM13.3 7h4.2v4.2h-4.2zM6.5 13.3h4.2v4.2H6.5zM13.3 13.3h4.2v4.2h-4.2z"/></svg>
+    <span data-i18n="tApps">Apps</span>
+  </button>
+  <button data-tab="search">
+    <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+    <span data-i18n="tSearch">Search</span>
+  </button>
+  <button data-tab="you">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>
+    <span data-i18n="tYou">You</span>
+  </button>
+</nav>
+
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

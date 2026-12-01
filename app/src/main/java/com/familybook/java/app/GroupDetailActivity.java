@@ -661,7 +661,7 @@ public class GroupDetailActivity extends BaseActivity implements PostOps.Refresh
         int icon;
         if ("public".equals(gVisibility)) { label = "Public group"; icon = R.drawable.ic_globe; }
         else if ("friends".equals(gVisibility)) { label = "Friends group"; icon = R.drawable.ic_pivracy_friends; }
-        else { label = "Private group"; icon = R.drawable.ic_locked; }
+        else { label = "Private group"; icon = R.drawable.ic_privacy_lock; }
         imgPrivacy.setImageResource(icon);
         tvPrivacy.setText(label + " \u00B7 " + memberCount + (memberCount == 1 ? " member" : " members"));
 

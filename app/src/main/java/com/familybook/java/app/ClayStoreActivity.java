@@ -20,9 +20,17 @@ import android.os.SystemClock;
 import android.provider.Settings;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.graphics.Color;
+import android.view.View;
+import android.view.Window;
+import android.widget.CheckBox;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
@@ -51,6 +59,16 @@ public class ClayStoreActivity extends AppCompatActivity {
     private String name = "", avatar = "", avatarSmall = "", email = "", startRepo;
     private String curPkg, curRepo;
     private boolean updating, started;
+    private static final int REQ_PICK = 7311;
+    private ValueCallback<Uri[]> fileCb;
+
+    @Override protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req == REQ_PICK && fileCb != null) {
+            fileCb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data));
+            fileCb = null;
+        }
+    }
 
     @Override
     protected void onCreate(Bundle b) {
@@ -63,8 +81,18 @@ public class ClayStoreActivity extends AppCompatActivity {
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
-        web.setBackgroundColor(0xFF121212);
+        applyDark(getSharedPreferences("claystore", MODE_PRIVATE).getBoolean("dark", false));
         web.setWebViewClient(new WebViewClient());
+        // Edit পেজে স্ক্রিনশট/GIF বাছাইয়ের ফাইল পিকার
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView w, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (fileCb != null) fileCb.onReceiveValue(null);
+                fileCb = cb;
+                try { startActivityForResult(p.createIntent(), REQ_PICK); }
+                catch (Throwable e) { fileCb = null; return false; }
+                return true;
+            }
+        });
         web.addJavascriptInterface(new Bridge(uid), "ClayApp");
 
         // নাম, ছবি, ইমেইল জোগাড় করে তারপর পেজ খোলে
@@ -88,7 +116,7 @@ public class ClayStoreActivity extends AppCompatActivity {
     private void loadAvatar(String uid, Runnable next) {
         final boolean[] done = {false};
         final Runnable fin = () -> { if (!done[0]) { done[0] = true; next.run(); } };
-        h.postDelayed(fin, 4000);
+        h.postDelayed(fin, 7000);
         SupabaseRest.call("GET", "/rest/v1/profiles?id=eq." + uid + "&select=avatar_key", null, null, true, r -> {
             String key = "";
             try {
@@ -107,7 +135,7 @@ public class ClayStoreActivity extends AppCompatActivity {
 
     private void encodeAvatar(Bitmap bm) {
         try {
-            avatar = dataUri(bm, 256, 80);
+            avatar = dataUri(bm, 320, 85);
             avatarSmall = dataUri(bm, 72, 70);
         } catch (Throwable ignored) { }
     }
@@ -150,6 +178,66 @@ public class ClayStoreActivity extends AppCompatActivity {
 
     private void js(String pkg, String st) {
         h.post(() -> web.evaluateJavascript("onClayState('" + pkg + "','" + st + "')", null));
+    }
+
+    private void applyDark(boolean on) {
+        if (web != null) web.setBackgroundColor(on ? 0xFF121212 : 0xFFFFFFFF);
+        try {
+            Window w = getWindow();
+            w.setStatusBarColor(on ? 0xFF121212 : Color.WHITE);
+            w.setNavigationBarColor(on ? 0xFF121212 : Color.WHITE);
+            View d = w.getDecorView();
+            int f = d.getSystemUiVisibility();
+            f = on ? (f & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR) : (f | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+            if (Build.VERSION.SDK_INT >= 26) f = on ? (f & ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR) : (f | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+            d.setSystemUiVisibility(f);
+        } catch (Throwable ignored) { }
+    }
+
+    /** ProfileActivity.confirmLogout-এর হুবহু একই: সেভ-লগইন চেকবক্স, SecureStore, AuthRepo.logout, তারপর LoginActivity */
+    private void confirmLogout() {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(64, 24, 64, 0);
+
+        TextView msg = new TextView(this);
+        msg.setText("Are you sure you want to log out?");
+        msg.setTextColor(Color.parseColor("#1C1E21"));
+        msg.setTextSize(16);
+        box.addView(msg);
+
+        final CheckBox save = new CheckBox(this);
+        save.setText("Save login information");
+        save.setTextColor(Color.parseColor("#1C1E21"));
+        save.setChecked(true);
+        box.addView(save);
+
+        TextView hint = new TextView(this);
+        hint.setText("Next time just tap your profile on the login page to sign in.");
+        hint.setTextColor(Color.parseColor("#65676B"));
+        hint.setTextSize(13);
+        box.addView(hint);
+
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("Log out")
+                .setView(box)
+                .setPositiveButton("Log out", (d, w) -> {
+                    String u = SupabaseRest.uid();
+                    if (save.isChecked()) {
+                        boolean ok = SecureStore.commitCard(this, u, SupabaseRest.email(), name);
+                        if (!ok) Toast.makeText(this, "Login information could not be saved", Toast.LENGTH_LONG).show();
+                    } else {
+                        SecureStore.discardLogin(this, u);
+                    }
+                    AuthRepo.logout(err -> {
+                        Intent i = new Intent(ClayStoreActivity.this, LoginActivity.class);
+                        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                        startActivity(i);
+                        finish();
+                    });
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
     // ---------------- ব্রিজ ----------------
@@ -218,20 +306,20 @@ public class ClayStoreActivity extends AppCompatActivity {
             });
         }
         @JavascriptInterface public void uninstall(String pkg) {
+            if (pkg == null || pkg.equals(getPackageName())) return;   // FamilyBook নিজেকে Uninstall করা যাবে না
             h.post(() -> startActivity(new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + pkg))));
         }
         @JavascriptInterface public void install(String url, String pkg, String repo) {
             h.post(() -> startDownload(url, pkg, repo));
         }
-        @JavascriptInterface public void logout() {
-            h.post(() -> {
-                SupabaseRest.clearSession();
-                Intent i = new Intent(ClayStoreActivity.this, LoginActivity.class);
-                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                startActivity(i);
-                finish();
-            });
+        /** FamilyBook-এর নিজের Log out (Profile > Log out-এর মতোই: "Save login information" সহ) */
+        @JavascriptInterface public void logout() { h.post(ClayStoreActivity.this::confirmLogout); }
+        /** ডার্ক মোড: WebView ব্যাকগ্রাউন্ড + স্ট্যাটাস/নেভ বার; পছন্দ মনে রাখে */
+        @JavascriptInterface public void setDark(boolean on) {
+            getSharedPreferences("claystore", MODE_PRIVATE).edit().putBoolean("dark", on).apply();
+            h.post(() -> applyDark(on));
         }
+        @JavascriptInterface public String appVersion() { return "1.0"; }
         @JavascriptInterface public void close() { h.post(ClayStoreActivity.this::finish); }
     }
 

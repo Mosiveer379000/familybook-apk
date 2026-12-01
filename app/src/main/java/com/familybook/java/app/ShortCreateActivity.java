@@ -58,9 +58,9 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Shorts-এর নিজস্ব ক্যামেরা (CameraX): ওপরে প্রোগ্রেস বার, ✕, ফ্ল্যাশ, ⋯, টাইমার (0:28 / 1:20);
- * ডানে Music / Effects / Speed; নিচে None · HD · 4K · iPhone · Glitch; Gallery · Record · Flip।
- * রেকর্ড চাপলে শুরু, আবার চাপলে থামে (একাধিক ক্লিপ); ✓ Next চাপলে জোড়া লেগে ShortEditActivity-তে যায়।
+ * Custom Shorts camera (CameraX): progress bar, ✕, flash, ⋯, timer (0:28 / 1:20) at the top;
+ * Music / Effects / Speed on the right; None · HD · 4K · iPhone · Glitch at the bottom; Gallery · Record · Flip.
+ * Tap Record to start, tap again to stop (multiple clips); tap ✓ Next to merge the clips and go to ShortEditActivity.
  */
 @OptIn(markerClass = UnstableApi.class)
 public class ShortCreateActivity extends BaseActivity {
@@ -71,7 +71,7 @@ public class ShortCreateActivity extends BaseActivity {
     private final Handler H = new Handler(Looper.getMainLooper());
     private PreviewView pv;
     private FxSurfaceProcessor fxProc;
-    private boolean fxOn = true;        // ইফেক্ট সবসময় যুক্ত: ইফেক্ট বদলালে রিবাইন্ড/ব্ল্যাক ব্লিংক নেই
+    private boolean fxOn = true;        // Effect is always attached: changing the effect causes no rebind / black blink
     private ImageView freezeView;
     private final Runnable hideFreeze = () -> { if (freezeView != null) freezeView.setVisibility(View.GONE); };
     private ProcessCameraProvider provider;
@@ -96,7 +96,7 @@ public class ShortCreateActivity extends BaseActivity {
     private ImageView ivFlash, ivCancel, recImg;
     private View moreFx;
     private View recDot;
-    /** রেকর্ড চলার সময় যে আইকনগুলো হালকা ধূসর হবে (রেকর্ড বাটন বাদে) */
+    /** Icons that fade to light gray while recording (except the record button) */
     private final List<View> dimWhenRec = new ArrayList<>();
     private static final float DIM_ALPHA = 0.3f;
 
@@ -137,7 +137,7 @@ public class ShortCreateActivity extends BaseActivity {
                 mUrl = d.getStringExtra(MusicPickerActivity.EXTRA_URL);
                 mStart = 0;
                 refreshMusicLabel();
-                openTrim();                       // গানের কোন অংশ থেকে শুরু হবে বাছুন
+                openTrim();                       // Choose which part of the song to start from
             }
         });
         trimLauncher = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), r -> {
@@ -182,7 +182,7 @@ public class ShortCreateActivity extends BaseActivity {
 
     private void bind() {
         if (provider == null) return;
-        // রিবাইন্ডের সময় শেষ ফ্রেম ধরে রাখি, যাতে কালো ঝলক না আসে
+        // Hold the last frame during rebind so there is no black flash
         try {
             Bitmap bmp = pv.getBitmap();
             if (bmp != null && freezeView != null) {
@@ -203,7 +203,7 @@ public class ShortCreateActivity extends BaseActivity {
         CameraSelector sel = back ? CameraSelector.DEFAULT_BACK_CAMERA : CameraSelector.DEFAULT_FRONT_CAMERA;
         try {
             UseCaseGroup.Builder gb = new UseCaseGroup.Builder().addUseCase(preview).addUseCase(vc);
-            if (fxOn) {   // লাইভ ইফেক্ট: প্রিভিউ + রেকর্ড দুটোতেই বসে
+            if (fxOn) {   // Live effect: applied to both preview and recording
                 gb.addEffect(new FxCameraEffect(fxProc));
             }
             camera = provider.bindToLifecycle(this, sel, gb.build());
@@ -218,7 +218,7 @@ public class ShortCreateActivity extends BaseActivity {
         ivFlash.setImageResource(torch ? R.drawable.cam_flash_on : R.drawable.cam_flash_off);
     }
 
-    // ------------------------------------------------------------ রেকর্ড
+    // ------------------------------------------------------------ Recording
 
     private long total() { return doneMs + (recording != null ? SystemClock.elapsedRealtime() - clipStartRt : 0); }
 
@@ -233,7 +233,7 @@ public class ShortCreateActivity extends BaseActivity {
         try {
             androidx.camera.video.PendingRecording pr =
                     vc.getOutput().prepareRecording(this, new FileOutputOptions.Builder(curFile).build());
-            if (mUrl == null) pr = pr.withAudioEnabled();   // গান থাকলে মাইক বন্ধ: গান আলাদা মিক্স হবে
+            if (mUrl == null) pr = pr.withAudioEnabled();   // If a song is selected the mic is off: the song is mixed in separately
             recording = pr.start(ContextCompat.getMainExecutor(this), this::onRecEvent);
         } catch (SecurityException e) {
             Toast.makeText(this, "Microphone permission is required", Toast.LENGTH_SHORT).show();
@@ -284,7 +284,7 @@ public class ShortCreateActivity extends BaseActivity {
     }
 
     private long lastLen() {
-        // ডিলিট করা ক্লিপের দৈর্ঘ্য: অবশিষ্ট ক্লিপ থেকে নতুন করে হিসাব
+        // Length of the deleted clip: recalculated from the remaining clips
         long sum = 0;
         for (File f : clips) sum += durOf(f);
         return doneMs - sum;
@@ -310,7 +310,7 @@ public class ShortCreateActivity extends BaseActivity {
         ivCancel.setVisibility(has ? View.VISIBLE : View.GONE);
     }
 
-    // ------------------------------------------------------------ Next → ক্লিপ জোড়া → এডিট
+    // ------------------------------------------------------------ Next → merge clips → edit
 
     private void refreshMusicLabel() {
         tvMusic.setText(mUrl == null ? "Music" : "♪ " + (mTitle == null ? "Music" : mTitle));
@@ -332,7 +332,7 @@ public class ShortCreateActivity extends BaseActivity {
             Toast.makeText(this, "Record at least 3 seconds", Toast.LENGTH_SHORT).show();
             return;
         }
-        // ইফেক্ট রেকর্ডেই বসে গেছে, তাই এডিটে ফিল্টার 0
+        // The effect is already baked into the recording, so the filter is 0 in the editor
         if (clips.size() == 1) { openEdit(uriOf(clips.get(0)), 0); return; }
         busy = true;
         tvBusy.setVisibility(View.VISIBLE);
@@ -368,32 +368,32 @@ public class ShortCreateActivity extends BaseActivity {
         editLauncher.launch(i);
     }
 
-    // ------------------------------------------------------------ ফিল্টার চিপ
+    // ------------------------------------------------------------ Filter chips
 
     private void selectChip(int idx) {
-        if (recording != null) return;     // রেকর্ড চলার সময় ইফেক্ট বদলায় না (আইকন হালকা ধূসর, কোনো টোস্ট নেই)
-        if (idx == filter && idx != 0) idx = 0;      // একই ইফেক্টে আবার চাপলে বন্ধ (No Fx)
-        Quality q = idx == 2 ? Quality.UHD : idx == 1 ? Quality.HD : Quality.FHD;   // 4K চিপ: UHD রেকর্ডিং (ডিভাইস পারলে) + Ultra HD ইফেক্ট
+        if (recording != null) return;     // Effects cannot change while recording (icons are dimmed, no toast)
+        if (idx == filter && idx != 0) idx = 0;      // Tapping the same effect again turns it off (No Fx)
+        Quality q = idx == 2 ? Quality.UHD : idx == 1 ? Quality.HD : Quality.FHD;   // 4K chip: UHD recording (if the device supports it) + Ultra HD effect
         boolean needBind = q != quality;
         quality = q;
         filter = idx;
-        fxProc.setMode(ShortFx.modeFor(idx));      // শুধু মোড বদলায়, ক্যামেরা রিবাইন্ড হয় না
+        fxProc.setMode(ShortFx.modeFor(idx));      // Only switches the mode, the camera is not rebound
         if (needBind) bind();
         for (int i = 0; i < chips.size(); i++) styleChip(chips.get(i), i == idx);
-        recDot = chips.get(idx) != null ? chips.get(idx) : recDot;   // রেকর্ড চাপলে এই আইকনটাই ছোট হয়
+        recDot = chips.get(idx) != null ? chips.get(idx) : recDot;   // This icon shrinks when recording starts
         centerChip(idx, true);
     }
 
-    private static final float CENTER_SCALE = 1.25f;   // 64dp × 1.25 = 80dp = রিংয়ের ভেতরের ব্যাস (কোনো ফাঁক নেই)
-    private static final float REC_SCALE = 70f / 64f;   // রেকর্ড চলার সময় আইকন ঠিক 70dp (64dp বেস × 1.09375)
+    private static final float CENTER_SCALE = 1.25f;   // 64dp × 1.25 = 80dp = inner diameter of the ring (no gap)
+    private static final float REC_SCALE = 70f / 64f;   // While recording the icon is exactly 70dp (64dp base × 1.09375)
 
-    private static final int RING_BOX = 88;   // রিংয়ের মাপ (dp)। আইকন স্কেল হয়ে 80dp, তাই চারপাশে 4dp করে রিং দেখা যায়
-    private android.graphics.drawable.Drawable recRing;   // কোডে আঁকা আধা-স্বচ্ছ রিং
+    private static final int RING_BOX = 88;   // Ring size (dp). The icon scales to 80dp, so a 4dp ring shows all around
+    private android.graphics.drawable.Drawable recRing;   // Semi-transparent ring drawn in code
 
-    /** রিং সবসময় দেখা যায় — স্ক্রলে লুকায় না (এই মেথড এখন কিছু করে না, কল রাখা হয়েছে যাতে বাকি কোড না বদলাতে হয়) */
+    /** The ring is always visible and never hides on scroll (this method now does nothing; the calls are kept so the rest of the code needs no change) */
     private void setRingVisible(boolean show) { }
 
-    /** নির্বাচিত আইকন ডান থেকে বামে স্ক্রল করে ঠিক রেকর্ড-রিংয়ের ওপর আনে */
+    /** Scrolls the selected icon from right to left so it sits exactly on the record ring */
     private void centerChip(int idx, boolean animate) {
         final View c = idx >= 0 && idx < chips.size() ? chips.get(idx) : null;
         if (c == null || chipScroll == null) return;
@@ -402,11 +402,11 @@ public class ShortCreateActivity extends BaseActivity {
             if (animate) chipScroll.smoothScrollTo(Math.max(0, target), 0);
             else chipScroll.scrollTo(Math.max(0, target), 0);
             H.removeCallbacks(settle);
-            H.postDelayed(settle, 350);   // মাঝে পৌঁছালে রিং দেখাতে
+            H.postDelayed(settle, 350);   // To show the ring once it reaches the center
         });
     }
 
-    /** স্ক্রল থামলে রিংয়ের সবচেয়ে কাছের আইকন নির্বাচিত হয় (TikTok/YouTube-এর মতো) */
+    /** When scrolling stops, the icon nearest to the ring is selected (like TikTok/YouTube) */
     private final Runnable settle = () -> {
         int mid = chipScroll.getScrollX() + chipScroll.getWidth() / 2;
         int best = filter, bestD = Integer.MAX_VALUE;
@@ -422,12 +422,12 @@ public class ShortCreateActivity extends BaseActivity {
         } else {
             View cur = chips.get(filter);
             int target = cur == null ? 0 : Math.max(0, cur.getLeft() + cur.getWidth() / 2 - chipScroll.getWidth() / 2);
-            if (Math.abs(chipScroll.getScrollX() - target) <= 2) setRingVisible(true);   // আইকন মাঝে → নিয়ন রিং শো
+            if (Math.abs(chipScroll.getScrollX() - target) <= 2) setRingVisible(true);   // Icon is centered → show the neon ring
             else centerChip(filter, true);
         }
     };
 
-    /** স্ক্রল থেকে নির্বাচন: একই আইকনে আবার চাপলে বন্ধ হওয়ার নিয়ম এখানে খাটে না */
+    /** Selection from scrolling: the "tap the same icon again to turn off" rule does not apply here */
     private void selectChipExact(int idx) {
         Quality q = idx == 2 ? Quality.UHD : idx == 1 ? Quality.HD : Quality.FHD;
         boolean needBind = q != quality;
@@ -444,14 +444,14 @@ public class ShortCreateActivity extends BaseActivity {
         if (c == null) return;
         GradientDrawable g = new GradientDrawable();
         g.setShape(GradientDrawable.OVAL);
-        if (c instanceof ImageView) {                 // PNG আইকন: নির্বাচিতে সাদা রিং
-            // আইকনে কোনো স্ট্রোক নেই — নীল রিংটাই রেকর্ড বাটনের রিং
+        if (c instanceof ImageView) {                 // PNG icon: white ring when selected
+            // The icon has no stroke — the blue ring is the record button's ring
             if (android.os.Build.VERSION.SDK_INT >= 23) c.setForeground(null);
             c.setBackground(null);
             c.setScaleX(on ? CENTER_SCALE : 1f); c.setScaleY(on ? CENTER_SCALE : 1f);
             return;
         }
-        g.setColor(0xFF222222);                 // সব টেক্সট-ইফেক্টের একই চেহারা: গাঢ় ভরাট + সাদা স্ট্রোক (নীল নেই)
+        g.setColor(0xFF222222);                 // All text effects look the same: dark fill + white stroke (no blue)
         g.setStroke(dp(2), Color.WHITE);
         c.setBackground(g);
         c.setScaleX(on ? CENTER_SCALE : 1f); c.setScaleY(on ? CENTER_SCALE : 1f);
@@ -503,7 +503,7 @@ public class ShortCreateActivity extends BaseActivity {
         root.setBackgroundColor(Color.BLACK);
 
         pv = new PreviewView(this);
-        pv.setImplementationMode(PreviewView.ImplementationMode.COMPATIBLE);   // TextureView: ফিল্টার প্রিভিউয়ে কাজ করে
+        pv.setImplementationMode(PreviewView.ImplementationMode.COMPATIBLE);   // TextureView: filters work in the preview
         pv.setScaleType(PreviewView.ScaleType.FILL_CENTER);
         root.addView(pv, new FrameLayout.LayoutParams(-1, -1));
         freezeView = new ImageView(this);
@@ -514,7 +514,7 @@ public class ShortCreateActivity extends BaseActivity {
             if (st == PreviewView.StreamState.STREAMING) { H.removeCallbacks(hideFreeze); H.postDelayed(hideFreeze, 150); }
         });
 
-        // প্রোগ্রেস বার (লাল)
+        // Progress bar (red)
         progressTrack = new FrameLayout(this);
         progressTrack.setBackgroundColor(0x44FFFFFF);
         progress = new View(this);
@@ -524,31 +524,32 @@ public class ShortCreateActivity extends BaseActivity {
         pp.topMargin = dp(6); pp.leftMargin = dp(12); pp.rightMargin = dp(12);
         root.addView(progressTrack, pp);
 
-        // ✕ (ক্যামেরা বন্ধ) — ওপরে বামে
-        TextView close = text("✕", 20, Color.WHITE);
-        close.setOnClickListener(v -> finish());
+        // ✕ (close camera) — top left: ic_menu_close, white (40dp box, 8dp padding → 24dp icon)
+        ImageView close = iconView(R.drawable.ic_menu_close, v -> finish());
+        close.setColorFilter(Color.WHITE);
+        close.setPadding(dp(8), dp(8), dp(8), dp(8));
         FrameLayout.LayoutParams cxp = new FrameLayout.LayoutParams(dp(40), dp(40));
         cxp.gravity = Gravity.TOP | Gravity.START; cxp.topMargin = dp(22); cxp.leftMargin = dp(10);
         root.addView(close, cxp);
 
-        // ফ্ল্যাশ (ওপরে মাঝে) — ✕ বাটন নেই
+        // Flash (top center) — no ✕ button here
         ivFlash = iconView(R.drawable.cam_flash_off, v -> { torch = !torch; applyTorch(); });
         FrameLayout.LayoutParams fp = new FrameLayout.LayoutParams(dp(30), dp(30));
         fp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL; fp.topMargin = dp(26);
         root.addView(ivFlash, fp);
 
-        // টাইমার
+        // Timer
         tvTime = text("0:00 / 1:20", 16, Color.WHITE);
         tvTime.setShadowLayer(4, 0, 0, Color.BLACK);
         FrameLayout.LayoutParams tp = new FrameLayout.LayoutParams(-2, -2);
         tp.gravity = Gravity.TOP | Gravity.END; tp.topMargin = dp(30); tp.rightMargin = dp(16);
         root.addView(tvTime, tp);
 
-        // ডানের টুল: Music / Speed / Effects
+        // Right-side tools: Music / Speed / Effects
         LinearLayout tools = new LinearLayout(this);
         tools.setOrientation(LinearLayout.VERTICAL);
         TextView[] lbl = new TextView[1];
-        View flipTop = toolButton(R.drawable.cam_rotate, "Rotate", v -> flip(), null);   // Music-এর মতো একই ১৪sp লেখা
+        View flipTop = toolButton(R.drawable.cam_rotate, "Rotate", v -> flip(), null);   // Same 14sp text as Music
         LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(-2, -2);
         fl.gravity = Gravity.END; fl.rightMargin = dp(0); fl.bottomMargin = dp(16);
         tools.addView(flipTop, fl);
@@ -567,7 +568,7 @@ public class ShortCreateActivity extends BaseActivity {
         tvMusic = lbl[0];
         View spd = toolButton(R.drawable.cam_speed, "Speed", v ->
                 Toast.makeText(this, "Speed option is coming in the next step", Toast.LENGTH_SHORT).show(), null);
-        View eff = toolButton(R.drawable.cam_effects, "Effects", v -> toggleFx(), null);
+        View eff = toolButton(R.drawable.effects_cam, "Effects", v -> toggleFx(), null);
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-2, dp(30));
         tl.topMargin = dp(16);
         tools.addView(spd, tl);
@@ -578,30 +579,30 @@ public class ShortCreateActivity extends BaseActivity {
         tlp.gravity = Gravity.TOP | Gravity.END; tlp.topMargin = dp(100); tlp.rightMargin = dp(12);
         root.addView(tools, tlp);
 
-        // আধা-স্বচ্ছ সাদা রিং চিপ-স্ট্রিপের পেছনে: আইকন এর ওপর দিয়ে স্ক্রল করে, রিংয়ের কিনারা আইকনের সাদা স্ট্রোকের মতো দেখায়
-        // রিং কোড দিয়ে আঁকা (PNG নয়) — চারপাশে সমান পুরু আধা-স্বচ্ছ সাদা রিং, বাম-ডানে কোনো ফারাক নেই
+        // Semi-transparent white ring behind the chip strip: icons scroll over it, and the ring's edge looks like the icon's white stroke
+        // The ring is drawn in code (not a PNG) — an evenly thick semi-transparent white ring with no gap on the left or right
         GradientDrawable ringG = new GradientDrawable();
         ringG.setShape(GradientDrawable.OVAL);
         ringG.setColor(Color.TRANSPARENT);
-        ringG.setStroke(dp((RING_BOX - 80) / 2), 0x80FFFFFF);   // 88dp বক্সে 4dp রিং: ভেতরে 80dp আইকন, বাইরে 88dp
+        ringG.setStroke(dp((RING_BOX - 80) / 2), 0x80FFFFFF);   // 4dp ring in an 88dp box: 80dp icon inside, 88dp outside
         recRing = ringG;
         View ringV = new View(this);
         ringV.setBackground(recRing);
         FrameLayout.LayoutParams rp = new FrameLayout.LayoutParams(dp(RING_BOX), dp(RING_BOX));
         rp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
-        rp.bottomMargin = dp(112 - RING_BOX / 2);   // মাঝ-রেখা 112dp, চিপ-স্ট্রিপের মাঝ-রেখার সাথে মেলে
+        rp.bottomMargin = dp(112 - RING_BOX / 2);   // Center line at 112dp, matching the chip strip's center line
         root.addView(ringV, rp);
 
-        // Effects স্ট্রিপ: রেকর্ড বাটনের ডানে (8K, Glitch, ...), পাশে স্ক্রল হয়
+        // Effects strip: to the right of the record button (8K, Glitch, ...), scrolls sideways
         chipScroll = new HorizontalScrollView(this);
         chipScroll.setHorizontalScrollBarEnabled(false);
         chipRow = new LinearLayout(this);
         chipRow.setOrientation(LinearLayout.HORIZONTAL);
         chipRow.setGravity(Gravity.CENTER_VERTICAL);
-        // প্রথম ও শেষ আইকনও যেন মাঝে (রিংয়ের ওপর) আসতে পারে — তাই দুই পাশে অর্ধেক-পর্দা প্যাডিং
+        // So the first and last icons can also reach the center (on the ring) — half-screen padding on both sides
         int sidePad = getResources().getDisplayMetrics().widthPixels / 2 - dp(32) - dp(6);
         chipRow.setPadding(sidePad, 0, sidePad, 0);
-        for (int i = 0; i < ShortFx.NAMES.length; i++) chips.add(null);   // 0 = No Fx (Shorts আইকন)
+        for (int i = 0; i < ShortFx.NAMES.length; i++) chips.add(null);   // 0 = No Fx (Shorts icon)
         int[] order = {0, 2, 4, 1, 3, 5, 6, 7, 8, 9, 10, 11};
         for (int idx : order) {
             if (idx >= ShortFx.NAMES.length) continue;
@@ -610,7 +611,7 @@ public class ShortCreateActivity extends BaseActivity {
                 ImageView iv = new ImageView(this);
                 iv.setImageResource(idx == 0 ? R.drawable.cam_no_fx : idx == 2 ? R.drawable.cam_ultra_8k : R.drawable.cam_glitch_fx);
                 iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
-                iv.setPadding(0, 0, 0, 0);   // আইকন পুরো 64dp ভরবে, স্ট্রোক ঠিক কিনারায়
+                iv.setPadding(0, 0, 0, 0);   // The icon fills the full 64dp, stroke right at the edge
                 c = iv;
             } else {
                 TextView t = text(ShortFx.NAMES[idx], 11, Color.WHITE);
@@ -620,28 +621,28 @@ public class ShortCreateActivity extends BaseActivity {
             }
             styleChip(c, false);
             final int fi = idx;
-            c.setOnClickListener(v -> { if (fi == filter) toggleRecord(); else selectChip(fi); });   // মাঝের (নির্বাচিত) আইকনে চাপলে রেকর্ড
+            c.setOnClickListener(v -> { if (fi == filter) toggleRecord(); else selectChip(fi); });   // Tapping the centered (selected) icon records
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(64), dp(64));
             lp.leftMargin = dp(6); lp.rightMargin = dp(6);
             chipRow.addView(c, lp);
             chips.set(idx, c);
         }
-        chipScroll.addView(chipRow, new FrameLayout.LayoutParams(-2, -1));   // উচ্চতা match_parent → CENTER_VERTICAL কাজ করবে, আইকন ঠিক রিংয়ের মাঝে
+        chipScroll.addView(chipRow, new FrameLayout.LayoutParams(-2, -1));   // Height is match_parent → CENTER_VERTICAL works, the icon sits exactly in the middle of the ring
         FrameLayout.LayoutParams chp = new FrameLayout.LayoutParams(-1, dp(88));
         chp.gravity = Gravity.BOTTOM | Gravity.START;
-        chp.bottomMargin = dp(68);                       // রেকর্ড-রিংয়ের (84dp, bottom 70dp) সাথে একই মাঝ-রেখা
+        chp.bottomMargin = dp(68);                       // Same center line as the record ring (84dp, bottom 70dp)
         root.addView(chipScroll, chp);
         chipScroll.setClipToPadding(false);
-        chipScroll.setOnTouchListener((v, ev) -> recording != null);   // রেকর্ড চলার সময় স্ট্রিপ স্ক্রল/ক্লিক বন্ধ
+        chipScroll.setOnTouchListener((v, ev) -> recording != null);   // Strip scrolling/clicking is disabled while recording
         chipScroll.setOnScrollChangeListener((v, x, y, ox, oy) -> {
-            setRingVisible(false);        // স্ক্রল চলাকালীন রিং গায়েব
+            setRingVisible(false);        // Ring disappears while scrolling
             H.removeCallbacks(settle);
             H.postDelayed(settle, 140);
         });
         styleChip(chips.get(0), true);
         centerChip(0, false);
 
-        // "More Effects" বাটন (রেকর্ড বাটনের ওপরে)
+        // "More Effects" button (above the record button)
         TextView more = text("More Effects", 16, Color.WHITE);
         GradientDrawable mb = new GradientDrawable();
         mb.setCornerRadius(dp(24));
@@ -655,20 +656,22 @@ public class ShortCreateActivity extends BaseActivity {
         moreFx = more;
         dimWhenRec.add(more);
 
-        recImg = new ImageView(this);   // শুধু recDot-এর ফলব্যাক, স্ক্রিনে যোগ হয় না
-        recDot = chips.get(0) != null ? chips.get(0) : recImg;   // রেকর্ড চাপলে এই আইকনটাই ছোট হয়
+        recImg = new ImageView(this);   // Only a fallback for recDot, not added to the screen
+        recDot = chips.get(0) != null ? chips.get(0) : recImg;   // This icon shrinks when recording starts
 
-        // নিচের সারি: Gallery · ✕ (শেষ ক্লিপ মুছুন) ... Next · Flip
+        // Bottom row: Gallery · ✕ (delete last clip) ... Next · Flip
         ImageView gal = iconView(R.drawable.cam_gallery, v -> { if (recording == null) galleryLauncher.launch("video/*"); });
         FrameLayout.LayoutParams gp = new FrameLayout.LayoutParams(dp(32), dp(32));
         gp.gravity = Gravity.BOTTOM | Gravity.START; gp.leftMargin = dp(20); gp.bottomMargin = dp(20);
         root.addView(gal, gp);
         dimWhenRec.add(gal);
 
-        ivCancel = iconView(R.drawable.cam_cancel, v -> deleteLastClip());
+        // ✕ to delete the last clip: ic_menu_close, white, slightly smaller than the top ✕ (18dp vs 24dp)
+        ivCancel = iconView(R.drawable.ic_menu_close, v -> deleteLastClip());
+        ivCancel.setColorFilter(Color.WHITE);
         ivCancel.setVisibility(View.GONE);
-        FrameLayout.LayoutParams xp = new FrameLayout.LayoutParams(dp(20), dp(20));
-        xp.gravity = Gravity.BOTTOM | Gravity.START; xp.leftMargin = dp(100); xp.bottomMargin = dp(26);
+        FrameLayout.LayoutParams xp = new FrameLayout.LayoutParams(dp(18), dp(18));
+        xp.gravity = Gravity.BOTTOM | Gravity.START; xp.leftMargin = dp(100); xp.bottomMargin = dp(27);
         root.addView(ivCancel, xp);
         dimWhenRec.add(ivCancel);
 
@@ -693,7 +696,7 @@ public class ShortCreateActivity extends BaseActivity {
         return root;
     }
 
-    /** রেকর্ড চললে রেকর্ড বাটন (নির্বাচিত আইকন) বাদে বাকি সব আইকন হালকা হয়; থামলে আবার স্বাভাবিক */
+    /** While recording, every icon except the record button (the selected icon) fades; back to normal when stopped */
     private void setRecordingUi(boolean rec) {
         float a = rec ? DIM_ALPHA : 1f;
         for (int i = 0; i < chips.size(); i++) {
@@ -704,14 +707,14 @@ public class ShortCreateActivity extends BaseActivity {
     }
 
     private void toggleFx() {
-        // স্ট্রিপ লুকালেও নির্বাচিত আইকন রিংয়ের ভেতরে থাকে (রেকর্ড বাটনের চেহারা)
+        // Even when the strip is hidden, the selected icon stays inside the ring (the record button's look)
         fxOpen = !fxOpen;
         for (int i = 0; i < chips.size(); i++) {
             View c = chips.get(i);
             if (c != null && i != filter) c.setVisibility(fxOpen ? View.VISIBLE : View.INVISIBLE);
         }
         chipScroll.setHorizontalScrollBarEnabled(false);
-        chipScroll.setOnTouchListener((v, ev) -> !fxOpen || recording != null);   // লুকানো অবস্থায় বা রেকর্ড চলার সময় স্ক্রল বন্ধ
+        chipScroll.setOnTouchListener((v, ev) -> !fxOpen || recording != null);   // Scrolling is disabled while hidden or while recording
     }
 
     private void flip() {
