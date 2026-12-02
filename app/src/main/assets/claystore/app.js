@@ -5,6 +5,11 @@ const SB_URL = "https://fnrixuetjyhsacukahna.supabase.co";   // FamilyBook-এ�
 const SB_KEY = "sb_publishable_P7lNqs7iNFe_GzxBxaqwDg_qxVl4mXb";   // publishable key (SupabaseRest.KEY)
 // APK ফাইলের নাম -> Android package (নতুন অ্যাপ যোগ করতে এখানে একটা লাইন বাড়ালেই হয়)
 const PKG_BY_APK = { "FamilyBook.apk": "com.familybook.app" };
+// রিপোর নাম -> package (জানা অ্যাপ)। নতুন অ্যাপ এখানে না লিখলেও চলবে: রিপোর build.gradle থেকে applicationId নিজে নিজে খুঁজে নেওয়া হয়
+const PKG_BY_REPO = { "FamilyChat": "com.familychat.app" };
+const NAME_BY_REPO = { "familybook-apk": "Family Book" };
+const FAMILYCHAT_PKG = "com.familychat.app";
+const pkgCache = {};
 const apkName = a => String((a && a.apk_url) || "").split("/").pop();
 const isFamilyBook = a => apkName(a) === "FamilyBook.apk";
 const REFRESH_MS = 5 * 60 * 1000;
@@ -20,11 +25,11 @@ const isAdmin = (me.email || "").toLowerCase() === ADMIN_EMAIL;
 let apps = [], meta = {}, counts = {}, chip = "", cat = "", term = "", cur = null, dev = null, myStars = 0, state = {}, prog = {};
 let loadFailed = false, editFrom = "you", tab = "apps", prevView = "home", inForm = false, youTab = null, edShots = [];
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-const pretty = s => s.replace(/[-_]+apk$/i, "").replace(/[-_]+/g, " ").split(" ").map(cap).join(" ");
+const pretty = s => s.replace(/[-_]+apk$/i, "").replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[-_]+/g, " ").split(" ").map(cap).join(" ");
 const safeUrl = u => (typeof u === "string" && u.startsWith("https://github.com/")) ? u : "#";
 const safeIcon = u => (typeof u === "string" && u.startsWith("https://raw.githubusercontent.com/")) ? u : "";
 const safeShot = u => typeof u === "string" && u.startsWith(SB_URL + "/storage/");
-const pkgOf = a => PKG_BY_APK[apkName(a)] || "";
+const pkgOf = a => PKG_BY_APK[apkName(a)] || PKG_BY_REPO[a.slug] || pkgCache[a.repo] || "";
 const devName = () => (dev && dev.dev_name) || "FamilyLAB";
 const mt = a => meta[a.slug] || {};
 const visible = () => apps.filter(a => !mt(a).hidden && !mt(a).deleted);
@@ -104,12 +109,19 @@ function setTab(t) {
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => setTab(b.dataset.tab));
 
 // ---- ইনস্টল অবস্থা ----
+function vcmp(a, b) {   // "v1.2.3" বনাম "1.2": সংখ্যা ধরে মেলায়; a > b হলে ধনাত্মক
+  const n = s => String(s || "").replace(/[^0-9.]/g, "").split(".").filter(x => x !== "").map(Number);
+  const x = n(a), y = n(b), m = Math.max(x.length, y.length);
+  for (let i = 0; i < m; i++) { const p = x[i] || 0, q = y[i] || 0; if (p !== q) return p > q ? 1 : -1; }
+  return 0;
+}
 function status(a) {
   const st = state[pkgOf(a)];
   if (st === "installing" || st === "updating") return st;
   const v = pkgOf(a) ? call("installedVersion", pkgOf(a)) : "";
   if (!v) return "none";
   if (a.sbVersion) return v === a.sbVersion ? "installed" : "update";   // Supabase app_updates-এর সর্বশেষ versionName
+  if (/^v?\d+(\.\d+)*$/i.test(a.version_name || "")) return vcmp(a.version_name, v) > 0 ? "update" : "installed";   // GitHub tag (v1.2) বনাম ফোনের versionName (1.1) — Family Chat-এর UpdateChecker-এর মতোই
   const t = Number(call("installedTime", pkgOf(a))) || 0, rel = Date.parse(a.updated_at) || 0;
   return rel - t > 5 * 60 * 1000 ? "update" : "installed";
 }
@@ -217,7 +229,7 @@ document.querySelectorAll(".chip").forEach(c => c.onclick = async () => {
   }
   chip = chip === k ? "" : k; if (chip === "top") await ensureCounts(); render();
 });
-$("dots").onclick = e => showMenu(e.currentTarget, [[t("refresh"), () => { toast(t("refreshing")); load(); }]]);
+$("dots").onclick = e => showMenu(e.currentTarget, [[t("refresh"), () => { toast(t("refreshing")); load(true); }]]);
 $("q").oninput = e => { term = e.target.value.trim().toLowerCase(); render(); };
 $("gear").onclick = () => openSettings();
 
@@ -295,8 +307,10 @@ function fillPage(a) {
     const box = document.createElement("div"); box.className = "sg";
     box.innerHTML = `<h4></h4>`; box.firstChild.textContent = t("fchat");
     const row = document.createElement("div"); row.className = "app";
+    const fc = apps.find(x => pkgOf(x) === FAMILYCHAT_PKG);   // GitHub থেকে Family Chat পাওয়া গেলে আসল অ্যাপ; নইলে আগের ডেমো
     const i = document.createElement("div"); i.className = "info"; i.innerHTML = "<b></b>"; i.firstChild.textContent = "Family Chat";
-    row.append(iconNode({ name: "Family Chat" }), i); row.onclick = () => toast(t("soon"));
+    if (fc) i.append(pill(fc, status(fc)));
+    row.append(iconNode(fc || { name: "Family Chat" }), i); row.onclick = () => fc ? openPage(fc) : toast(t("soon"));
     box.append(row); $("sugg").append(box);
   }
 }
@@ -509,22 +523,44 @@ function toApp(r, rel) {
   const a = apks.find(x => x.name === "FamilyBook.apk") || apks[0]; if (!a) return null;
   const when = (Date.parse(a.updated_at) || 0) > (Date.parse(rel.published_at) || 0) ? a.updated_at : rel.published_at;
   const topics = (r.topics || []).map(cap);
-  return { slug: r.name, name: pretty(r.name), repo: r.full_name, category: topics[0] || "Apps", tags: topics.length ? topics.join(". ") + "." : "",
+  return { slug: r.name, name: NAME_BY_REPO[r.name] || pretty(r.name), repo: r.full_name, category: topics[0] || "Apps", tags: topics.length ? topics.join(". ") + "." : "",
     version_name: rel.tag_name, size: a.size, description: r.description || "", notes: String(rel.body || "").trim(), apk_url: a.browser_download_url,
     updated_at: when, icon: `https://raw.githubusercontent.com/${r.full_name}/HEAD/icon.png` };
 }
-async function load() {
+// রিপোর build.gradle থেকে applicationId (package) বের করে ফোনে মনে রাখে — তাই নতুন অ্যাপের জন্য কোডে কিছু লিখতে হয় না
+async function detectPkg(a) {
+  const k = "clay:pkg:" + a.repo, c = ls.get(k); if (c) return c;
+  for (const f of ["app/build.gradle", "build.gradle", "app/build.gradle.kts"]) {
+    try {
+      const r = await fetch(`https://raw.githubusercontent.com/${a.repo}/HEAD/${f}`); if (!r.ok) continue;
+      const m = (await r.text()).match(/applicationId\s*=?\s*["']([\w.]+)["']/);
+      if (m) { ls.set(k, m[1]); return m[1]; }
+    } catch (e) { }
+  }
+  return "";
+}
+let deepLink = decodeURIComponent(location.hash.slice(1));   // ClayStoreActivity-এর "#রিপো-নাম" একবারই কাজ করবে
+async function load(force) {
   try {
+    // OWNER-এর সব রিপো (fork বাদে); যেটায় Release + .apk আছে সেটাই স্টোরে আসে। FamilyBook-এর রিপো সবসময় ধরা হয়
     let repos = [];
-    try { repos = [await gh(`https://api.github.com/repos/${OWNER}/${SELF_REPO}`)]; await gh(`https://api.github.com/repos/${OWNER}/${SELF_REPO}/releases/latest`); }
-    catch (e) { repos = []; }
-    if (!repos.length) repos = (await gh(`https://api.github.com/users/${OWNER}/repos?per_page=100&type=owner`)).filter(r => !r.fork);
-    const rows = await Promise.all(repos.map(async r => { try { return toApp(r, await gh(`https://api.github.com/repos/${r.full_name}/releases/latest`)); } catch (e) { return null; } }));
-    apps = rows.filter(Boolean).filter(a => pkgOf(a)).sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
+    try { repos = (await gh(`https://api.github.com/users/${OWNER}/repos?per_page=100&type=owner`)).filter(r => !r.fork && !r.archived); } catch (e) { }
+    if (!repos.some(r => r.name === SELF_REPO)) { try { repos.push(await gh(`https://api.github.com/repos/${OWNER}/${SELF_REPO}`)); } catch (e) { } }
+    if (!repos.length) throw new Error("no repos");
+    const now = Date.now();
+    const rows = await Promise.all(repos.map(async r => {
+      const nk = "clay:norel:" + r.full_name;   // Release নেই (404) — ৩০ মিনিট আবার জিজ্ঞেস করে না (GitHub রেট-লিমিট বাঁচাতে); Refresh দিলে করবে
+      if (!force && Number(ls.get(nk) || 0) > now - 30 * 60 * 1000) return null;
+      try { return toApp(r, await gh(`https://api.github.com/repos/${r.full_name}/releases/latest`)); }
+      catch (e) { if (String(e.message) === "404") ls.set(nk, String(now)); return null; }
+    }));
+    const found = rows.filter(Boolean);
+    await Promise.all(found.map(async a => { if (!pkgOf(a)) { const p = await detectPkg(a); if (p) pkgCache[a.repo] = p; } }));
+    apps = found.filter(a => pkgOf(a)).sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
     await overlaySupabase(); await loadMeta(); fixNotes();
     loadFailed = false; render();
-    const h = decodeURIComponent(location.hash.slice(1)), hit = h && apps.find(x => x.slug === h);
-    if (hit && !cur) openPage(hit);
+    const hit = deepLink && apps.find(x => x.slug === deepLink);
+    if (hit && !cur) { deepLink = ""; openPage(hit); }
   } catch (e) {
     await overlaySupabase(); await loadMeta(); fixNotes();
     if (apps.length) render(); else { loadFailed = true; $("msg").textContent = t("cantload"); }
@@ -548,7 +584,7 @@ async function overlaySupabase() {
   } catch (e) { }
 }
 (async () => { try { const d = await sb("clay_developers?select=*&limit=1"); dev = d[0] || false; } catch (e) { } render(); })();
-drawStars(); load(); setInterval(load, REFRESH_MS);
+drawStars(); load(); setInterval(() => load(), REFRESH_MS);
 
 
 // ---- ডার্ক মোড / লোগো ----
