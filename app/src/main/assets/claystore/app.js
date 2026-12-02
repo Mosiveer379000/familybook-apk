@@ -480,6 +480,7 @@ function fillPage(a) {
 
 // ---- অ্যাপ ইনস্টল পেজে স্ক্রিনশট/ফটো দেখা ও Admin (masudd16@gmail.com)-এর ফটো এড অপশন ----
 let pgDraftShots = [];
+let pgShotBusy = false;
 
 function renderPageShots(a) {
   const shots = (mt(a).shots || []).filter(safeShot);
@@ -518,6 +519,7 @@ function drawPgEdShots() {
     x.type = "button";
     x.textContent = "✕";
     x.onclick = () => {
+      if (pgShotBusy) return;
       pgDraftShots.splice(idx, 1);
       drawPgEdShots();
       $("pgSaveShot").hidden = false;
@@ -528,18 +530,14 @@ function drawPgEdShots() {
   }));
 }
 
-$("pgAddShot").onclick = () => {
-  if (!isAdmin || !cur) return;
-  $("pgShotFile").click();
-};
+async function handlePgShotFiles(fileList) {
+  const files = [...(fileList || [])];
+  if (!files.length || !cur || !isAdmin || pgShotBusy) return;
 
-$("pgShotFile").onchange = async e => {
-  const files = [...e.target.files];
-  e.target.value = "";
-  if (!files.length || !cur || !isAdmin) return;
-
-  $("pgAddShot").disabled = true;
+  pgShotBusy = true;
+  $("pgAddShot").classList.add("dis");
   $("pgSaveShot").disabled = true;
+
   for (let i = 0; i < files.length; i++) {
     $("pgShotMsg").textContent = `Uploading ${i + 1}/${files.length}…`;
     try {
@@ -547,20 +545,31 @@ $("pgShotFile").onchange = async e => {
       pgDraftShots.push(url);
       drawPgEdShots();
     } catch (err) {
-      $("pgShotMsg").textContent = "Upload failed: " + err.message;
-      $("pgAddShot").disabled = false;
+      $("pgShotMsg").textContent = "Upload failed: " + (err && err.message ? err.message : err);
+      pgShotBusy = false;
+      $("pgAddShot").classList.remove("dis");
       $("pgSaveShot").disabled = false;
       return;
     }
   }
-  $("pgAddShot").disabled = false;
+
+  pgShotBusy = false;
+  $("pgAddShot").classList.remove("dis");
   $("pgSaveShot").disabled = false;
   $("pgSaveShot").hidden = false;
   $("pgShotMsg").textContent = "ছবি আপলোড হয়েছে। Save photos চাপুন।";
-};
+}
+
+$("pgShotFile").addEventListener("change", async e => {
+  const files = e.target.files ? [...e.target.files] : [];
+  e.target.value = "";
+  await handlePgShotFiles(files);
+});
 
 $("pgSaveShot").onclick = async () => {
-  if (!cur || !isAdmin) return;
+  if (!cur || !isAdmin || pgShotBusy) return;
+  pgShotBusy = true;
+  $("pgAddShot").classList.add("dis");
   $("pgSaveShot").disabled = true;
   $("pgShotMsg").textContent = "Saving…";
   try {
@@ -571,8 +580,10 @@ $("pgSaveShot").onclick = async () => {
     renderPageShots(cur);
     render();
   } catch (err) {
-    $("pgShotMsg").textContent = "Save failed: " + err.message;
+    $("pgShotMsg").textContent = "Save failed: " + (err && err.message ? err.message : err);
   } finally {
+    pgShotBusy = false;
+    $("pgAddShot").classList.remove("dis");
     $("pgSaveShot").disabled = false;
   }
 };

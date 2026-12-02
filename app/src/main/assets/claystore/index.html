@@ -122,10 +122,10 @@
   </div>
   <div id="shots" class="shots"></div>
   <div id="pageShotBox" class="page-shot-box" hidden>
-    <input id="pgShotFile" type="file" accept="image/*" multiple hidden>
+    <input id="pgShotFile" type="file" accept="image/*" multiple style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0">
     <div id="pgEdShots" class="edshots"></div>
     <div class="pg-shot-acts">
-      <button type="button" id="pgAddShot" class="pill ghost small">+ Add photo</button>
+      <label for="pgShotFile" id="pgAddShot" class="pill ghost small">+ Add photo</label>
       <button type="button" id="pgSaveShot" class="pill small" hidden>Save photos</button>
     </div>
     <p id="pgShotMsg" class="hint"></p>

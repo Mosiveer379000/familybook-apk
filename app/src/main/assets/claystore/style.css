@@ -343,4 +343,5 @@ html[dir=rtl] .cbox p,html[dir=rtl] .wn p{text-align:right}
 .page-shot-box{padding:0 16px 12px}
 .page-shot-box .edshots{padding:0 0 8px}
 .pg-shot-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.page-shot-box .pill.small{margin:4px 0}
+.page-shot-box .pill.small{margin:4px 0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
+.page-shot-box .pill.dis{opacity:.5;pointer-events:none}
