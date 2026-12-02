@@ -462,9 +462,7 @@ function fillPage(a) {
   else if (s === "installed") { if (!isFamilyBook(a)) btns.push(mk(t("uninstall"), "un", () => act(a, "uninstall"))); btns.push(mk(t("open"), "open", () => act(a, "open"))); }   // ইনস্টল/আপডেটের পরে: Uninstall + Open
   $("pBtns").classList.toggle("two", btns.length > 1);
   $("pBtns").replaceChildren(...btns);
-  const shots = (mt(a).shots || []).filter(safeShot);
-  $("shots").hidden = !shots.length;
-  $("shots").replaceChildren(...shots.map((u, k) => { const i = new Image(); i.src = u; i.onclick = () => openLb(shots, k); return i; }));
+  renderPageShots(a);
   showProg(); loadWhatsNew(a);
   // FamilyBook পেজে Family Chat সাজেশন (ডেমো)
   $("sugg").replaceChildren();
@@ -479,6 +477,106 @@ function fillPage(a) {
     box.append(row); $("sugg").append(box);
   }
 }
+
+// ---- অ্যাপ ইনস্টল পেজে স্ক্রিনশট/ফটো দেখা ও Admin (masudd16@gmail.com)-এর ফটো এড অপশন ----
+let pgDraftShots = [];
+
+function renderPageShots(a) {
+  const shots = (mt(a).shots || []).filter(safeShot);
+  $("shots").hidden = !shots.length;
+  $("shots").replaceChildren(...shots.map((u, k) => {
+    const i = new Image();
+    i.src = u;
+    i.onclick = () => openLb(shots, k);
+    return i;
+  }));
+
+  const box = $("pageShotBox");
+  if (!box) return;
+  if (!isAdmin) {
+    box.hidden = true;
+    return;
+  }
+
+  box.hidden = false;
+  pgDraftShots = [...shots];
+  $("pgSaveShot").hidden = true;
+  $("pgShotMsg").textContent = "";
+  drawPgEdShots();
+}
+
+function drawPgEdShots() {
+  const wrap = $("pgEdShots");
+  if (!wrap) return;
+  wrap.hidden = !pgDraftShots.length;
+  wrap.replaceChildren(...pgDraftShots.map((u, idx) => {
+    const d = document.createElement("div");
+    d.className = "th";
+    const im = new Image();
+    im.src = u;
+    const x = document.createElement("button");
+    x.type = "button";
+    x.textContent = "✕";
+    x.onclick = () => {
+      pgDraftShots.splice(idx, 1);
+      drawPgEdShots();
+      $("pgSaveShot").hidden = false;
+      $("pgShotMsg").textContent = "পরিবর্তন সেভ করতে Save photos চাপুন।";
+    };
+    d.append(im, x);
+    return d;
+  }));
+}
+
+$("pgAddShot").onclick = () => {
+  if (!isAdmin || !cur) return;
+  $("pgShotFile").click();
+};
+
+$("pgShotFile").onchange = async e => {
+  const files = [...e.target.files];
+  e.target.value = "";
+  if (!files.length || !cur || !isAdmin) return;
+
+  $("pgAddShot").disabled = true;
+  $("pgSaveShot").disabled = true;
+  for (let i = 0; i < files.length; i++) {
+    $("pgShotMsg").textContent = `Uploading ${i + 1}/${files.length}…`;
+    try {
+      const url = await upload(files[i], cur.slug, Date.now() + i, "shots");
+      pgDraftShots.push(url);
+      drawPgEdShots();
+    } catch (err) {
+      $("pgShotMsg").textContent = "Upload failed: " + err.message;
+      $("pgAddShot").disabled = false;
+      $("pgSaveShot").disabled = false;
+      return;
+    }
+  }
+  $("pgAddShot").disabled = false;
+  $("pgSaveShot").disabled = false;
+  $("pgSaveShot").hidden = false;
+  $("pgShotMsg").textContent = "ছবি আপলোড হয়েছে। Save photos চাপুন।";
+};
+
+$("pgSaveShot").onclick = async () => {
+  if (!cur || !isAdmin) return;
+  $("pgSaveShot").disabled = true;
+  $("pgShotMsg").textContent = "Saving…";
+  try {
+    await setMeta(cur, { shots: pgDraftShots });
+    toast("Photos saved");
+    $("pgSaveShot").hidden = true;
+    $("pgShotMsg").textContent = "";
+    renderPageShots(cur);
+    render();
+  } catch (err) {
+    $("pgShotMsg").textContent = "Save failed: " + err.message;
+  } finally {
+    $("pgSaveShot").disabled = false;
+  }
+};
+
 $("pMore").onclick = e => {
   const items = [];
   if (cur && !isFamilyBook(cur) && status(cur) !== "none") items.push([t("uninstall"), () => act(cur, "uninstall")]);   // FamilyBook-এ Uninstall নেই
