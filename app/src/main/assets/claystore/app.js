@@ -173,6 +173,8 @@ function render() {
   $("sList").replaceChildren(...(term ? list : []).map(a => rowFor(a)));
   renderHighlights(); renderBadge();
 }
+let hlTarget = null, hlEditMode = false, hlBusy = false;
+
 function renderHighlights() {
   const hs = visible().filter(a => mt(a).highlight), box = $("hl");
   box.classList.toggle("has", hs.length > 0);
@@ -181,42 +183,191 @@ function renderHighlights() {
   if (hide) return;
   if (!hs.length) {
     box.innerHTML = '<div class="none"><b></b><span>No highlighted apps</span></div>';
-    box.querySelector("b").textContent = "Add"; box.firstChild.style.cursor = "pointer"; box.firstChild.onclick = pickHighlights;
+    box.querySelector("b").textContent = "Add";
+    box.firstChild.style.cursor = "pointer";
+    box.firstChild.onclick = () => openHlPicker();
     return;
   }
   const cards = hs.map(a => {
     const c = document.createElement("div"); c.className = "hcard";
     const u = mt(a).banner;
-    if (safeShot(u)) { const im = new Image(); im.src = u; c.append(im); } else { c.classList.add("nb"); c.textContent = a.name; }
+    if (safeShot(u)) { const im = new Image(); im.src = u; c.append(im); }
+    else { c.classList.add("nb"); c.textContent = a.name; }
     if (isAdmin) {
-      const x = document.createElement("button"); x.className = "hx"; x.textContent = "✕";
-      x.onclick = e => { e.stopPropagation(); setMeta(a, { highlight: false }).then(render).catch(() => toast("Failed")); };
-      c.append(x);
+      const ed = document.createElement("button");
+      ed.type = "button";
+      ed.className = "hed";
+      ed.textContent = "Edit";
+      ed.onclick = e => { e.stopPropagation(); openHlEditor(a, true); };
+      c.append(ed);
     }
-    c.onclick = () => openPage(a); return c;
+    c.onclick = () => openPage(a);
+    return c;
   });
-  if (isAdmin) { const p = document.createElement("div"); p.className = "hcard add"; p.textContent = "+ Add"; p.onclick = pickHighlights; cards.push(p); }
+  if (isAdmin) {
+    const p = document.createElement("div");
+    p.className = "hcard add";
+    p.textContent = "+ Add";
+    p.onclick = () => openHlPicker();
+    cards.push(p);
+  }
   box.replaceChildren(...cards);
 }
-// Add: GitHub থেকে আসা অ্যাপ বেছে নাও, তারপর 16:9 PNG/GIF ব্যানার আপলোড
-let hlTarget = null;
-function pickHighlights() {
+
+// ধাপ ১: কোন অ্যাপ হাইলাইট বা এডিট করবেন তা বাছাই
+function openHlPicker() {
   showSheet(c => {
-    const h = document.createElement("h4"); h.textContent = "Select app to highlight"; c.append(h);
+    const h = document.createElement("h4"); h.textContent = "Select app for highlight"; c.append(h);
     visible().forEach(a => {
+      const isHi = !!mt(a).highlight;
       const r = document.createElement("div"); r.className = "row"; r.append(iconNode(a));
       const s = document.createElement("span"); s.textContent = a.name; r.append(s);
-      const t = document.createElement("button"); t.className = "tg" + (mt(a).highlight ? " on" : ""); t.textContent = mt(a).highlight ? "Change banner" : "Add";
-      t.onclick = () => { hlTarget = a; $("hlFile").click(); };
+      const t = document.createElement("button");
+      t.type = "button";
+      t.className = "tg" + (isHi ? " on" : "");
+      t.textContent = isHi ? "Edit" : "Select";
+      t.onclick = () => openHlEditor(a, isHi);
       r.append(t); c.append(r);
     });
   });
 }
+
+// ধাপ ২: ছবি আপলোড বাটন, লোডিং ও এডিট/রিমুভ অপশন
+function openHlEditor(a, isEdit) {
+  hlTarget = a;
+  hlEditMode = !!isEdit;
+  let draftBanner = safeShot(mt(a).banner) ? mt(a).banner : "";
+
+  showSheet(c => {
+    const h = document.createElement("h4");
+    h.textContent = (isEdit ? "Edit Highlight: " : "Add Highlight: ") + a.name;
+    c.append(h);
+
+    const wrap = document.createElement("div");
+    wrap.className = "hl-box";
+
+    const prev = document.createElement("div");
+    prev.className = "hl-prev";
+    const statusTxt = document.createElement("div");
+    statusTxt.className = "hl-st";
+
+    const paintPreview = () => {
+      prev.replaceChildren();
+      if (safeShot(draftBanner)) {
+        const im = new Image();
+        im.src = draftBanner;
+        prev.append(im);
+      } else {
+        prev.textContent = "16:9 Banner image not uploaded yet";
+      }
+    };
+    paintPreview();
+
+    const upBtn = document.createElement("button");
+    upBtn.type = "button";
+    upBtn.className = "pill ghost";
+    upBtn.style.margin = "0";
+    upBtn.textContent = draftBanner ? "Change Banner (16:9)" : "Upload Banner (16:9)";
+
+    const rmImgBtn = document.createElement("button");
+    rmImgBtn.type = "button";
+    rmImgBtn.className = "tg";
+    rmImgBtn.textContent = "Remove Image";
+    rmImgBtn.style.display = draftBanner ? "" : "none";
+
+    const saveBtn = document.createElement("button");
+    saveBtn.type = "button";
+    saveBtn.className = "pill";
+    saveBtn.textContent = "Save";
+
+    const unHiBtn = document.createElement("button");
+    unHiBtn.type = "button";
+    unHiBtn.className = "tg";
+    unHiBtn.style.color = "var(--red)";
+    unHiBtn.textContent = "Remove Highlight";
+
+    const setBusy = (busy, msg) => {
+      hlBusy = busy;
+      upBtn.disabled = busy;
+      rmImgBtn.disabled = busy;
+      saveBtn.disabled = busy;
+      unHiBtn.disabled = busy;
+      statusTxt.textContent = msg || "";
+    };
+
+    upBtn.onclick = () => {
+      if (hlBusy) return;
+      $("hlFile")._onPicked = async file => {
+        setBusy(true, "Uploading banner & loading…");
+        try {
+          const url = await upload(file, a.slug, 0, "banners");
+          draftBanner = url;
+          rmImgBtn.style.display = "";
+          upBtn.textContent = "Change Banner (16:9)";
+          paintPreview();
+          setBusy(false, "Uploaded. Save চাপুন।");
+        } catch (err) {
+          setBusy(false, "Upload failed: " + err.message);
+        }
+      };
+      $("hlFile").click();
+    };
+
+    rmImgBtn.onclick = () => {
+      if (hlBusy) return;
+      draftBanner = "";
+      rmImgBtn.style.display = "none";
+      upBtn.textContent = "Upload Banner (16:9)";
+      paintPreview();
+      statusTxt.textContent = "Image removed from draft. Save চাপুন।";
+    };
+
+    saveBtn.onclick = async () => {
+      if (hlBusy) return;
+      if (!draftBanner) {
+        statusTxt.textContent = "আগে একটি ব্যানার ছবি আপলোড করুন।";
+        return;
+      }
+      setBusy(true, "Saving highlight…");
+      try {
+        await setMeta(a, { highlight: true, banner: draftBanner });
+        sheet.hidden = true;
+        toast(isEdit ? "Highlight updated" : "Highlight saved");
+        render();
+      } catch (err) {
+        setBusy(false, "Save failed: " + err.message);
+      }
+    };
+
+    unHiBtn.onclick = async () => {
+      if (hlBusy) return;
+      setBusy(true, "Removing highlight…");
+      try {
+        await setMeta(a, { highlight: false, banner: "" });
+        sheet.hidden = true;
+        toast("Removed from highlights");
+        render();
+      } catch (err) {
+        setBusy(false, "Failed: " + err.message);
+      }
+    };
+
+    const acts = document.createElement("div");
+    acts.className = "hl-acts";
+    acts.append(upBtn, rmImgBtn, saveBtn);
+    if (isEdit || mt(a).highlight) acts.append(unHiBtn);
+
+    wrap.append(prev, statusTxt, acts);
+    c.append(wrap);
+  });
+}
+
 $("hlFile").onchange = async e => {
-  const f = e.target.files[0]; e.target.value = ""; if (!f || !hlTarget) return;
-  const a = hlTarget; sheet.hidden = true; toast("Uploading banner…");
-  try { const url = await upload(f, a.slug, 0, "banners"); await setMeta(a, { highlight: true, banner: url }); toast("Added"); render(); }
-  catch (err) { toast("Failed: " + err.message); }
+  const f = e.target.files[0];
+  e.target.value = "";
+  const cb = $("hlFile")._onPicked;
+  $("hlFile")._onPicked = null;
+  if (f && cb) await cb(f);
 };
 document.querySelectorAll(".chip").forEach(c => c.onclick = async () => {
   const k = c.dataset.c;
