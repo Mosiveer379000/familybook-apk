@@ -126,12 +126,16 @@ textarea.big{height:150px}
 /* মেনু / শিট */
 .menu{position:fixed;z-index:20;min-width:130px;background:#fff;border:2px solid #d4d4d4;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.2);padding:3px 0}
 .menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 14px;font-size:15px;color:#333}
-.sheet{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.4);display:flex;align-items:flex-end}
-.sheet .card{background:#fff;width:100%;max-width:640px;margin-inline:auto;border-radius:20px 20px 0 0;padding:14px 8px 22px;max-height:70vh;overflow:auto}
-.sheet h4{margin:4px 16px 8px;font-size:17px}
-.sheet .row{display:flex;align-items:center;gap:12px;padding:10px 16px}
-.sheet .row .ic{width:44px;height:44px;font-size:18px}.sheet .row span{flex:1;font-size:16px}
-.sheet .tg{border:0;border-radius:16px;padding:6px 14px;background:var(--lblue);color:var(--blue);font-size:14px}.sheet .tg.on{background:var(--blue);color:#fff}
+.sheet{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:16px}
+.sheet .card{background:var(--bg);width:100%;max-width:520px;height:100%;margin:auto;border-radius:0;padding:16px 12px 28px;display:flex;flex-direction:column;justify-content:center;overflow-y:auto;position:relative}
+.sheet-top{position:absolute;top:12px;left:8px;right:8px;display:flex;align-items:center;justify-content:space-between;padding:4px 8px}
+.sheet-close{border:0;background:var(--gray);color:var(--txt);width:36px;height:36px;border-radius:50%;font-size:18px;display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
+.sheet-body{width:100%;max-width:440px;margin:0 auto;display:flex;flex-direction:column;align-items:center;text-align:center}
+.sheet h4{margin:0 0 14px;font-size:19px;font-weight:700;text-align:center}
+.sheet .row{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;margin:4px 0;border:1px solid var(--line);border-radius:14px;background:var(--bg);cursor:pointer;text-align:left;touch-action:manipulation}
+.sheet .row:active{opacity:.75}
+.sheet .row .ic{width:44px;height:44px;font-size:18px}.sheet .row span{flex:1;font-size:16px;font-weight:600}
+.sheet .tg{border:0;border-radius:18px;padding:8px 16px;background:var(--lblue);color:var(--blue);font-size:14px;font-weight:600;cursor:pointer;touch-action:manipulation}.sheet .tg.on{background:var(--blue);color:#fff}
 /* নোটিফিকেশন */
 .nt{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
 .nt .ic{width:46px;height:46px;font-size:18px}
@@ -146,13 +150,24 @@ textarea.big{height:150px}
 .hcard img{width:100%;height:100%;object-fit:cover;display:block}
 .hcard.nb,.hcard.add{display:grid;place-items:center;font-size:20px;font-weight:600;color:var(--blue)}
 .hcard.add{background:#fff;border:2px dashed #b9cdf5}
-.hed{position:absolute;top:8px;right:8px;z-index:2;border:0;border-radius:12px;padding:4px 10px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;font-weight:600;cursor:pointer}
-.hl-box{padding:8px 16px 6px}
-.hl-prev{width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--gray);border:1px solid var(--line);display:grid;place-items:center;color:var(--sub);font-size:13px;margin-bottom:10px}
+.hed{position:absolute;top:8px;right:8px;z-index:2;border:0;border-radius:12px;padding:6px 12px;background:rgba(0,0,0,.7);color:#fff;font-size:12.5px;font-weight:600;cursor:pointer;touch-action:manipulation}
+.hl-box{width:100%;padding:4px 6px;display:flex;flex-direction:column;align-items:center}
+.hl-prev{width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:var(--gray);border:1.5px solid var(--line);display:grid;place-items:center;color:var(--sub);font-size:14px;margin-bottom:12px;position:relative}
 .hl-prev img{width:100%;height:100%;object-fit:cover;display:block}
-.hl-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.hl-st{font-size:12.5px;color:var(--blue);min-height:18px;margin:6px 0 2px}
+.hl-acts{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:8px}
+.hl-acts button,.hl-acts label{width:100%;max-width:300px;padding:12px 18px;border-radius:24px;font-size:15px;font-weight:600;text-align:center;cursor:pointer;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.hl-acts .btn-up{background:var(--lblue);color:var(--blue);border:1.5px solid var(--blue)}
+.hl-acts .btn-save{background:var(--blue);color:#fff;border:0}
+.hl-acts .btn-rm{background:var(--gray);color:var(--txt);border:0}
+.hl-acts .btn-del{background:transparent;color:var(--red);border:1.5px solid var(--red)}
+.hl-acts .dis,.hl-acts button:disabled{opacity:.5;pointer-events:none}
+.hl-st{font-size:13.5px;font-weight:600;color:var(--blue);min-height:22px;margin:4px 0 6px;display:flex;align-items:center;justify-content:center;gap:8px}
+.spin{width:16px;height:16px;border:2.5px solid var(--blue);border-top-color:transparent;border-radius:50%;animation:sp .7s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
 html.dark .hl-prev{border-color:#333}
+html.dark .sheet{background:#121212}
+html.dark .sheet .card{background:#121212;color:#eee}
+html.dark .sheet .row{background:#1c1c1c;border-color:#2e2e2e}
 #meBody .app{text-align:left}
 
 /* ---- অ্যাপ ইনস্টল পেজ: রেফারেন্স ছবির মাপ ও জায়গা ---- */
@@ -284,7 +299,7 @@ html.dark .sg{background:#1c1c1c}html.dark .sg h4{color:#aaa}
 html.dark textarea,html.dark .field{background:#1e1e1e;border-color:#333;color:#eee}
 html.dark .rv p{border-color:#333}
 html.dark .menu{background:#1e1e1e;border-color:#333}html.dark .menu button{color:#eee}
-html.dark .sheet .card{background:#1e1e1e;color:#eee}
+
 html.dark .sheet .tg{background:var(--lblue);color:var(--blue)}html.dark .sheet .tg.on{background:var(--blue);color:#fff}
 html.dark .nt.new{background:#17233a}
 html.dark .nt b{color:#eee}

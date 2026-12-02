@@ -83,16 +83,25 @@ function showMenu(anchor, items) {
   menu.style.left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8)) + "px";
 }
 function showSheet(build) {
-  const c = sheet.firstElementChild; c.replaceChildren(); build(c); sheet.hidden = false;
+  const c = sheet.firstElementChild; c.replaceChildren();
+  const top = document.createElement("div"); top.className = "sheet-top";
+  const sp = document.createElement("span");
+  const cls = document.createElement("button"); cls.type = "button"; cls.className = "sheet-close"; cls.textContent = "✕"; cls.setAttribute("aria-label", "Close");
+  cls.onclick = () => { if (!hlBusy) sheet.hidden = true; };
+  top.append(sp, cls);
+  const body = document.createElement("div"); body.className = "sheet-body";
+  c.append(top, body);
+  build(body);
+  sheet.hidden = false;
 }
-sheet.onclick = e => { if (e.target === sheet) sheet.hidden = true; };
+sheet.onclick = e => { if (e.target === sheet && !hlBusy) sheet.hidden = true; };
 function confirmSheet(msg, okText, fn) {
   showSheet(c => {
     const h = document.createElement("h4"); h.textContent = msg; c.append(h);
-    const r = document.createElement("div"); r.className = "row"; r.style.justifyContent = "flex-end";
-    const no = document.createElement("button"); no.className = "tg"; no.textContent = "Cancel"; no.onclick = () => sheet.hidden = true;
-    const ok = document.createElement("button"); ok.className = "tg on"; ok.textContent = okText; ok.onclick = () => { sheet.hidden = true; fn(); };
-    r.append(no, ok); c.append(r);
+    const r = document.createElement("div"); r.className = "hl-acts";
+    const ok = document.createElement("button"); ok.type = "button"; ok.className = "btn-save"; ok.textContent = okText; ok.onclick = () => { sheet.hidden = true; fn(); };
+    const no = document.createElement("button"); no.type = "button"; no.className = "btn-rm"; no.textContent = "Cancel"; no.onclick = () => sheet.hidden = true;
+    r.append(ok, no); c.append(r);
   });
 }
 
@@ -214,11 +223,15 @@ function renderHighlights() {
   box.replaceChildren(...cards);
 }
 
-// ধাপ ১: কোন অ্যাপ হাইলাইট বা এডিট করবেন তা বাছাই
+// ধাপ ১: কোন অ্যাপ হাইলাইট বা এডিট করবেন তা বাছাই (পুরো কার্ডেই ট্যাপ কাজ করবে)
 function openHlPicker() {
   showSheet(c => {
     const h = document.createElement("h4"); h.textContent = "Select app for highlight"; c.append(h);
-    visible().forEach(a => {
+    const list = visible();
+    if (!list.length) {
+      const p = document.createElement("p"); p.className = "msg"; p.textContent = "No apps found"; c.append(p); return;
+    }
+    list.forEach(a => {
       const isHi = !!mt(a).highlight;
       const r = document.createElement("div"); r.className = "row"; r.append(iconNode(a));
       const s = document.createElement("span"); s.textContent = a.name; r.append(s);
@@ -226,13 +239,13 @@ function openHlPicker() {
       t.type = "button";
       t.className = "tg" + (isHi ? " on" : "");
       t.textContent = isHi ? "Edit" : "Select";
-      t.onclick = () => openHlEditor(a, isHi);
+      r.onclick = () => openHlEditor(a, isHi);
       r.append(t); c.append(r);
     });
   });
 }
 
-// ধাপ ২: ছবি আপলোড বাটন, লোডিং ও এডিট/রিমুভ অপশন
+// ধাপ ২: ফুল-স্ক্রিন সেন্টারড মেনু — ছবি আপলোড বাটন, স্পিনার লোডিং ও এডিট/রিমুভ অপশন
 function openHlEditor(a, isEdit) {
   hlTarget = a;
   hlEditMode = !!isEdit;
@@ -263,54 +276,54 @@ function openHlEditor(a, isEdit) {
     };
     paintPreview();
 
-    const upBtn = document.createElement("button");
-    upBtn.type = "button";
-    upBtn.className = "pill ghost";
-    upBtn.style.margin = "0";
+    // <label for="hlFile"> ব্যবহার করলে Android WebView-তে এক চাপে সরাসরি গ্যালারি ওপেন হয়
+    const upBtn = document.createElement("label");
+    upBtn.setAttribute("for", "hlFile");
+    upBtn.className = "btn-up";
     upBtn.textContent = draftBanner ? "Change Banner (16:9)" : "Upload Banner (16:9)";
 
     const rmImgBtn = document.createElement("button");
     rmImgBtn.type = "button";
-    rmImgBtn.className = "tg";
+    rmImgBtn.className = "btn-rm";
     rmImgBtn.textContent = "Remove Image";
     rmImgBtn.style.display = draftBanner ? "" : "none";
 
     const saveBtn = document.createElement("button");
     saveBtn.type = "button";
-    saveBtn.className = "pill";
+    saveBtn.className = "btn-save";
     saveBtn.textContent = "Save";
 
     const unHiBtn = document.createElement("button");
     unHiBtn.type = "button";
-    unHiBtn.className = "tg";
-    unHiBtn.style.color = "var(--red)";
+    unHiBtn.className = "btn-del";
     unHiBtn.textContent = "Remove Highlight";
 
-    const setBusy = (busy, msg) => {
+    const setBusy = (busy, msg, spin) => {
       hlBusy = busy;
-      upBtn.disabled = busy;
+      upBtn.classList.toggle("dis", busy);
       rmImgBtn.disabled = busy;
       saveBtn.disabled = busy;
       unHiBtn.disabled = busy;
-      statusTxt.textContent = msg || "";
+      statusTxt.replaceChildren();
+      if (spin) {
+        const sp = document.createElement("i"); sp.className = "spin"; statusTxt.append(sp);
+      }
+      if (msg) statusTxt.append(document.createTextNode(msg));
     };
 
-    upBtn.onclick = () => {
+    $("hlFile")._onPicked = async file => {
       if (hlBusy) return;
-      $("hlFile")._onPicked = async file => {
-        setBusy(true, "Uploading banner & loading…");
-        try {
-          const url = await upload(file, a.slug, 0, "banners");
-          draftBanner = url;
-          rmImgBtn.style.display = "";
-          upBtn.textContent = "Change Banner (16:9)";
-          paintPreview();
-          setBusy(false, "Uploaded. Save চাপুন।");
-        } catch (err) {
-          setBusy(false, "Upload failed: " + err.message);
-        }
-      };
-      $("hlFile").click();
+      setBusy(true, "Uploading & saving banner…", true);
+      try {
+        const url = await upload(file, a.slug, 0, "banners");
+        draftBanner = url;
+        rmImgBtn.style.display = "";
+        upBtn.textContent = "Change Banner (16:9)";
+        paintPreview();
+        setBusy(false, "Image uploaded! Save চাপুন।", false);
+      } catch (err) {
+        setBusy(false, "Upload failed: " + err.message, false);
+      }
     };
 
     rmImgBtn.onclick = () => {
@@ -319,36 +332,38 @@ function openHlEditor(a, isEdit) {
       rmImgBtn.style.display = "none";
       upBtn.textContent = "Upload Banner (16:9)";
       paintPreview();
-      statusTxt.textContent = "Image removed from draft. Save চাপুন।";
+      setBusy(false, "Image removed. Save চাপুন।", false);
     };
 
     saveBtn.onclick = async () => {
       if (hlBusy) return;
       if (!draftBanner) {
-        statusTxt.textContent = "আগে একটি ব্যানার ছবি আপলোড করুন।";
+        setBusy(false, "আগে একটি ব্যানার ছবি আপলোড করুন।", false);
         return;
       }
-      setBusy(true, "Saving highlight…");
+      setBusy(true, "Saving highlight…", true);
       try {
         await setMeta(a, { highlight: true, banner: draftBanner });
+        hlBusy = false;
         sheet.hidden = true;
         toast(isEdit ? "Highlight updated" : "Highlight saved");
         render();
       } catch (err) {
-        setBusy(false, "Save failed: " + err.message);
+        setBusy(false, "Save failed: " + err.message, false);
       }
     };
 
     unHiBtn.onclick = async () => {
       if (hlBusy) return;
-      setBusy(true, "Removing highlight…");
+      setBusy(true, "Removing highlight…", true);
       try {
         await setMeta(a, { highlight: false, banner: "" });
+        hlBusy = false;
         sheet.hidden = true;
         toast("Removed from highlights");
         render();
       } catch (err) {
-        setBusy(false, "Failed: " + err.message);
+        setBusy(false, "Failed: " + err.message, false);
       }
     };
 
@@ -366,7 +381,6 @@ $("hlFile").onchange = async e => {
   const f = e.target.files[0];
   e.target.value = "";
   const cb = $("hlFile")._onPicked;
-  $("hlFile")._onPicked = null;
   if (f && cb) await cb(f);
 };
 document.querySelectorAll(".chip").forEach(c => c.onclick = async () => {
@@ -556,7 +570,17 @@ function drawEdShots() {
     x.onclick = () => { edShots.splice(i, 1); drawEdShots(); }; d.append(im, x); return d;
   }));
 }
-function shrink(file) {
+async function shrink(file) {
+  if (window.createImageBitmap) {
+    try {
+      const bmp = await createImageBitmap(file);
+      const s = Math.min(1, 1200 / Math.max(bmp.width, bmp.height)), c = document.createElement("canvas");
+      c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+      c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+      if (bmp.close) bmp.close();
+      return await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error("img")), "image/jpeg", .85));
+    } catch (e) { }
+  }
   return new Promise((res, rej) => {
     const im = new Image(), u = URL.createObjectURL(file);
     im.onload = () => {
@@ -565,7 +589,7 @@ function shrink(file) {
       c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
       c.toBlob(b => b ? res(b) : rej(new Error("img")), "image/jpeg", .85);
     };
-    im.onerror = () => rej(new Error("img")); im.src = u;
+    im.onerror = () => { URL.revokeObjectURL(u); rej(new Error("img")); }; im.src = u;
   });
 }
 async function upload(file, slug, i, dir = "shots") {
