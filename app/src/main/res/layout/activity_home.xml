@@ -57,7 +57,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Messages"
             android:padding="4dp"
-            android:src="@drawable/ic_h_messenger"
+            android:src="@drawable/messenger"
             android:tint="@color/h_icon" />
     </LinearLayout>
 
