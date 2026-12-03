@@ -37,7 +37,7 @@ import java.io.ByteArrayOutputStream;
 /**
  * Bottom navigation-এর ডানের Profile আইকনে চাপলে এই Menu খোলে।
  *
- * পেজটা এখন নেটিভ XML নয় — assets/familybook_menu.html (WebView) দেখায়।
+ * পেজটা এখন নেটিভ XML নয় — assets/treedot_menu/familybook_menu.html (WebView) দেখায়।
  * নিচের Bottom Navigation আগের মতই নেটিভ থাকে।
  *
  * HTML <-> Java যোগাযোগ:
@@ -50,7 +50,7 @@ import java.io.ByteArrayOutputStream;
 public class TreedotActivity extends BaseActivity {
 
     private static final String FAMILY_CHAT_PKG = "com.familychat.app";
-    private static final String PAGE_URL = "file:///android_asset/familybook_menu.html";
+    private static final String PAGE_URL = "file:///android_asset/treedot_menu/familybook_menu.html";
 
     private final Handler h = new Handler(Looper.getMainLooper());
 

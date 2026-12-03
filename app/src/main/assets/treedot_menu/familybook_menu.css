@@ -1,0 +1,142 @@
+
+/* ============================================================
+   FamilyBook Menu (WebView page of TreedotActivity)
+   No CDN / no web fonts: works offline, no flash on load.
+   Everything is sized in "rem" where 1rem = 10px of a 1080px wide screen,
+   so the page keeps the exact proportions of the design on every phone.
+   ============================================================ */
+:root{
+  --bg:#FFFFFF; --text:#000000; --sub:#3C3C3C; --card:#FFFFFF; --line:#EFEFEF;
+  --blue:#0072FF; --plus:#0057D9; --green:#1DCC24; --red:#F44336; --press:rgba(0,0,0,.06);
+  --shadow:0 .4rem 1.4rem rgba(0,0,0,.13); --cardline:rgba(0,0,0,.04);
+  --logbg:#F7F8FA; --logline:#DADDE1; --logbtn:#E4E6EB;
+}
+html.dark{
+  --bg:#18191A; --text:#E4E6EB; --sub:#B0B3B8; --card:#242526; --line:#3E4042;
+  --blue:#2D88FF; --plus:#5AA2FF; --green:#2FD835; --red:#FF5A4D; --press:rgba(255,255,255,.08);
+  --shadow:0 .4rem 1.4rem rgba(0,0,0,.5); --cardline:rgba(255,255,255,.06);
+  --logbg:#18191A; --logline:#3E4042; --logbtn:#3A3B3C;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:calc(100vw / 108);-webkit-text-size-adjust:100%;background:var(--bg)}
+body{
+  font-family:Roboto,"Noto Sans","Helvetica Neue",Arial,system-ui,sans-serif;
+  background:var(--bg);color:var(--text);min-height:100vh;
+  -webkit-user-select:none;user-select:none;overflow-x:hidden;
+}
+
+/* ---------- icons ----------
+   Every icon is a real <img src="icons/xxx.png"> in the HTML: replace the PNG file (same name)
+   or change the src in the HTML to swap an icon. Colored icons (.t-green/.t-red/.t-blue) are
+   tinted by the SVG filters defined at the top of <body>, the PNG itself stays plain black. */
+.ic{display:block;flex:none;width:6.6rem;height:6.6rem;object-fit:contain}
+html.dark .ic:not(.t){filter:invert(1)}
+.t-green{filter:url(#tint-green)} .t-red{filter:url(#tint-red)} .t-blue{filter:url(#tint-blue)}
+html.dark .t-green{filter:url(#tint-green-dark)} html.dark .t-red{filter:url(#tint-red-dark)} html.dark .t-blue{filter:url(#tint-blue-dark)}
+
+/* ---------- top bar ---------- */
+header{display:flex;align-items:flex-start;padding:6.3rem 4.7rem 0 4.7rem;height:19.5rem}
+header h1{flex:1;font-size:7.8rem;font-weight:700;line-height:1;letter-spacing:-.02rem;margin-top:-.2rem}
+.hbtn{border:0;background:none;display:block;border-radius:50%}
+.hbtn:active{background:var(--press)}
+.hbtn .ic{width:6.6rem;height:6.6rem}
+#btnMenuSearch{margin-inline-end:4rem}
+html[dir=rtl] header h1{letter-spacing:0}
+
+/* ---------- profile card ---------- */
+#cardProfile{
+  margin:0 2.4rem;height:15.6rem;border-radius:4rem;background:var(--card);
+  box-shadow:var(--shadow);border:.1rem solid var(--cardline);
+  display:flex;align-items:center;padding:0;padding-inline:3rem 4.2rem;cursor:pointer;
+}
+#cardProfile:active{filter:brightness(.97)}
+#imgMenuAvatar{width:10.6rem;height:10.6rem;border-radius:50%;object-fit:cover;flex:none;background:#CED0D4}
+#tvMenuName{flex:1;min-width:0;margin-inline-start:3.6rem;font-size:4.2rem;font-weight:700;
+            white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#btnAddAccount{border:0;background:none;flex:none;width:8rem;height:8rem;margin-inline-end:-1.6rem;
+               display:flex;align-items:center;justify-content:center;border-radius:50%}
+#btnAddAccount:active{background:var(--press)}
+#btnAddAccount svg{width:4.2rem;height:4.2rem;color:var(--plus)}
+
+/* ---------- menu rows ---------- */
+main{padding:4.4rem 4.7rem 0 4.7rem}
+.row{display:block;padding:0;margin:0 0 3.2rem 0;cursor:pointer;border-radius:1.6rem}
+.row:active{background:var(--press)}
+.row .top{display:flex;align-items:center;height:7.2rem}
+.row .top h3{min-width:0;margin-inline-start:2rem;font-size:3.8rem;font-weight:700;line-height:1}
+.row p{margin-top:2rem;font-size:2.45rem;line-height:3.2rem;color:var(--sub);font-weight:400}
+.hl{color:var(--blue);font-weight:600}
+
+/* wrapping width of each description (same line breaks as the design; English only, other languages wrap freely) */
+html[lang="en"] #r-followers p{max-width:52rem}
+html[lang="en"] #r-dashboard p{max-width:45rem}
+html[lang="en"] #r-messenger p{max-width:68rem}
+html[lang="en"] #r-claystore p{max-width:77rem}
+html[lang="en"] #r-terms p{max-width:58rem}
+html[lang="en"] #r-badge p{max-width:50rem}
+
+
+/* ---------- See more ---------- */
+#moreRows{display:none}
+main.open #moreRows{display:block}
+#btnSeeMore{display:flex;align-items:center;justify-content:center;height:7.2rem;border-radius:1.6rem;
+            background:var(--line);cursor:pointer;font-size:3.4rem;font-weight:700}
+#btnSeeMore:active{filter:brightness(.94)}
+#btnSeeMore svg{width:3.6rem;height:3.6rem;margin-inline-start:1.4rem;transition:transform .2s}
+main.open #btnSeeMore svg{transform:rotate(180deg)}
+#btnSeeMore .t-less{display:none}
+main.open #btnSeeMore .t-more{display:none}
+main.open #btnSeeMore .t-less{display:inline}
+
+/* ---------- footer ---------- */
+.sep{height:.9rem;background:var(--line);margin:3.4rem 0 3.6rem 0}
+.frow{display:flex;align-items:center;height:7.2rem;margin:0 4.7rem;cursor:pointer;border-radius:1.6rem}
+.frow:active{background:var(--press)}
+.frow h3{margin-inline-start:1.8rem;font-size:3.8rem;font-weight:700;line-height:1}
+.frow + .frow{margin-top:1.8rem}
+/* ---------- Also from FamilyLAB (collapsible list of our other apps) ---------- */
+#alsoFrom{margin-top:3.4rem}
+#alsoHead{display:flex;align-items:center;height:7.2rem;margin:0 4.7rem;cursor:pointer;border-radius:1.6rem}
+#alsoHead:active{background:var(--press)}
+#alsoHead h3{flex:1;margin-inline-start:2.4rem;font-size:3.8rem;font-weight:700;line-height:1}
+.grid9{flex:none;width:6.6rem;height:6.6rem;display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;padding:.9rem}
+.grid9 i{display:block;border:.6rem solid var(--text);border-radius:.8rem}
+#alsoChev{flex:none;width:4.6rem;height:4.6rem;color:var(--sub);transition:transform .2s}
+#alsoFrom.closed #alsoChev{transform:rotate(180deg)}
+#alsoList{padding:0 4.7rem 3rem 4.7rem}
+#alsoFrom.closed #alsoList{display:none}
+.app{display:flex;align-items:center;height:12.6rem;padding-inline-start:2.4rem;cursor:pointer;border-radius:1.6rem}
+.app:active{background:var(--press)}
+.app .ic{width:6.6rem;height:6.6rem}
+.app span{margin-inline-start:3.4rem;font-size:3.8rem;font-weight:400;line-height:1}   /* app names: normal weight */
+
+/* ---------- Log out: full-width grey button sitting right above the bottom navigation ---------- */
+body{display:flex;flex-direction:column;min-height:100vh}
+.logwrap{margin-top:auto;position:sticky;bottom:0;z-index:5;background:var(--logbg);
+         border-top:.1rem solid var(--logline);padding:3.2rem 3.2rem 3.4rem 3.2rem}
+#btnLogout{display:block;width:100%;border:0;background:var(--logbtn);color:var(--text);height:10rem;border-radius:3.6rem;
+           font-family:inherit;font-size:4.2rem;font-weight:500;letter-spacing:0}
+#btnLogout:active{filter:brightness(.93)}
+.endpad{height:3rem}
+
+/* ---------- toast (only used when the page is opened in a normal browser) ---------- */
+#toast{position:fixed;left:50%;bottom:4rem;transform:translateX(-50%);background:rgba(30,30,30,.92);color:#fff;
+       font-size:2.6rem;padding:1.4rem 3rem;border-radius:5rem;opacity:0;pointer-events:none;transition:opacity .25s;
+       white-space:nowrap;z-index:9}
+#toast.on{opacity:1}
+
+/* ---------- desktop browser layout (not used inside the app: the JS adds html.in-app there) ---------- */
+@media (min-width:900px){
+  html:not(.in-app){font-size:5.2px}
+  html:not(.in-app) body{max-width:1100px;margin:0 auto;padding:0 24px}
+  html:not(.in-app) main #moreRows{display:none}
+  html:not(.in-app) main.open #moreRows{display:contents}
+  html:not(.in-app) main{display:grid;grid-template-columns:1fr 1fr;gap:16px 24px;padding-left:0;padding-right:0}
+  html:not(.in-app) main .row{margin:0;padding:16px 20px;border:1px solid var(--line);height:100%}
+  html:not(.in-app) main .row:hover{border-color:var(--blue)}
+  html:not(.in-app)[lang] main .row p{max-width:none}
+  html:not(.in-app) #btnSeeMore{grid-column:1/-1}
+  html:not(.in-app) header,html:not(.in-app) #cardProfile{margin-left:0;margin-right:0}
+  html:not(.in-app) header{padding-left:0;padding-right:0}
+  html:not(.in-app) .frow{margin-left:0;margin-right:0}
+}
