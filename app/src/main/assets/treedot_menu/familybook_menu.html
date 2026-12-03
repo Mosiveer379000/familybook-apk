@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>FamilyBook Menu</title>
+<link rel="stylesheet" href="familybook_menu.css">
+<script src="familybook_menu.js"></script>
+</head>
+<body>
+
+<!-- colour tint for the green / red / blue icons (keeps the PNG's shape, paints it in the theme colour) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="tint-green" color-interpolation-filters="sRGB"><feFlood flood-color="#1DCC24"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+    <filter id="tint-green-dark" color-interpolation-filters="sRGB"><feFlood flood-color="#2FD835"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+    <filter id="tint-red" color-interpolation-filters="sRGB"><feFlood flood-color="#F44336"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+    <filter id="tint-red-dark" color-interpolation-filters="sRGB"><feFlood flood-color="#FF5A4D"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+    <filter id="tint-blue" color-interpolation-filters="sRGB"><feFlood flood-color="#0072FF"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+    <filter id="tint-blue-dark" color-interpolation-filters="sRGB"><feFlood flood-color="#2D88FF"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+  </defs>
+</svg>
+
+<header>
+  <h1 data-i="menu">Menu</h1>
+  <button class="hbtn" id="btnMenuSearch" aria-label="Search" data-act="search"><img class="ic" src="icons/ic_h_search.png" alt=""></button>
+  <button class="hbtn" id="btnMenuManage" aria-label="Settings" data-act="settings"><img class="ic" src="icons/ic_menu_gear.png" alt=""></button>
+</header>
+
+<div id="cardProfile" data-act="profile">
+  <img id="imgMenuAvatar" alt="" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23CED0D4'/%3E%3Ccircle cx='50' cy='38' r='18' fill='%23fff'/%3E%3Cpath d='M14 100c3-26 20-36 36-36s33 10 36 36z' fill='%23fff'/%3E%3C/svg%3E">
+  <div id="tvMenuName">Family Member</div>
+  <button id="btnAddAccount" aria-label="Add account" data-act="add">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="butt"><path d="M12 1.5v21M1.5 12h21"/></svg>
+  </button>
+</div>
+
+<main>
+  <div class="row" id="r-followers" data-act="followers">
+    <div class="top"><img class="ic" src="icons/ic_m_people.png" alt=""><h3 data-i="followers">Followers</h3></div>
+    <p data-i="followers_d"><span class="hl">Followers / Following</span> notifications, Lists of Follow / Following, People you may know.</p>
+  </div>
+
+  <div class="row" id="r-dashboard" data-act="dashboard">
+    <div class="top"><img class="ic" src="icons/ic_h_dash.png" alt=""><h3 data-i="dashboard">Dashboard</h3></div>
+    <p data-i="dashboard_d"><span class="hl">Monetization</span> updates, Earning, Ads on shorts, More about professional mode.</p>
+  </div>
+
+  <div class="row" id="r-messenger" data-act="messenger">
+    <div class="top"><img class="ic t t-green" src="icons/ic_h_messenger.png" alt=""><h3 data-i="messenger">Messenger</h3></div>
+    <p data-i="messenger_d"><span class="hl">Messaging Apps</span> helps you to connect with your family &amp; followers. Download or update latest version from ClayStore.</p>
+  </div>
+
+  <div class="row" id="r-shorts" data-act="shorts">
+    <div class="top"><img class="ic t t-red" src="icons/ic_shorts_logo.png" alt=""><h3 data-i="shorts">Shorts</h3></div>
+    <p data-i="shorts_d"><span class="hl">Shorts videos</span> from the family users</p>
+  </div>
+
+  <div class="row" id="r-claystore" data-act="claystore">
+    <div class="top"><img class="ic" src="icons/ic_m_claystore.png" alt=""><h3 data-i="claystore">ClayStore</h3></div>
+    <p data-i="claystore_d"><span class="hl">ClayStore</span> designed for future updates more easier &amp; faster for our Family members, it gives you fast app updates instead of Play Store.</p>
+  </div>
+
+  <div id="moreRows">
+  <div class="row" id="r-groups" data-act="groups">
+    <div class="top"><img class="ic" src="icons/ic_tm_groups.png" alt=""><h3 data-i="groups">Groups</h3></div>
+    <p data-i="groups_d">Family, Social, Organisations <span class="hl">groups</span>, etc.</p>
+  </div>
+
+  <div class="row" id="r-terms" data-act="terms">
+    <div class="top"><img class="ic" src="icons/ic_m_terms.png" alt=""><h3 data-i="terms">Terms &amp; Conditions</h3></div>
+    <p data-i="terms_d">Learn more about the privacy policies, <span class="hl">terms &amp; conditions</span> of using this service.</p>
+  </div>
+
+  <div class="row" id="r-birthday" data-act="birthday">
+    <div class="top"><img class="ic" src="icons/ic_m_birthday.png" alt=""><h3 data-i="birthday">Birthday</h3></div>
+    <p data-i="birthday_d"><span class="hl">Birthday reminder</span>, Birthday wish animation, More about birthdays.</p>
+  </div>
+
+  <div class="row" id="r-badge" data-act="bluebadge">
+    <div class="top"><img class="ic t t-blue" src="icons/ic_buy_blue_badge.png" alt=""><h3 data-i="badge">Blue badge</h3></div>
+    <p data-i="badge_d">Get <span class="hl">BlueBadge</span> for free, Apply Blue Badge, Criteria, BlueBadge Subscriptions.</p>
+  </div>
+  </div>
+
+  <div id="btnSeeMore" data-act="seemore">
+    <span class="t-more" data-i="see_more">See more</span><span class="t-less" data-i="see_less">See less</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg>
+  </div>
+</main>
+
+<div class="sep"></div>
+
+<div class="frow" data-act="report"><img class="ic" src="icons/ic_m_report.png" alt=""><h3 data-i="report">Report a problem</h3></div>
+<div class="frow" data-act="help"><img class="ic" src="icons/ic_m_help.png" alt=""><h3 data-i="help">Help &amp; Support</h3></div>
+
+<!-- Also from FamilyLAB: add more apps by adding one object to APPS (script below) -->
+<div id="alsoFrom">
+  <div id="alsoHead" data-act="alsotoggle">
+    <div class="grid9" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <h3 data-i="also_from">Also from FamilyLAB</h3>
+    <svg id="alsoChev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg>
+  </div>
+  <div id="alsoList"></div>
+</div>
+
+<div class="logwrap"><button id="btnLogout" data-act="signout" data-i="signout">Log out</button></div>
+
+<div id="toast"></div>
+
+</body>
+</html>
