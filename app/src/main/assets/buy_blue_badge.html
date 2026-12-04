@@ -284,7 +284,7 @@ html body #screen-activation{min-height:420px}
   "buy_h": "Buy blue badge for profile.",
   "buy_p": "Without following our rules you can use [[blue verification badge]]. you can buy our monthly, yearly subscriptions.<br/><b>Are you agree?</b>",
   "who_h": "Who can get it for free?",
-  "who_p": "Profile updated 100%, NID Verified<br/>Account Duration : 3 Month,<br/>Consistanly uploading 5 videos in a week, 5 photos, 5 Status updates.<br/>Follow our [[terms of service & policies.]]",
+  "who_p": "Profile updated 100%, NID Verified<br/>Account Duration : 3 Month,<br/>Consistanly uploading 5 videos in a week, 5 photos, 5 Status updates.<br/>Follow our [[Terms &amp; Conditions]]",
   "act_h": "Blue badge Activation",
   "act_p": "<g>Congratulations!</g> you are eligible to use our blue badge subscription for free. if you try to break [[family policies]] blue badge will be remove.",
   "activated": "Activated",
@@ -315,7 +315,7 @@ html body #screen-activation{min-height:420px}
   "buy_h": "প্রোফাইলের জন্য ব্লু ব্যাজ কিনুন।",
   "buy_p": "আমাদের নিয়ম না মেনেও আপনি [[ব্লু ভেরিফিকেশন ব্যাজ]] ব্যবহার করতে পারেন। আপনি আমাদের মাসিক বা বার্ষিক সাবস্ক্রিপশন কিনতে পারেন।<br/><b>আপনি কি রাজি?</b>",
   "who_h": "কারা বিনামূল্যে পাবেন?",
-  "who_p": "প্রোফাইল ১০০% আপডেট, NID যাচাইকৃত<br/>অ্যাকাউন্টের বয়স: ৩ মাস,<br/>সপ্তাহে নিয়মিত ৫টি ভিডিও, ৫টি ছবি, ৫টি স্ট্যাটাস আপডেট।<br/>আমাদের [[সেবার শর্তাবলি ও নীতিমালা]] মেনে চলুন।",
+  "who_p": "প্রোফাইল ১০০% আপডেট, NID যাচাইকৃত<br/>অ্যাকাউন্টের বয়স: ৩ মাস,<br/>সপ্তাহে নিয়মিত ৫টি ভিডিও, ৫টি ছবি, ৫টি স্ট্যাটাস আপডেট।<br/>আমাদের [[শর্তাবলি (Terms &amp; Conditions)]] মেনে চলুন।",
   "act_h": "ব্লু ব্যাজ অ্যাক্টিভেশন",
   "act_p": "<g>অভিনন্দন!</g> আপনি বিনামূল্যে আমাদের ব্লু ব্যাজ সাবস্ক্রিপশন ব্যবহারের যোগ্য। [[ফ্যামিলি নীতিমালা]] ভাঙার চেষ্টা করলে ব্লু ব্যাজ সরিয়ে দেওয়া হবে।",
   "activated": "চালু",
@@ -652,6 +652,7 @@ html body #screen-activation{min-height:420px}
 
     function startEligibilityCheck() {
       if (isChecking) return;
+      if (isEligible && eligibilityBox.onclick) return;   // একবার eligible/active হলে বারবার চেক নয়
       isChecking = true;
       isEligible = false;
       eligibilityBox.onclick = null;
@@ -738,8 +739,9 @@ html body #screen-activation{min-height:420px}
     document.addEventListener('click', function (e) {
       const a = e.target.closest ? e.target.closest('.lnk') : null;
       if (!a) return;
-      if (!HAS_APP && a.closest('[data-i="who_p"],[data-i="act_p"]')) location.href = 'terms_conditions.html';
-      else demoLinkToast(a.textContent);
+      if (a.closest('[data-i="who_p"],[data-i="act_p"]')) {
+        if (HAS_APP) FBBadgeApp.openTerms(); else location.href = 'terms_conditions.html';
+      } else demoLinkToast(a.textContent);
     });
 
     // শুরু: ভাষা বসাও, বাটন/বক্স আঁকো

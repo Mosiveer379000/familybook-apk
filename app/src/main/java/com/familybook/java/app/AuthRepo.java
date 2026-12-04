@@ -202,7 +202,7 @@ public final class AuthRepo {
 
     /** ইমেইল verify না হলে Supabase যে error দেয় */
     public static boolean isUnverified(String error) {
-        return error != null && error.toLowerCase(Locale.ROOT).contains("Email not confirmed");
+        return error != null && error.toLowerCase(Locale.ROOT).contains("email not confirmed");
     }
 
     /** ইমেইলে পাঠানো কোড (OTP) দিয়ে রেজিস্ট্রেশন verify; সফল হলে session সেভ হয় */

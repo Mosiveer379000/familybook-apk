@@ -58,7 +58,8 @@ public class RegisterActivity extends AppCompatActivity {
     private final JSONObject form = new JSONObject();
 
     private boolean busy = false;
-    private boolean emailVerified = false;
+    private boolean emailVerified = false;   // true = অ্যাকাউন্ট তৈরি + session তৈরি (verify skip হলেও)
+    private boolean verifySkipped = false;   // Step 3 (Verify) বাদ: Step 2 → সোজা Step 4 (Terms)
     private boolean loginMode = false;
     private String signedEmail = null;
     private String signedPass = null;
@@ -141,6 +142,7 @@ public class RegisterActivity extends AppCompatActivity {
         synchronized (form) { out.putString("form", form.toString()); }
         out.putInt("cur", cur);
         out.putBoolean("emailVerified", emailVerified);
+        out.putBoolean("verifySkipped", verifySkipped);
         out.putBoolean("loginMode", loginMode);
         out.putString("signedEmail", signedEmail);
         out.putBoolean("nidVerified", nidVerified);
@@ -162,6 +164,7 @@ public class RegisterActivity extends AppCompatActivity {
         } catch (Exception ignored) { }
         cur = b.getInt("cur", 1);
         emailVerified = b.getBoolean("emailVerified");
+        verifySkipped = b.getBoolean("verifySkipped");
         loginMode = b.getBoolean("loginMode");
         signedEmail = b.getString("signedEmail");
         nidVerified = b.getBoolean("nidVerified");
@@ -485,7 +488,7 @@ public class RegisterActivity extends AppCompatActivity {
         final String email = email();
         final String pass = pass();
 
-        if (emailVerified) { show(3); return; }    // আগেই verified (ঘরগুলো লক)
+        if (emailVerified) { show(verifySkipped ? 4 : 3); return; }    // আগেই তৈরি/verified (ঘরগুলো লক)
 
         if (email.equals(signedEmail)) {           // একই ইমেইল: শুধু নতুন কোড
             setBusy(true);
@@ -521,21 +524,36 @@ public class RegisterActivity extends AppCompatActivity {
             signedPass = pass;
             put("code", "");
             if (SupabaseRest.isLoggedIn()) {
-                // "Confirm email" বন্ধ থাকলে সাইন-আপেই session আসে; তবুও কোড বসানো বাধ্যতামূলক
-                SupabaseRest.clearSession();
-                AuthRepo.sendLoginCode(email, sendErr -> {
-                    setBusy(false);
+                // "Confirm email" বন্ধ: সাইন-আপেই session এসেছে → Verify ধাপ skip
+                skipVerify();
+            } else {
+                // session আসেনি: পাসওয়ার্ড দিয়ে সোজা লগইন চেষ্টা (সার্ভারে confirm বন্ধ থাকলে চলবে)
+                AuthRepo.login(email, pass, loginErr -> {
                     if (isFinishing()) return;
-                    if (sendErr != null) { toast("Could not send code: " + sendErr); return; }
-                    loginMode = true;
+                    if (loginErr == null && SupabaseRest.isLoggedIn()) { skipVerify(); return; }
+                    // সার্ভারে "Confirm email" এখনো চালু — আগের মতো কোড-ধাপে যাই (কাজ আটকাবে না)
+                    setBusy(false);
+                    loginMode = false;
+                    toast("Email confirmation is still ON in Supabase (Auth > Providers > Email > turn off 'Confirm email') to skip verification.");
                     show(3);
                 });
-            } else {
-                setBusy(false);
-                loginMode = false;
-                show(3);
             }
         });
+    }
+
+    /** Verify ধাপ বাদ: session আছে → AGU বসিয়ে সোজা Step 4 (Terms)। Email verify পরে রিমাইন্ডারে হবে। */
+    private void skipVerify() {
+        emailVerified = true;
+        verifySkipped = true;
+        claimAgn(() -> ensurePassword(() -> {
+            setBusy(false);
+            if (isFinishing()) return;
+            if (signedEmail == null) signedEmail = email();
+            if (signedPass == null) signedPass = pass();
+            SecureStore.savePending(RegisterActivity.this, signedEmail, signedPass);
+            AccountPhoto.refresh(RegisterActivity.this);
+            show(4);
+        }));
     }
 
     // ------------------------------------------------------------------ ধাপ ৩ : কোড + পাসওয়ার্ড

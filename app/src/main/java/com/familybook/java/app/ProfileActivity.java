@@ -753,7 +753,7 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
         findViewById(R.id.btnSettings).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                startActivity(new Intent(ProfileActivity.this, SettingsActivity.class)); // Settings & privacy
+                MemoryRow.openCreate(ProfileActivity.this); // Share Memory (আগে Settings ছিল; Settings এখন Menu-তে)
             }
         });
         this.tvFollowers.setOnClickListener(new View.OnClickListener() {

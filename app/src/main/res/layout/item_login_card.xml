@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="92dp"
-    android:layout_marginBottom="10dp"
+    android:layout_height="72dp"
+    android:layout_marginBottom="8dp"
     android:background="@drawable/bg_login_card"
     android:clickable="true"
     android:focusable="true"
@@ -14,11 +14,8 @@
 
     <ImageView
         android:id="@+id/imgCardAvatar"
-        android:layout_width="72dp"
-        android:layout_height="72dp"
-        android:background="@drawable/bg_login_ring"
-        android:clipToOutline="true"
-        android:padding="3dp"
+        android:layout_width="52dp"
+        android:layout_height="52dp"
         android:scaleType="centerCrop"
         android:src="@drawable/ic_profile" />
 
@@ -26,12 +23,12 @@
         android:id="@+id/tvCardName"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="14dp"
+        android:layout_marginStart="12dp"
         android:layout_weight="1"
         android:ellipsize="end"
         android:maxLines="1"
         android:textColor="#000000"
-        android:textSize="21sp"
+        android:textSize="18sp"
         android:textStyle="bold" />
 
     <TextView

@@ -134,28 +134,50 @@ public class BlueBadgeActivity extends AppCompatActivity {
                     return;
                 }
 
-                // সাধারণ ইউজার: শর্ত যাচাই
-                SettingsCache.get(SettingsCache.badgeCheckPath(me), r -> {
-                    if (!r.ok()) { sendResult(false, false, Net.isOnline() ? "check_failed" : "offline"); return; }
-                    boolean nid = false;
-                    long joined = 0L;
-                    try {
-                        JSONArray a = new JSONArray(r.body);
-                        if (a.length() > 0) {
-                            JSONObject o = a.getJSONObject(0);
-                            nid = o.optBoolean("nid_verified", false);
-                            joined = BlueBadge.isoToMs(o.isNull("joined_at") ? null : o.optString("joined_at", null));
-                        }
-                    } catch (Exception ignored) { }
-                    java.util.ArrayList<String> why = new java.util.ArrayList<>();
-                    if (!nid) why.add("nid");
-                    if (joined == 0L || System.currentTimeMillis() - joined < THREE_MONTHS_MS)
-                        why.add("age");
-                    // পোস্ট/ভিডিও/স্ট্যাটাসের সাপ্তাহিক শর্ত এখনো যাচাই হয় না — তাই আপাতত কেউ ফ্রি পায় না
-                    why.add("activity");
-                    sendResult(false, false, why.toArray(new String[0]));
+                // সাধারণ ইউজার: ব্যাজ আগে থেকেই চালু থাকলে শর্ত আবার যাচাই করা হয় না
+                SettingsCache.get(SettingsCache.badgePath(me), br -> {
+                    if (br.ok()) {
+                        try {
+                            JSONArray ba = new JSONArray(br.body);
+                            if (ba.length() > 0 && ba.getJSONObject(0).optBoolean("verified_badge", false)) {
+                                BlueBadge.remember(me, true);
+                                sendResult(true, true);
+                                return;
+                            }
+                        } catch (Exception ignored) { }
+                    }
+                    checkConditions(me);
                 });
             });
+        }
+
+        /** ব্লু ব্যাজ পাওয়ার শর্ত যাচাই (শুধু ব্যাজ চালু না থাকলে) */
+        private void checkConditions(final String me) {
+            SettingsCache.get(SettingsCache.badgeCheckPath(me), r -> {
+                if (!r.ok()) { sendResult(false, false, Net.isOnline() ? "check_failed" : "offline"); return; }
+                boolean nid = false;
+                long joined = 0L;
+                try {
+                    JSONArray a = new JSONArray(r.body);
+                    if (a.length() > 0) {
+                        JSONObject o = a.getJSONObject(0);
+                        nid = o.optBoolean("nid_verified", false);
+                        joined = BlueBadge.isoToMs(o.isNull("joined_at") ? null : o.optString("joined_at", null));
+                    }
+                } catch (Exception ignored) { }
+                java.util.ArrayList<String> why = new java.util.ArrayList<>();
+                if (!nid) why.add("nid");
+                if (joined == 0L || System.currentTimeMillis() - joined < THREE_MONTHS_MS)
+                    why.add("age");
+                // পোস্ট/ভিডিও/স্ট্যাটাসের সাপ্তাহিক শর্ত এখনো যাচাই হয় না — তাই আপাতত কেউ ফ্রি পায় না
+                why.add("activity");
+                sendResult(false, false, why.toArray(new String[0]));
+            });
+        }
+
+        /** Terms & Conditions পেজ খোলে */
+        @JavascriptInterface public void openTerms() {
+            h.post(() -> startActivity(new android.content.Intent(BlueBadgeActivity.this, TermsActivity.class)));
         }
 
         /** Activated / Deactivated টগল (শুধু অ্যাডমিন; অন্যরা এই স্ক্রিনেই পৌঁছায় না) */

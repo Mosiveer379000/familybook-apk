@@ -233,7 +233,7 @@ public class MembersActivity extends BaseActivity {
             blockedByLoaded = true;
             refreshList();
         });
-        SupabaseRest.call("GET", "/rest/v1/presence?is_online=eq.true&select=user_id&limit=1000",
+        SupabaseRest.call("GET", "/rest/v1/presence?is_online=eq.true&updated_at=gte." + Presence.freshSince() + "&select=user_id&limit=1000",
                 null, null, true, r -> {
             if (!alive() || !r.ok()) return;
             onlineIds.clear();

@@ -238,7 +238,7 @@ public class InterestPickActivity extends BaseActivity {
             bg.setColor(DC.c("#E7F3FF"));
             bg.setCornerRadius(dp(18));
             chip.setBackground(bg);
-            chip.setPadding(dp(12), dp(7), dp(6), dp(7));
+            chip.setPadding(dp(12), 0, 0, 0);
 
             TextView t = new TextView(this);
             t.setText(h);
@@ -249,9 +249,12 @@ public class InterestPickActivity extends BaseActivity {
 
             TextView x = new TextView(this);
             x.setText("✕");
-            x.setTextSize(13);
+            x.setTextSize(15);
             x.setTextColor(DC.c("#1877F2"));
-            x.setPadding(dp(8), 0, dp(6), 0);
+            x.setGravity(Gravity.CENTER);
+            x.setMinWidth(dp(44));                     // বড় টাচ এরিয়া: ✕-এর ওপর ঠিকমতো চাপ না পড়লেও কাজ করে
+            x.setMinHeight(dp(40));
+            x.setContentDescription("Remove");
             x.setOnClickListener(v -> { selected.remove(h); renderSelected(); showResults(); });
             chip.addView(x);
             flSelected.addView(chip);

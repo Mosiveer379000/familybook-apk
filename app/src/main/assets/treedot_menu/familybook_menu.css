@@ -9,13 +9,13 @@
   --bg:#FFFFFF; --text:#000000; --sub:#3C3C3C; --card:#FFFFFF; --line:#EFEFEF;
   --blue:#0072FF; --plus:#0057D9; --green:#1DCC24; --red:#F44336; --press:rgba(0,0,0,.06);
   --shadow:0 .4rem 1.4rem rgba(0,0,0,.13); --cardline:rgba(0,0,0,.04);
-  --logbg:#F7F8FA; --logline:#DADDE1; --logbtn:#E4E6EB;
+  --logbg:#F7F8FA; --logline:#DADDE1; --logbtn:#E4E6EB; --gline:#BDBDBD;
 }
 html.dark{
   --bg:#18191A; --text:#E4E6EB; --sub:#B0B3B8; --card:#242526; --line:#3E4042;
   --blue:#2D88FF; --plus:#5AA2FF; --green:#2FD835; --red:#FF5A4D; --press:rgba(255,255,255,.08);
   --shadow:0 .4rem 1.4rem rgba(0,0,0,.5); --cardline:rgba(255,255,255,.06);
-  --logbg:#18191A; --logline:#3E4042; --logbtn:#3A3B3C;
+  --logbg:#18191A; --logline:#3E4042; --logbtn:#3A3B3C; --gline:#5A5C5E;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{font-size:calc(100vw / 108);-webkit-text-size-adjust:100%;background:var(--bg)}
@@ -95,7 +95,7 @@ main.open #btnSeeMore .t-less{display:inline}
 .frow h3{margin-inline-start:1.8rem;font-size:3.8rem;font-weight:700;line-height:1}
 .frow + .frow{margin-top:1.8rem}
 /* ---------- Also from FamilyLAB (collapsible list of our other apps) ---------- */
-#alsoFrom{margin-top:3.4rem}
+#alsoFrom{margin-top:3.4rem;border-top:.2rem solid var(--gline);border-bottom:.2rem solid var(--gline);padding:1.8rem 0}
 #alsoHead{display:flex;align-items:center;height:7.2rem;margin:0 4.7rem;cursor:pointer;border-radius:1.6rem}
 #alsoHead:active{background:var(--press)}
 #alsoHead h3{flex:1;margin-inline-start:2.4rem;font-size:3.8rem;font-weight:700;line-height:1}

@@ -42,6 +42,7 @@ public class NotificationActivity extends BaseActivity {
     private static final long NEW_HOURS = 2;
     private static final long TODAY_UNTIL_HOURS = 12;
     private static final long EARLIER_UNTIL_HOURS = 24;
+    private static final int PREVIOUS_BUTTON_MIN = 6;   // এর কম পুরনো নোটিফিকেশন থাকলে বাটন ছাড়াই দেখায়
     private boolean showPrevious = false;           // "See previous notifications" চাপা হয়েছে কি না
 
     @Override
@@ -419,8 +420,15 @@ public class NotificationActivity extends BaseActivity {
         if (!today.isEmpty()) { rows.add(getString(R.string.notif_today)); rows.addAll(today); }
         if (!earlier.isEmpty()) { rows.add(getString(R.string.notif_earlier)); rows.addAll(earlier); }
         if (!previous.isEmpty()) {
-            if (showPrevious) rows.addAll(previous);              // বাটনে চাপার পর আগের গুলো নিচে যোগ হয়
-            else rows.add(NotificationAdapter.SEE_MORE);          // "See previous notifications" বাটন
+            // নোটিফিকেশন কম থাকলে (বা ওপরে কিছুই না থাকলে) "See previous notifications" বাটন লাগে না —
+            // পুরনোগুলো সোজা দেখায়; নাহলে বাটন সবসময় সব সারির নিচে থাকে, কখনো একা ওপরে ওঠে না
+            boolean upperEmpty = fresh.isEmpty() && today.isEmpty() && earlier.isEmpty();
+            if (showPrevious || upperEmpty || previous.size() < PREVIOUS_BUTTON_MIN) {
+                if (upperEmpty) rows.add(getString(R.string.notif_earlier));
+                rows.addAll(previous);
+            } else {
+                rows.add(NotificationAdapter.SEE_MORE);          // "See previous notifications" বাটন
+            }
         }
         adapter.setRows(rows);
         tvEmpty.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);

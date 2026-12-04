@@ -529,12 +529,8 @@ public class SearchActivity extends BaseActivity {
     }
 
     private Match matchOf(JSONObject p) {
-        String un = str(p, "username");
-        String city = str(p, "city");
-        StringBuilder sb = new StringBuilder();
-        if (!un.isEmpty()) sb.append('@').append(un);
-        if (!city.isEmpty()) { if (sb.length() > 0) sb.append(" · "); sb.append(city); }
-        return new Match(p.optString("id", ""), nameOf(p), sb.toString());
+        // শুধু নাম দেখাবে — নামের নিচে username / city নয়
+        return new Match(p.optString("id", ""), nameOf(p), "");
     }
 
     // ---- পোস্ট (হ্যাশট্যাগ)
