@@ -147,6 +147,9 @@
         <activity android:name=".PostBinActivity" android:exported="false" android:screenOrientation="portrait" />
         <activity android:name=".AccountsPrivacyActivity" android:exported="false" />
 
+        <!-- Settings & Privacy > Edit Profile info (assets/edit_profile_info.html) -->
+        <activity android:name=".EditProfileInfoActivity" android:exported="false" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize" />
+
         <!-- Password & Security (assets/password_security.html, Edge Function: account-security) -->
         <activity android:name=".PasswordSecurityActivity" android:exported="false" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize" />
 

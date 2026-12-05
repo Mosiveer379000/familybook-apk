@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Edit Profile info</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f3f4f6;
+      color: #111111;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 420px;
+      background-color: #ffffff;
+      min-height: 100vh;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
+      position: relative;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Always-Visible Compact Blue Save Button */
+    .btn-save-blue {
+      background-color: #1a73e8;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 5px 18px;
+      border-radius: 5px;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+      box-shadow: 0 1px 4px rgba(26, 115, 232, 0.25);
+    }
+
+    .btn-save-blue:hover {
+      background-color: #1557b0;
+    }
+
+    .btn-save-blue:active {
+      transform: scale(0.96);
+    }
+
+    /* Compact Dual Verification Card */
+    .verification-card {
+      border: 1.6px solid #1877f2;
+      border-radius: 15px;
+      display: flex;
+      overflow: hidden;
+      background-color: #ffffff;
+      margin-top: 8px;
+    }
+
+    .verify-split-btn {
+      flex: 1;
+      padding: 9px 11px 10px 11px;
+      background: transparent;
+      border: none;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: background-color 0.15s ease;
+      min-height: 74px;
+    }
+
+    .verify-split-btn:hover {
+      background-color: #f4f8ff;
+    }
+
+    .verify-split-btn:active {
+      background-color: #e8f1ff;
+    }
+
+    .verify-divider {
+      width: 1.6px;
+      background-color: #1877f2;
+      flex-shrink: 0;
+    }
+
+    /* Smaller & More Compact Bottom Action Buttons */
+    .action-btn {
+      flex: 1;
+      height: 26px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 10.5px;
+      letter-spacing: 0.35px;
+      color: #ffffff;
+      border: none;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 8px;
+    }
+
+    .action-btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-reset {
+      background-color: #f44336;
+    }
+
+    .btn-verify {
+      background-color: #00a878;
+    }
+
+    .btn-hide {
+      background-color: #000000;
+    }
+
+    /* Compact Inline Edit Input */
+    .inline-edit-input {
+      font-size: 12px;
+      font-weight: 700;
+      color: #111111;
+      border: 1.2px solid #1877f2;
+      border-radius: 4px;
+      padding: 2px 6px;
+      outline: none;
+      width: 100%;
+      background: #f8fbff;
+    }
+
+    /* Spin animation for AGU refresh icon */
+    @keyframes spinOnce {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .spin-refresh {
+      animation: spinOnce 0.35s ease-out;
+    }
+
+    /* Toast Notification */
+    .toast-banner {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background-color: #1f2937;
+      color: #ffffff;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 500;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+      z-index: 60;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      max-width: 90%;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .toast-banner.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN APP CONTAINER -->
+  <div class="app-shell">
+
+    <!-- ==================== PAGE 1: EDIT PROFILE INFO ==================== -->
+    <main id="mainProfilePage" class="flex-1 px-3.5 pt-2.5 pb-6">
+
+      <!-- Top Navigation Header -->
+      <header class="flex items-center justify-between pb-3 relative">
+        <button
+          type="button"
+          onclick="goBack()"
+          aria-label="Back"
+          class="p-1 -ml-1 rounded-full hover:bg-gray-100 active:bg-gray-200 transition shrink-0"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+
+        <div class="flex items-center gap-1.5">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <circle cx="12" cy="9" r="3"></circle>
+            <path d="M6.8 18.8a6 6 0 0 1 10.4 0"></path>
+          </svg>
+          <h1 class="text-[14.5px] font-bold text-[#555555] tracking-tight">Edit Profile info</h1>
+        </div>
+
+        <!-- Minimal Icon-Only Expand/Collapse All Button (28x28px) -->
+        <button
+          id="toggleAllSectionsBtn"
+          type="button"
+          onclick="toggleAllCollapsibleSections()"
+          title="Expand all sections"
+          aria-label="Expand all sections"
+          class="w-[28px] h-[28px] rounded-full border border-gray-200 bg-gray-50 hover:bg-gray-100 active:scale-95 inline-flex items-center justify-center transition shrink-0"
+        >
+          <svg id="toggleAllIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="7 14 12 19 17 14"></polyline>
+            <polyline points="7 7 12 12 17 7"></polyline>
+          </svg>
+        </button>
+      </header>
+
+      <!-- Name Section (Always Open, with Generous Gap Below Save Button) -->
+      <section class="mt-2 mb-3">
+        <!-- Top Row: Name Label & Blue Save Button -->
+        <div class="flex items-center justify-between min-h-[30px]">
+          <div class="flex items-center gap-2">
+            <!-- Contact / ID Card Icon -->
+            <svg width="19" height="21" viewBox="0 0 28 30" fill="none" stroke="#444444" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="3" width="20" height="24" rx="2"></rect>
+              <path d="M9 1.5v3M14 1.5v3M19 1.5v3"></path>
+              <rect x="9.5" y="7.5" width="9" height="9" rx="1"></rect>
+              <circle cx="14" cy="10.8" r="1.7"></circle>
+              <path d="M11.2 15.5a3 3 0 0 1 5.6 0"></path>
+              <line x1="8" y1="20.5" x2="20" y2="20.5"></line>
+              <line x1="8" y1="23.5" x2="20" y2="23.5"></line>
+            </svg>
+            <span class="text-[14.5px] font-bold text-[#111111]">Name :</span>
+          </div>
+
+          <!-- Always Visible Blue Save Button -->
+          <button id="saveBtn" type="button" onclick="handleSaveProfile()" class="btn-save-blue">
+            Save
+          </button>
+        </div>
+
+        <!-- Indented Name Rows Pushed Down Safely (mt-5 = 20px gap below Save button) -->
+        <div class="pl-[36px] pr-1 mt-5 space-y-2.5">
+          <!-- Full Name with Right Edit Icon -->
+          <div class="flex items-center justify-between text-[12px]">
+            <div class="flex items-center flex-1 pr-2">
+              <span class="font-bold text-[#4a4a4a] w-[82px] shrink-0">Full Name</span>
+              <span class="font-bold text-[#4a4a4a] mr-2">:</span>
+              <div class="flex-1">
+                <span
+                  id="display-fullName"
+                  onclick="editField('fullName')"
+                  class="font-bold text-[#111111] cursor-pointer hover:text-[#1877f2] transition"
+                  title="Tap to edit"
+                ></span>
+                <input
+                  id="input-fullName"
+                  type="text"
+                  value=""
+                  class="inline-edit-input hidden"
+                  onblur="finishEditField('fullName')"
+                  onkeydown="handleEnterKey(event, 'fullName')"
+                />
+              </div>
+            </div>
+            <button
+              type="button"
+              onclick="editField('fullName')"
+              aria-label="Edit Full Name"
+              class="p-1.5 rounded hover:bg-gray-100 shrink-0"
+              title="Edit Full Name"
+            >
+              <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
+              </svg>
+            </button>
+          </div>
+
+          <!-- NID Name (Locked / Blank until NID/BRC Verification succeeds) -->
+          <div class="flex items-center justify-between text-[12px]">
+            <div class="flex items-center flex-1 pr-2">
+              <span class="font-bold text-[#4a4a4a] w-[82px] shrink-0">NID Name</span>
+              <span class="font-bold text-[#4a4a4a] mr-2">:</span>
+              <div class="flex-1 min-h-[18px] flex items-center">
+                <span id="display-nidName" class="font-medium text-[#9ca3af] tracking-widest select-none">— — —</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onclick="showToast('Locked: fills automatically after NID/BRC verification')"
+              aria-label="NID Name Locked"
+              class="p-1.5 rounded text-[#666666] hover:bg-gray-100 shrink-0"
+              title="Locked (Auto-generated after NID/BRC verification)"
+            >
+              <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="#666666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+                <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Personal Info Collapsible Section (OPEN by default on app load) -->
+      <section class="mt-2.5">
+        <button
+          type="button"
+          onclick="toggleSection('personalInfoBody', 'personalChevron')"
+          class="w-full flex items-center justify-between py-1.5 text-left focus:outline-none"
+        >
+          <div class="flex items-center gap-2">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#444444" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <circle cx="12" cy="9" r="3.1"></circle>
+              <path d="M6.5 19a6.2 6.2 0 0 1 11 0"></path>
+            </svg>
+            <span class="text-[14.5px] font-bold text-[#111111]">Personal info :</span>
+          </div>
+
+          <svg id="personalChevron" class="transition-transform duration-200" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="18 15 12 9 6 15"></polyline>
+          </svg>
+        </button>
+
+        <!-- Personal Info Items List (7 items) -->
+        <div id="personalInfoBody" class="pl-[34px] pr-1 mt-1 space-y-2">
+        </div>
+      </section>
+
+      <!-- Contact Info Collapsible Section (CLOSED by default when app opens) -->
+      <section class="mt-2.5">
+        <button
+          type="button"
+          onclick="toggleSection('contactInfoBody', 'contactChevron')"
+          class="w-full flex items-center justify-between py-1.5 text-left focus:outline-none"
+        >
+          <div class="flex items-center gap-2">
+            <!-- Envelope with @ Icon -->
+            <svg width="21" height="18" viewBox="0 0 32 26" fill="none" stroke="#444444" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="28" height="22" rx="2.5"></rect>
+              <polyline points="2,3 16,14 30,3"></polyline>
+              <line x1="2" y1="23" x2="11" y2="14"></line>
+              <line x1="30" y1="23" x2="21" y2="14"></line>
+              <circle cx="16" cy="9.5" r="4.8" fill="#ffffff" stroke="none"></circle>
+              <text x="16" y="12.5" text-anchor="middle" font-size="11" font-weight="700" fill="#333333" stroke="none">@</text>
+            </svg>
+            <span class="text-[14.5px] font-bold text-[#111111]">Contact info :</span>
+          </div>
+
+          <svg id="contactChevron" class="transition-transform duration-200 rotate-180" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="18 15 12 9 6 15"></polyline>
+          </svg>
+        </button>
+
+        <!-- Exact 6 Rows Inside Contact Info (Hidden initially) -->
+        <div id="contactInfoBody" class="hidden pl-[34px] pr-1 mt-1.5 space-y-2.5">
+        </div>
+      </section>
+
+      <!-- Other Informations Navigation Row (Opens Sub-Page) -->
+      <section class="mt-2.5">
+        <button
+          type="button"
+          onclick="openOtherInfoPage()"
+          class="w-full flex items-center justify-between py-1.5 text-left rounded-lg hover:bg-gray-50 active:bg-gray-100 transition focus:outline-none group"
+        >
+          <div class="flex items-center gap-2">
+            <!-- Notebook / Address-book Icon -->
+            <svg width="21" height="19" viewBox="0 0 30 28" fill="none" stroke="#444444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="6" y="3" width="20" height="22" rx="2.5"></rect>
+              <line x1="3" y1="8" x2="7" y2="8"></line>
+              <line x1="3" y1="14" x2="7" y2="14"></line>
+              <line x1="3" y1="20" x2="7" y2="20"></line>
+              <line x1="11" y1="9" x2="21" y2="9"></line>
+              <line x1="11" y1="14" x2="21" y2="14"></line>
+              <line x1="11" y1="19" x2="18" y2="19"></line>
+            </svg>
+            <span class="text-[14.5px] font-bold text-[#111111] group-hover:text-[#1877f2] transition">Other informations.</span>
+          </div>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#888888" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-0.5">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </section>
+
+      <!-- Verification (Optional) & Compact Bottom Action Buttons Section -->
+      <section class="mt-3 px-2">
+        <p class="text-[10.5px] leading-[1.35] text-[#a3a3a3] font-normal mb-2 pl-4">
+          Verify your informations by verifying NID/BRC<br />
+          Documents. we don’t use your personal info.
+        </p>
+
+        <!-- Verification Header Checkbox + Label -->
+        <div class="flex items-center gap-2 pl-4 mb-1 cursor-pointer" onclick="toggleVerificationVisibility()">
+          <svg width="14.5" height="14.5" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"></path>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+          </svg>
+          <span class="text-[12.5px] font-bold text-[#666666]">Verification</span>
+          <span id="verifyStatusText" class="text-[10.5px] font-normal text-[#666666] ml-0.5">( Optional )</span>
+        </div>
+
+        <!-- Collapsible Verification Box -->
+        <div id="verificationWrapper">
+          <!-- Two Separate Verification Buttons Inside Blue Rounded Box -->
+          <div class="verification-card">
+            <!-- Left Button: NID Verification -->
+            <button type="button" onclick="triggerUpload('nid')" class="verify-split-btn" aria-label="Upload NID Front Copy">
+              <div>
+                <div class="text-[13px] font-bold text-[#555555] leading-tight">NID</div>
+                <div class="text-[10px] text-[#777777] leading-[1.2] mt-0.5">
+                  (National<br />identity card)
+                </div>
+              </div>
+              <div id="nidUploadStatus" class="text-[10px] font-bold text-[#d93025] mt-1.5 leading-tight">
+                Upload front Copy
+              </div>
+            </button>
+
+            <!-- Center Vertical Blue Divider -->
+            <div class="verify-divider"></div>
+
+            <!-- Right Button: BRC Verification -->
+            <button type="button" onclick="triggerUpload('brc')" class="verify-split-btn" aria-label="Upload BRC Full Copy">
+              <div>
+                <div class="text-[13px] font-bold text-[#555555] leading-tight">BRC</div>
+                <div class="text-[10px] text-[#777777] leading-[1.2] mt-0.5">
+                  (Birth Registration<br />Certificate)
+                </div>
+              </div>
+              <div id="brcUploadStatus" class="text-[10px] font-bold text-[#d93025] mt-1.5 leading-tight">
+                Upload full Copy
+              </div>
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Compact Bottom 3 Action Buttons: RESET | VERIFY | HIDE/SHOW -->
+        <div class="flex items-center justify-between gap-2.5 mt-3 px-2">
+          <button type="button" onclick="handleResetVerification()" class="action-btn btn-reset">
+            RESET
+          </button>
+          <button type="button" onclick="handleVerifyDocuments()" class="action-btn btn-verify">
+            VERIFY
+          </button>
+          <button id="hideShowBtn" type="button" onclick="toggleVerificationVisibility()" class="action-btn btn-hide">
+            HIDE
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== PAGE 2: OTHER INFORMATIONS SUB-PAGE ==================== -->
+    <section id="otherInformationsPage" class="hidden flex-1 flex flex-col bg-white min-h-screen">
+      <!-- Top Header with Back Button & Centered Title -->
+      <header class="flex items-center justify-between px-3.5 py-3 border-b border-gray-100">
+        <button type="button" onclick="closeOtherInfoPage()" aria-label="Back to Edit Profile info" class="p-1 -ml-1 rounded-full hover:bg-gray-100 active:bg-gray-200 transition">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+
+        <h2 class="text-[15px] font-bold text-[#333333] mx-auto pr-4">Other informations</h2>
+      </header>
+
+      <!-- Clean Empty Middle Area (Flex-Grow for future content) -->
+      <div id="otherList" class="flex-1 bg-white overflow-y-auto"></div>
+
+      <!-- Bottom Pinned Blue Save Button -->
+      <footer class="p-4 bg-white border-t border-gray-100">
+        <button type="button" onclick="handleSaveOtherInfo()" class="w-full py-2.5 rounded-lg bg-[#1a73e8] hover:bg-[#1557b0] active:scale-[0.98] text-white font-bold text-[13.5px] shadow-sm transition">
+          Save
+        </button>
+      </footer>
+    </section>
+
+  </div>
+
+
+    <!-- NID / BRC scan progress -->
+  <div id="verifyOverlay" class="hidden fixed inset-0 z-50 flex items-center justify-center" style="background:rgba(0,0,0,.45)">
+    <div class="bg-white rounded-xl px-5 py-4 w-[250px] shadow-xl">
+      <div id="verifyText" class="text-[12.5px] font-bold text-[#111111] mb-2">Scanning...</div>
+      <div class="w-full h-[6px] rounded bg-gray-200 overflow-hidden"><div id="verifyBar" class="h-full bg-[#00a878]" style="width:0%;transition:width .2s"></div></div>
+      <div id="verifyPct" class="text-[10.5px] text-[#666666] mt-1 text-right">0%</div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast-banner"></div>
+
+  <script>
+    /* ============ Edit Profile info — wired to Android (window.FBEdit) ============
+       Data lives in Supabase profiles.info (same place Profile > Edit reads), so
+       saving here updates the Profile automatically and vice-versa.            */
+
+    const RES = 'file:///android_res/drawable/';
+    const PRIV_ORDER = ['public', 'friends', 'me'];
+    const PRIV_LABEL = { public: 'Public', friends: 'Friends', me: 'Only me' };
+    const PRIV_ICON = { public: 'ic_globe', friends: 'ic_pivracy_friends', me: 'ic_privacy_lock' };
+    const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+    let M = null;                 // current model from native
+    let otherOpen = false;
+    const uploaded = { nid: false, brc: false };
+    const edits = {};             // unsaved text edits keyed by field
+
+    /* ---------- tiny helpers ---------- */
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const hasNative = () => typeof window.FBEdit !== 'undefined';
+    function native(fn, ...a) { if (hasNative() && window.FBEdit[fn]) return window.FBEdit[fn](...a); }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const el = $('toast');
+      el.textContent = message;
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function prettyDob(d) {
+      const p = String(d || '').split('/');
+      if (p.length !== 3) return '';
+      const day = parseInt(p[0], 10), m = parseInt(p[1], 10);
+      if (!day || !m || m > 12) return '';
+      const suf = (day >= 11 && day <= 13) ? 'th' : day % 10 === 1 ? 'st' : day % 10 === 2 ? 'nd' : day % 10 === 3 ? 'rd' : 'th';
+      return day + suf + '-' + MONTHS[m - 1] + '-' + p[2];
+    }
+
+    const PENCIL = `<svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>`;
+    const LOCKSVG = `<svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="#666666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>`;
+    const drawable = (name, size, extra) => `<img src="${RES}${name}.png" width="${size}" height="${size}" class="shrink-0 object-contain ${extra || ''}" alt="" onerror="this.style.visibility='hidden'">`;
+
+    /* ---------- field config (order = Profile > Personal info) ---------- */
+    const PERSONAL = [
+      { key: 'currentCity', icon: 'ic_current_city', priv: 'currentCity', hint: 'Add current city', kind: 'text' },
+      { key: 'hometown',    icon: 'ic_hometown',     priv: 'hometown',    hint: 'Add hometown',     kind: 'text' },
+      { key: 'nationality', icon: 'ic_nationality',  priv: 'nationality', hint: 'Add nationality',  kind: 'text',   lockedBy: 'nidVerified' },
+      { key: 'dob',         icon: 'ic_birthday_info',priv: 'birthday',    hint: 'Add birthday (d/m/yyyy)', kind: 'dob', lockedBy: 'nidVerified' },
+      { key: 'relationship',icon: 'ic_relationship', priv: 'relationship',hint: 'Add relationship', kind: 'native', editor: 'relationship' },
+      { key: 'gender',      icon: 'ic_gender_info',  priv: 'gender',      hint: 'Add gender',       kind: 'select', options: ['Male', 'Female', 'Other'], lockedBy: 'genderVerified' },
+      { key: 'blood',       icon: 'ic_blood_group',  priv: 'blood',       hint: 'Add blood group',  kind: 'select', options: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'], clearable: true }
+    ];
+
+    function valueOf(f) {
+      const v = edits[f.key] != null ? edits[f.key] : (M[f.key] || '');
+      return v;
+    }
+
+    function renderPersonal() {
+      const box = $('personalInfoBody');
+      box.innerHTML = PERSONAL.map((f) => {
+        const raw = valueOf(f);
+        const shown = f.key === 'dob' ? (prettyDob(raw) || raw) : raw;
+        const has = String(raw).trim() !== '';
+        const locked = f.lockedBy && M[f.lockedBy];
+        const p = (M.priv && M.priv[f.priv]) || 'public';
+        let input;
+        if (f.kind === 'select') {
+          input = `<select id="input-${f.key}" class="inline-edit-input hidden" onchange="finishEditField('${f.key}')" onblur="finishEditField('${f.key}')">` +
+            (f.clearable ? '<option value="">(none)</option>' : '') +
+            f.options.map((o) => `<option value="${esc(o)}"${o === raw ? ' selected' : ''}>${esc(o)}</option>`).join('') + '</select>';
+        } else {
+          input = `<input id="input-${f.key}" type="text" value="${esc(raw)}" placeholder="${esc(f.key === 'dob' ? 'd/m/yyyy' : f.hint)}" class="inline-edit-input hidden" onblur="finishEditField('${f.key}')" onkeydown="handleEnterKey(event,'${f.key}')" />`;
+        }
+        return `
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5 flex-1 pr-2">
+            ${drawable(f.icon, 17)}
+            <div class="flex-1">
+              <div id="display-${f.key}" onclick="editField('${f.key}')" class="text-[12px] font-bold leading-tight ${has ? 'text-[#111111]' : 'text-[#8a8a8a] font-medium'}">${esc(has ? shown : f.hint)}${(f.key === 'relationship' && M.relationshipVerified && has) ? ' <span class="text-[9px] font-bold text-white bg-[#4CAF50] rounded-full px-1.5 py-[1px] align-middle">verified</span>' : ''}${(locked && has && f.key !== 'gender') || (f.key === 'gender' && M.genderVerified && has) ? ' <span class="text-[9px] font-bold text-white bg-[#4CAF50] rounded-full px-1.5 py-[1px] align-middle">verified</span>' : ''}</div>
+              ${input}
+              ${has ? `<div class="flex items-center gap-1 mt-0.5">
+                <span class="text-[10px] font-medium text-[#8a8a8a]">Privacy :</span>
+                <button type="button" onclick="cyclePrivacy('${f.priv}')" title="Tap to change who can see this" class="inline-flex items-center">${drawable(PRIV_ICON[p], 11)}</button>
+              </div>` : ''}
+            </div>
+          </div>
+          <button type="button" onclick="editField('${f.key}')" aria-label="Edit ${esc(f.key)}" class="p-1 rounded hover:bg-gray-100">${locked ? LOCKSVG : PENCIL}</button>
+        </div>`;
+      }).join('');
+    }
+
+    /* ---------- contact ---------- */
+    function contactPriv(k) { return (M.contact && M.contact[k + '_priv']) || 'me'; }
+
+    function privText(k) {
+      const p = contactPriv(k);
+      return `<button type="button" onclick="cycleContactPrivacy('${k}')" class="inline-flex items-center gap-1 text-[10px] font-medium text-[#8a8a8a] hover:text-[#1877f2] text-left"><span>${PRIV_LABEL[p]}</span>${drawable(PRIV_ICON[p], 10)}</button>`;
+    }
+
+    function contactRow(o) {
+      // o: key, svg|icon, hint, value, note, editable, onEdit
+      const has = String(o.value || '').trim() !== '';
+      const v = edits[o.key] != null ? edits[o.key] : o.value;
+      return `
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5 flex-1 pr-2">
+          ${o.svg || drawable(o.icon, 17)}
+          <div class="flex-1">
+            <div id="display-${o.key}" onclick="${o.onEdit}" class="text-[12px] font-bold leading-tight ${String(v).trim() ? 'text-[#111111]' : 'text-[#8a8a8a] font-medium'}">${esc(String(v).trim() ? v : o.hint)}</div>
+            <input id="input-${o.key}" type="${o.type || 'text'}" value="${esc(v)}" class="inline-edit-input hidden" onblur="finishEditField('${o.key}')" onkeydown="handleEnterKey(event,'${o.key}')" />
+            ${(String(v).trim() && o.priv) ? `<div class="flex items-center gap-1 mt-0.5 flex-wrap">${privText(o.priv)}${o.note ? `<span class="text-[9.5px] font-normal text-[#9ca3af]">${o.note}</span>` : ''}</div>` : ''}
+          </div>
+        </div>
+        <button type="button" onclick="${o.onEdit}" aria-label="Edit" class="p-1 rounded hover:bg-gray-100">${o.locked ? LOCKSVG : PENCIL}</button>
+      </div>`;
+    }
+
+    const SVG_PHONE = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>`;
+    const SVG_MAIL = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><rect x="2" y="4" width="20" height="16" rx="2"></rect><polyline points="22,6 12,13 2,6"></polyline></svg>`;
+    const SVG_AT = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><circle cx="12" cy="12" r="4"></circle><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"></path></svg>`;
+    const SVG_ID = `<svg width="18" height="17" viewBox="0 0 24 22" fill="none" stroke="#111111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 mt-0.5"><rect x="2" y="3" width="20" height="16" rx="2.5"></rect><circle cx="8" cy="9" r="1.8"></circle><path d="M5.5 14.5a2.8 2.8 0 0 1 5 0"></path><line x1="13.5" y1="9" x2="18.5" y2="9"></line><line x1="13.5" y1="13" x2="18.5" y2="13"></line></svg>`;
+    const SPIN = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1877f2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>`;
+
+    function renderContact() {
+      const c = M.contact || {};
+      const social = c.socialCount > 0
+        ? `${c.socialCount} social account${c.socialCount > 1 ? 's' : ''} added`
+        : 'Social media';
+      const agu = edits.agu != null ? edits.agu : (c.agu || '');
+      const aguHas = String(agu).trim() !== '';
+      const num = (agu.match(/\d+$/) || [''])[0] || (c.agn > 0 ? String(c.agn) : '');
+      const rows = [];
+
+      rows.push(`
+      <div class="flex items-center justify-between">
+        <button type="button" onclick="openEditor('social')" class="flex items-center gap-2.5 text-left group">
+          ${SVG_AT}
+          <span class="text-[12px] font-bold text-[#111111] group-hover:text-[#1877f2] transition">${esc(social)}</span>
+        </button>
+      </div>`);
+
+      rows.push(contactRow({ key: 'phone', svg: SVG_PHONE, hint: 'Add Phone', value: c.phone, priv: 'phone', onEdit: "editField('phone')", type: 'tel' }));
+      rows.push(contactRow({ key: 'email1', svg: SVG_MAIL, hint: 'Primary email', value: c.email, priv: 'email', note: '(Primary email)', onEdit: "openEditor('password')", locked: true }));
+      rows.push(contactRow({ key: 'email2', icon: 'ic_recovery_mail', hint: 'Add Recovery Email', value: c.recoveryEmail, priv: 'recoveryEmail', note: '(Recovery email)', onEdit: "editField('email2')", type: 'email' }));
+
+      rows.push(`
+      <div class="flex items-center justify-between">
+        <div class="flex items-start gap-2.5 flex-1 pr-2">
+          <div id="aguBadgeNumber" class="w-[18px] h-[18px] mt-0.5 rounded-[4px] border-[1.6px] border-[#111111] flex items-center justify-center text-[7px] font-extrabold text-[#111111] shrink-0 tracking-tighter">${esc(num || '---')}</div>
+          <div class="flex-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[12px] font-bold text-[#111111]">AGU</span>
+              <span class="text-[10.5px] font-normal text-[#8a8a8a]">Auto generated username.</span>
+              <button type="button" onclick="syncAgu(this)" title="Load from registration" class="inline-flex items-center justify-center p-0.5 rounded-full hover:bg-blue-50">${SPIN}</button>
+            </div>
+            <div id="display-aguUsername" onclick="editField('aguUsername')" class="text-[11.5px] font-medium text-[#1877f2] leading-tight mt-0.5">${esc(aguHas ? '@' + agu : '@example379')}</div>
+            <input id="input-aguUsername" type="text" value="${esc(agu)}" class="inline-edit-input hidden mt-0.5" onblur="finishEditField('aguUsername')" onkeydown="handleEnterKey(event,'aguUsername')" />
+            ${aguHas ? `<div class="flex items-center gap-1 mt-0.5">${privText('agu')}</div>` : ''}
+          </div>
+        </div>
+        <button type="button" onclick="editField('aguUsername')" aria-label="Edit Username" class="p-1 rounded hover:bg-gray-100 shrink-0">${c.aguEditable ? PENCIL : LOCKSVG}</button>
+      </div>`);
+
+      rows.push(`
+      <div class="w-full flex items-start justify-between pt-0.5">
+        <div class="flex items-start gap-2.5 flex-1">
+          ${SVG_ID}
+          <div class="flex-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[11.5px] font-medium text-[#8a8a8a]">NID /BRC No :</span>
+              <span id="display-nidNumber" class="${M.nidVerified && M.nidNo ? 'text-[12px] font-bold text-[#111111]' : 'text-[11.5px] font-medium text-[#9ca3af] tracking-widest'} select-none">${M.nidVerified && M.nidNo ? esc(M.nidNo) : '— — —'}</span>
+              ${LOCKSVG.replace('12.5', '10.5').replace('12.5', '10.5')}
+            </div>
+            <div class="text-[9.5px] text-[#8a8a8a] leading-tight mt-0.5">[ Only you can see this, use it to recover password. ]</div>
+          </div>
+        </div>
+      </div>`);
+
+      $('contactInfoBody').innerHTML = rows.join('');
+    }
+
+    /* ---------- name + verification ---------- */
+    function renderName() {
+      const fn = edits.fullName != null ? edits.fullName : (M.profileName || '');
+      $('display-fullName').textContent = fn || 'Add your name';
+      $('input-fullName').value = fn;
+      const nd = $('display-nidName');
+      if (M.nidVerified && M.nidName) {
+        nd.textContent = M.nidName;
+        nd.className = 'font-bold text-[#111111] select-none';
+      } else {
+        nd.textContent = '— — —';
+        nd.className = 'font-medium text-[#9ca3af] tracking-widest select-none';
+      }
+    }
+
+    function renderVerification() {
+      const nid = $('nidUploadStatus'), brc = $('brcUploadStatus');
+      const nidOk = M.nidVerified && M.nidDoc === 'NID', brcOk = M.nidVerified && M.nidDoc === 'BRC';
+      if (nidOk) { nid.textContent = '✓ Verified'; nid.style.color = '#00a878'; }
+      else if (uploaded.nid) { nid.textContent = '✓ Selected'; nid.style.color = '#00a878'; }
+      else { nid.textContent = 'Upload front Copy'; nid.style.color = '#d93025'; }
+      if (brcOk) { brc.textContent = '✓ Verified'; brc.style.color = '#00a878'; }
+      else if (uploaded.brc) { brc.textContent = '✓ Selected'; brc.style.color = '#00a878'; }
+      else { brc.textContent = 'Upload full Copy'; brc.style.color = '#d93025'; }
+      $('verifyStatusText').textContent = M.nidVerified ? '( Verified ✔ )' : '( Optional )';
+      $('verifyStatusText').style.color = M.nidVerified ? '#2E9E44' : '#666666';
+    }
+
+    /* ---------- Other informations (opens the same editors Profile uses) ---------- */
+    const OTHER = [
+      { key: 'languages', label: 'Languages', sub: (o) => (o.languages || []).join(', '), svg: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>' },
+      { key: 'intro', label: 'Intro', sub: (o) => o.bio || '', svg: '<circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="8" r=".6"/>' },
+      { key: 'category', label: 'Category', sub: (o) => (o.categories || []).join(', '), svg: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>' },
+      { key: 'links', label: 'Links', sub: (o) => (o.links || []).join(', '), svg: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>' },
+      { key: 'communities', label: 'Communities', sub: (o) => (o.communities || []).join(', '), svg: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20a6 6 0 0 1 12 0M15 20a5 5 0 0 1 6 0"/>' },
+      { key: 'work', label: 'Work', sub: (o) => (o.work || []).join(', '), svg: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>' },
+      { key: 'education', label: 'Education', sub: (o) => (o.education || []).join(', '), svg: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/>' },
+      { key: 'hobbies', label: 'Hobbies', sub: (o) => (o.hobbies || []).join(', '), svg: '<path d="M12 21l-7.5-7.4a4.8 4.8 0 0 1 6.8-6.8L12 7l.7-.7a4.8 4.8 0 0 1 6.8 6.8z"/>' },
+      { key: 'interests', label: 'Interest', sub: (o) => (o.interests || []).map((i) => i.label + ': ' + i.items.join(', ')).join(' · '), svg: '<polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9"/>' },
+      { key: 'travel', label: 'Travel', sub: (o) => (o.travel || []).join(', '), svg: '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>' }
+    ];
+
+    function renderOther() {
+      const o = (M && M.other) || {};
+      $('otherList').innerHTML = OTHER.map((r) => {
+        const s = r.sub(o);
+        return `
+        <button type="button" onclick="openEditor('${r.key}')" class="w-full flex items-center gap-3 px-3.5 py-3 text-left border-b border-gray-50 hover:bg-gray-50 active:bg-gray-100 transition">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#444444" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="shrink-0">${r.svg}</svg>
+          <div class="flex-1 min-w-0">
+            <div class="text-[13px] font-bold text-[#111111]">${r.label}</div>
+            <div class="text-[11px] ${s ? 'text-[#666666]' : 'text-[#9ca3af]'} truncate">${s ? esc(s) : 'Not added yet'}</div>
+          </div>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#888888" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>`;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderName(); renderPersonal(); renderContact(); renderVerification(); renderOther();
+    }
+
+    /* ---------- native -> JS ---------- */
+    window.fbEditData = function (str, partial) {
+      let d;
+      try { d = JSON.parse(str); } catch (e) { return; }
+      if (partial && M) {
+        // coming back from another editor: refresh only what those editors own; keep unsaved typing
+        M.other = d.other; M.relationship = d.relationship; M.relationshipVerified = d.relationshipVerified;
+        if (M.contact && d.contact) { M.contact.socialCount = d.contact.socialCount; }
+        if (d.priv) M.priv.relationship = d.priv.relationship;
+      } else {
+        M = d;
+        Object.keys(edits).forEach((k) => delete edits[k]);
+      }
+      if (d.note) showToast(d.note);
+      renderAll();
+    };
+
+    window.fbEditBack = function () {
+      if (otherOpen) { closeOtherInfoPage(); return true; }
+      return false;
+    };
+
+    window.fbDocPicked = function (type) { uploaded[type] = true; renderVerification(); showToast((type === 'nid' ? 'NID front copy' : 'BRC full copy') + ' selected'); };
+
+    window.fbVerifyProgress = function (p, text) {
+      $('verifyOverlay').classList.remove('hidden');
+      $('verifyBar').style.width = p + '%';
+      $('verifyPct').textContent = p + '%';
+      $('verifyText').textContent = text || 'Scanning...';
+    };
+
+    window.fbVerifyFailed = function (msg) {
+      $('verifyOverlay').classList.add('hidden');
+      showToast(msg);
+    };
+
+    window.fbVerified = function (str) {
+      let d; try { d = JSON.parse(str); } catch (e) { return; }
+      Object.assign(M, d);
+      delete edits.nationality; delete edits.dob; if (d.genderVerified) delete edits.gender;
+      $('verifyBar').style.width = '100%'; $('verifyPct').textContent = '100%';
+      $('verifyText').textContent = 'Scan Completed Successfully!';
+      setTimeout(() => $('verifyOverlay').classList.add('hidden'), 900);
+      renderAll();
+      showToast('Verification Successful! Tap Save to save.');
+    };
+
+    window.fbResetDone = function (ok, msg) {
+      uploaded.nid = false; uploaded.brc = false;
+      if (ok && M) {
+        M.nidVerified = false; M.nidName = ''; M.nidNo = ''; M.nidDoc = ''; M.genderVerified = false;
+        renderAll();
+      }
+      showToast(msg);
+    };
+
+    window.fbSaved = function (ok, msg) {
+      const b = $('saveBtn'); b.disabled = false; b.style.opacity = '1';
+      showToast(msg);
+    };
+
+    /* ---------- editing ---------- */
+    function fieldCfg(key) { return PERSONAL.find((f) => f.key === key); }
+
+    function editField(key) {
+      if (!M) return;
+      const cfg = fieldCfg(key);
+      if (cfg) {
+        if (cfg.kind === 'native') { openEditor(cfg.editor); return; }
+        if (cfg.lockedBy && M[cfg.lockedBy]) {
+          showToast(key === 'gender' ? 'Gender is verified by your NID/BRC. Reset to change.' : 'Verified from your NID/BRC. Reset to change.');
+          return;
+        }
+      }
+      if (key === 'fullName' && (M.fullNameLocked || M.nameLocked)) {
+        showToast(M.fullNameLocked ? 'NID Name is Public, Full Name is locked.' : 'Name change limit reached. Contact the admin.');
+        return;
+      }
+      if (key === 'aguUsername' && !M.contact.aguEditable) { showToast('No AGU number was assigned at registration.'); return; }
+      const d = $('display-' + key), i = $('input-' + key);
+      if (!d || !i) return;
+      d.classList.add('hidden'); i.classList.remove('hidden'); i.focus();
+      if (i.select && i.tagName === 'INPUT') i.select();
+    }
+
+    function finishEditField(key) {
+      const i = $('input-' + key);
+      if (!i) return;
+      const v = i.value.trim();
+      if (key === 'aguUsername') edits.agu = v.replace(/^@/, '');
+      else edits[key] = v;
+      renderAll();
+    }
+    function handleEnterKey(e, key) { if (e.key === 'Enter') { e.preventDefault(); finishEditField(key); } }
+
+    function cyclePrivacy(k) {
+      const cur = (M.priv && M.priv[k]) || 'public';
+      M.priv[k] = PRIV_ORDER[(PRIV_ORDER.indexOf(cur) + 1) % 3];
+      renderPersonal();
+      showToast('Privacy: ' + PRIV_LABEL[M.priv[k]]);
+    }
+    function cycleContactPrivacy(k) {
+      const cur = contactPriv(k);
+      M.contact[k + '_priv'] = PRIV_ORDER[(PRIV_ORDER.indexOf(cur) + 1) % 3];
+      renderContact();
+      showToast('Privacy: ' + PRIV_LABEL[M.contact[k + '_priv']]);
+    }
+
+    function syncAgu(btn) {
+      const svg = btn.querySelector('svg');
+      if (svg) { svg.classList.remove('spin-refresh'); void svg.offsetWidth; svg.classList.add('spin-refresh'); }
+      native('syncReg');
+    }
+
+    function openEditor(name) { native('openEditor', name); if (!hasNative()) showToast('Opens: ' + name); }
+
+    /* ---------- Save (name + personal + contact, one call) ---------- */
+    function handleSaveProfile() {
+      if (!M) { showToast('Please wait, loading your profile'); return; }
+      const g = (k, f) => edits[k] != null ? edits[k] : (M[k] || f || '');
+      const c = M.contact || {};
+      const payload = {
+        profileName: g('fullName', M.profileName),
+        currentCity: g('currentCity'), hometown: g('hometown'),
+        nationality: g('nationality'), dob: g('dob'), gender: g('gender'), blood: g('blood'),
+        phone: edits.phone != null ? edits.phone : (c.phone || ''),
+        recoveryEmail: edits.email2 != null ? edits.email2 : (c.recoveryEmail || ''),
+        agu: edits.agu != null ? edits.agu : (c.agu || ''),
+        priv: M.priv,
+        contactPriv: { phone: c.phone_priv, email: c.email_priv, recoveryEmail: c.recoveryEmail_priv, agu: c.agu_priv }
+      };
+      const b = $('saveBtn'); b.disabled = true; b.style.opacity = '.6';
+      if (hasNative()) native('save', JSON.stringify(payload));
+      else { showToast('Profile information saved! (preview)'); b.disabled = false; b.style.opacity = '1'; }
+    }
+
+    /* ---------- verification buttons ---------- */
+    function triggerUpload(type) { native('pickDoc', type); }
+    function handleVerifyDocuments() {
+      if (!uploaded.nid && !uploaded.brc) { showToast('Please provide NID (front) or BRC image first'); return; }
+      native('verify', edits.fullName != null ? edits.fullName : (M ? M.profileName : ''));
+    }
+    function handleResetVerification() { native('reset'); }
+    function toggleVerificationVisibility() {
+      const w = $('verificationWrapper'), b = $('hideShowBtn');
+      const hidden = w.classList.toggle('hidden');
+      b.textContent = hidden ? 'SHOW' : 'HIDE';
+    }
+
+    /* ---------- navigation / sections ---------- */
+    function goBack() {
+      if (otherOpen) { closeOtherInfoPage(); return; }
+      if (hasNative()) native('close'); else showToast('Back pressed');
+    }
+    function openOtherInfoPage() {
+      otherOpen = true;
+      $('mainProfilePage').classList.add('hidden');
+      const sp = $('otherInformationsPage'); sp.classList.remove('hidden'); sp.classList.add('flex');
+      window.scrollTo(0, 0);
+    }
+    function closeOtherInfoPage() {
+      otherOpen = false;
+      const sp = $('otherInformationsPage'); sp.classList.add('hidden'); sp.classList.remove('flex');
+      $('mainProfilePage').classList.remove('hidden');
+      window.scrollTo(0, 0);
+    }
+    // each editor opened from here saves by itself (same as Profile), so Save just returns
+    function handleSaveOtherInfo() { showToast('Information saved'); closeOtherInfoPage(); }
+
+    function toggleSection(bodyId, chevronId) {
+      const body = $(bodyId); if (!body) return;
+      body.classList.toggle('hidden');
+      const ch = $(chevronId); if (ch) ch.classList.toggle('rotate-180');
+      updateToggleAllButtonState();
+    }
+    function updateToggleAllButtonState() {
+      const anyClosed = ['personalInfoBody', 'contactInfoBody'].some((id) => $(id).classList.contains('hidden'));
+      const icon = $('toggleAllIcon'), btn = $('toggleAllSectionsBtn');
+      if (anyClosed) {
+        btn.title = btn.ariaLabel = 'Expand all sections';
+        icon.innerHTML = '<polyline points="7 14 12 19 17 14"></polyline><polyline points="7 7 12 12 17 7"></polyline>';
+      } else {
+        btn.title = btn.ariaLabel = 'Collapse all sections';
+        icon.innerHTML = '<polyline points="7 19 12 14 17 19"></polyline><polyline points="7 12 12 7 17 12"></polyline>';
+      }
+    }
+    function toggleAllCollapsibleSections() {
+      const cfg = [['personalInfoBody', 'personalChevron'], ['contactInfoBody', 'contactChevron']];
+      const openAll = cfg.some(([b]) => $(b).classList.contains('hidden'));
+      cfg.forEach(([b, c]) => {
+        $(b).classList.toggle('hidden', !openAll);
+        $(c).classList.toggle('rotate-180', !openAll);
+      });
+      updateToggleAllButtonState();
+    }
+
+    /* ---------- start ---------- */
+    document.addEventListener('DOMContentLoaded', () => {
+      updateToggleAllButtonState();
+      if (hasNative()) { native('load'); return; }
+      // Browser preview only (no Android): sample data so the page can be checked on a PC
+      window.fbEditData(JSON.stringify({
+        profileName: 'Mosiveer Masud', nidName: '', nidNo: '', nidVerified: false, nidDoc: '', genderVerified: false,
+        currentCity: 'Chittagong', hometown: 'Chittagong', nationality: 'Bangladeshi', dob: '4/12/1996',
+        gender: 'Male', blood: 'A+', relationship: 'Married to Farhana Akter', relationshipVerified: false,
+        priv: { currentCity: 'public', hometown: 'public', nationality: 'public', birthday: 'public', relationship: 'me', gender: 'public', blood: 'public' },
+        contact: { phone: '+8801721932421', phone_priv: 'me', email: 'masudd16@gmail.com', email_priv: 'me', recoveryEmail: 'masudalam01721@gmail.com', recoveryEmail_priv: 'me', agu: 'masud379', agu_priv: 'public', agn: 379, aguEditable: true, socialCount: 0 },
+        other: { bio: 'Hello', categories: [], links: [], communities: [], work: [], education: [], hobbies: [], travel: [], languages: ['Bangla', 'English'], interests: [] }
+      }), false);
+    });
+  </script>
+</body>
+</html>

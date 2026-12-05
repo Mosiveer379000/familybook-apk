@@ -74,7 +74,7 @@ public class BirthdayEditActivity extends BaseActivity {
         if (at >= 0) hs.setSpan(new StyleSpan(Typeface.BOLD), at, at + 8, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
         hint.setText(hs);
         findViewById(R.id.boxEditBday).setOnClickListener(v ->
-                startActivity(new Intent(this, AccountsPrivacyActivity.class)));
+                startActivity(new Intent(this, EditProfileInfoActivity.class)));
 
         // ---- Demo checkbox ----
         CheckBox cb = findViewById(R.id.cbBdayWish);

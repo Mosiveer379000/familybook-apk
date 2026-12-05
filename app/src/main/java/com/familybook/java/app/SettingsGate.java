@@ -37,7 +37,7 @@ public final class SettingsGate {
 
     /** নেটিভ (XML layout + Java) বা সার্ভার-ডাটা লাগে এমন পেজ */
     private static final Set<String> SERVER_PAGES = new HashSet<>(Arrays.asList(
-            "AccountsPrivacyActivity", "PasswordSecurityActivity", "BlockingActivity",
+            "AccountsPrivacyActivity", "EditProfileInfoActivity", "PasswordSecurityActivity", "BlockingActivity",
             "LockProfileActivity", "ProfileInfoEditActivity", "AddFamilyActivity"
     ));
 

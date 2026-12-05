@@ -39,9 +39,9 @@ public class SettingsActivity extends AppCompatActivity {
                     ProfileActivity.open(SettingsActivity.this, myUid, FbCache.getName(myUid)));
         }
 
-        // Account verification: আগের মতোই Accounts & Privacy ফর্ম খোলে
+        // Edit Profile info (আগের নাম Account verification): assets/edit_profile_info.html (WebView) খোলে
         layoutAccount.setOnClickListener(v ->
-                SettingsGate.open(SettingsActivity.this, new Intent(SettingsActivity.this, AccountsPrivacyActivity.class)));
+                SettingsGate.open(SettingsActivity.this, new Intent(SettingsActivity.this, EditProfileInfoActivity.class)));
 
         // Account status: assets/account_status.html (WebView) খোলে। নেট না থাকলে ক্যাশ থেকে, ক্যাশ না থাকলে offline.html
         findViewById(R.id.layoutAccountStatus).setOnClickListener(v ->

@@ -46,7 +46,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="10dp"
                     android:includeFontPadding="false"
-                    android:text="Accounts &amp; Privacy :"
+                    android:text="Edit Profile"
                     android:textColor="@color/d_text"
                     android:textSize="20.5sp"
                     android:textStyle="bold" />
@@ -129,7 +129,7 @@
                 android:layout_width="100dp"
                 android:layout_height="wrap_content"
                 android:includeFontPadding="false"
-                android:text="Profile name"
+                android:text="Full Name"
                 android:textColor="@color/d_sub"
                 android:textSize="14.5sp"
                 android:textStyle="bold" />
