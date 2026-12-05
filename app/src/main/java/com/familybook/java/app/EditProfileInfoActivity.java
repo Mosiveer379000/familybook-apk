@@ -4,6 +4,7 @@ import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Matrix;
@@ -13,6 +14,7 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.OpenableColumns;
 import android.util.Patterns;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
@@ -389,9 +391,43 @@ public class EditProfileInfoActivity extends AppCompatActivity {
         });
     }
 
-    private void docPicked(Uri uri) {
-        if (pickingNid) uriNid = uri; else uriBrc = uri;
-        jsCall("fbDocPicked", pickingNid ? "nid" : "brc", pickingNid ? "NID front" : "BRC");
+    private void docPicked(final Uri uri) {
+        final boolean nid = pickingNid;
+        if (nid) uriNid = uri; else uriBrc = uri;
+        final String name = fileName(uri);
+        // ছোট প্রিভিউ শুধু স্ক্রিনে দেখানোর জন্য (কোথাও সেভ হয় না)
+        new Thread(() -> {
+            String thumb = "";
+            try {
+                Bitmap b = loadBitmap(uri);
+                if (b != null) {
+                    float sc = Math.min(1f, 200f / Math.max(b.getWidth(), b.getHeight()));
+                    Bitmap t = Bitmap.createScaledBitmap(b, Math.max(1, (int) (b.getWidth() * sc)),
+                            Math.max(1, (int) (b.getHeight() * sc)), true);
+                    ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                    t.compress(Bitmap.CompressFormat.JPEG, 70, bo);
+                    thumb = "data:image/jpeg;base64," + android.util.Base64.encodeToString(bo.toByteArray(), android.util.Base64.NO_WRAP);
+                }
+            } catch (Exception ignored) { }
+            final String fthumb = thumb;
+            runOnUiThread(() -> { if (!isFinishing()) jsCall("fbDocPicked", nid ? "nid" : "brc", name, fthumb); });
+        }).start();
+    }
+
+    /** বাছাই করা ছবির ফাইলের নাম (যেমন nid_front.png) */
+    private String fileName(Uri uri) {
+        String n = null;
+        try (Cursor c = getContentResolver().query(uri, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (c != null && c.moveToFirst()) n = c.getString(0);
+        } catch (Exception ignored) { }
+        if (n == null || n.trim().isEmpty()) {
+            String seg = uri.getLastPathSegment();
+            n = seg == null ? "" : seg;
+            int slash = n.lastIndexOf('/');
+            if (slash >= 0) n = n.substring(slash + 1);
+        }
+        n = n.trim();
+        return n.isEmpty() ? (pickingNid ? "nid_front.png" : "brc.png") : n;
     }
 
     private void showPicker(boolean nid) {
@@ -489,6 +525,7 @@ public class EditProfileInfoActivity extends AppCompatActivity {
         verGender = r.male ? "Male" : "";
         nidVerified = true;
         busy = false;
+        clearPicked();   // ভেরিফাইয়ের পর ছবি ফোনে/স্ক্রিনে রাখা হয় না
         try {
             JSONObject o = new JSONObject()
                     .put("nidName", nidName).put("nidNo", nidNo).put("nidDoc", nidDoc)
@@ -854,9 +891,7 @@ public class EditProfileInfoActivity extends AppCompatActivity {
                     if (isFinishing()) return;
                     if (e2 != null) { saveDone(false, e2); return; }
                     savedProfileName = fName;
-                    saveDone(true, saveNotes.isEmpty() ? "Profile information saved!"
-                            : "Saved. " + android.text.TextUtils.join(" ", saveNotes));
-                    load(false);   // সেভের পর সার্ভারের আসল মান আবার দেখায়
+                    saveDone(true, "Setting Saved");   // পেজ বন্ধ হয়ে Settings & privacy-তে ফেরে
                 });
             } catch (Exception e) {
                 saveDone(false, "Save failed");
@@ -866,7 +901,15 @@ public class EditProfileInfoActivity extends AppCompatActivity {
 
     private void saveDone(boolean ok, String msg) {
         saving = false;
-        jsCall("fbSaved", ok, msg);
+        if (ok) {
+            // সেভ হলে এই পেজ বন্ধ হয়ে Settings & privacy পেজে ফেরে; সেখানে উপরে "Setting Saved" টোস্ট দেখায়
+            SettingsActivity.pendingBanner = saveNotes.isEmpty()
+                    ? "Setting Saved"
+                    : "Setting Saved. " + android.text.TextUtils.join(" ", saveNotes);
+            finish();
+            return;
+        }
+        jsCall("fbSaved", false, msg);
     }
 
     private static boolean contains(String[] arr, String v) {

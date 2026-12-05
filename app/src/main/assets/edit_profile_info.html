@@ -424,8 +424,10 @@
                   (National<br />identity card)
                 </div>
               </div>
-              <div id="nidUploadStatus" class="text-[10px] font-bold text-[#d93025] mt-1.5 leading-tight">
-                Upload front Copy
+              <div>
+                <div id="nidUploadStatus" class="text-[10px] font-bold text-[#d93025] mt-1.5 leading-tight">
+                  Upload front Copy
+                </div>
               </div>
             </button>
 
@@ -440,12 +442,25 @@
                   (Birth Registration<br />Certificate)
                 </div>
               </div>
-              <div id="brcUploadStatus" class="text-[10px] font-bold text-[#d93025] mt-1.5 leading-tight">
-                Upload full Copy
+              <div>
+                <div id="brcUploadStatus" class="text-[10px] font-bold text-[#d93025] mt-1.5 leading-tight">
+                  Upload full Copy
+                </div>
               </div>
             </button>
           </div>
 
+          <!-- Uploaded copy preview (local only, never saved). HIDE/UNHIDE toggles just this block -->
+          <div id="docPreview" class="hidden mt-2 pl-1 flex items-start gap-3">
+            <div id="nidPrevBox" class="hidden w-[84px]">
+              <img id="nidPrevImg" alt="NID copy" class="w-[84px] h-[56px] object-cover rounded border border-[#d9d9d9]" />
+              <div id="nidPrevName" class="text-[9px] text-[#777777] leading-tight mt-0.5 truncate"></div>
+            </div>
+            <div id="brcPrevBox" class="hidden w-[84px]">
+              <img id="brcPrevImg" alt="BRC copy" class="w-[84px] h-[56px] object-cover rounded border border-[#d9d9d9]" />
+              <div id="brcPrevName" class="text-[9px] text-[#777777] leading-tight mt-0.5 truncate"></div>
+            </div>
+          </div>
         </div>
 
         <!-- Compact Bottom 3 Action Buttons: RESET | VERIFY | HIDE/SHOW -->
@@ -516,6 +531,9 @@
     let M = null;                 // current model from native
     let otherOpen = false;
     const uploaded = { nid: false, brc: false };
+    const uploadedName = { nid: '', brc: '' };   // picked file name
+    const uploadedThumb = { nid: '', brc: '' };  // small local preview (data URL), never saved
+    let previewHidden = false;
     const edits = {};             // unsaved text edits keyed by field
 
     /* ---------- tiny helpers ---------- */
@@ -710,6 +728,19 @@
       if (brcOk) { brc.textContent = '✓ Verified'; brc.style.color = '#00a878'; }
       else if (uploaded.brc) { brc.textContent = '✓ Selected'; brc.style.color = '#00a878'; }
       else { brc.textContent = 'Upload full Copy'; brc.style.color = '#d93025'; }
+      let any = false;
+      ['nid', 'brc'].forEach((t) => {
+        const on = uploaded[t] && !M.nidVerified;
+        const box = $(t + 'PrevBox');
+        box.classList.toggle('hidden', !on);
+        if (on) {
+          any = true;
+          const img = $(t + 'PrevImg');
+          if (uploadedThumb[t]) { img.src = uploadedThumb[t]; img.classList.remove('hidden'); } else { img.removeAttribute('src'); img.classList.add('hidden'); }
+          $(t + 'PrevName').textContent = uploadedName[t];
+        }
+      });
+      $('docPreview').classList.toggle('hidden', !any || previewHidden);
       $('verifyStatusText').textContent = M.nidVerified ? '( Verified ✔ )' : '( Optional )';
       $('verifyStatusText').style.color = M.nidVerified ? '#2E9E44' : '#666666';
     }
@@ -770,7 +801,7 @@
       return false;
     };
 
-    window.fbDocPicked = function (type) { uploaded[type] = true; renderVerification(); showToast((type === 'nid' ? 'NID front copy' : 'BRC full copy') + ' selected'); };
+    window.fbDocPicked = function (type, name, thumb) { uploaded[type] = true; uploadedName[type] = name || (type === 'nid' ? 'nid_front.png' : 'brc.png'); uploadedThumb[type] = thumb || ''; renderVerification(); showToast((type === 'nid' ? 'NID front copy' : 'BRC full copy') + ' selected'); };
 
     window.fbVerifyProgress = function (p, text) {
       $('verifyOverlay').classList.remove('hidden');
@@ -791,16 +822,18 @@
       $('verifyBar').style.width = '100%'; $('verifyPct').textContent = '100%';
       $('verifyText').textContent = 'Scan Completed Successfully!';
       setTimeout(() => $('verifyOverlay').classList.add('hidden'), 900);
+      uploaded.nid = false; uploaded.brc = false; uploadedName.nid = ''; uploadedName.brc = ''; uploadedThumb.nid = ''; uploadedThumb.brc = '';
       renderAll();
       showToast('Verification Successful! Tap Save to save.');
     };
 
     window.fbResetDone = function (ok, msg) {
-      uploaded.nid = false; uploaded.brc = false;
+      uploaded.nid = false; uploaded.brc = false; uploadedName.nid = ''; uploadedName.brc = ''; uploadedThumb.nid = ''; uploadedThumb.brc = '';
       if (ok && M) {
         M.nidVerified = false; M.nidName = ''; M.nidNo = ''; M.nidDoc = ''; M.genderVerified = false;
         renderAll();
       }
+      renderVerification();
       showToast(msg);
     };
 
@@ -885,16 +918,20 @@
     }
 
     /* ---------- verification buttons ---------- */
-    function triggerUpload(type) { native('pickDoc', type); }
+    function triggerUpload(type) {
+      if (M && M.nidVerified) { showToast('Already verified. Tap Reset to verify again.'); return; }
+      native('pickDoc', type);
+    }
     function handleVerifyDocuments() {
+      if (M && M.nidVerified) { showToast('Already verified.'); return; }
       if (!uploaded.nid && !uploaded.brc) { showToast('Please provide NID (front) or BRC image first'); return; }
       native('verify', edits.fullName != null ? edits.fullName : (M ? M.profileName : ''));
     }
     function handleResetVerification() { native('reset'); }
     function toggleVerificationVisibility() {
-      const w = $('verificationWrapper'), b = $('hideShowBtn');
-      const hidden = w.classList.toggle('hidden');
-      b.textContent = hidden ? 'SHOW' : 'HIDE';
+      previewHidden = !previewHidden;
+      $('hideShowBtn').textContent = previewHidden ? 'UNHIDE' : 'HIDE';
+      renderVerification();
     }
 
     /* ---------- navigation / sections ---------- */

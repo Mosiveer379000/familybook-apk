@@ -22,8 +22,8 @@ import androidx.appcompat.app.AppCompatActivity;
  * 3-dot Menu > Birthday  এবং  Settings > Birthday reminder: assets/birthday_reminder.html WebView-তে খোলে।
  *
  * অফলাইন নিয়ম:
- *  - খোলার আগে SettingsGate দেখে নেয়: ফোনে নেট না থাকলে এই স্ক্রিন খোলেই না, OfflineActivity (assets/offline.html) খোলে।
- *    নেট ফিরলে offline.html-এর "Try again" (refresh) চাপলে বা Back করে আবার খুললে এই পেজ খোলে।
+ *  - খোলার আগে SettingsGate দেখে নেয়: নেট না থাকলেও জমানো ডাটা (BirthdayCache) থাকলে পেজ খোলে ও সেই ডাটা দেখায়;
+ *    জমানো ডাটা না থাকলে OfflineActivity (assets/offline.html) খোলে। নেট ফিরলে "Try again" চাপলে এই পেজ খোলে।
  *  - পেজ খোলা অবস্থায় Tailwind/ফন্ট আনতে না পারলে WebGuard.Client নিজেই offline.html দেখায়;
  *    সেখানকার "Try again" নেট ফিরলে একই WebView-তে birthday_reminder.html আবার লোড করে।
  *
@@ -56,6 +56,13 @@ public class BirthdayReminderActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         if (!SupabaseRest.isLoggedIn()) {      // লগইন ছাড়া নিজের জন্মদিনের পেজ নয়
+            finish();
+            return;
+        }
+
+        // নেট নেই আর জমানো ডাটাও নেই → assets/offline.html (SettingsGate সেটাই খোলে); ডাটা থাকলে অফলাইনেও খোলে
+        if (!SettingsGate.canOpen("BirthdayReminderActivity")) {
+            SettingsGate.open(this, new android.content.Intent(this, BirthdayReminderActivity.class));
             finish();
             return;
         }
@@ -119,15 +126,19 @@ public class BirthdayReminderActivity extends AppCompatActivity {
             return t == null ? "" : t;
         }
 
-        /** সার্ভার থেকে নিজের সেভ করা সেটিং + নাম এনে JS-এর fbBirthdayLoaded(json, name) ডাকে */
+        /** সেভ করা সেটিং + নাম এনে JS-এর fbBirthdayLoaded(json, name) ডাকে (অফলাইনে জমানো কপি থেকে) */
         @JavascriptInterface public void load() {
-            h.post(() -> BirthdayPrefs.fetch(SupabaseRest.uid(), json ->
-                    PostOps.loadMyName(SupabaseRest.uid(), name -> {
-                        if (web == null) return;
-                        web.evaluateJavascript("window.fbBirthdayLoaded&&fbBirthdayLoaded("
-                                + org.json.JSONObject.quote(json == null ? "" : json) + ","
-                                + org.json.JSONObject.quote(name == null ? "" : name) + ")", null);
-                    })));
+            h.post(() -> BirthdayPrefs.fetch(SupabaseRest.uid(), json -> {
+                if (!Net.isOnline()) { pushLoaded(json, BirthdayCache.myName()); return; }
+                PostOps.loadMyName(SupabaseRest.uid(), name -> pushLoaded(json, name));
+            }));
+        }
+
+        private void pushLoaded(String json, String name) {
+            if (web == null) return;
+            web.evaluateJavascript("window.fbBirthdayLoaded&&fbBirthdayLoaded("
+                    + org.json.JSONObject.quote(json == null ? "" : json) + ","
+                    + org.json.JSONObject.quote(name == null ? "" : name) + ")", null);
         }
 
         /** Apply চাপলে: পুরো সেটিং JSON সেভ (প্রোফাইলে সবাই এটা পড়ে) */
@@ -137,51 +148,64 @@ public class BirthdayReminderActivity extends AppCompatActivity {
 
         /** আজ যাদের জন্মদিন: তালিকা পাঠায়, তারপর একে একে ছোট প্রোফাইল ছবি (HTML সরাসরি ছবি আনতে পারে না) */
         @JavascriptInterface public void today() {
-            h.post(() -> BirthdayToday.load(true, found -> checkSettings(found, list -> {
-                if (web == null) return;
-                JSONArray a = new JSONArray();
-                for (BirthdayToday.Person p : list) {
-                    try {
-                        a.put(new JSONObject().put("uid", p.uid).put("name", p.name == null ? "" : p.name)
-                                .put("mode", p.mode).put("wished", p.wished));
-                    } catch (Exception ignored) { }
+            h.post(() -> {
+                if (!Net.isOnline()) {                  // অফলাইন: জমানো তালিকা থেকে আজকের জন্মদিন
+                    pushToday(BirthdayCache.todayFromCache(), null);
+                    return;
                 }
-                web.evaluateJavascript("window.fbBirthdayTodayLoaded&&fbBirthdayTodayLoaded("
-                        + JSONObject.quote(a.toString()) + ")", null);
-                BirthdayToday.markSeen(BirthdayReminderActivity.this);   // নোটিফিকেশনের নীল ডট চলে যায়
-                for (BirthdayToday.Person p : list) sendAvatar(p);
-            })));
+                BirthdayToday.load(true, found -> checkSettings(found, list -> {
+                    if (web == null) return;
+                    JSONArray a = new JSONArray();
+                    for (BirthdayToday.Person p : list) {
+                        try {
+                            a.put(new JSONObject().put("uid", p.uid).put("name", p.name == null ? "" : p.name)
+                                    .put("mode", p.mode).put("wished", p.wished));
+                        } catch (Exception ignored) { }
+                    }
+                    BirthdayCache.saveToday(a);
+                    pushToday(a, list);
+                }));
+            });
         }
 
-        /** নিজের নাম, জন্মতারিখ, আসল প্রোফাইল ছবি */
-        @JavascriptInterface public void me() {
-            final String id = SupabaseRest.uid();
-            h.post(() -> SupabaseRest.call("GET", "/rest/v1/profiles?id=eq." + id
-                    + "&select=name,avatar_key,info", null, null, true, r -> {
-                if (web == null || !r.ok()) return;
-                try {
-                    JSONObject o = new JSONArray(r.body).getJSONObject(0);
-                    JSONObject info = o.optJSONObject("info");
-                    String dob = info == null ? "" : info.optString("dob", "");
-                    boolean ver = !dob.isEmpty() && dob.equals(info.optString("nidVerDob", ""));
-                    JSONObject out = new JSONObject().put("uid", id).put("dob", dob).put("verified", ver)
-                            .put("name", o.isNull("name") ? "" : o.optString("name"));
-                    web.evaluateJavascript("window.fbMeLoaded&&fbMeLoaded(" + JSONObject.quote(out.toString()) + ")", null);
+        private void pushToday(JSONArray a, java.util.List<BirthdayToday.Person> list) {
+            if (web == null) return;
+            web.evaluateJavascript("window.fbBirthdayTodayLoaded&&fbBirthdayTodayLoaded("
+                    + JSONObject.quote(a.toString()) + ")", null);
+            BirthdayToday.markSeen(BirthdayReminderActivity.this);   // নোটিফিকেশনের নীল ডট চলে যায়
+            if (list != null) {
+                for (BirthdayToday.Person p : list) sendAvatar(p);
+            } else {
+                for (int i = 0; i < a.length(); i++) {
                     BirthdayToday.Person p = new BirthdayToday.Person();
-                    p.uid = id;
-                    p.avatarKey = o.isNull("avatar_key") ? null : o.optString("avatar_key");
+                    p.uid = a.optJSONObject(i) == null ? null : a.optJSONObject(i).optString("uid");
+                    sendAvatar(p);                         // অফলাইনে জমানো ছবি
+                }
+            }
+        }
+
+        /** নিজের নাম, জন্মতারিখ, আসল প্রোফাইল ছবি (অফলাইনে জমানো কপি) */
+        @JavascriptInterface public void me() {
+            h.post(() -> BirthdayCache.fetchMe(out -> {
+                if (web == null || out == null) return;
+                try {
+                    JSONObject o = new JSONObject(out);
+                    web.evaluateJavascript("window.fbMeLoaded&&fbMeLoaded(" + JSONObject.quote(out) + ")", null);
+                    BirthdayToday.Person p = new BirthdayToday.Person();
+                    p.uid = o.optString("uid");
+                    p.avatarKey = o.optString("avatarKey", "");
                     sendAvatar(p);
                 } catch (Exception ignored) { }
             }));
         }
 
-        /** Follower + Following সবার জন্মতারিখ (sql/13_birthdays_upcoming.sql) */
+        /** Follower + Following সবার জন্মতারিখ (অফলাইনে জমানো তালিকা) */
         @JavascriptInterface public void upcoming() {
-            h.post(() -> SupabaseRest.call("POST", "/rest/v1/rpc/birthdays_upcoming", "{}", null, true, r -> {
-                if (web == null || !r.ok()) return;
-                web.evaluateJavascript("window.fbUpcomingLoaded&&fbUpcomingLoaded(" + JSONObject.quote(r.body) + ")", null);
+            h.post(() -> BirthdayCache.fetchUpcoming(body -> {
+                if (web == null || body == null) return;
+                web.evaluateJavascript("window.fbUpcomingLoaded&&fbUpcomingLoaded(" + JSONObject.quote(body) + ")", null);
                 try {
-                    JSONArray a = new JSONArray(r.body);
+                    JSONArray a = new JSONArray(body);
                     for (int i = 0; i < a.length(); i++) {
                         JSONObject o = a.getJSONObject(i);
                         BirthdayToday.Person p = new BirthdayToday.Person();
@@ -203,8 +227,7 @@ public class BirthdayReminderActivity extends AppCompatActivity {
                 if (r.ok()) {
                     try {
                         JSONArray a = new JSONArray(r.body);
-                        // তালিকার সবাই follower/following; ডিফল্ট wish, অফ করা থাকলে message
-                        for (BirthdayToday.Person p : list) p.mode = "wish";
+                        // সার্ভারের দেওয়া mode (যেমন আমি তাকে ফলো করি না → message) রেখে দিই; শুধু তার "Wishes from followers" অফ হলে message
                         for (int i = 0; i < a.length(); i++) {
                             JSONObject o = a.getJSONObject(i);
                             JSONObject pr = o.optJSONObject("prefs");
@@ -218,21 +241,19 @@ public class BirthdayReminderActivity extends AppCompatActivity {
             });
         }
 
+        /** আগে জমানো ছবি (অফলাইনেও চলে) তখনই পাঠায়; নেট থাকলে নতুন ছবি এনে আবার জমিয়ে পাঠায় */
         private void sendAvatar(final BirthdayToday.Person p) {
-            if (p.avatarKey == null || p.avatarKey.isEmpty()) return;
-            Media.loadBitmap(p.avatarKey, bm -> {
-                if (web == null || bm == null) return;
-                try {
-                    int side = Math.min(bm.getWidth(), bm.getHeight());
-                    Bitmap sq = Bitmap.createBitmap(bm, (bm.getWidth() - side) / 2, (bm.getHeight() - side) / 2, side, side);
-                    Bitmap small = Bitmap.createScaledBitmap(sq, 128, 128, true);
-                    ByteArrayOutputStream bo = new ByteArrayOutputStream();
-                    small.compress(Bitmap.CompressFormat.JPEG, 80, bo);
-                    String uri = "data:image/jpeg;base64," + Base64.encodeToString(bo.toByteArray(), Base64.NO_WRAP);
-                    web.evaluateJavascript("window.fbBirthdayAvatar&&fbBirthdayAvatar("
-                            + JSONObject.quote(p.uid) + "," + JSONObject.quote(uri) + ")", null);
-                } catch (Throwable ignored) { }
-            }, null);
+            if (p == null || p.uid == null || p.uid.isEmpty()) return;
+            String cached = BirthdayCache.avatar(p.uid);
+            if (cached != null) pushAvatar(p.uid, cached);
+            if (!Net.isOnline() || p.avatarKey == null || p.avatarKey.isEmpty()) return;
+            BirthdayCache.fetchAvatar(p.uid, p.avatarKey, uri -> { if (uri != null) pushAvatar(p.uid, uri); });
+        }
+
+        private void pushAvatar(String uid, String uri) {
+            if (web == null) return;
+            web.evaluateJavascript("window.fbBirthdayAvatar&&fbBirthdayAvatar("
+                    + JSONObject.quote(uid) + "," + JSONObject.quote(uri) + ")", null);
         }
 
         /**

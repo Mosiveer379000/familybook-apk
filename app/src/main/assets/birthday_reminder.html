@@ -315,7 +315,7 @@
           
         </p>
 
-        <div class="mt-2 flex flex-col items-start pl-1">
+        <div class="mt-2 flex flex-col items-center">
           <div class="w-full max-w-[225px] flex flex-col items-center">
             <div class="flex items-center space-x-1.5 mb-1">
               <span id="progress-days-label" class="text-[16px] font-bold text-[#0E9F4B]"></span>
@@ -968,6 +968,7 @@
       const d = new Date();
       const label = 'Today, ' + d.toLocaleString('en-US', { month: 'long' }) + ' ' + d.getDate();
       list.forEach(function (p) {
+       try {
         const name = p.name || 'Friend';
         const first = name.split(' ')[0];
         const wrap = document.createElement('div');
@@ -993,6 +994,18 @@
           // "Say what's good" বক্স: চাপলে অটো Birthday কার্ড খোলে (লেখা যায়); ক্রস দিলে সাধারণ বক্স;
           // কার্ডে ৩০ অক্ষরের বেশি হলে কার্ড চলে গিয়ে সাধারণ বক্সে থেকে যায়। Send চাপলে সরাসরি তার টাইমলাইনে পোস্ট।
           const LIMIT = 30;
+          // ---- এই বক্সে ব্যবহৃত সাহায্যকারী (আগে কোথাও তৈরি ছিল না, তাই ReferenceError হয়ে পুরো তালিকা থেমে যেত) ----
+          const wbox = wrap.querySelector('.wish-box');
+          const mk = (tag, cls, html) => {
+            const e = document.createElement(tag);
+            if (cls) e.className = cls;
+            if (html != null) e.innerHTML = html;
+            return e;
+          };
+          const len = t => Array.from(String(t || '')).length;
+          const lock = on => {
+            wrap.querySelectorAll('.wish-box textarea,.wish-box button').forEach(x => { x.disabled = !!on; x.style.opacity = on ? '.6' : ''; });
+          };
           // BirthdayCards.java-র তালিকার সাথে হুবহু মিল (ক্রম = কার্ড নম্বর ১–১২); ইমোজি নয়, আঁকা আকৃতি: সব মাপ কার্ডের উচ্চতার অংশ
           const CARDS = [
             { a: '#8FB8D8', b: '#5E8FB8', t: '#0F2F44', s: 'C,1.000,1.000,1.197,0,#FFFFFF,0.15;C,0.000,0.000,1.083,0,#B39DDB,0.15;r,0.461,0.096,0.247,0,#B39DDB,0.75;r,0.164,0.932,0.212,0,#F9D56E,0.75;k,0.052,0.793,0.093,55,#F9D56E,0.90;k,0.875,0.680,0.083,73,#FFFFFF,0.90;k,0.031,0.776,0.102,65,#F28B82,0.90;k,0.142,0.858,0.089,168,#F9D56E,0.90;k,0.339,0.926,0.071,36,#B39DDB,0.90;k,0.643,0.126,0.085,6,#F28B82,0.90;k,0.149,0.926,0.077,128,#F28B82,0.90;k,0.878,0.357,0.108,177,#B39DDB,0.90;s,0.675,0.853,0.140,0,#FFFFFF,0.95;s,0.099,0.258,0.182,0,#F28B82,0.95;s,0.869,0.734,0.141,0,#FFFFFF,0.95;s,0.487,0.895,0.147,0,#B39DDB,0.95;b,0.075,0.271,0.271,0,#FFFFFF,0.95;b,0.180,0.322,0.315,0,#F9D56E,0.95;b,0.125,0.602,0.280,0,#F28B82,0.95'.split(';') },
@@ -1107,6 +1120,7 @@
           wbox.appendChild(idle);
         }
         box.appendChild(wrap);
+       } catch (e) { try { console.error('birthday card', e); } catch (_) {} }
       });
     };
     window.fbBirthdayAvatar = function (uid, uri) {

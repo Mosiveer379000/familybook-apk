@@ -8,6 +8,9 @@ import androidx.appcompat.app.AppCompatActivity;
 
 public class SettingsActivity extends AppCompatActivity {
 
+    /** অন্য পেজ (যেমন Edit Profile info) সেভ করে ফিরলে এখানে উপরে যে বার্তা দেখাতে হবে */
+    static String pendingBanner = null;
+
     private ImageView ivBack;
     private LinearLayout layoutAccount, layoutPrivacy, layoutBlocking;
 
@@ -232,6 +235,11 @@ public class SettingsActivity extends AppCompatActivity {
         if (MediaSettingsActivity.savedBanner) {
             MediaSettingsActivity.savedBanner = false;
             TopToast.showLight(this, getString(R.string.st_saved));
+        }
+        if (pendingBanner != null) {
+            String m = pendingBanner;
+            pendingBanner = null;
+            TopToast.showLight(this, m);
         }
     }
 

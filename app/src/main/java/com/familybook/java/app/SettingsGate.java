@@ -14,7 +14,7 @@ import java.util.Set;
  *  - ইন্টারনেট আছে        → পেজ খোলে (আর পেছনে সব ক্যাশ নতুন করে জমায়)
  *  - ইন্টারনেট নেই, কিন্তু ক্যাশ আছে → সেই ক্যাশ থেকেই পেজ খোলে
  *  - ইন্টারনেট নেই, ক্যাশও নেই     → assets/offline.html (OfflineActivity) খোলে
- *  - BirthdayReminderActivity: ইন্টারনেট না থাকলে সবসময় offline.html (ONLINE_ONLY_PAGES)
+ *  - BirthdayReminderActivity: নেট না থাকলেও জমানো ডাটা (BirthdayCache) + Tailwind ক্যাশ থাকলে খোলে; না থাকলে offline.html
  *
  * "ক্যাশ আছে" মানে:
  *  - HTML পেজ (WebView): পেজ নিজে assets-এ আছেই; লাগে শুধু Tailwind/ফন্ট → WebGuard.ready()
@@ -31,9 +31,8 @@ public final class SettingsGate {
     ));
 
     /** নেট ছাড়া কখনোই খোলে না — অফলাইনে সরাসরি assets/offline.html (ক্যাশ থাকলেও) */
-    private static final Set<String> ONLINE_ONLY_PAGES = new HashSet<>(Arrays.asList(
-            "BirthdayReminderActivity"
-    ));
+    private static final Set<String> ONLINE_ONLY_PAGES = new HashSet<String>();
+    // (Birthday reminder এখন আর এখানে নেই: জমানো ডাটা থাকলে অফলাইনেও খোলে — canOpen() দেখুন)
 
     /** নেটিভ (XML layout + Java) বা সার্ভার-ডাটা লাগে এমন পেজ */
     private static final Set<String> SERVER_PAGES = new HashSet<>(Arrays.asList(
@@ -68,6 +67,8 @@ public final class SettingsGate {
     public static boolean canOpen(String simpleName) {
         if (Net.isOnline()) return true;
         if (ONLINE_ONLY_PAGES.contains(simpleName)) return false;
+        // Birthday reminder: Tailwind ক্যাশ + জমানো ডাটা থাকলে অফলাইনেও খোলে; না থাকলে offline.html
+        if ("BirthdayReminderActivity".equals(simpleName)) return WebGuard.ready() && BirthdayCache.hasData();
         if (HTML_AND_DATA_PAGES.contains(simpleName)) return WebGuard.ready() && SettingsCache.hasStatusData();
         if (HTML_PAGES.contains(simpleName)) return WebGuard.ready();
         if (SERVER_PAGES.contains(simpleName)) return SettingsCache.isWarm();
@@ -79,10 +80,12 @@ public final class SettingsGate {
         if (!Net.isOnline()) return;
         WebGuard.prefetch();
         SettingsCache.warmUp();
+        BirthdayCache.warm();
     }
 
     /** অ্যাপ চালুর সময় একবার ডাকুন; নেট ফিরলেও নিজে নিজে ওয়ার্ম করবে */
     public static void init(Context c) {
+        BirthdayCache.init(c);
         Net.addListener(online -> { if (online) warm(); });
         warm();
     }
