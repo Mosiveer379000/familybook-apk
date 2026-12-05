@@ -1,0 +1,307 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background-color: #ffffff;
+  color: #111111;
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+.app-screen {
+  width: 100%;
+  max-width: 460px;
+  background-color: #ffffff;
+  padding: 16px 18px 28px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header */
+.top-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 46px;
+  margin-bottom: 14px;
+}
+
+.back-btn {
+  position: absolute;
+  left: -4px;
+  background: none;
+  border: none;
+  padding: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+}
+
+.back-btn:active {
+  background-color: #f3f4f6;
+}
+
+.title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.page-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #000000;
+  letter-spacing: -0.3px;
+}
+
+/* Subtitle */
+.subtitle {
+  font-size: 16.5px;
+  line-height: 1.38;
+  color: #777777;
+  padding: 0 12px;
+  margin-bottom: 32px;
+}
+
+/* Form Rows */
+#familyForm {
+  padding: 0 8px;
+}
+
+.field-block {
+  margin-bottom: 18px;
+}
+
+.form-row {
+  display: flex;
+  align-items: center;
+}
+
+.field-label {
+  width: 78px;
+  flex-shrink: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #111111;
+}
+
+.input-group {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.count-box {
+  width: 56px;
+  height: 36px;
+  flex-shrink: 0;
+  border: 1.6px solid #bdbdbd;
+  border-radius: 6px;
+  background-color: #ffffff;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+  color: #111111;
+  outline: none;
+}
+
+.text-input {
+  width: 100%;
+  height: 36px;
+  border: 1.6px solid #bdbdbd;
+  border-radius: 6px;
+  padding: 0 10px;
+  font-size: 15px;
+  color: #111111;
+  background-color: #ffffff;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.text-input:focus {
+  border-color: #1877f2;
+}
+
+/* Asterisk: Red by default, Green when filled */
+.req-star {
+  width: 22px;
+  text-align: center;
+  flex-shrink: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: #e53935;
+  transition: color 0.2s ease;
+  user-select: none;
+}
+
+.req-star.filled {
+  color: #16a34a;
+}
+
+/* Privacy Button */
+.privacy-btn {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 6px;
+}
+
+.privacy-btn:active {
+  background-color: #f3f4f6;
+}
+
+/* Chips Container: Starts from left label edge, flows right-to-left, full names visible */
+.chips-area {
+  width: calc(100% - 48px);
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+  gap: 6px;
+}
+
+.chips-area:empty {
+  display: none;
+}
+
+.member-chip {
+  flex: 0 1 calc(25% - 4.5px);
+  min-width: fit-content;
+  max-width: 100%;
+  min-height: 28px;
+  padding: 4px 10px;
+  background-color: #eef3fb;
+  border: 1px solid #c9daf8;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #1e3a8a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.member-chip:active {
+  transform: scale(0.97);
+}
+
+.member-chip.show-remove {
+  background-color: #fee2e2;
+  border-color: #ef4444;
+  color: #991b1b;
+}
+
+.chip-remove-btn {
+  display: none;
+  background: #ef4444;
+  color: #ffffff;
+  border: none;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.member-chip.show-remove .chip-remove-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Submit Button */
+.submit-row {
+  display: flex;
+  justify-content: flex-end;
+  padding-right: 48px;
+  margin-top: 20px;
+}
+
+.submit-btn {
+  background-color: #0b74de;
+  color: #ffffff;
+  border: none;
+  border-radius: 5px;
+  padding: 7px 15px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.submit-btn:active {
+  background-color: #095eb5;
+}
+
+/* Family Center Button neatly placed below Submit */
+.family-center-wrap {
+  margin-top: 28px;
+  padding: 0 8px;
+}
+
+.family-center-btn {
+  width: 100%;
+  height: 36px;
+  background-color: #dddddd;
+  color: #777777;
+  border: none;
+  border-radius: 6px;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.family-center-btn:active {
+  background-color: #cfcfcf;
+}
+
+/* Toast Notification */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(12px);
+  background-color: rgba(25, 25, 25, 0.92);
+  color: #ffffff;
+  padding: 8px 14px;
+  border-radius: 18px;
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 999;
+  white-space: nowrap;
+}
+
+.toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}

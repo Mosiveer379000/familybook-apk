@@ -41,6 +41,7 @@ public class FamilyBookApp extends Application {
             public void onActivityResumed(Activity a) {
                 if (a instanceof AppCompatActivity) {
                     UpdateChecker.onResume(a);
+                    EmailVerifyGate.check(a);   // Email verify ছাড়া ৩ দিন পার হলে আটকে দেয়
                 }
             }
 

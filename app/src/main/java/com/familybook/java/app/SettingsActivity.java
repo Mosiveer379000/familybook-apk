@@ -60,6 +60,10 @@ public class SettingsActivity extends AppCompatActivity {
         findViewById(R.id.layoutMedia).setOnClickListener(v ->
                 SettingsGate.open(SettingsActivity.this, new Intent(SettingsActivity.this, MediaSettingsActivity.class)));
 
+        // Family center: assets/family_Center/family_center.html (WebView) খোলে
+        findViewById(R.id.layoutFamily).setOnClickListener(v ->
+                SettingsGate.open(SettingsActivity.this, new Intent(SettingsActivity.this, FamilyCenterActivity.class)));
+
         // Notifications: assets/notification_settings.html (WebView) খোলে
         findViewById(R.id.layoutNotification).setOnClickListener(v ->
                 SettingsGate.open(SettingsActivity.this, new Intent(SettingsActivity.this, NotificationSettingsActivity.class)));

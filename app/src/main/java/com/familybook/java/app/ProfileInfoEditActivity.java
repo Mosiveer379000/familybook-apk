@@ -107,6 +107,17 @@ public class ProfileInfoEditActivity extends BaseActivity {
         contactSec = new ProfileContactSection(this, findViewById(R.id.rowContactInfo),
                 getIntent().getStringExtra("uid"));
         contactSec.attach();
+
+        // Email verify নোটিফিকেশন থেকে এলে সোজা Contact info সেকশনে স্ক্রল
+        if (getIntent().getBooleanExtra(EmailVerifyReminder.EXTRA_SCROLL_CONTACT, false)) {
+            final View row = findViewById(R.id.rowContactInfo);
+            if (row != null) {
+                Runnable go = () -> row.requestRectangleOnScreen(
+                        new android.graphics.Rect(0, 0, row.getWidth(), row.getHeight()), false);
+                row.post(go);
+                row.postDelayed(go, 600);   // সেকশনের ভেতরের সারি লোড হওয়ার পর আবার
+            }
+        }
     }
 
     /**

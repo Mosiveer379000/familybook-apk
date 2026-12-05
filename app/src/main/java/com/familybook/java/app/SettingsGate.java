@@ -27,7 +27,7 @@ public final class SettingsGate {
     private static final Set<String> HTML_PAGES = new HashSet<>(Arrays.asList(
             "DarkModeActivity", "LanguageRegionActivity", "MediaSettingsActivity",
             "NotificationSettingsActivity", "ReactionPreferencesActivity",
-            "BlueBadgeActivity", "PaymentActivity", "PayoutActivity"
+            "BlueBadgeActivity", "PaymentActivity", "PayoutActivity", "FamilyCenterActivity"
     ));
 
     /** নেট ছাড়া কখনোই খোলে না — অফলাইনে সরাসরি assets/offline.html (ক্যাশ থাকলেও) */

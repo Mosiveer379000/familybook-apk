@@ -27,6 +27,8 @@ public class ContactFieldActivity extends BaseActivity {
     private String priv = ContactStore.ME;      // ডিফল্ট: Only me
     private String oldValue = "";
     private boolean saving = false;
+    private boolean accVerified = false;
+    private TextView tvVerStatus, btnVerify;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -59,6 +61,8 @@ public class ContactFieldActivity extends BaseActivity {
         btnSave.setOnClickListener(v -> save());
         showPriv();
 
+        if (!phone && !recovery) setupVerifyRow();
+
         // আগের মান ও প্রাইভেসি বসানো
         ContactStore.load(Me.uid(), (c, links, err) -> {
             if (isFinishing()) return;
@@ -69,6 +73,92 @@ public class ContactFieldActivity extends BaseActivity {
             }
             priv = ContactStore.norm(c.optString(key + "_priv", ""), ContactStore.ME);
             showPriv();
+        });
+    }
+
+    // ---------------------------------------------------------------- অ্যাকাউন্ট Email verify
+
+    private static String mask(String mail) {
+        int at = mail.indexOf('@');
+        if (at <= 0) return mail;
+        String local = mail.substring(0, at);
+        return local.substring(0, Math.min(2, local.length())) + "..." + mail.substring(at);
+    }
+
+    /** Email ফর্মের নিচে: অ্যাকাউন্ট ইমেইলের verify অবস্থা + Verify বাটন */
+    private void setupVerifyRow() {
+        final String acc = SupabaseRest.email();
+        if (acc == null) return;
+        android.view.ViewGroup rel = (android.view.ViewGroup) btnSave.getParent();
+        android.view.ViewGroup box = (android.view.ViewGroup) rel.getParent();
+        final float d = getResources().getDisplayMetrics().density;
+
+        android.widget.LinearLayout row = new android.widget.LinearLayout(this);
+        row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+
+        tvVerStatus = new TextView(this);
+        tvVerStatus.setTextSize(14);
+        row.addView(tvVerStatus, new android.widget.LinearLayout.LayoutParams(0, -2, 1f));
+
+        btnVerify = new TextView(this);
+        btnVerify.setText("Verify");
+        btnVerify.setTextColor(0xFFFFFFFF);
+        btnVerify.setTextSize(15);
+        btnVerify.setTypeface(null, android.graphics.Typeface.BOLD);
+        btnVerify.setGravity(android.view.Gravity.CENTER);
+        btnVerify.setBackgroundResource(R.drawable.bg_pi_save_btn);
+        btnVerify.setPadding((int) (18 * d), 0, (int) (18 * d), 0);
+        row.addView(btnVerify, new android.widget.LinearLayout.LayoutParams(-2, (int) (34 * d)));
+
+        android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(-1, -2);
+        lp.topMargin = (int) (22 * d);
+        box.addView(row, lp);
+
+        btnVerify.setOnClickListener(v -> startAccountVerify(acc));
+        showVerifyState(acc);
+
+        Db.getMine("profiles", (r, err) -> {
+            if (isFinishing() || err != null || r == null) return;
+            JSONObject info = r.optJSONObject("info");
+            if (info != null && info.optBoolean("emailVerified", false)) {
+                accVerified = true;
+                showVerifyState(acc);
+            }
+        });
+    }
+
+    private void showVerifyState(String acc) {
+        if (tvVerStatus == null) return;
+        if (accVerified) {
+            tvVerStatus.setText("Account email " + mask(acc) + " : Verified \u2713");
+            tvVerStatus.setTextColor(0xFF2E7D32);
+            btnVerify.setVisibility(View.GONE);
+        } else {
+            tvVerStatus.setText("Account email " + mask(acc) + " : Not verified");
+            tvVerStatus.setTextColor(0xFFE02020);
+            btnVerify.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private void startAccountVerify(final String acc) {
+        if (!Net.isOnline()) { TopToast.show(this, "No internet connection"); return; }
+        btnVerify.setAlpha(0.6f);
+        AuthRepo.sendLoginCode(acc, err -> {
+            if (isFinishing()) return;
+            btnVerify.setAlpha(1f);
+            if (err != null) { TopToast.show(this, "Could not send code: " + err); return; }
+            EmailCodeDialog.show(this, acc, true, new EmailCodeDialog.Listener() {
+                @Override public void onVerified() {
+                    accVerified = true;
+                    EmailVerifyReminder.markVerified(ContactFieldActivity.this);
+                    try { Db.mergeMyInfo(new JSONObject().put("emailVerified", true), e -> { }); }
+                    catch (Exception ignored) { }
+                    showVerifyState(acc);
+                    TopToast.show(ContactFieldActivity.this, "Email verified!");
+                }
+                @Override public void onCancel() { }
+            });
         });
     }
 

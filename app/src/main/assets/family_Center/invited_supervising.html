@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Invitated / Supervising</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      color: #000000;
+    }
+
+    body {
+      background-color: #f4f5f7;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      background-color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.05);
+      position: relative;
+    }
+
+    .avatar-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 9999px;
+      background-color: #d9d9d9;
+      border: 1.5px solid #9bb0d3;
+      flex-shrink: 0;
+      object-fit: cover;
+    }
+
+    .avatar-circle-sm {
+      width: 42px;
+      height: 42px;
+      border-radius: 9999px;
+      background-color: #d9d9d9;
+      border: 1.5px solid #8ea5ce;
+      flex-shrink: 0;
+      object-fit: cover;
+    }
+
+    .supervision-card {
+      border: 1px solid #d4d6da;
+      border-radius: 16px;
+      background-color: #ffffff;
+    }
+
+    .set-btn {
+      background-color: #4f4f4f;
+      color: #ffffff !important;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 11px;
+      border-radius: 4px;
+      line-height: 1.3;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .set-btn:active {
+      opacity: 0.8;
+    }
+
+    .toggle-status {
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      padding: 2px 6px;
+      border-radius: 6px;
+      transition: background-color 0.15s ease;
+    }
+
+    .toggle-status:hover {
+      background-color: #f3f4f6;
+    }
+
+    /* Compact three-dots trigger for Accepted users */
+    .three-dots-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      margin-left: 2px;
+      border-radius: 9999px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease;
+    }
+
+    .three-dots-btn:hover {
+      background-color: #f3f4f6;
+    }
+
+    .three-dots-btn:active {
+      background-color: #e5e7eb;
+    }
+
+    .toast-banner {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background-color: #111111;
+      color: #ffffff !important;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <main class="app-shell">
+    <!-- Top Header (with "+ Invite" button removed as marked with red cross) -->
+    <header class="relative flex items-center justify-center px-4 pt-3.5 pb-3 border-b border-gray-100">
+      <button
+        type="button"
+        onclick="handleBack()"
+        aria-label="Back"
+        class="absolute left-3 p-1.5 rounded-full hover:bg-gray-100 active:bg-gray-200 transition-colors"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+
+      <h1 class="text-[16px] font-bold tracking-tight">Invitated / Supervising</h1>
+    </header>
+
+    <!-- Pending Invitations Section -->
+    <section class="px-4 pt-3.5 pb-3 border-b border-gray-200">
+      <div class="flex items-center gap-1.5 mb-3">
+        <!-- Clock Outline Icon -->
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"></circle>
+          <polyline points="12 7 12 12 15 14"></polyline>
+        </svg>
+        <h2 id="pendingHeading" class="text-[14.5px] font-bold">Pending invitations (0)</h2>
+      </div>
+
+      <!-- Pending List (expands downward inline when "See more." is clicked; no floating modal) -->
+      <div id="pendingPreviewList" class="space-y-2"></div>
+
+      <!-- Centered "See more." placed directly above Accepted section -->
+      <div id="pendingSeeMoreWrap" class="mt-2.5 flex justify-center hidden">
+        <button
+          type="button"
+          id="pendingSeeMoreBtn"
+          onclick="togglePendingExpand()"
+          class="text-[12px] font-bold hover:underline py-0.5 px-2"
+        >
+          See more.
+        </button>
+      </div>
+    </section>
+
+    <!-- Accepted Section -->
+    <section class="px-4 pt-3.5 pb-6 flex-1">
+      <div class="flex items-center gap-1.5 mb-3">
+        <!-- Check Circle Outline Icon -->
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"></circle>
+          <polyline points="9 12 11.2 14.2 15.5 9.8"></polyline>
+        </svg>
+        <h2 id="acceptedHeading" class="text-[14.5px] font-bold">Accepted (1)</h2>
+      </div>
+
+      <div id="acceptedList" class="space-y-4"></div>
+    </section>
+
+    <!-- Recipient Simulation Bar (For testing Accept / Decline flow from receiver side) -->
+    <footer class="px-4 py-2.5 bg-gray-50 border-t border-gray-200">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[10.5px] font-semibold">Simulate receiver action:</span>
+        <div class="flex items-center gap-1.5">
+          <button
+            type="button"
+            onclick="simulateFirstPending('accept')"
+            class="px-2 py-0.5 text-[10.5px] font-semibold border border-black rounded hover:bg-black hover:text-white transition-colors"
+          >
+            Receiver Accept
+          </button>
+          <button
+            type="button"
+            onclick="simulateFirstPending('decline')"
+            class="px-2 py-0.5 text-[10.5px] font-semibold border border-black rounded hover:bg-black hover:text-white transition-colors"
+          >
+            Receiver Decline
+          </button>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Limit Scrolling Time Modal -->
+  <div id="timeModal" class="fixed inset-0 bg-black/40 hidden items-center justify-center z-50 px-4">
+    <div class="bg-white w-full max-w-[340px] rounded-2xl p-4 shadow-xl border border-gray-200">
+      <h3 class="text-[14.5px] font-bold mb-1">Limit Scrolling time</h3>
+      <p id="timeModalSubtitle" class="text-[11.5px] mb-3">Set daily allowed scrolling window</p>
+
+      <div class="flex items-center gap-2 mb-4">
+        <input
+          type="time"
+          id="startTimeInput"
+          value="17:00"
+          class="flex-1 h-9 px-2.5 text-[13px] font-semibold border border-gray-300 rounded-lg outline-none focus:border-black"
+        />
+        <span class="text-[13px] font-bold">to</span>
+        <input
+          type="time"
+          id="endTimeInput"
+          value="18:00"
+          class="flex-1 h-9 px-2.5 text-[13px] font-semibold border border-gray-300 rounded-lg outline-none focus:border-black"
+        />
+      </div>
+
+      <div class="flex items-center justify-end gap-2">
+        <button
+          type="button"
+          onclick="closeTimeModal()"
+          class="px-3 py-1.5 text-[12px] font-semibold rounded-lg border border-gray-300 hover:bg-gray-100"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          onclick="saveTimeLimit()"
+          class="px-3.5 py-1.5 text-[12px] font-semibold rounded-lg bg-[#4f4f4f] text-white"
+          style="color:#ffffff;"
+        >
+          Save
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toastBanner" class="toast-banner" role="status"></div>
+
+  <script>
+    const STORAGE_KEY = "supervision_state_v2";
+    const PENDING_PREVIEW_LIMIT = 3;
+
+    // Format current date & time neatly (e.g., "05 Dec 2026, 02:25 AM")
+    function formatSentDateTime(dateObj = new Date()) {
+      const day = String(dateObj.getDate()).padStart(2, "0");
+      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const month = months[dateObj.getMonth()];
+      const year = dateObj.getFullYear();
+      let hours = dateObj.getHours();
+      const minutes = String(dateObj.getMinutes()).padStart(2, "0");
+      const ampm = hours >= 12 ? "PM" : "AM";
+      hours = hours % 12 || 12;
+      const hrStr = String(hours).padStart(2, "0");
+      return `${day} ${month} ${year}, ${hrStr}:${minutes} ${ampm}`;
+    }
+
+    // Default initial state matching your design
+    const defaultState = {
+      pendingExpanded: false,
+      pending: [
+        { id: "u_liza", name: "Liza", photo: "", sentAt: "04 Dec 2026, 08:15 PM" },
+        { id: "u_sakib", name: "Sakib", photo: "", sentAt: "04 Dec 2026, 09:40 PM" },
+        { id: "u_safwan", name: "Safwan", photo: "", sentAt: "05 Dec 2026, 01:10 AM" },
+        { id: "u_rafi", name: "Rafi Ahmed", photo: "", sentAt: "05 Dec 2026, 01:45 AM" },
+        { id: "u_nusrat", name: "Nusrat Jahan", photo: "", sentAt: "05 Dec 2026, 02:05 AM" }
+      ],
+      accepted: [
+        {
+          id: "u_abdullah",
+          name: "Abdullah",
+          photo: "",
+          expanded: false,
+          timeRange: "17:00-18:00",
+          blockShorts: false,
+          blockImage: false,
+          blockMessenger: false
+        },
+        {
+          id: "u_mahir",
+          name: "Mahir",
+          photo: "",
+          expanded: false,
+          timeRange: "18:00-19:00",
+          blockShorts: false,
+          blockImage: false,
+          blockMessenger: false
+        }
+      ]
+    };
+
+    let appState = loadState();
+    let activeTimeUserId = null;
+    let toastTimer = null;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.pending) && Array.isArray(parsed.accepted)) {
+            return {
+              pendingExpanded: Boolean(parsed.pendingExpanded),
+              pending: parsed.pending,
+              accepted: parsed.accepted
+            };
+          }
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById("toastBanner");
+      banner.textContent = msg;
+      banner.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => banner.classList.remove("show"), 2500);
+    }
+
+    function handleBack() {
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        if (window.Android && window.Android.close) window.Android.close();
+        else showToast("Going back");
+      }
+    }
+
+    function getAvatarMarkup(user, sizeClass = "avatar-circle") {
+      if (user.photo) {
+        return `<img src="${user.photo}" alt="${user.name}" class="${sizeClass}" onerror="this.outerHTML='<div class='${sizeClass}'></div>'" />`;
+      }
+      return `<div class="${sizeClass}"></div>`;
+    }
+
+    // Toggle inline downward expansion of Pending list (no floating modal)
+    function togglePendingExpand() {
+      appState.pendingExpanded = !appState.pendingExpanded;
+      saveState();
+      renderPending();
+    }
+
+    // Render Pending Invitations
+    function renderPending() {
+      const heading = document.getElementById("pendingHeading");
+      const previewList = document.getElementById("pendingPreviewList");
+      const seeMoreWrap = document.getElementById("pendingSeeMoreWrap");
+      const seeMoreBtn = document.getElementById("pendingSeeMoreBtn");
+
+      heading.textContent = `Pending invitations (${appState.pending.length})`;
+
+      if (appState.pending.length === 0) {
+        previewList.innerHTML = `<p class="text-[12px] py-2">No pending invitations sent.</p>`;
+        seeMoreWrap.classList.add("hidden");
+        return;
+      }
+
+      if (appState.pending.length <= PENDING_PREVIEW_LIMIT) {
+        appState.pendingExpanded = false;
+      }
+
+      const itemsToShow = appState.pendingExpanded
+        ? appState.pending
+        : appState.pending.slice(0, PENDING_PREVIEW_LIMIT);
+
+      previewList.innerHTML = itemsToShow
+        .map(
+          (user) => `
+          <div class="flex items-center justify-between py-1.5 px-2 rounded-xl border border-gray-200 bg-white">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${getAvatarMarkup(user, "avatar-circle-sm")}
+              <div class="min-w-0">
+                <p class="text-[13.5px] font-bold leading-tight truncate">${user.name}</p>
+                <p class="text-[10.5px] leading-tight mt-0.5 whitespace-nowrap">Sent: ${user.sentAt}</p>
+              </div>
+            </div>
+            <span class="px-2 py-0.5 text-[10.5px] font-semibold border border-black rounded-full flex-shrink-0">
+              Pending
+            </span>
+          </div>
+        `
+        )
+        .join("");
+
+      if (appState.pending.length > PENDING_PREVIEW_LIMIT) {
+        seeMoreWrap.classList.remove("hidden");
+        seeMoreBtn.textContent = appState.pendingExpanded ? "See less." : "See more.";
+      } else {
+        seeMoreWrap.classList.add("hidden");
+      }
+    }
+
+    // Render Accepted Users & Supervision Controls Card (opens strictly on 3-dots click)
+    function renderAccepted() {
+      const heading = document.getElementById("acceptedHeading");
+      const list = document.getElementById("acceptedList");
+
+      heading.textContent = `Accepted (${appState.accepted.length})`;
+
+      if (appState.accepted.length === 0) {
+        list.innerHTML = `<p class="text-[12px] py-2">No accepted users yet.</p>`;
+        return;
+      }
+
+      list.innerHTML = appState.accepted
+        .map(
+          (user) => `
+          <div>
+            <!-- User Row: Name + compact 3-dots trigger right next to name -->
+            <div class="flex items-center gap-2.5">
+              ${getAvatarMarkup(user, "avatar-circle-sm")}
+              <div class="inline-flex items-center gap-1 min-w-0">
+                <span class="text-[14.5px] font-bold truncate">${user.name}</span>
+                <button
+                  type="button"
+                  onclick="toggleUserCard('${user.id}')"
+                  aria-label="Open supervision settings for ${user.name}"
+                  aria-expanded="${Boolean(user.expanded)}"
+                  class="three-dots-btn"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="#000000">
+                    <circle cx="5" cy="12" r="2.2"></circle>
+                    <circle cx="12" cy="12" r="2.2"></circle>
+                    <circle cx="19" cy="12" r="2.2"></circle>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Supervision Card (shown only when user.expanded === true) -->
+            ${
+              user.expanded
+                ? `
+              <div class="supervision-card mt-2.5 ml-6 p-3.5">
+                <div class="flex items-start justify-between gap-2 mb-3.5">
+                  <div class="min-w-0">
+                    <div class="text-[13.5px] font-bold leading-snug">Limit Scrolling time :</div>
+                    <div class="text-[10.5px] font-normal leading-tight mt-0.5 whitespace-nowrap">
+                      Last updated time : ${user.timeRange}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onclick="openTimeModal('${user.id}')"
+                    class="set-btn flex-shrink-0 mt-0.5"
+                  >
+                    Set
+                  </button>
+                </div>
+
+                <div class="space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[13.5px] font-bold">Block Shorts</span>
+                    <button
+                      type="button"
+                      onclick="toggleSetting('${user.id}', 'blockShorts')"
+                      class="toggle-status"
+                    >
+                      ${user.blockShorts ? "On" : "Off"}
+                    </button>
+                  </div>
+
+                  <div class="flex items-center justify-between">
+                    <span class="text-[13.5px] font-bold">Block Image</span>
+                    <button
+                      type="button"
+                      onclick="toggleSetting('${user.id}', 'blockImage')"
+                      class="toggle-status"
+                    >
+                      ${user.blockImage ? "On" : "Off"}
+                    </button>
+                  </div>
+
+                  <div class="flex items-center justify-between">
+                    <span class="text-[13.5px] font-bold">Block Messenger</span>
+                    <button
+                      type="button"
+                      onclick="toggleSetting('${user.id}', 'blockMessenger')"
+                      class="toggle-status"
+                    >
+                      ${user.blockMessenger ? "On" : "Off"}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `
+                : ""
+            }
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function toggleUserCard(userId) {
+      const user = appState.accepted.find((u) => u.id === userId);
+      if (!user) return;
+      user.expanded = !user.expanded;
+      saveState();
+      renderAccepted();
+    }
+
+    function toggleSetting(userId, key) {
+      const user = appState.accepted.find((u) => u.id === userId);
+      if (!user) return;
+      user[key] = !user[key];
+      saveState();
+      renderAccepted();
+    }
+
+    // Time Modal Controls
+    function openTimeModal(userId) {
+      const user = appState.accepted.find((u) => u.id === userId);
+      if (!user) return;
+      activeTimeUserId = userId;
+      document.getElementById("timeModalSubtitle").textContent = `For ${user.name}`;
+      const parts = user.timeRange.split("-");
+      if (parts.length === 2) {
+        document.getElementById("startTimeInput").value = parts[0];
+        document.getElementById("endTimeInput").value = parts[1];
+      }
+      const modal = document.getElementById("timeModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeTimeModal() {
+      const modal = document.getElementById("timeModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      activeTimeUserId = null;
+    }
+
+    function saveTimeLimit() {
+      if (!activeTimeUserId) return;
+      const start = document.getElementById("startTimeInput").value || "17:00";
+      const end = document.getElementById("endTimeInput").value || "18:00";
+      const user = appState.accepted.find((u) => u.id === activeTimeUserId);
+      if (user) {
+        user.timeRange = `${start}-${end}`;
+        saveState();
+        renderAccepted();
+        showToast("Scrolling time updated");
+      }
+      closeTimeModal();
+    }
+
+    // Core function: adds searched & invited users to Pending with exact timestamp
+    function addInvitesToPending(profiles) {
+      const nowFormatted = formatSentDateTime(new Date());
+      profiles.forEach((profile, idx) => {
+        const id = String(profile.id ?? `inv_${Date.now()}_${idx}`);
+        const name = profile.name || "User";
+        const photo = profile.photo || profile.avatar || profile.image || "";
+
+        const alreadyPending = appState.pending.some((p) => p.id === id || p.name === name);
+        const alreadyAccepted = appState.accepted.some((a) => a.id === id || a.name === name);
+
+        if (!alreadyPending && !alreadyAccepted) {
+          appState.pending.unshift({
+            id,
+            name,
+            photo,
+            sentAt: profile.sentAt || nowFormatted
+          });
+        }
+      });
+
+      saveState();
+      renderPending();
+    }
+
+    /**
+     * Core handler when the invited user responds from their account:
+     * - action === 'accept'  -> Moves from Pending to Accepted list (collapsed by default until 3-dots clicked)
+     * - action === 'decline' -> Removes from Pending list
+     */
+    window.handleRecipientResponse = function (userIdOrName, action) {
+      const index = appState.pending.findIndex(
+        (u) => u.id === userIdOrName || u.name === userIdOrName
+      );
+      if (index === -1) return;
+
+      const [user] = appState.pending.splice(index, 1);
+
+      if (action === "accept") {
+        appState.accepted.push({
+          id: user.id,
+          name: user.name,
+          photo: user.photo || "",
+          expanded: false,
+          timeRange: "17:00-18:00",
+          blockShorts: false,
+          blockImage: false,
+          blockMessenger: false
+        });
+        showToast(`${user.name} accepted your invite`);
+      } else if (action === "decline") {
+        showToast(`${user.name} declined — removed from Pending`);
+      }
+
+      saveState();
+      renderPending();
+      renderAccepted();
+    };
+
+    // Helper for the simulation footer buttons
+    function simulateFirstPending(action) {
+      if (appState.pending.length === 0) {
+        showToast("No pending invites to respond to");
+        return;
+      }
+      const firstUser = appState.pending[0];
+      window.handleRecipientResponse(firstUser.id, action);
+    }
+
+    // Listen for invites dispatched from teen_supervise.html
+    window.addEventListener("familyInvitesSent", (e) => {
+      if (e.detail && Array.isArray(e.detail.profiles)) {
+        addInvitesToPending(e.detail.profiles);
+      }
+    });
+
+    // Sync across tabs if teen_supervise.html updates localStorage
+    window.addEventListener("storage", (e) => {
+      if (e.key === STORAGE_KEY) {
+        appState = loadState();
+        renderPending();
+        renderAccepted();
+      }
+    });
+
+    // Initial render
+    renderPending();
+    renderAccepted();
+  </script>
+</body>
+</html>

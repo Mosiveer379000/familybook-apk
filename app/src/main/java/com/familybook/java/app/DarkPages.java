@@ -25,7 +25,7 @@ public final class DarkPages {
             "RelationshipActivity", "LanguagesEditActivity", "BioEditActivity", "CategoryEditActivity",
             "NidScanActivity", "MediaSettingsActivity", "NotificationSettingsActivity",
             "ReactionPreferencesActivity", "PaymentActivity", "PayoutActivity", "DarkModeActivity",
-            "BlueBadgeActivity", "OfflineActivity"
+            "BlueBadgeActivity", "OfflineActivity", "FamilyCenterActivity"
     ));
 
     public static void apply(Activity a) {

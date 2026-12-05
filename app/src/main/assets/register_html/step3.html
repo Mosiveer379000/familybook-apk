@@ -59,6 +59,8 @@
   .back { background: #444; }
   .next { background: #aaa; pointer-events: none; }
   .next.on { background: #1565e8; pointer-events: auto; }
+  .right { display: flex; align-items: center; gap: 10px; }
+  .skip { background: #fff; color: #444; border: 1.5px solid #444; height: 25px; padding: 0 10px; }
 </style>
 </head>
 <body>
@@ -106,7 +108,10 @@
 
   <div class="btns">
     <button class="btn back" id="btnBack">Back</button>
-    <button class="btn next" id="btnNext">Next</button>
+    <div class="right">
+      <button class="btn skip" id="btnSkip">Skip</button>
+      <button class="btn next" id="btnNext">Next</button>
+    </div>
   </div>
 </div>
 
@@ -176,6 +181,13 @@
     var data = { code: verified ? '' : code(), verPass: pw.value };
     if (HAS) { window.fbBusy(true); Android.next(3, JSON.stringify(data)); }
     else { window.location.href = 'step4.html'; }
+  });
+
+  // Skip: Email verify না করে সোজা পরের ধাপ (Step 4)
+  document.getElementById('btnSkip').addEventListener('click', function () {
+    if (busy) return;
+    saveDraft();
+    if (HAS) Android.skip(); else window.location.href = 'step4.html';
   });
 
   // Back: আগের পেজ (Step 2) — নেট লাগে না

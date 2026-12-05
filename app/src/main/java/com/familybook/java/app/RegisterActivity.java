@@ -60,6 +60,8 @@ public class RegisterActivity extends AppCompatActivity {
     private boolean busy = false;
     private boolean emailVerified = false;   // true = অ্যাকাউন্ট তৈরি + session তৈরি (verify skip হলেও)
     private boolean verifySkipped = false;   // Step 3 (Verify) বাদ: Step 2 → সোজা Step 4 (Terms)
+    private boolean codeVerified = false;   // Email ৮-ডিজিট কোডে সত্যিই verify হয়েছে
+    private boolean userSkipped = false;     // ইউজার Step 3-এ Skip চেপেছে (Email verify ছাড়া Step 4-এ)
     private boolean loginMode = false;
     private String signedEmail = null;
     private String signedPass = null;
@@ -143,6 +145,8 @@ public class RegisterActivity extends AppCompatActivity {
         out.putInt("cur", cur);
         out.putBoolean("emailVerified", emailVerified);
         out.putBoolean("verifySkipped", verifySkipped);
+        out.putBoolean("userSkipped", userSkipped);
+        out.putBoolean("codeVerified", codeVerified);
         out.putBoolean("loginMode", loginMode);
         out.putString("signedEmail", signedEmail);
         out.putBoolean("nidVerified", nidVerified);
@@ -165,6 +169,8 @@ public class RegisterActivity extends AppCompatActivity {
         cur = b.getInt("cur", 1);
         emailVerified = b.getBoolean("emailVerified");
         verifySkipped = b.getBoolean("verifySkipped");
+        userSkipped = b.getBoolean("userSkipped");
+        codeVerified = b.getBoolean("codeVerified");
         loginMode = b.getBoolean("loginMode");
         signedEmail = b.getString("signedEmail");
         nidVerified = b.getBoolean("nidVerified");
@@ -251,6 +257,15 @@ public class RegisterActivity extends AppCompatActivity {
 
         @JavascriptInterface public void agnLookup(final String mail) {
             runOnUiThread(() -> lookupAgn(mail));
+        }
+
+        /** Step 3: Email verify না করে Skip → Step 4 (Terms) */
+        @JavascriptInterface public void skip() {
+            runOnUiThread(() -> {
+                if (busy) return;
+                userSkipped = true;
+                show(4);
+            });
         }
 
         /** Back / ধাপ-লিংক: নেট লাগে না */
@@ -534,7 +549,6 @@ public class RegisterActivity extends AppCompatActivity {
                     // সার্ভারে "Confirm email" এখনো চালু — আগের মতো কোড-ধাপে যাই (কাজ আটকাবে না)
                     setBusy(false);
                     loginMode = false;
-                    toast("Email confirmation is still ON in Supabase (Auth > Providers > Email > turn off 'Confirm email') to skip verification.");
                     show(3);
                 });
             }
@@ -584,6 +598,9 @@ public class RegisterActivity extends AppCompatActivity {
                 return;
             }
             emailVerified = true;
+            codeVerified = true;
+            try { Db.mergeMyInfo(new JSONObject().put("emailVerified", true), e -> { }); }
+            catch (Exception ignored) { }
             // ইমেইল ভেরিফাই হওয়ার সাথে সাথেই AGU নাম ও নম্বর একবার বসে যায় (এরপর ঘরগুলো লক)
             claimAgn(() -> ensurePassword(() -> {
                 setBusy(false);
@@ -620,6 +637,12 @@ public class RegisterActivity extends AppCompatActivity {
     // ------------------------------------------------------------------ ধাপ ৪ : Agree & Register → Home
     private void finishRegister() {
         if (busy) return;
+        if (!emailVerified && userSkipped && signedEmail != null) {
+            // Skip: Supabase-এ "Confirm email" চালু থাকলেও লগইন করে Home-এ যেতে দেয় (skip-verify Edge Function)
+            if (!netOk()) { js("fbBusy", false); return; }
+            skipLogin();
+            return;
+        }
         if (!emailVerified || !SupabaseRest.isLoggedIn()) {
             js("fbBusy", false);
             toast("Please verify your email first");
@@ -637,6 +660,47 @@ public class RegisterActivity extends AppCompatActivity {
         syncMetadata(() -> claimAgn(() -> saveCityInfo(() -> saveRecovery(() -> {
             if (certUri != null) uploadCert(this::goHome); else goHome();
         }))));
+    }
+
+    /** Skip করা ইউজারকে লগইন করায়। "Email not confirmed" এলে skip-verify ফাংশন দিয়ে অ্যাকাউন্ট কনফার্ম করে আবার লগইন */
+    private void skipLogin() {
+        setBusy(true);
+        AuthRepo.login(signedEmail, pass(), err -> {
+            if (isFinishing()) return;
+            if (err == null && SupabaseRest.isLoggedIn()) { skipLoggedIn(); return; }
+            if (!AuthRepo.isUnverified(err)) {
+                setBusy(false);
+                toast("Login failed: " + err);
+                return;
+            }
+            try {
+                String body = new JSONObject().put("email", signedEmail).put("password", pass()).toString();
+                SupabaseRest.call("POST", "/functions/v1/skip-verify", body, null, false, r -> {
+                    if (isFinishing()) return;
+                    if (!r.ok()) {
+                        setBusy(false);
+                        toast("Could not skip verification: " + SupabaseRest.errorText(r));
+                        return;
+                    }
+                    AuthRepo.login(signedEmail, pass(), err2 -> {
+                        if (isFinishing()) return;
+                        if (err2 == null && SupabaseRest.isLoggedIn()) { skipLoggedIn(); return; }
+                        setBusy(false);
+                        toast("Login failed: " + err2);
+                    });
+                });
+            } catch (Exception e) {
+                setBusy(false);
+                toast("Could not skip verification");
+            }
+        });
+    }
+
+    private void skipLoggedIn() {
+        setBusy(false);
+        emailVerified = true;
+        verifySkipped = true;
+        finishRegister();
     }
 
     /** AGU নাম ও নম্বর একবারই বসে (ইমেইল ভেরিফাই হওয়ার পর; পরে ডাকলে সার্ভার অপরিবর্তিত রাখে) */
@@ -912,6 +976,8 @@ public class RegisterActivity extends AppCompatActivity {
     }
 
     private void goHome() {
+        // Email verify ছাড়া ঢুকলে: ৩ দিনের ঘড়ি + ২ ঘণ্টা পর পর রিমাইন্ডার (চাপলে Edit profile > Contact info)
+        if (!codeVerified) EmailVerifyReminder.registerSkipped(this, SupabaseRest.uid());
         Intent i = new Intent(this, HomeActivity.class);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(i);

@@ -167,6 +167,8 @@
         <activity android:name=".CategoryEditActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".BlockingActivity" android:exported="false" />
         <activity android:name=".AddFamilyActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".FamilyCenterActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ForceVerifyActivity" android:exported="false" android:screenOrientation="portrait" />
         <activity android:name=".MediaSettingsActivity" android:exported="false" />
         <activity android:name=".ShortViewerActivity" android:exported="false" android:screenOrientation="portrait" />
         <activity android:name=".ShortSoundActivity" android:exported="false" android:screenOrientation="portrait" />

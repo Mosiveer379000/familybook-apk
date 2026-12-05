@@ -1,0 +1,210 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background-color: #ffffff;
+  color: #1c1e21;
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+.app-screen {
+  width: 100%;
+  max-width: 460px;
+  background-color: #ffffff;
+  padding: 12px 18px 36px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header */
+.top-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  margin-bottom: 12px;
+}
+
+.back-btn {
+  position: absolute;
+  left: -4px;
+  background: none;
+  border: none;
+  padding: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.back-btn:active {
+  background-color: #f0f2f5;
+}
+
+.title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-icon {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  display: block;
+}
+
+.page-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1c1e21;
+  letter-spacing: -0.2px;
+}
+
+/* Banner Illustration */
+.banner-card {
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  background-color: #ffffff;
+  margin-bottom: 24px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.banner-img {
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+
+/* Main Content */
+.content-area {
+  padding: 0 4px;
+  display: flex;
+  flex-direction: column;
+}
+
+.main-heading {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1c1e21;
+  text-align: center;
+  line-height: 1.25;
+  letter-spacing: -0.3px;
+  margin-bottom: 10px;
+}
+
+.sub-heading {
+  font-size: 15.5px;
+  line-height: 1.42;
+  color: #65676b;
+  text-align: center;
+  padding: 0 12px;
+  margin-bottom: 28px;
+}
+
+/* Feature List */
+.feature-list {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 0 4px;
+  margin-bottom: 32px;
+}
+
+.feature-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.feature-icon {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+}
+
+.feature-text {
+  font-size: 15px;
+  line-height: 1.42;
+  color: #262626;
+}
+
+/* Buttons & Links */
+.actions-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.continue-btn {
+  width: 100%;
+  height: 46px;
+  background-color: #0064e0;
+  color: #ffffff;
+  border: none;
+  border-radius: 23px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.continue-btn:active {
+  background-color: #0054bd;
+  transform: scale(0.99);
+}
+
+.learn-more-link {
+  font-size: 15px;
+  font-weight: 600;
+  color: #262626;
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: 8px;
+}
+
+.learn-more-link:active {
+  background-color: #f0f2f5;
+}
+
+/* Toast Notification */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(12px);
+  background-color: rgba(25, 25, 25, 0.92);
+  color: #ffffff;
+  padding: 8px 16px;
+  border-radius: 18px;
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 999;
+  white-space: nowrap;
+}
+
+.toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}

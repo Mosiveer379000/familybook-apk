@@ -334,6 +334,9 @@ public class LoginActivity extends AppCompatActivity {
             EmailCodeDialog.show(this, email, new EmailCodeDialog.Listener() {
                 @Override public void onVerified() {
                     toast("Email verified, welcome!");
+                    try { Db.mergeMyInfo(new org.json.JSONObject().put("emailVerified", true), e -> { }); }
+                    catch (Exception ignored) { }
+                    EmailVerifyReminder.markVerified(LoginActivity.this);
                     SecureStore.setLoginInfo(LoginActivity.this, SupabaseRest.uid(), email, pass);
                     AccountPhoto.refresh(LoginActivity.this);
                     goHome();

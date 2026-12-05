@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Add Family - Familybook</title>
+  <link rel="stylesheet" href="add_family.css" />
+</head>
+<body>
+  <div class="app-screen">
+    <!-- Top Navigation & Title -->
+    <header class="top-header">
+      <button type="button" class="back-btn" id="backBtn" aria-label="Back">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#333333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+
+      <div class="title-group">
+        <!-- Custom Family Monochrome Line-Art SVG Icon -->
+        <svg class="family-icon" viewBox="0 0 64 56" width="44" height="38" fill="none" stroke="#333333" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="21" cy="11" r="4.5" />
+          <circle cx="43" cy="11" r="4.5" />
+          <path d="M12 22 C15 18, 25 18, 28 22" />
+          <path d="M36 22 C39 18, 49 18, 52 22" />
+          <path d="M12 22 C9 29, 10 40, 17 45 C21 48, 25 46, 27 42" />
+          <path d="M52 22 C55 29, 54 40, 47 45 C43 48, 39 46, 37 42" />
+          <path d="M16 26 C14 31, 15 37, 20 40" />
+          <path d="M48 26 C50 31, 49 37, 44 40" />
+          <circle cx="32" cy="27" r="4" />
+          <path d="M23 41 C24 34, 40 34, 41 41" />
+        </svg>
+        <h1 class="page-title">Add Family</h1>
+      </div>
+    </header>
+
+    <!-- Subtitle -->
+    <p class="subtitle">
+      Add your family members who are also using familybook. you can control your child's activity here.
+    </p>
+
+    <!-- Main Form -->
+    <form id="familyForm" novalidate>
+      <!-- Father (Single Field) -->
+      <div class="field-block" data-field="father">
+        <div class="form-row">
+          <label class="field-label" for="fatherInput">Father</label>
+          <div class="input-group single-group">
+            <input type="text" id="fatherInput" class="text-input single-input" autocomplete="off" />
+          </div>
+          <span class="req-star" id="star-father">*</span>
+          <button type="button" class="privacy-btn" data-privacy="only_me" aria-label="Change Privacy">
+            <span class="privacy-icon"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mother (Single Field) -->
+      <div class="field-block" data-field="mother">
+        <div class="form-row">
+          <label class="field-label" for="motherInput">Mother</label>
+          <div class="input-group single-group">
+            <input type="text" id="motherInput" class="text-input single-input" autocomplete="off" />
+          </div>
+          <span class="req-star" id="star-mother">*</span>
+          <button type="button" class="privacy-btn" data-privacy="only_me" aria-label="Change Privacy">
+            <span class="privacy-icon"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sisters (Multi Chip Field) -->
+      <div class="field-block" data-field="sisters">
+        <div class="form-row">
+          <label class="field-label" for="sistersInput">Sisters</label>
+          <div class="input-group dual-group">
+            <input type="text" id="sistersCount" class="count-box" readonly tabindex="-1" />
+            <input type="text" id="sistersInput" class="text-input name-input" enterkeyhint="done" autocomplete="off" />
+          </div>
+          <span class="req-star" id="star-sisters">*</span>
+          <button type="button" class="privacy-btn" data-privacy="only_me" aria-label="Change Privacy">
+            <span class="privacy-icon"></span>
+          </button>
+        </div>
+        <div class="chips-area" id="chips-sisters"></div>
+      </div>
+
+      <!-- Brother (Multi Chip Field) -->
+      <div class="field-block" data-field="brother">
+        <div class="form-row">
+          <label class="field-label" for="brotherInput">Brother</label>
+          <div class="input-group dual-group">
+            <input type="text" id="brotherCount" class="count-box" readonly tabindex="-1" />
+            <input type="text" id="brotherInput" class="text-input name-input" enterkeyhint="done" autocomplete="off" />
+          </div>
+          <span class="req-star" id="star-brother">*</span>
+          <button type="button" class="privacy-btn" data-privacy="only_me" aria-label="Change Privacy">
+            <span class="privacy-icon"></span>
+          </button>
+        </div>
+        <div class="chips-area" id="chips-brother"></div>
+      </div>
+
+      <!-- Spouse / Husband (Dynamic by Registered Gender) -->
+      <div class="field-block" data-field="spouse" id="spouseBlock">
+        <div class="form-row">
+          <label class="field-label" id="spouseLabel" for="spouseInput">Spouse</label>
+          <div class="input-group dual-group" id="spouseInputGroup">
+            <input type="text" id="spouseCount" class="count-box" readonly tabindex="-1" />
+            <input type="text" id="spouseInput" class="text-input name-input" enterkeyhint="done" autocomplete="off" />
+          </div>
+          <span class="req-star" id="star-spouse">*</span>
+          <button type="button" class="privacy-btn" data-privacy="only_me" aria-label="Change Privacy">
+            <span class="privacy-icon"></span>
+          </button>
+        </div>
+        <div class="chips-area" id="chips-spouse"></div>
+      </div>
+
+      <!-- Child (Multi Chip Field) -->
+      <div class="field-block" data-field="child">
+        <div class="form-row">
+          <label class="field-label" for="childInput">Child</label>
+          <div class="input-group dual-group">
+            <input type="text" id="childCount" class="count-box" readonly tabindex="-1" />
+            <input type="text" id="childInput" class="text-input name-input" enterkeyhint="done" autocomplete="off" />
+          </div>
+          <span class="req-star" id="star-child">*</span>
+          <button type="button" class="privacy-btn" data-privacy="only_me" aria-label="Change Privacy">
+            <span class="privacy-icon"></span>
+          </button>
+        </div>
+        <div class="chips-area" id="chips-child"></div>
+      </div>
+
+      <!-- Submit Button -->
+      <div class="submit-row">
+        <button type="submit" class="submit-btn">Submit</button>
+      </div>
+    </form>
+
+    <!-- Family Center Button positioned neatly below Submit -->
+    <div class="family-center-wrap">
+      <button type="button" class="family-center-btn" id="familyCenterBtn">
+        Family Center
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="add_family.js"></script>
+</body>
+</html>
