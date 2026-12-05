@@ -77,6 +77,8 @@ public class PasswordSecurityActivity extends AppCompatActivity {
         super.onResume();
         // "Forgot password" দিয়ে ঘুরে এলে session মুছে যায়; তখন Login-এ পাঠাও
         if (!leaving && !SupabaseRest.isLoggedIn()) goLogin();
+        // Verify করে ফিরে এলে লেবেল (Verified / Unverified) নতুন করে বসায়
+        if (web != null) web.evaluateJavascript("window.fbRefresh && window.fbRefresh()", null);
     }
 
     @Override
@@ -175,7 +177,12 @@ public class PasswordSecurityActivity extends AppCompatActivity {
             try {
                 JSONObject info = row != null && row.optJSONObject("info") != null
                         ? row.optJSONObject("info") : new JSONObject();
-                deliver(id, 200, new JSONObject().put("phone", info.optString("phone", "")).toString());
+                // Primary Email সত্যিই verify হয়েছে কিনা (Add email পেজের সাথে একই উৎস)
+                boolean ver = info.optBoolean("emailVerified", false)
+                        || "verified".equals(EmailVerifyReminder.state(this, SupabaseRest.uid()));
+                deliver(id, 200, new JSONObject()
+                        .put("phone", info.optString("phone", ""))
+                        .put("emailVerified", ver).toString());
             } catch (Exception e) {
                 deliver(id, 500, errJson("Could not read your phone number"));
             }

@@ -212,6 +212,9 @@ public class TreedotActivity extends BaseActivity {
             case "help":
                 soon(getString(R.string.tm_help));
                 break;
+            case "ai":           // ডেমো: ভবিষ্যতে Family AI Assistant এখানে খুলবে
+                soon(getString(R.string.tm_ai));
+                break;
             case "signout":
                 confirmLogout();
                 break;
@@ -247,6 +250,7 @@ public class TreedotActivity extends BaseActivity {
             o.put("badge_d", getString(R.string.tm_badge_d));
             o.put("report", getString(R.string.tm_report));
             o.put("help", getString(R.string.tm_help));
+            o.put("ai", getString(R.string.tm_ai));
             o.put("signout", getString(R.string.tm_signout));
             o.put("also_from", getString(R.string.tm_also_from));
             o.put("see_more", getString(R.string.tm_see_more));

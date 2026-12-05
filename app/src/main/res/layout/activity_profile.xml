@@ -449,21 +449,37 @@
                         android:textStyle="bold" />
                 </LinearLayout>
 
-                <Button
+                <!-- Share Memory: Facebook-এর "Add to story" বাটনের মত — হালকা ধূসর, কালো লেখা, বামে আইকন -->
+                <LinearLayout
                     android:id="@+id/btnSettings"
                     android:layout_width="0dp"
                     android:layout_height="40dp"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_settings_btn"
+                    android:background="@drawable/bg_share_memory_btn"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:gravity="center"
-                    android:maxLines="1"
-                    android:paddingHorizontal="12dp"
-                    android:text="Share Memory"
-                    android:textAllCaps="false"
-                    android:textColor="@color/p_settings_text"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="12dp">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="Share Memory"
+                        android:src="@drawable/ic_story"
+                        android:tint="@color/p_text" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:maxLines="1"
+                        android:text="Share Memory"
+                        android:textColor="@color/p_text"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
             </LinearLayout>
 
             <!-- ৩ নম্বর ছবির মত ট্যাব মেনু ড্যাশবোর্ডের ঠিক নিচে -->

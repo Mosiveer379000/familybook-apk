@@ -1549,6 +1549,7 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
                 SupabaseRest.call("DELETE", "/rest/v1/follows?" + both, null, "return=minimal", true, x -> { });
                 SupabaseRest.call("DELETE", "/rest/v1/notifications?user_id=eq." + target
                         + "&actor_id=eq." + my + "&type=eq.follow", null, null, true, x -> { });
+                FollowState.remove(target);
                 toast("Blocked");
                 finish();
             });
@@ -1567,7 +1568,7 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
                 SupabaseRest.call("DELETE",
                         "/rest/v1/follows?follower_id=eq." + my + "&followee_id=eq." + target,
                         null, "return=minimal", true, r -> {
-                    if (!r.ok()) toast(SupabaseRest.errorText(r));
+                    if (!r.ok()) toast(SupabaseRest.errorText(r)); else FollowState.remove(target);
                     loadData();
                 });
             } else {
@@ -1580,6 +1581,7 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
                             return;
                         }
                         NotificationHelper.send(target, "follow", null);
+                        FollowState.add(target);
                         loadData();
                     });
                 } catch (Exception e) {

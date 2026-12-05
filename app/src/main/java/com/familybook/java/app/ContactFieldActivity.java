@@ -30,6 +30,21 @@ public class ContactFieldActivity extends BaseActivity {
     private boolean accVerified = false;
     private TextView tvVerStatus, btnVerify;
 
+    /** Verify → রেজিস্ট্রেশনের Step 3 (কোড দিয়ে verify); verify হলে এখানে ফিরে এসে প্রোফাইলে চলে যায় */
+    private final androidx.activity.result.ActivityResultLauncher<android.content.Intent> verifyLauncher =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(), r -> {
+                if (r.getResultCode() != RESULT_OK) return;
+                accVerified = true;
+                final String acc = SupabaseRest.email();
+                if (acc != null) showVerifyState(acc);
+                TopToast.show(this, "Email verified!");
+                new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                    if (isFinishing()) return;
+                    setResult(RESULT_OK);      // প্রোফাইলের Contact সেকশন নতুন করে লোড হয়
+                    finish();
+                }, 1100);
+            });
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -143,23 +158,9 @@ public class ContactFieldActivity extends BaseActivity {
 
     private void startAccountVerify(final String acc) {
         if (!Net.isOnline()) { TopToast.show(this, "No internet connection"); return; }
-        btnVerify.setAlpha(0.6f);
-        AuthRepo.sendLoginCode(acc, err -> {
-            if (isFinishing()) return;
-            btnVerify.setAlpha(1f);
-            if (err != null) { TopToast.show(this, "Could not send code: " + err); return; }
-            EmailCodeDialog.show(this, acc, true, new EmailCodeDialog.Listener() {
-                @Override public void onVerified() {
-                    accVerified = true;
-                    EmailVerifyReminder.markVerified(ContactFieldActivity.this);
-                    try { Db.mergeMyInfo(new JSONObject().put("emailVerified", true), e -> { }); }
-                    catch (Exception ignored) { }
-                    showVerifyState(acc);
-                    TopToast.show(ContactFieldActivity.this, "Email verified!");
-                }
-                @Override public void onCancel() { }
-            });
-        });
+        // রেজিস্ট্রেশন ফর্মের Step 3 খোলে: অ্যাকাউন্ট ইমেইলে ৮-ডিজিট কোড যায়, কোড দিলে verify
+        verifyLauncher.launch(new android.content.Intent(this, RegisterActivity.class)
+                .putExtra("verify_only", true));
     }
 
     private void showPriv() {

@@ -41,6 +41,7 @@
             android:maxLines="1"
             android:textColor="#1877F2"
             android:textSize="12.5sp"
+            android:textStyle="bold"
             android:visibility="gone" />
     </LinearLayout>
 

@@ -38,10 +38,10 @@ function initMenu(){
   });
 
 
-  /* Other FamilyLAB apps. Messenger first (same logo as the Messenger row above).
+  /* Other FamilyLAB apps. Family Chat first (same logo as the Messenger row above).
      To add an app later: push {act:'<action name>', name:'<App name>', icon:'icons/<logo>.png', cls:'ic'} here. */
   var APPS=[
-    {act:'messenger', name:'Messenger', icon:'icons/ic_h_messenger.png', cls:'ic t t-green'}
+    {act:'messenger', name:'Family Chat', icon:'icons/ic_h_messenger.png', cls:'ic t t-green'}
   ];
   (function(){
     var box=document.getElementById('alsoList'); if(!box) return;

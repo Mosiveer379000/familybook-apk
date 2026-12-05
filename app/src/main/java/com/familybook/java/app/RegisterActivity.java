@@ -63,6 +63,8 @@ public class RegisterActivity extends AppCompatActivity {
     private boolean codeVerified = false;   // Email ৮-ডিজিট কোডে সত্যিই verify হয়েছে
     private boolean userSkipped = false;     // ইউজার Step 3-এ Skip চেপেছে (Email verify ছাড়া Step 4-এ)
     private boolean loginMode = false;
+    /** true = আগে থেকে লগইন করা ইউজার শুধু Email verify করতে Step 3 খুলেছে (Profile > Contact > Email > Verify) */
+    private boolean verifyOnly = false;
     private String signedEmail = null;
     private String signedPass = null;
 
@@ -127,7 +129,7 @@ public class RegisterActivity extends AppCompatActivity {
                 // পেজের ভেতরে খোলা কিছু (যেমন Terms-এর ধাপ) থাকলে আগে সেটা বন্ধ হবে
                 web.evaluateJavascript("(window.fbBack&&window.fbBack())===true", v -> {
                     if ("true".equals(v)) return;
-                    if (cur <= 1) finish(); else show(cur - 1);
+                    if (verifyOnly || cur <= 1) finish(); else show(cur - 1);
                 });
             }
         });
@@ -135,6 +137,25 @@ public class RegisterActivity extends AppCompatActivity {
         Net.addListener(netListener);
 
         if (savedInstanceState != null) restore(savedInstanceState);
+
+        verifyOnly = getIntent().getBooleanExtra("verify_only", false);
+        if (verifyOnly) {
+            // সরাসরি Step 3: অ্যাকাউন্টের ইমেইলে ৮-ডিজিট কোড পাঠিয়ে কোড বসানোর পেজ দেখায়
+            final String acc = SupabaseRest.email();
+            if (!SupabaseRest.isLoggedIn() || acc == null) { finish(); return; }
+            signedEmail = acc;
+            loginMode = true;
+            cur = 3;
+            if (savedInstanceState == null) {
+                if (!Net.isOnline()) { toast(NO_NET); finish(); return; }
+                AuthRepo.sendLoginCode(acc, err -> {
+                    if (isFinishing()) return;
+                    show(3);                      // পাঠানো ব্যর্থ হলেও পেজ খোলে — "Resend code" দিয়ে আবার চাওয়া যায়
+                    if (err != null) toast("Could not send code: " + err);
+                });
+                return;
+            }
+        }
         show(cur);
     }
 
@@ -148,6 +169,7 @@ public class RegisterActivity extends AppCompatActivity {
         out.putBoolean("userSkipped", userSkipped);
         out.putBoolean("codeVerified", codeVerified);
         out.putBoolean("loginMode", loginMode);
+        out.putBoolean("verifyOnly", verifyOnly);
         out.putString("signedEmail", signedEmail);
         out.putBoolean("nidVerified", nidVerified);
         out.putString("nidNumber", nidNumber);
@@ -263,6 +285,7 @@ public class RegisterActivity extends AppCompatActivity {
         @JavascriptInterface public void skip() {
             runOnUiThread(() -> {
                 if (busy) return;
+                if (verifyOnly) { finish(); return; }
                 userSkipped = true;
                 show(4);
             });
@@ -270,7 +293,25 @@ public class RegisterActivity extends AppCompatActivity {
 
         /** Back / ধাপ-লিংক: নেট লাগে না */
         @JavascriptInterface public void go(final int step) {
-            runOnUiThread(() -> { if (!busy) show(step); });
+            runOnUiThread(() -> {
+                if (busy) return;
+                if (verifyOnly) { finish(); return; }      // Cancel: Step 2 নেই, আগের পেজে ফেরে
+                show(step);
+            });
+        }
+
+        /** Step 3 কি "শুধু Email verify" মোডে খোলা? */
+        @JavascriptInterface public boolean verifyOnly() { return verifyOnly; }
+
+        /** Resend code: অ্যাকাউন্টের ইমেইলে নতুন ৮-ডিজিট কোড */
+        @JavascriptInterface public void resendCode() {
+            runOnUiThread(() -> {
+                if (busy || signedEmail == null || !netOk()) return;
+                AuthRepo.sendLoginCode(signedEmail, err -> {
+                    if (isFinishing()) return;
+                    toast(err == null ? "A new code has been sent" : "Could not send code: " + err);
+                });
+            });
         }
 
         /** Next: নেট না থাকলে "No internet" toast, পেজ একই থাকে */
@@ -571,7 +612,31 @@ public class RegisterActivity extends AppCompatActivity {
     }
 
     // ------------------------------------------------------------------ ধাপ ৩ : কোড + পাসওয়ার্ড
+    /** Verify-only: শুধু কোড মেলায়; মিললে Email verified চিহ্নিত হয়ে আগের পেজে (Profile) ফেরে */
+    private void verifyOnlyStep() {
+        String code = f("code").replaceAll("[^0-9]", "");
+        if (code.length() < 8) {
+            js("fbBusy", false);
+            js("fbErr", "code", "Enter the 8-digit code from your email");
+            toast("Enter the 8-digit code from your email");
+            return;
+        }
+        setBusy(true);
+        AuthRepo.verifyLoginCode(signedEmail, code, error -> {
+            if (isFinishing()) return;
+            setBusy(false);
+            if (error != null) {
+                toast("Wrong or expired code. Check your Gmail and try again.");
+                return;
+            }
+            EmailVerifyReminder.markVerified(RegisterActivity.this);   // রিমাইন্ডার বন্ধ + প্রোফাইলে emailVerified = true
+            setResult(RESULT_OK);
+            finish();
+        });
+    }
+
     private void verifyStep() {
+        if (verifyOnly) { verifyOnlyStep(); return; }
         String code = f("code").replaceAll("[^0-9]", "");
         if (!emailVerified && code.length() < 8) {
             js("fbBusy", false);

@@ -28,6 +28,7 @@ import java.util.concurrent.TimeUnit;
  *
  * অবস্থা (ফোনে, ইউজার অনুযায়ী): "" অজানা · "verified" · "legacy" (পুরোনো ইউজার, চাপ নেই) · "pending:<শুরুর সময় ms>"
  * - Skip করে ঢুকলে pending শুরু; Email verify না হওয়া পর্যন্ত প্রতি ২ ঘণ্টায় নোটিফিকেশন।
+ * - "legacy" (পুরোনো, verify হয়নি এমন ইউজার): নোটিফিকেশন আসে (প্রতি ২ ঘণ্টায়), কিন্তু অ্যাপ আটকায় না।
  * - ৩ দিন পার হলে নোটিফিকেশন আরও জোরালো হয় এবং অ্যাপে ঢুকলে Verify না করা পর্যন্ত ForceVerifyActivity আটকে দেয়।
  * - নোটিফিকেশনে চাপলে Edit profile → Contact info সেকশনে যায়।
  */
@@ -80,6 +81,20 @@ public final class EmailVerifyReminder {
             start(c, uid);
         } else {
             setState(c, uid, "legacy");
+            start(c, uid);      // verify না হওয়া পুরোনো অ্যাকাউন্টেও ২ ঘণ্টা পর পর রিমাইন্ডার (জোর করে আটকানো ছাড়া)
+        }
+    }
+
+    // ------------------------------------------------------------ নোটিফিকেশন পারমিশন (Android 13+)
+
+    private static boolean askedNotifPerm = false;
+
+    /** Android 13+ এ POST_NOTIFICATIONS না থাকলে নোটিফিকেশন চুপচাপ বাদ পড়ে; তাই একবার চেয়ে নেয় */
+    static void askNotifPermission(android.app.Activity a) {
+        if (Build.VERSION.SDK_INT < 33 || askedNotifPerm) return;
+        if (a.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            askedNotifPerm = true;
+            a.requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, NOTIF_ID);
         }
     }
 
@@ -139,7 +154,7 @@ public final class EmailVerifyReminder {
             String me = SupabaseRest.uid();
             if (me == null || !me.equals(pending)) return Result.success();   // লগআউট/অন্য অ্যাকাউন্ট: এবার বাদ
             String st = state(app, me);
-            if (st.equals("verified") || st.equals("legacy")) {
+            if (st.equals("verified")) {
                 WorkManager.getInstance(app).cancelUniqueWork(WORK);
                 return Result.success();
             }
@@ -176,7 +191,7 @@ public final class EmailVerifyReminder {
                     ? "Your 3-day grace period is over. Verify your email now or you can't keep using Family Book."
                     : "Verify your email to secure your Family Book account.";
             NotificationCompat.Builder b = new NotificationCompat.Builder(app, ch)
-                    .setSmallIcon(R.drawable.ic_family_header)
+                    .setSmallIcon(R.drawable.ic_notification)
                     .setContentTitle(title)
                     .setContentText(text)
                     .setStyle(new NotificationCompat.BigTextStyle().bigText(text + " Tap to open Contact info."))

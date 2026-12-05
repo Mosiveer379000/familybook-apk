@@ -641,6 +641,18 @@ public class CommentsActivity extends AppCompatActivity {
         hp.topMargin = dp(6);
         root.addView(handle, hp);
 
+        // ---- নোটিফিকেশন থেকে এলে: "View post" — শিট বন্ধ করে নিচের মূল পোস্ট (ছবি/প্রোফাইল ফটো/কভার ফটো/ভিডিও সহ) দেখায়
+        if (getIntent().getBooleanExtra("fromNotification", false)) {
+            TextView viewPost = new TextView(this);
+            viewPost.setText("\u2190  View post");
+            viewPost.setTextSize(15.0f);
+            viewPost.setTypeface(null, android.graphics.Typeface.BOLD);
+            viewPost.setTextColor(MENTION_BLUE);
+            viewPost.setPadding(dp(14), dp(10), dp(14), dp(6));
+            viewPost.setOnClickListener(v -> finish());
+            root.addView(viewPost, new LinearLayout.LayoutParams(-2, -2));
+        }
+
         // ---- "Most relevant ▾" (বাঁয়ে) + রিঅ্যাকশন/শেয়ার সারাংশ (ডানে)
         LinearLayout sortRow = new LinearLayout(this);
         sortRow.setOrientation(LinearLayout.HORIZONTAL);

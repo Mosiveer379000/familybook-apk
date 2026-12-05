@@ -131,6 +131,43 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.VH> {
         h.strikeBadge.setVisibility(!p.hiddenByMe && PostStrike.has(p.id) ? View.VISIBLE : View.GONE);
     }
 
+    /** Home ফিডে: যাকে ফলো করি না তার পোস্টের নামের পাশে ". Follow"; চাপলে ফলো হয়ে বাটনটা গায়েব (প্রোফাইলে যেতে হয় না) */
+    private void bindFollow(final VH h, final Post p, boolean hid) {
+        if (h.followBtn == null) return;
+        final String my = SupabaseRest.uid();
+        boolean show = homeStyle && !hid && my != null && p.uid != null && !p.uid.equals(my)
+                && p.sharedPostId == null && !p.isGroupPost()
+                && FollowState.isLoaded() && !FollowState.isFollowing(p.uid);
+        if (!show) {
+            h.followBtn.setVisibility(View.GONE);
+            if (homeStyle && my != null && !FollowState.isLoaded()) {
+                FollowState.load(() -> { if (!items.isEmpty()) notifyDataSetChanged(); });
+            }
+            return;
+        }
+        SpannableString ss = new SpannableString(".  Follow");
+        ss.setSpan(new ForegroundColorSpan(col(h.name, R.color.h_text_sub)), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        ss.setSpan(new ForegroundColorSpan(col(h.name, R.color.h_link)), 3, ss.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        ss.setSpan(new StyleSpan(Typeface.BOLD), 3, ss.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        h.followBtn.setText(ss);
+        h.followBtn.setVisibility(View.VISIBLE);
+        h.followBtn.setOnClickListener(v -> {
+            if (!Net.check(v.getContext())) return;
+            h.followBtn.setVisibility(View.GONE);   // সাথে সাথে গায়েব
+            FollowState.follow(p.uid, ok -> {
+                if (!ok) {
+                    h.followBtn.setVisibility(View.VISIBLE);
+                    return;
+                }
+                // একই ব্যক্তির ফিডের বাকি সব পোস্টেও বাটন সরে যাবে
+                for (int i = 0; i < items.size(); i++) {
+                    Post q = items.get(i);
+                    if (q != p && p.uid.equals(q.uid)) notifyItemChanged(i);
+                }
+            });
+        });
+    }
+
     /** profiles/{uid}/verifiedBadge == true হলে নামের পাশে ব্যাজ (শুধু Home-স্টাইলে) */
     private void bindVerified(final VH h, final String uid) {
         if (h.verified == null) return;
@@ -616,6 +653,7 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.VH> {
             HashtagLinker.apply(h.text, p.bgColor == 0 ? col(h.text, R.color.h_link) : 0);
         }
         bindVerified(h, p.uid);
+        bindFollow(h, p, hid);
         if (h.hashtags != null) {
             boolean showTags = !hid && p.hashtags != null && !p.hashtags.isEmpty();
             h.hashtags.setVisibility(showTags ? View.VISIBLE : View.GONE);
@@ -1042,6 +1080,7 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.VH> {
         View menu;
         ImageView privacy;
         ImageView verified;
+        TextView followBtn;    // Home ফিডে নামের পাশে ". Follow" (যাকে ফলো করি না তার পোস্টে)
         View sharedBox;
         TextView sharedName;
         TextView sharedText;
@@ -1081,6 +1120,7 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.VH> {
             this.avatar = opt(v, "imgAvatar");
             this.privacy = (ImageView) opt(v, "imgPrivacy");
             this.verified = (ImageView) opt(v, "imgVerified");
+            this.followBtn = (TextView) opt(v, "btnFollowInline");
             this.sharedBox = opt(v, "sharedBox");
             this.sharedName = (TextView) opt(v, "tvSharedName");
             this.sharedText = (TextView) opt(v, "tvSharedText");

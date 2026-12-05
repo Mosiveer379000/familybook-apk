@@ -98,6 +98,10 @@
       <input type="text" inputmode="numeric" maxlength="1">
     </div>
 
+    <div id="resendRow" style="display:none;margin:14px 0 0 16px">
+      <span id="btnResend" style="color:#1565e8;font-weight:600;font-size:14px;text-decoration:underline">Resend code</span>
+    </div>
+
     <div class="pw">
       <div class="h2">Password :</div>
       <p class="hint">The password that you've just created in <b>Step-2.</b><br>Enter it into the box below.</p>
@@ -123,12 +127,15 @@
   var next = document.getElementById('btnNext');
   var verified = false;   // কোড আগেই মিলে গেছে (Back করে ফিরলে)
   var busy = false;
+  // Profile > Contact > Email > Verify থেকে খুললে: শুধু কোড (পাসওয়ার্ড/Skip নেই)
+  var VO = false;
+  try { VO = HAS && Android.verifyOnly(); } catch (e) {}
 
   function code() { return boxes.map(function (b) { return b.value; }).join(''); }
 
   // সব ফিল্ড পূর্ণ হলে Next নীল হবে
   function check() {
-    var ok = (verified || (code().length === 8 && /^\d{8}$/.test(code()))) && pw.value.length > 0;
+    var ok = (verified || (code().length === 8 && /^\d{8}$/.test(code()))) && (VO || pw.value.length > 0);
     next.classList.toggle('on', ok);
   }
 
@@ -202,6 +209,18 @@
   });
 
   window.addEventListener('pagehide', saveDraft);
+
+  if (VO) {
+    document.querySelector('.title').textContent = 'Verify Email :';
+    document.querySelector('.pw').style.display = 'none';
+    document.getElementById('btnSkip').style.display = 'none';
+    document.getElementById('btnBack').textContent = 'Cancel';
+    next.textContent = 'Verify';
+    document.getElementById('resendRow').style.display = '';
+    document.getElementById('btnResend').addEventListener('click', function () {
+      if (!busy) Android.resendCode();
+    });
+  }
 
   // শুরুর অবস্থা
   try {

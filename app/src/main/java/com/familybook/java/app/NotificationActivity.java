@@ -26,6 +26,7 @@ public class NotificationActivity extends BaseActivity {
     private static final long POLL_MS = 15000;
     private NotificationAdapter adapter;
     private TextView tvEmpty;
+    private PullRefreshLayout swipe;
 
     private final Handler h = new Handler(Looper.getMainLooper());
     private boolean active = false;
@@ -79,6 +80,21 @@ public class NotificationActivity extends BaseActivity {
             if (lastBody != null) show(lastBody);
         });
         rv.setAdapter(adapter);
+
+        // উপর থেকে নিচে টানলে রিফ্রেশ (হোমের মতোই, নীল চাকা); পুরনো নোটিফিকেশন স্ক্রিনে থাকে, সাদা হয় না
+        swipe = findViewById(R.id.swipeNotif);
+        swipe.setColorSchemeColors(ContextCompat.getColor(this, R.color.h_logo));
+        swipe.setOnRefreshListener(() -> {
+            if (!Net.isOnline()) {
+                swipe.setRefreshing(false);
+                Toast.makeText(this, "No internet connection", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            Sfx.refresh();
+            NotificationPrefs.refresh(this::load);
+            BirthdayToday.load(false, l -> { if (active && lastBody != null) show(lastBody); });
+            BirthdayToday.loadSelf(() -> { if (active && lastBody != null) show(lastBody); });
+        });
     }
 
     /**
@@ -330,11 +346,12 @@ public class NotificationActivity extends BaseActivity {
         if (!active) return;
         final int g = ++gen;
         String me = SupabaseRest.uid();
-        if (me == null) { tvEmpty.setVisibility(View.VISIBLE); return; }
+        if (me == null) { if (swipe != null) swipe.setRefreshing(false); tvEmpty.setVisibility(View.VISIBLE); return; }
 
         String path = "/rest/v1/notifications?user_id=eq." + me
                 + "&order=created_at.desc&limit=100";
         SupabaseRest.call("GET", path, null, null, true, r -> {
+            if (swipe != null) swipe.setRefreshing(false);   // টানা রিফ্রেশের চাকা বন্ধ (সফল/ব্যর্থ দুই ক্ষেত্রেই)
             if (!active || g != gen) return;
             if (r.ok()) show(r.body);
             h.postDelayed(this::load, POLL_MS);

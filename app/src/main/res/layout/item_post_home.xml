@@ -54,6 +54,17 @@
                     android:layout_marginStart="5dp"
                     android:src="@drawable/ic_h_verified"
                     android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/btnFollowInline"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="4dp"
+                    android:paddingTop="4dp"
+                    android:paddingEnd="8dp"
+                    android:paddingBottom="4dp"
+                    android:textSize="15sp"
+                    android:visibility="gone" />
             </LinearLayout>
 
             <LinearLayout

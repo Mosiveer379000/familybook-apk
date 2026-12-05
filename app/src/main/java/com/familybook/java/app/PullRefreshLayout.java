@@ -50,7 +50,9 @@ public class PullRefreshLayout extends FrameLayout {
         int pad = (int) (8 * d);
         spinner.setPadding(pad, pad, pad, pad);
         spinner.setElevation(4 * d);
-        spinner.getIndeterminateDrawable().setColorFilter(0xFF00B88A, PorterDuff.Mode.SRC_IN);
+        // ডিফল্ট রং: হোমের "Family" হেডার লোগোর নীল (h_logo)
+        spinner.getIndeterminateDrawable().setColorFilter(
+                androidx.core.content.ContextCompat.getColor(c, R.color.h_logo), PorterDuff.Mode.SRC_IN);
         spinner.setAlpha(0f);
     }
 

@@ -23,7 +23,9 @@ import java.util.ArrayList;
  *  HOBBIES: তালিকা + "Add Your Hobbies" → HobbiesPickActivity (সার্চ বক্স)।  ডাটা: info.hobbies = [নাম]
  *  PLACES : "Places" শিরোনাম, জায়গার তালিকা + "Add Places" → LocationActivity (লোকেশন সার্চ বক্স)।
  *           ডাটা: info.travel_places = [নাম]
- * সারিতে চাপলে খোলে/বন্ধ হয়। নিজের প্রোফাইলে ✕ দিয়ে সরানো যায়; অন্যেরটায় শুধু দেখা যায়।
+ * সারিতে চাপলে খোলে/বন্ধ হয়। নিজের প্রোফাইলে ✏ (edit পেন্সিল) চাপলে বদলানো/সরানো যায়:
+ *   HOBBIES → হবির পিকার পেজ (সেখানে ✕ দিয়ে সরানো/নতুন যোগ); PLACES → ওই জায়গার লোকেশন পেজ (বদলানো, বা Remove)।
+ * অন্যেরটায় শুধু দেখা যায়।
  *
  * ব্যবহার (ProfileInfoEditActivity.onCreate-এ):
  *   new ProfileListSection(this, findViewById(R.id.rowHobbies), uid, ProfileListSection.HOBBIES).attach();
@@ -44,6 +46,7 @@ public class ProfileListSection {
     private final ArrayList<String> items = new ArrayList<>();
     private boolean loaded = false;
     private boolean open = true;
+    private int editIndex = -1;          // Places: কোন সারির পেন্সিল চাপা হয়েছে (-1 = নতুন যোগ)
 
     private View section;
     private LinearLayout list;
@@ -63,13 +66,17 @@ public class ProfileListSection {
 
         this.launcher = act.registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(), r -> {
-            if (r.getResultCode() != Activity.RESULT_OK) return;
+            if (r.getResultCode() != Activity.RESULT_OK) { editIndex = -1; return; }
             open = true;
             if (kind == HOBBIES) {
                 load();                                   // পিকার নিজেই সেভ করেছে
             } else if (r.getData() != null) {
                 String place = r.getData().getStringExtra(LocationActivity.EXTRA_LOCATION);
-                if (place != null && !place.trim().isEmpty()) addPlace(place.trim());
+                place = place == null ? "" : place.trim();
+                int idx = editIndex;
+                editIndex = -1;
+                if (idx >= 0 && idx < items.size()) replaceOrRemovePlace(idx, place);
+                else if (!place.isEmpty()) addPlace(place);
             }
         });
     }
@@ -135,6 +142,24 @@ public class ProfileListSection {
         render();
     }
 
+    /** Places-এর একটা সারির জায়গা বদলানো; খালি এলে (Remove) সারিটা সরে যায় */
+    private void replaceOrRemovePlace(int idx, String place) {
+        if (place.isEmpty()) {
+            items.remove(idx);
+        } else {
+            for (int i = 0; i < items.size(); i++) {
+                if (i != idx && items.get(i).equalsIgnoreCase(place)) {
+                    TopToast.show(act, "Already added");
+                    render();
+                    return;
+                }
+            }
+            items.set(idx, place);
+        }
+        save();
+        render();
+    }
+
     // ---- আঁকা ----
     private void render() {
         list.removeAllViews();
@@ -150,14 +175,35 @@ public class ProfileListSection {
             list.addView(head);
         }
 
-        for (final String name : items) {
+        for (int i = 0; i < items.size(); i++) {
+            final int idx = i;
+            final String name = items.get(i);
             View it = inf.inflate(R.layout.item_profile_community_row, list, false);
             ((ImageView) it.findViewById(R.id.imgCommunity))
                     .setImageResource(kind == HOBBIES ? R.drawable.ic_ct_star : R.drawable.ic_ct_pin);
             ((TextView) it.findViewById(R.id.tvCommunityName)).setText(name);
-            View rm = it.findViewById(R.id.btnRemoveCommunity);
-            rm.setVisibility(isMe ? View.VISIBLE : View.GONE);
-            rm.setOnClickListener(v -> { items.remove(name); save(); render(); });
+            it.findViewById(R.id.btnRemoveCommunity).setVisibility(View.GONE);   // ✕ আর নেই
+            if (isMe && it instanceof LinearLayout) {
+                // Links সারির মতই edit পেন্সিল (ic_edit, 34dp, padding 7dp)
+                ImageView edit = new ImageView(act);
+                edit.setImageResource(R.drawable.ic_edit);
+                edit.setPadding(dp(7), dp(7), dp(7), dp(7));
+                edit.setContentDescription("Edit");
+                android.util.TypedValue tv = new android.util.TypedValue();
+                if (act.getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, tv, true)) {
+                    edit.setBackgroundResource(tv.resourceId);
+                }
+                edit.setOnClickListener(v -> {
+                    if (kind == HOBBIES) {
+                        launcher.launch(new Intent(act, HobbiesPickActivity.class));
+                    } else {
+                        editIndex = idx;
+                        launcher.launch(new Intent(act, LocationActivity.class)
+                                .putExtra(LocationActivity.EXTRA_LOCATION, name));
+                    }
+                });
+                ((LinearLayout) it).addView(edit, new LinearLayout.LayoutParams(dp(34), dp(34)));
+            }
             list.addView(it);
         }
 

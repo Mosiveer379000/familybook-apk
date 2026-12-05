@@ -46,10 +46,17 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvNotifications"
+        <!-- উপর থেকে নিচে টানলে রিফ্রেশ: আগের নোটিফিকেশন যেমন আছে তেমন থাকে, শুধু উপরে নীল ঘুরন্ত চাকা আসে -->
+        <com.familybook.app.PullRefreshLayout
+            android:id="@+id/swipeNotif"
             android:layout_width="match_parent"
-            android:layout_height="match_parent" />
+            android:layout_height="match_parent">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvNotifications"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+        </com.familybook.app.PullRefreshLayout>
 
         <TextView
             android:id="@+id/tvEmpty"

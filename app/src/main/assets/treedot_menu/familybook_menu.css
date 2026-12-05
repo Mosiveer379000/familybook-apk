@@ -59,7 +59,7 @@ html[dir=rtl] header h1{letter-spacing:0}
 #btnAddAccount svg{width:4.2rem;height:4.2rem;color:var(--plus)}
 
 /* ---------- menu rows ---------- */
-main{padding:4.4rem 4.7rem 0 4.7rem}
+main{padding:4.4rem 2.6rem 0 2.6rem}
 .row{display:block;padding:0;margin:0 0 3.2rem 0;cursor:pointer;border-radius:1.6rem}
 .row:active{background:var(--press)}
 .row .top{display:flex;align-items:center;height:7.2rem}
@@ -89,13 +89,18 @@ main.open #btnSeeMore .t-more{display:none}
 main.open #btnSeeMore .t-less{display:inline}
 
 /* ---------- footer ---------- */
-.sep{height:.9rem;background:var(--line);margin:3.4rem 0 3.6rem 0}
+/* thick full-width dividers (2.2rem) between the menu sections */
+.sep{height:2.2rem;background:var(--line);margin:5.2rem 0 4.6rem 0}
+.sep.s2{margin:5.7rem 0 3.5rem 0}
+.sep.s3{margin:0 0 9rem 0}
 .frow{display:flex;align-items:center;height:7.2rem;margin:0 4.7rem;cursor:pointer;border-radius:1.6rem}
 .frow:active{background:var(--press)}
-.frow h3{margin-inline-start:1.8rem;font-size:3.8rem;font-weight:700;line-height:1}
-.frow + .frow{margin-top:1.8rem}
+.frow h3{margin-inline-start:3.5rem;font-size:3.8rem;font-weight:700;line-height:1}
+.frow + .frow{margin-top:3.6rem}
+.ic-ai{filter:drop-shadow(0 .2rem .5rem rgba(0,114,255,.35))}   /* demo AI assistant row: gradient sparkle icon */
 /* ---------- Also from FamilyLAB (collapsible list of our other apps) ---------- */
-#alsoFrom{margin-top:3.4rem;border-top:.2rem solid var(--gline);border-bottom:.2rem solid var(--gline);padding:1.8rem 0}
+#alsoFrom{margin:0;padding:0 0 3.5rem 0}
+#alsoFrom:not(.closed){padding-bottom:6.4rem}
 #alsoHead{display:flex;align-items:center;height:7.2rem;margin:0 4.7rem;cursor:pointer;border-radius:1.6rem}
 #alsoHead:active{background:var(--press)}
 #alsoHead h3{flex:1;margin-inline-start:2.4rem;font-size:3.8rem;font-weight:700;line-height:1}
@@ -103,19 +108,20 @@ main.open #btnSeeMore .t-less{display:inline}
 .grid9 i{display:block;border:.6rem solid var(--text);border-radius:.8rem}
 #alsoChev{flex:none;width:4.6rem;height:4.6rem;color:var(--sub);transition:transform .2s}
 #alsoFrom.closed #alsoChev{transform:rotate(180deg)}
-#alsoList{padding:0 4.7rem 3rem 4.7rem}
+#alsoList{padding:.8rem 4.7rem 0 4.7rem}
 #alsoFrom.closed #alsoList{display:none}
 .app{display:flex;align-items:center;height:12.6rem;padding-inline-start:2.4rem;cursor:pointer;border-radius:1.6rem}
 .app:active{background:var(--press)}
 .app .ic{width:6.6rem;height:6.6rem}
-.app span{margin-inline-start:3.4rem;font-size:3.8rem;font-weight:400;line-height:1}   /* app names: normal weight */
+.app span{margin-inline-start:4.2rem;font-size:3.8rem;font-weight:700;line-height:1}   /* app names: bold */
 
-/* ---------- Log out: full-width grey button sitting right above the bottom navigation ---------- */
+/* ---------- Sign out: centered grey pill at the very end of the page, with a gap above the bottom navigation ---------- */
 body{display:flex;flex-direction:column;min-height:100vh}
-.logwrap{margin-top:auto;position:sticky;bottom:0;z-index:5;background:var(--logbg);
-         border-top:.1rem solid var(--logline);padding:3.2rem 3.2rem 3.4rem 3.2rem}
-#btnLogout{display:block;width:100%;border:0;background:var(--logbtn);color:var(--text);height:10rem;border-radius:3.6rem;
-           font-family:inherit;font-size:4.2rem;font-weight:500;letter-spacing:0}
+.logwrap{margin:0 5rem 11rem 5rem;background:var(--logbg);padding:2.3rem 3rem 1rem 3rem}
+.logwrap.fill{margin-top:auto}
+#btnLogout{display:block;width:100%;border:0;background:var(--logbtn);color:#555;height:9rem;border-radius:4.5rem;
+           font-family:inherit;font-size:4.2rem;font-weight:600;letter-spacing:0;text-align:center}
+html.dark #btnLogout{color:var(--text)}
 #btnLogout:active{filter:brightness(.93)}
 .endpad{height:3rem}
 

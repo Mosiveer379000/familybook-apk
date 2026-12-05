@@ -251,6 +251,9 @@ public class NewPostActivity extends AppCompatActivity {
             startEditMode();
         } else if (savedInstanceState == null && getIntent().getBooleanExtra("pickPhoto", false)) {
             photoLauncher.launch("image/*");
+        } else if (savedInstanceState == null && getIntent().getBooleanExtra("openGif", false)) {
+            // + মেনুর GIF চাপলে সরাসরি GIF লাইব্রেরি খোলে
+            openGifLibrary();
         }
     }
 

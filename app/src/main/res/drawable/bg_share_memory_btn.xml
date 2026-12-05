@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Share Memory বাটনের ব্যাকগ্রাউন্ড: লাইটে হালকা ধূসর (#E4E6EB), ডার্কে গাঢ় ধূসর (#3A3B3C) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/p_tab_pill" />
+    <corners android:radius="18dp" />
+</shape>

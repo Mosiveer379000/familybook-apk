@@ -122,7 +122,7 @@ public class HomeActivity extends BaseActivity implements PostOps.Refreshable {
 
         // উপর থেকে টেনে নিচে নামালে রিফ্রেশ
         swipe = findViewById(R.id.swipeRefresh);
-        swipe.setColorSchemeColors(0xFF00FFC2, 0xFF476A91);
+        swipe.setColorSchemeColors(androidx.core.content.ContextCompat.getColor(this, R.color.h_logo));
         swipe.setOnRefreshListener(this::pullRefresh);
 
         // ইন্টারনেট নেই/এলো — উপরে ছোট হিন্ট
@@ -409,7 +409,7 @@ public class HomeActivity extends BaseActivity implements PostOps.Refreshable {
 
     // ---------- + মেনু ----------
 
-    /** + বাটনের মেনু: [ছবি] Post  /  [গ্যালারি] Photo  /  [Short আইকন] Short */
+    /** + বাটনের ছোট মেনু: Post / Photo / Short / GIF — + বাটনের ঠিক নিচে, মাঝ বরাবর */
     private void showPlusMenu(View anchor) {
         int bgc = androidx.core.content.ContextCompat.getColor(this, R.color.h_bg);
         int txt = androidx.core.content.ContextCompat.getColor(this, R.color.h_text);
@@ -417,54 +417,65 @@ public class HomeActivity extends BaseActivity implements PostOps.Refreshable {
 
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
+        col.setPadding(0, dp(6), 0, dp(6));
 
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
         bg.setColor(bgc);
-        bg.setCornerRadius(dp(14));
-        bg.setStroke(dp(1), sub);
+        bg.setCornerRadius(dp(8));
+        bg.setStroke(Math.max(1, dp(1) / 2), sub);
 
         final android.widget.PopupWindow pw = new android.widget.PopupWindow(col,
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, true);
         pw.setBackgroundDrawable(bg);
-        pw.setElevation(dp(10));
+        pw.setElevation(dp(6));
 
-        col.addView(plusRow(R.drawable.ic_h_postnew, "Post", txt, () -> {
+        // আইকনের ফাইল: res/drawable/ic_plus_post.png, ic_plus_photo.png, ic_plus_short.png, ic_plus_gif.png
+        col.addView(plusRow(R.drawable.ic_plus_post, "Post", txt, () -> {
             pw.dismiss();
             showPostDialog(false);
         }));
-        col.addView(plusRow(android.R.drawable.ic_menu_gallery, "Photo", txt, () -> {
+        col.addView(plusRow(R.drawable.ic_plus_photo, "Photo", txt, () -> {
             pw.dismiss();
             showPostDialog(true);
         }));
-
-        col.addView(plusRow(R.drawable.ic_tm_shorts, "Short", txt, () -> {
+        col.addView(plusRow(R.drawable.ic_plus_short, "Short", txt, () -> {
             pw.dismiss();
             ShortUploader.openCreate(HomeActivity.this);
         }));
+        col.addView(plusRow(R.drawable.ic_plus_gif, "GIF", txt, () -> {
+            pw.dismiss();
+            startActivity(new Intent(HomeActivity.this, NewPostActivity.class)
+                    .putExtra("name", myName)
+                    .putExtra("openGif", true));
+        }));
 
-        // + বাটনের নিচে ডানদিকে, পিলের নিচে মাঝামাঝি/বামে খোলে
-        int g = anchor.getId() == R.id.btnAddPost ? Gravity.END : Gravity.START;
-        pw.showAsDropDown(anchor, g == Gravity.START ? dp(12) : 0, dp(2), g);
+        // + বাটনের ঠিক নিচে, বাটনের মাঝ বরাবর (মেনুর মাঝ = বাটনের মাঝ)
+        col.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        int xoff = (anchor.getWidth() - col.getMeasuredWidth()) / 2;
+        pw.showAsDropDown(anchor, xoff, 0);
     }
 
     private View plusRow(int iconRes, String label, int txt, final Runnable action) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(16), dp(12), dp(22), dp(12));
+        row.setPadding(dp(5), dp(5), dp(6), dp(5));
 
         ImageView ic = new ImageView(this);
         ic.setImageResource(iconRes);
         ic.setColorFilter(txt);
-        row.addView(ic, new LinearLayout.LayoutParams(dp(30), dp(30)));
+        ic.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        row.addView(ic, new LinearLayout.LayoutParams(dp(16), dp(16)));
 
         TextView t = new TextView(this);
         t.setText(label);
         t.setTextColor(txt);
-        t.setTextSize(19);
+        t.setTextSize(18);
         t.setTypeface(null, android.graphics.Typeface.BOLD);
+        t.setIncludeFontPadding(false);
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-2, -2);
-        tp.setMarginStart(dp(12));
+        tp.setMarginStart(dp(8));
         row.addView(t, tp);
 
         row.setOnClickListener(v -> action.run());

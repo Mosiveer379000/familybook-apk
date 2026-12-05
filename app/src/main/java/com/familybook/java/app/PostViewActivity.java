@@ -70,7 +70,7 @@ public class PostViewActivity extends BaseActivity implements PostOps.Refreshabl
         setContentView(root);
 
         // কমেন্ট / মেনশন নোটিফিকেশন: পোস্টের ওপর কমেন্ট খোলে; বন্ধ করলে মূল পোস্ট থাকে
-        if (state == null && getIntent().getBooleanExtra(EXTRA_COMMENTS, false)) openComments();
+        if (state == null && getIntent().getBooleanExtra(EXTRA_COMMENTS, false)) openCommentsFromNotification();
     }
 
     @Override
@@ -105,6 +105,12 @@ public class PostViewActivity extends BaseActivity implements PostOps.Refreshabl
 
     private void openComments() {
         startActivity(new Intent(this, CommentsActivity.class).putExtra("postId", postId));
+    }
+
+    /** নোটিফিকেশন থেকে স্বয়ংক্রিয় খোলা: কমেন্ট শিটে "View post" বাটন থাকে, যা চাপলে নিচের মূল পোস্ট দেখা যায় */
+    private void openCommentsFromNotification() {
+        startActivity(new Intent(this, CommentsActivity.class)
+                .putExtra("postId", postId).putExtra("fromNotification", true));
     }
 
     private void toggleLike(Post p) {
