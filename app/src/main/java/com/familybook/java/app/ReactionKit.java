@@ -264,7 +264,7 @@ public final class ReactionKit {
                     fired[0] = false;
                     down[0] = e.getRawX();
                     down[1] = e.getRawY();
-                    handler.postDelayed(pressRun, 350);
+                    handler.postDelayed(pressRun, 180);   // দ্রুত সাড়া: ~0.18 সেকেন্ড
                     return false;
                 }
                 if (action == MotionEvent.ACTION_MOVE) {
@@ -293,7 +293,6 @@ public final class ReactionKit {
     private static void showBar(final Activity act, final View anchor, final String postId,
                                 final String postOwner, final String myUid, final boolean alreadyLiked,
                                 final OnPicked picked) {
-        play(act, R.raw.react_open);
         final FrameLayout overlay = new FrameLayout(act);
         overlay.setClickable(true);
         overlay.setFocusableInTouchMode(true);
@@ -384,6 +383,8 @@ public final class ReactionKit {
                 lp.topMargin = y;
                 bar.setLayoutParams(lp);
                 bar.setVisibility(View.VISIBLE);
+                // বার দেখানোর পরে সাউন্ড: MediaPlayer তৈরির দেরিতে বার আটকে থাকবে না
+                bar.post(new Runnable() { @Override public void run() { play(act, R.raw.react_open); } });
             }
         });
     }

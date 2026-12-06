@@ -134,6 +134,11 @@
     }
 
     /* Compact Inline Edit Input */
+    .blood-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; max-width: 260px; }
+    .blood-cell { border: 1px solid #b5b5b5; border-radius: 3px; text-align: center; padding: 7px 2px;
+      font-size: 13px; font-weight: 600; color: #111111; background: #ffffff; cursor: pointer; }
+    .blood-cell.selected { background: #e8f0fe; border-color: #0055FF; color: #0055FF; }
+    .blood-clear { margin-top: 6px; font-size: 11px; font-weight: 600; color: #1877f2; }
     .inline-edit-input {
       font-size: 12px;
       font-weight: 700;
@@ -616,6 +621,12 @@
         let input;
         if (f.kind === 'dob') {
           input = `<div id="input-dob" class="hidden relative">${dobPickerHtml()}</div>`;
+        } else if (f.key === 'blood') {
+          // রেজিস্ট্রেশনের মতো: ৪টা করে বক্সে (A+ A- B+ B- / O+ O- AB+ AB-)
+          input = `<div id="input-blood" class="hidden"><div class="blood-grid">` +
+            ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'].map((o) =>
+              `<div role="button" class="blood-cell${o === raw ? ' selected' : ''}" onclick="pickBlood('${o}')">${o}</div>`).join('') +
+            `</div>` + (raw ? `<button type="button" class="blood-clear" onclick="pickBlood('')">Clear</button>` : '') + `</div>`;
         } else if (f.kind === 'select') {
           input = `<select id="input-${f.key}" class="inline-edit-input hidden" onchange="finishEditField('${f.key}')" onblur="finishEditField('${f.key}')">` +
             (f.clearable ? '<option value="">(none)</option>' : '') +
@@ -894,6 +905,8 @@
       if (i.select && i.tagName === 'INPUT') i.select();
     }
 
+    function pickBlood(v) { edits.blood = v; renderAll(); }
+
     function finishEditField(key) {
       const i = $('input-' + key);
       if (!i) return;
@@ -1093,14 +1106,14 @@
     document.addEventListener('DOMContentLoaded', () => {
       updateToggleAllButtonState();
       if (hasNative()) { native('load'); return; }
-      // Browser preview only (no Android): sample data so the page can be checked on a PC
+      // Browser (no Android bridge): no user data exists, so show empty fields only
       window.fbEditData(JSON.stringify({
-        profileName: 'Mosiveer Masud', nidName: '', nidNo: '', nidVerified: false, nidDoc: '', genderVerified: false,
-        currentCity: 'Chittagong', hometown: 'Chittagong', nationality: 'Bangladeshi', dob: '4/12/1996',
-        gender: 'Male', blood: 'A+', relationship: 'Married to Farhana Akter', relationshipVerified: false,
+        profileName: '', nidName: '', nidNo: '', nidVerified: false, nidDoc: '', genderVerified: false,
+        currentCity: '', hometown: '', nationality: '', dob: '',
+        gender: '', blood: '', relationship: '', relationshipVerified: false,
         priv: { currentCity: 'public', hometown: 'public', nationality: 'public', birthday: 'public', relationship: 'me', gender: 'public', blood: 'public' },
-        contact: { phone: '+8801721932421', phone_priv: 'me', email: 'masudd16@gmail.com', email_priv: 'me', recoveryEmail: 'masudalam01721@gmail.com', recoveryEmail_priv: 'me', agu: 'masud379', agu_priv: 'public', agn: 379, aguEditable: true, socialCount: 0 },
-        other: { bio: 'Hello', categories: [], links: [], communities: [], work: [], education: [], hobbies: [], travel: [], languages: ['Bangla', 'English'], interests: [] }
+        contact: { phone: '', phone_priv: 'me', email: '', email_priv: 'me', recoveryEmail: '', recoveryEmail_priv: 'me', agu: '', agu_priv: 'public', agn: 0, aguEditable: true, socialCount: 0 },
+        other: { bio: '', categories: [], links: [], communities: [], work: [], education: [], hobbies: [], travel: [], languages: [], interests: [] }
       }), false);
     });
   </script>

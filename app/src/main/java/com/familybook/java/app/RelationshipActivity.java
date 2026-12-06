@@ -48,7 +48,12 @@ public class RelationshipActivity extends BaseActivity {
     private EditText etPartner, etThoughts;
     private TextView tvCharCount, tvPrivacy, btnSave;
     private View groupPartner, boxStatus;
-    private TextView btnFindPartner, tvPartnerInfo;
+    private TextView tvPartnerInfo;
+    private android.widget.LinearLayout listResults;
+    private final android.os.Handler uiH = new android.os.Handler(android.os.Looper.getMainLooper());
+    private Runnable pendingSearch;
+    private int searchSeq = 0;
+    private boolean muteSearch = false;
     private ImageView ivStatusVerified, ivPartnerVerified;
 
     private int currentYear;
@@ -78,12 +83,27 @@ public class RelationshipActivity extends BaseActivity {
         tvPrivacy = findViewById(R.id.tvPrivacy);
         btnSave = findViewById(R.id.btnSave);
         groupPartner = findViewById(R.id.groupPartner);
-        btnFindPartner = findViewById(R.id.btnFindPartner);
+        listResults = findViewById(R.id.listPartnerResults);
         tvPartnerInfo = findViewById(R.id.tvPartnerInfo);
-        btnFindPartner.setOnClickListener(v -> SpouseRequest.showPicker(this, (uid, name) -> {
-            etPartner.setText(name);
-            showPartnerInfo("Request sent to " + name + ". When they accept, you both become Married and verified automatically.");
-        }));
+        etPartner.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence x, int a1, int b1, int c1) { }
+            @Override public void onTextChanged(CharSequence x, int a1, int b1, int c1) { }
+            @Override public void afterTextChanged(Editable e) {
+                if (pendingSearch != null) uiH.removeCallbacks(pendingSearch);
+                final String q = e.toString().trim();
+                if (muteSearch || lockedVerified || spinnerStatus.getSelectedItemPosition() != 0
+                        || q.length() < 2 || !etPartner.hasFocus()) {
+                    clearResults();
+                    return;
+                }
+                final int my = ++searchSeq;
+                pendingSearch = () -> SpouseRequest.searchInline(q, rows -> {
+                    if (isFinishing() || my != searchSeq) return;
+                    showResults(q, rows);
+                });
+                uiH.postDelayed(pendingSearch, 300);
+            }
+        });
         boxStatus = findViewById(R.id.boxStatus);
         ivStatusVerified = findViewById(R.id.ivStatusVerified);
         ivPartnerVerified = findViewById(R.id.ivPartnerVerified);
@@ -203,8 +223,82 @@ public class RelationshipActivity extends BaseActivity {
     private void applyStatus() {
         groupPartner.setVisibility(needsPartner() ? View.VISIBLE : View.GONE);
         boolean married = spinnerStatus.getSelectedItemPosition() == 0;
-        btnFindPartner.setVisibility(married && !lockedVerified ? View.VISIBLE : View.GONE);
+        etPartner.setHint(married ? "Find your spouse or husband" : "Add partner");
+        if (!married) clearResults();
         if (lockedVerified) showPartnerInfo("Verified: linked with your partner's account.");
+    }
+
+    private void clearResults() {
+        if (listResults == null) return;
+        listResults.removeAllViews();
+        listResults.setVisibility(View.GONE);
+    }
+
+    private static CharSequence highlight(String text, String q) {
+        android.text.SpannableString sp = new android.text.SpannableString(text);
+        String lt = text.toLowerCase(), lq = q.toLowerCase();
+        int from = 0;
+        while (!lq.isEmpty()) {
+            int i = lt.indexOf(lq, from);
+            if (i < 0) break;
+            sp.setSpan(new android.text.style.ForegroundColorSpan(0xFF1877F2), i, i + lq.length(),
+                    android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            sp.setSpan(new android.text.style.StyleSpan(Typeface.BOLD), i, i + lq.length(),
+                    android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            from = i + lq.length();
+        }
+        return sp;
+    }
+
+    /** লেখার সাথে মিলে যাওয়া অ্যাকাউন্ট নিচে দেখায়; মিলে যাওয়া অংশ নীল। চাপলে রিকোয়েস্ট পাঠানো যায়। */
+    private void showResults(String q, List<String[]> rows) {
+        listResults.removeAllViews();
+        if (rows.isEmpty()) { listResults.setVisibility(View.GONE); return; }
+        for (final String[] r : rows) {
+            android.widget.LinearLayout item = new android.widget.LinearLayout(this);
+            item.setOrientation(android.widget.LinearLayout.VERTICAL);
+            item.setPadding(dp(14), dp(10), dp(14), dp(10));
+            item.setBackgroundResource(R.drawable.bg_edittext_r);
+            android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.bottomMargin = dp(6);
+            TextView n = new TextView(this);
+            n.setText(highlight(r[1].isEmpty() ? "(no name)" : r[1], q));
+            n.setTextColor(DC.c("#050505"));
+            n.setTextSize(15);
+            item.addView(n);
+            String sub = (r[2].isEmpty() ? "" : "@" + r[2]) + (r[3].isEmpty() ? "" : (r[2].isEmpty() ? "" : " · ") + r[3]);
+            if (!sub.isEmpty()) {
+                TextView u = new TextView(this);
+                u.setText(highlight(sub, q));
+                u.setTextColor(DC.c("#65676B"));
+                u.setTextSize(12.5f);
+                item.addView(u);
+            }
+            item.setOnClickListener(v -> confirmSend(r[0], r[1]));
+            listResults.addView(item, lp);
+        }
+        listResults.setVisibility(View.VISIBLE);
+    }
+
+    private void confirmSend(final String uid, final String name) {
+        new AlertDialog.Builder(this, R.style.FbAlertDialog)
+                .setTitle("Send request?")
+                .setMessage("Add " + name + " as your spouse/husband? They will get a notification. "
+                        + "When they accept, you both become Married and verified automatically.")
+                .setPositiveButton("Send", (d, w) -> SpouseRequest.send(uid, (ok, msg) -> {
+                    if (isFinishing()) return;
+                    if (!ok) { TopToast.show(this, msg); return; }
+                    muteSearch = true;
+                    etPartner.setText(name);
+                    etPartner.setSelection(etPartner.length());
+                    muteSearch = false;
+                    clearResults();
+                    TopToast.show(this, "Request sent to " + name);
+                    showPartnerInfo("Request sent to " + name + ". When they accept, you both become Married and verified automatically.");
+                }))
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
     private void showPartnerInfo(String s) {

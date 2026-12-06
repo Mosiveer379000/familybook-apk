@@ -36,7 +36,9 @@ public class ProfileCommunitiesSection {
     private final String uid;
     private final boolean isMe;
 
-    private final ArrayList<String[]> items = new ArrayList<>();   // {groupId, name}
+    private final ArrayList<String[]> items = new ArrayList<>();   // {groupId, name, comment}
+    private String priv = ContactStore.PUBLIC;   // info.priv.communities
+    private boolean isFriend = false;
     private boolean loaded = false;
     private boolean open = true;
 
@@ -63,6 +65,10 @@ public class ProfileCommunitiesSection {
 
         bindClick(rowCommunities, v -> onRowTap());
         load();
+        // "Your groups" পেজ থেকে ফিরলে নতুন বাছাই দেখাতে
+        act.getLifecycle().addObserver((androidx.lifecycle.LifecycleEventObserver) (src, ev) -> {
+            if (ev == androidx.lifecycle.Lifecycle.Event.ON_RESUME && loaded) load();
+        });
     }
 
     private void onRowTap() {
@@ -92,8 +98,20 @@ public class ProfileCommunitiesSection {
                     if (o == null) continue;
                     String id = o.optString("id", "").trim();
                     if (id.isEmpty()) continue;
-                    items.add(new String[]{id, o.optString("name", "").trim()});
+                    items.add(new String[]{id, o.optString("name", "").trim(), o.optString("comment", "").trim()});
                 }
+            }
+            priv = PersonalInfoStore.privOf(info != null ? info.optJSONObject("priv") : null,
+                    "communities", ContactStore.PUBLIC);
+            if (!isMe && ContactStore.FRIENDS.equals(priv)) {
+                Db.list("friendships?user_id=eq." + Me.uid() + "&friend_id=eq." + uid
+                        + "&select=friend_id&limit=1", (rows, e2) -> {
+                    if (act.isFinishing()) return;
+                    isFriend = rows != null && rows.length() > 0;
+                    loaded = true;
+                    render();
+                });
+                return;
             }
             loaded = true;
             render();
@@ -103,7 +121,7 @@ public class ProfileCommunitiesSection {
     private void save(final Runnable onOk) {
         try {
             JSONArray a = new JSONArray();
-            for (String[] it : items) a.put(new JSONObject().put("id", it[0]).put("name", it[1]));
+            for (String[] it : items) a.put(new JSONObject().put("id", it[0]).put("name", it[1]).put("comment", it.length > 2 ? it[2] : ""));
             Db.mergeMyInfo(new JSONObject().put("communities", a), err -> {
                 if (act.isFinishing()) return;
                 if (err != null) {
@@ -123,34 +141,50 @@ public class ProfileCommunitiesSection {
         list.removeAllViews();
         LayoutInflater inf = LayoutInflater.from(act);
 
-        for (int i = 0; i < items.size(); i++) {
-            final String[] it = items.get(i);
-            View row = inf.inflate(R.layout.item_profile_community_row, list, false);
-            ((TextView) row.findViewById(R.id.tvCommunityName)).setText(it[1].isEmpty() ? "Group" : it[1]);
-            TextView sub = row.findViewById(R.id.tvCommunitySub);
-            sub.setText("Group");
-            sub.setVisibility(View.VISIBLE);
-            View.OnClickListener openGroup = v -> GroupDetailActivity.open(act, it[0]);
-            row.setOnClickListener(openGroup);
-            row.findViewById(R.id.llCommunityText).setOnClickListener(openGroup);
-
-            View rm = row.findViewById(R.id.btnRemoveCommunity);
-            rm.setVisibility(isMe ? View.VISIBLE : View.GONE);
-            rm.setOnClickListener(v -> {
-                items.remove(it);
-                save(null);
-                render();
-            });
+        boolean canSee = isMe || ContactStore.visible(priv, false, isFriend);
+        if (!items.isEmpty() && canSee) {
+            View row = inf.inflate(R.layout.item_profile_groups_summary, list, false);
+            LinearLayout names = row.findViewById(R.id.llGroupNames);
+            for (final String[] it : items) {
+                TextView t = new TextView(act);
+                t.setText(it[1].isEmpty() ? "Group" : it[1]);
+                t.setTextColor(0xFF050505);
+                t.setTextSize(15f);
+                t.setPadding(0, dp(2), 0, 0);
+                t.setOnClickListener(v -> GroupDetailActivity.open(act, it[0]));
+                names.addView(t);
+                if (it.length > 2 && !it[2].isEmpty()) {
+                    TextView c = new TextView(act);
+                    c.setText(it[2]);
+                    c.setTextColor(0xFF65676B);
+                    c.setTextSize(12.5f);
+                    names.addView(c);
+                }
+            }
+            ((ImageView) row.findViewById(R.id.imgGroupsPriv)).setImageResource(ContactStore.icon(priv));
+            ((TextView) row.findViewById(R.id.tvGroupsPriv)).setText(ContactStore.label(priv));
+            View edit = row.findViewById(R.id.btnEditGroups);
+            if (isMe) {
+                edit.setOnClickListener(v -> openGroupsPage());
+                row.findViewById(R.id.llGroupsText).setOnLongClickListener(v -> { openGroupsPage(); return true; });
+            } else {
+                edit.setVisibility(View.GONE);
+            }
             list.addView(row);
         }
 
         if (isMe) {
-            list.addView(actionRow("Add group", v -> showGroupPicker()));
+            if (items.isEmpty()) list.addView(actionRow("Add group", v -> openGroupsPage()));
             list.addView(actionRow("Add pages", v -> TopToast.show(act, "Add pages \u2014 coming soon (Demo)")));
         }
 
         section.setVisibility(open ? View.VISIBLE : View.GONE);
         if (arrow != null) arrow.animate().rotation(open ? 180f : 0f).setDuration(150).start();
+    }
+
+    /** assets/favorite_groups.html (WebView) — নেট/ক্যাশ না থাকলে SettingsGate "No internet connection" দেখায় */
+    private void openGroupsPage() {
+        SettingsGate.open(act, new android.content.Intent(act, FavoriteGroupsActivity.class));
     }
 
     private View actionRow(String label, View.OnClickListener l) {
@@ -162,51 +196,6 @@ public class ProfileCommunitiesSection {
         row.setOnClickListener(l);
         row.findViewById(R.id.llCommunityText).setOnClickListener(l);
         return row;
-    }
-
-    // ---- Add group: আমার সব গ্রুপের তালিকা ----
-    private void showGroupPicker() {
-        GroupsRepo.load(uid, (groups, err) -> {
-            if (act.isFinishing()) return;
-            if (err != null) { TopToast.show(act, err); return; }
-            if (groups == null || groups.isEmpty()) {
-                TopToast.show(act, "You have no groups yet");
-                return;
-            }
-            final List<GroupItem> gs = new ArrayList<>(groups);
-            Collections.sort(gs, new Comparator<GroupItem>() {
-                @Override public int compare(GroupItem a, GroupItem b) {
-                    if (a.isAdmin != b.isAdmin) return a.isAdmin ? -1 : 1;
-                    String an = a.name == null ? "" : a.name, bn = b.name == null ? "" : b.name;
-                    return an.compareToIgnoreCase(bn);
-                }
-            });
-
-            final String[] labels = new String[gs.size()];
-            final boolean[] checked = new boolean[gs.size()];
-            for (int i = 0; i < gs.size(); i++) {
-                GroupItem g = gs.get(i);
-                labels[i] = (g.name == null ? "Group" : g.name) + (g.isAdmin ? "  (Admin)" : "");
-                checked[i] = contains(g.id);
-            }
-
-            new AlertDialog.Builder(act)
-                    .setTitle("Add group")
-                    .setMultiChoiceItems(labels, checked, (d, which, isChecked) -> checked[which] = isChecked)
-                    .setPositiveButton("Save", (d, w) -> {
-                        for (int i = 0; i < gs.size(); i++) {
-                            GroupItem g = gs.get(i);
-                            int at = indexOf(g.id);
-                            if (checked[i] && at < 0) items.add(new String[]{g.id, g.name == null ? "" : g.name});
-                            else if (!checked[i] && at >= 0) items.remove(at);
-                        }
-                        open = true;
-                        save(null);
-                        render();
-                    })
-                    .setNegativeButton("Cancel", null)
-                    .show();
-        });
     }
 
     private boolean contains(String id) { return indexOf(id) >= 0; }

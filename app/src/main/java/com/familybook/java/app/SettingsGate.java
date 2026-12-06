@@ -49,7 +49,10 @@ public final class SettingsGate {
     public static void open(Context ctx, Intent intent) {
         warm();
         String name = simpleName(intent);
-        if (canOpen(name)) {
+        // Your groups (HTML): নেট থাকলে বা আগে জমানো ডাটা থাকলে খোলে; নইলে offline.html ("No internet connection")
+        boolean ok = "FavoriteGroupsActivity".equals(name)
+                ? (Net.isOnline() || FavoriteGroupsActivity.hasCache(ctx)) : canOpen(name);
+        if (ok) {
             ctx.startActivity(intent);
             return;
         }

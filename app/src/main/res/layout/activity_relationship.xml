@@ -131,8 +131,8 @@
 
                 <ImageView
                     android:id="@+id/ivStatusVerified"
-                    android:layout_width="23.76dp"
-                    android:layout_height="23.76dp"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
                     android:layout_marginStart="10dp"
                     android:contentDescription="Verified"
                     android:src="@drawable/ic_fb_verified"
@@ -168,7 +168,7 @@
                         android:layout_height="50dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_edittext_r"
-                        android:hint="Add partner"
+                        android:hint="Find your spouse or husband"
                         android:imeOptions="actionDone"
                         android:inputType="textPersonName|textCapWords"
                         android:maxLength="60"
@@ -183,25 +183,21 @@
 
                     <ImageView
                         android:id="@+id/ivPartnerVerified"
-                        android:layout_width="29.7dp"
-                        android:layout_height="29.7dp"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
                         android:layout_marginStart="10dp"
                         android:contentDescription="Verified"
                         android:src="@drawable/ic_fb_verified"
                         android:visibility="gone" />
                 </LinearLayout>
 
-                <TextView
-                    android:id="@+id/btnFindPartner"
-                    android:layout_width="wrap_content"
+                <!-- লেখার সাথে সাথে মিলে যাওয়া অ্যাকাউন্ট (রিয়েল-টাইম সার্চ) -->
+                <LinearLayout
+                    android:id="@+id/listPartnerResults"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
-                    android:layout_marginTop="10dp"
-                    android:padding="6dp"
-                    android:text="Find partner's account and send request"
-                    android:textColor="#1877F2"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
+                    android:layout_marginTop="6dp"
+                    android:orientation="vertical"
                     android:visibility="gone" />
 
                 <TextView
@@ -348,26 +344,6 @@
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginStart="4dp"
-                android:layout_marginTop="14dp"
-                android:layout_marginEnd="4dp"
-                android:background="@color/d_div" />
-
-            <!-- Note -->
-            <TextView
-                android:id="@+id/tvNote"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="22dp"
-                android:gravity="center"
-                android:paddingStart="20dp"
-                android:paddingEnd="20dp"
-                android:text="[ Note : spouse / husband added automatically after 'add family ' successfully verified ]"
-                android:textColor="@color/d_text"
-                android:textSize="13sp" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

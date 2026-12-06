@@ -32,6 +32,22 @@ public class HomeActivity extends BaseActivity implements PostOps.Refreshable {
 
     private String myUid;
     private PostAdapter adapter;
+    private int navAccum = 0;
+    private boolean navShown = true;
+    private android.animation.ValueAnimator navAnim;
+
+    private void setNavShown(boolean show) {
+        final View nav = findViewById(R.id.bottomNav);
+        if (nav == null || navShown == show) return;
+        navShown = show;
+        if (navAnim != null) navAnim.cancel();
+        final ViewGroup.LayoutParams lp = nav.getLayoutParams();
+        int full = Math.round(50 * getResources().getDisplayMetrics().density);
+        navAnim = android.animation.ValueAnimator.ofInt(lp.height, show ? full : 0);
+        navAnim.setDuration(180);
+        navAnim.addUpdateListener(a -> { lp.height = (int) a.getAnimatedValue(); nav.setLayoutParams(lp); });
+        navAnim.start();
+    }
     private PullRefreshLayout swipe;
     private String myName = "Mahmood";
 
@@ -117,6 +133,38 @@ public class HomeActivity extends BaseActivity implements PostOps.Refreshable {
             }
         }, true, true); // (Hide বাটন দেখাবে, ফেসবুক-স্টাইল কার্ড)
         rv.setAdapter(adapter);
+
+        // স্ক্রলে স্টোরি/পোস্ট-বক্স/গ্যালারি আইকন ফিডের সাথে উপরে উঠে যাবে; শুধু উপরের হেডার ফিক্স থাকবে।
+        // উপরে ফিরে এলে ওগুলো আবার ধীরে ধীরে নেমে আসবে।
+        final View topSection = findViewById(R.id.homeTopSection);
+        final Runnable syncTop = () -> {
+            int topH = topSection.getHeight();
+            if (topH <= 0) return;
+            if (rv.getPaddingTop() != topH) rv.setPadding(rv.getPaddingLeft(), topH, rv.getPaddingRight(), rv.getPaddingBottom());
+            RecyclerView.LayoutManager lm = rv.getLayoutManager();
+            View first = (lm instanceof LinearLayoutManager) ? lm.findViewByPosition(0) : null;
+            float ty = (first != null) ? Math.min(0f, first.getTop() - topH) : -topH;
+            topSection.setTranslationY(Math.max(-topH, ty));
+        };
+        topSection.addOnLayoutChangeListener((tv, tl, tt, tr, tb, tol, tot, tor, tob) -> {
+            if (tb - tt != tob - tot) topSection.post(syncTop);
+        });
+        rv.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override public void onScrolled(RecyclerView recv, int dx, int dy) {
+                syncTop.run();
+                // নিচে স্ক্রলে নেভিগেশন বার হাইড, উপরে স্ক্রলে আবার দেখায়
+                navAccum = (dy > 0) == (navAccum > 0) ? navAccum + dy : dy;
+                float th = 12 * getResources().getDisplayMetrics().density;
+                if (navAccum > th) setNavShown(false);
+                else if (navAccum < -th || !recv.canScrollVertically(-1)) setNavShown(true);
+            }
+        });
+        rv.addOnLayoutChangeListener((tv, tl, tt, tr, tb, tol, tot, tor, tob) -> syncTop.run());
+        rv.getAdapter().registerAdapterDataObserver(new RecyclerView.AdapterDataObserver() {
+            @Override public void onChanged() { rv.post(syncTop); }
+            @Override public void onItemRangeInserted(int s, int c) { rv.post(syncTop); }
+            @Override public void onItemRangeRemoved(int s, int c) { rv.post(syncTop); }
+        });
 
         PostOps.cleanup(myUid);
 

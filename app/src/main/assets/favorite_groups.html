@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Your groups</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #fff; color: #050505;
+    font-family: Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  .screen { position: absolute; inset: 0; display: flex; flex-direction: column; background: #fff; }
+  .hidden { display: none !important; }
+
+  /* ---------- Screen A: Your groups ---------- */
+  .topbar { height: 48px; display: flex; align-items: center; padding: 0 10px; position: relative; flex-shrink: 0; }
+  .topbar .ttl { position: absolute; left: 0; right: 0; text-align: center; font-size: 16px; font-weight: 700; pointer-events: none; }
+  .icn-btn { width: 34px; height: 34px; border: 0; background: transparent; display: flex; align-items: center;
+    justify-content: center; border-radius: 50%; padding: 0; z-index: 1; }
+  .icn-btn:active { background: #f0f2f5; }
+  .addmore { margin: 8px 12px 4px; height: 40px; border: 0; border-radius: 8px; background: #e4e6eb; font-size: 14px;
+    font-weight: 600; color: #050505; display: flex; align-items: center; justify-content: center; gap: 8px; width: calc(100% - 24px); }
+  .addmore:active { background: #d8dadf; }
+  .plus-dot { width: 18px; height: 18px; border-radius: 50%; background: #050505; display: inline-flex; align-items: center; justify-content: center; }
+  .sel-list { flex: 1; overflow-y: auto; padding: 10px 12px; }
+  .sel-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .gav { width: 48px; height: 48px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 700; color: #fff; }
+  .gav.ph { background: #d8e1f0; border: 2px solid #bcc8de; }
+  .sel-info { flex: 1; min-width: 0; }
+  .sel-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sel-comment { width: 100%; border: 0; outline: 0; background: transparent; font-size: 13px; color: #050505; padding: 2px 0 0;
+    font-family: inherit; }
+  .sel-comment::placeholder { color: #65676b; }
+  .rm { width: 28px; height: 28px; border: 0; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center; }
+  .bottom { border-top: 1px solid #f0f2f5; padding: 4px 12px 12px; flex-shrink: 0; background: #fff; }
+  .priv-row { display: flex; align-items: center; padding: 8px 0; border: 0; background: transparent; width: 100%; text-align: left; }
+  .priv-row .t1 { font-size: 14px; font-weight: 700; }
+  .priv-row .t2 { font-size: 13px; color: #65676b; margin-top: 1px; }
+  .priv-row .grow { flex: 1; }
+  .save { width: 100%; height: 42px; border: 0; border-radius: 10px; font-size: 15px; font-weight: 700; color: #fff;
+    background: #bcc0c4; transition: background .15s; }
+  .save.on { background: #0866ff; }
+  .save.on:active { background: #0757d8; }
+  .empty-sel { color: #65676b; font-size: 13px; text-align: center; margin-top: 32px; }
+
+  /* ---------- Screen B: picker ---------- */
+  .pk-head { padding: 6px 10px 0; flex-shrink: 0; }
+  .pk-title { font-size: 21px; font-weight: 700; margin: 4px 4px 10px; }
+  .search { display: flex; align-items: center; background: #f0f2f5; border-radius: 20px; height: 40px; margin: 0 4px 4px; padding: 0 12px; gap: 8px; }
+  .search input { flex: 1; border: 0; outline: 0; background: transparent; font-size: 15px; color: #050505; font-family: inherit; }
+  .search input::placeholder { color: #65676b; }
+  .pk-list { flex: 1; overflow-y: auto; padding: 10px 12px 18px; }
+  .pk-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; width: 100%; border: 0; background: transparent; text-align: left; }
+  .pk-row:active { background: #f5f6f7; }
+  .pk-row .gav { width: 46px; height: 46px; }
+  .pk-name { font-size: 15px; font-weight: 600; line-height: 1.2; }
+  .pk-sub { font-size: 13px; color: #050505; margin-top: 2px; }
+  .msg { text-align: center; color: #65676b; font-size: 14px; margin: 32px 20px; line-height: 1.5; }
+
+  /* ---------- privacy sheet ---------- */
+  .scrim { position: absolute; inset: 0; background: rgba(0,0,0,.4); display: flex; align-items: flex-end; z-index: 20; }
+  .sheet { background: #fff; width: 100%; border-radius: 14px 14px 0 0; padding: 8px 0 12px; }
+  .sheet .grab { width: 34px; height: 3.5px; border-radius: 2px; background: #ccd0d5; margin: 3px auto 10px; }
+  .sheet h3 { margin: 0 14px 6px; font-size: 16px; }
+  .opt { display: flex; align-items: center; width: 100%; border: 0; background: transparent; padding: 10px 14px; font-size: 14px; text-align: left; gap: 10px; }
+  .opt:active { background: #f5f6f7; }
+  .opt .grow { flex: 1; font-weight: 600; }
+  .radio { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #8a8d91; display: flex; align-items: center; justify-content: center; }
+  .radio.on { border-color: #0866ff; }
+  .radio.on::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #0866ff; }
+  .toast { position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%); background: #323232; color: #fff; padding: 8px 14px;
+    border-radius: 14px; font-size: 13px; z-index: 30; max-width: 80%; text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- ================= Screen A ================= -->
+<div id="scrA" class="screen">
+  <div class="topbar">
+    <button class="icn-btn" onclick="closePage()" aria-label="Close">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#050505" stroke-width="2.2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
+    <div class="ttl">Your groups</div>
+  </div>
+
+  <button class="addmore" onclick="openPicker()">
+    <span class="plus-dot"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg></span>
+    Add more
+  </button>
+
+  <div id="selList" class="sel-list"></div>
+
+  <div class="bottom">
+    <button class="priv-row" onclick="openPrivacy()">
+      <div class="grow">
+        <div class="t1">Who can see Your groups?</div>
+        <div class="t2" id="privText">Public</div>
+      </div>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#65676b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <button id="btnSave" class="save" onclick="doSave()">Save</button>
+  </div>
+</div>
+
+<!-- ================= Screen B ================= -->
+<div id="scrB" class="screen hidden">
+  <div class="pk-head">
+    <button class="icn-btn" onclick="closePicker()" aria-label="Back">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#050505" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="pk-title">Add your favorite groups</div>
+    <div class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#65676b" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="q" type="text" placeholder="Search your groups" oninput="renderPicker()" autocomplete="off" />
+    </div>
+  </div>
+  <div id="pkList" class="pk-list"></div>
+</div>
+
+<!-- ================= privacy sheet ================= -->
+<div id="privScrim" class="scrim hidden" onclick="closePrivacy()">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="grab"></div>
+    <h3>Who can see Your groups?</h3>
+    <div id="privOpts"></div>
+  </div>
+</div>
+
+<script>
+var B = window.FBGroups || null;
+var PRIV = [["public", "Public"], ["friends", "Friends"], ["me", "Only me"]];
+var COLORS = ["#1877f2", "#e4572e", "#2a9d8f", "#8e44ad", "#d98e04", "#c2185b", "#00838f", "#5d4037"];
+var all = [];          // আমার সব গ্রুপ: {id,name,vis,members}
+var sel = [];          // বাছা গ্রুপ: {id,name,comment}
+var priv = "public";
+var initialKey = "";
+var ready = false, loadErr = "";
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+  return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function colorOf(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return COLORS[h % COLORS.length]; }
+function initial(n) { n = (n || "G").trim(); return esc(n ? Array.from(n)[0].toUpperCase() : "G"); }
+function fmt(n) { n = Number(n) || 0; if (n < 1) n = 1;
+  if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M";
+  if (n >= 1e3) return (n / 1e3).toFixed(n >= 1e4 ? 0 : 1).replace(/\.0$/, "") + "K"; return String(n); }
+function privLabel(p) { for (var i = 0; i < PRIV.length; i++) if (PRIV[i][0] === p) return PRIV[i][1]; return "Public"; }
+function find(id) { for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i]; return null; }
+function keyOf() { return JSON.stringify([sel.map(function (g) { return [g.id, g.comment || ""]; }), priv]); }
+function toast(m) { var t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t);
+  setTimeout(function () { t.remove(); }, 2200); }
+
+function avatar(g) {
+  return '<div class="gav" style="background:' + colorOf(g.name || g.id) + '">' + initial(g.name) + '</div>';
+}
+
+/* ---------- Screen A ---------- */
+function renderSel() {
+  var box = $("selList");
+  if (!sel.length) { box.innerHTML = '<div class="empty-sel">No groups added yet.<br>Tap “Add more” to pick from your groups.</div>'; }
+  else {
+    box.innerHTML = sel.map(function (g, i) {
+      return '<div class="sel-row">' + avatar(g) +
+        '<div class="sel-info"><div class="sel-name">' + esc(g.name || "Group") + '</div>' +
+        '<input class="sel-comment" maxlength="100" placeholder="Add comment" value="' + esc(g.comment || "") + '" oninput="setComment(' + i + ',this.value)" /></div>' +
+        '<button class="rm" onclick="removeAt(' + i + ')" aria-label="Remove">' +
+        '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#65676b" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M7.5 12h9"/></svg></button></div>';
+    }).join("");
+  }
+  $("privText").textContent = privLabel(priv);
+  var on = sel.length > 0 || (ready && keyOf() !== initialKey);
+  $("btnSave").className = "save" + (on ? " on" : "");
+}
+function setComment(i, v) { if (sel[i]) { sel[i].comment = v; refreshSave(); } }
+function refreshSave() {
+  var on = sel.length > 0 || (ready && keyOf() !== initialKey);
+  $("btnSave").className = "save" + (on ? " on" : "");
+}
+function removeAt(i) { sel.splice(i, 1); renderSel(); }
+
+/* ---------- Screen B ---------- */
+function openPicker() {
+  $("q").value = "";
+  $("scrA").classList.add("hidden");
+  $("scrB").classList.remove("hidden");
+  renderPicker();
+}
+function closePicker() { $("scrB").classList.add("hidden"); $("scrA").classList.remove("hidden"); renderSel(); }
+function renderPicker() {
+  var box = $("pkList");
+  if (loadErr && !all.length) { box.innerHTML = '<div class="msg">Could not load your groups.<br>Check your internet connection and try again.</div>'; return; }
+  if (!ready) { box.innerHTML = '<div class="msg">Loading…</div>'; return; }
+  var q = $("q").value.trim().toLowerCase();
+  var have = {}; sel.forEach(function (g) { have[g.id] = 1; });
+  var rows = all.filter(function (g) { return !have[g.id] && (!q || (g.name || "").toLowerCase().indexOf(q) >= 0); });
+  if (!rows.length) {
+    box.innerHTML = '<div class="msg">' + (all.length ? (q ? "No group found" : "All your groups are already added") : "You have no groups yet") + '</div>';
+    return;
+  }
+  box.innerHTML = rows.map(function (g) {
+    return '<button class="pk-row" onclick="pick(\'' + esc(g.id) + '\')">' + avatar(g) +
+      '<div><div class="pk-name">' + esc(g.name || "Group") + '</div>' +
+      '<div class="pk-sub">' + (g.vis === "public" ? "Public group" : "Private group") + ' · ' + fmt(g.members) + (fmt(g.members) === "1" ? " Member" : " Members") + '</div></div></button>';
+  }).join("");
+}
+function pick(id) {
+  var g = find(id); if (!g) return;
+  for (var i = 0; i < sel.length; i++) if (sel[i].id === id) { closePicker(); return; }
+  sel.push({ id: g.id, name: g.name, comment: "" });
+  closePicker();
+}
+
+/* ---------- privacy ---------- */
+function openPrivacy() {
+  $("privOpts").innerHTML = PRIV.map(function (p) {
+    return '<button class="opt" onclick="setPriv(\'' + p[0] + '\')"><span class="grow">' + p[1] + '</span><span class="radio' + (priv === p[0] ? " on" : "") + '"></span></button>';
+  }).join("");
+  $("privScrim").classList.remove("hidden");
+}
+function closePrivacy() { $("privScrim").classList.add("hidden"); }
+function setPriv(p) { priv = p; closePrivacy(); renderSel(); }
+
+/* ---------- native bridge ---------- */
+function closePage() { if (B) B.close(); }
+function doSave() {
+  var on = sel.length > 0 || (ready && keyOf() !== initialKey);
+  if (!on) return;
+  if (!ready) { toast("Please wait, loading"); return; }
+  if (!B) { toast("Open this page inside the app"); return; }
+  B.save(JSON.stringify({ groups: sel, privacy: priv }));
+}
+window.fbGroupsInit = function (json) {
+  try {
+    var d = typeof json === "string" ? JSON.parse(json) : json;
+    all = (d.groups || []).map(function (g) { return { id: g.id, name: g.name, vis: g.vis, members: g.members }; });
+    sel = (d.selected || []).map(function (g) { return { id: g.id, name: (find(g.id) || g).name || g.name, comment: g.comment || "" }; });
+    priv = d.privacy || "public";
+    loadErr = d.error || "";
+    ready = true; initialKey = keyOf();
+  } catch (e) { loadErr = "x"; ready = true; }
+  renderSel();
+  if (!$("scrB").classList.contains("hidden")) renderPicker();
+};
+window.fbGroupsToast = function (m) { toast(m); };
+window.fbGroupsBack = function () {
+  if (!$("privScrim").classList.contains("hidden")) { closePrivacy(); return true; }
+  if (!$("scrB").classList.contains("hidden")) { closePicker(); return true; }
+  return false;
+};
+
+renderSel();
+if (B) B.load(); else window.fbGroupsInit({ groups: [], selected: [], privacy: "public" });
+</script>
+</body>
+</html>

@@ -439,9 +439,7 @@ public class PersonalInfoSection {
 
     private void pickBlood() {
         if (!isMe) return;
-        new AlertDialog.Builder(act).setTitle("Blood group")
-                .setItems(BLOODS, (d, w) -> saveValue("blood", BLOODS[w], bloodPriv))
-                .setNegativeButton("Cancel", null).show();
+        BloodPicker.show(act, blood, v -> saveValue("blood", v, bloodPriv));
     }
 
     private void saveValue(String key, String value, String priv) {

@@ -61,133 +61,6 @@
             android:tint="@color/h_icon" />
     </LinearLayout>
 
-    <!-- প্রোফাইল ছবি + পিল (বক্স একটু বড়) + গ্যালারি আইকন -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="8dp"
-        android:paddingTop="4dp"
-        android:paddingEnd="8dp"
-        android:paddingBottom="4dp">
-
-        <ImageView
-            android:id="@+id/imgMyAvatar"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="@drawable/bg_h_ring"
-            android:padding="3dp"
-            android:src="@drawable/ic_profile" />
-
-        <TextView
-            android:id="@+id/tvWhatsOnMind"
-            android:layout_width="0dp"
-            android:layout_height="36dp"
-            android:layout_marginStart="8dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_h_pill"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center_vertical|start"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:singleLine="true"
-            android:text="&quot;Say whats Good!.&quot;"
-            android:textColor="@color/h_text"
-            android:textSize="17sp" />
-
-        <ImageView
-            android:id="@+id/btnPostImage"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:layout_marginStart="6dp"
-            android:contentDescription="Gallery"
-            android:padding="7dp"
-            android:src="@drawable/cam_gallery"
-            android:tint="@color/h_gallery" />
-
-    </LinearLayout>
-
-    <!-- Memory (স্টোরি) সারি -->
-    <HorizontalScrollView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:clipToPadding="false"
-        android:overScrollMode="never"
-        android:paddingStart="4dp"
-        android:paddingTop="4dp"
-        android:paddingEnd="4dp"
-        android:paddingBottom="10dp"
-        android:scrollbars="none">
-
-        <LinearLayout
-            android:id="@+id/memRow"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <!-- "Add Memory" কার্ড: উপরে নিজের ছবি, নিচে সাদা অংশ; নীল (+) বাটন ছবি ও সাদা অংশের সীমায় বসে।
-                 কার্ডের মাপ (104dp x 175dp) আগের মতোই। -->
-            <FrameLayout
-                android:id="@+id/cardCreateMemory"
-                android:layout_width="104dp"
-                android:layout_height="175dp"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/bg_mem_add_card"
-                android:clickable="true"
-                android:focusable="true"
-                android:clipToOutline="true">
-
-                <!-- ১. উপরের ~৬৮% জুড়ে ইউজারের নিজের ছবি (HomeActivity-তে AvatarLoader দিয়ে রানটাইমে বসে) -->
-                <ImageView
-                    android:id="@+id/ivMyProfileBg"
-                    android:layout_width="match_parent"
-                    android:layout_height="119dp"
-                    android:layout_gravity="top"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/bg_mem_placeholder" />
-
-                <!-- ২. ছবি ও সাদা অংশের সীমায় নীল বৃত্ত + সাদা প্লাস (সাদা রিং সহ) -->
-                <FrameLayout
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:layout_gravity="top|center_horizontal"
-                    android:layout_marginTop="101dp"
-                    android:background="@drawable/bg_mem_add_plus"
-                    android:elevation="2dp">
-
-                    <ImageView
-                        android:id="@+id/ivCreatePlusIcon"
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:layout_gravity="center"
-                        android:src="@drawable/ic_mem_add_plus" />
-                </FrameLayout>
-
-                <!-- ৩. সাদা অংশে নিচে কালো "Add Memory" -->
-                <TextView
-                    android:id="@+id/tvAddMemory"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="bottom"
-                    android:layout_marginBottom="8dp"
-                    android:gravity="center"
-                    android:singleLine="true"
-                    android:text="Add Memory"
-                    android:textColor="@color/c_ink"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-            </FrameLayout>
-        </LinearLayout>
-    </HorizontalScrollView>
-
-    <View
-        android:id="@+id/divPostFeed"
-        android:layout_width="match_parent"
-        android:layout_height="6dp"
-        android:background="@color/h_divider" />
-
     <!-- পোস্ট ফিড -->
     <com.familybook.app.PullRefreshLayout
         android:id="@+id/swipeRefresh"
@@ -195,15 +68,158 @@
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvPosts"
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:clipToPadding="false" />
+            android:layout_height="match_parent">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvPosts"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false" />
+
+        <!-- স্ক্রলে ফিডের সাথে উপরে উঠে যায়; শুধু উপরের হেডার ফিক্স থাকে -->
+        <LinearLayout
+            android:id="@+id/homeTopSection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/h_bg"
+            android:orientation="vertical">
+
+            <!-- প্রোফাইল ছবি + পিল (বক্স একটু বড়) + গ্যালারি আইকন -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="8dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="4dp">
+
+            <ImageView
+                android:id="@+id/imgMyAvatar"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_h_ring"
+                android:padding="3dp"
+                android:src="@drawable/ic_profile" />
+
+            <TextView
+                android:id="@+id/tvWhatsOnMind"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_h_pill"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical|start"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:singleLine="true"
+                android:text="&quot;Say whats Good!.&quot;"
+                android:textColor="@color/h_text"
+                android:textSize="17sp" />
+
+            <ImageView
+                android:id="@+id/btnPostImage"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_marginStart="6dp"
+                android:contentDescription="Gallery"
+                android:padding="7dp"
+                android:src="@drawable/cam_gallery"
+                android:tint="@color/h_gallery" />
+
+        </LinearLayout>
+
+        <!-- Memory (স্টোরি) সারি -->
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipToPadding="false"
+            android:overScrollMode="never"
+            android:paddingStart="4dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="4dp"
+            android:paddingBottom="10dp"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/memRow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <!-- "Add Memory" কার্ড: উপরে নিজের ছবি, নিচে সাদা অংশ; নীল (+) বাটন ছবি ও সাদা অংশের সীমায় বসে।
+                     কার্ডের মাপ (104dp x 175dp) আগের মতোই। -->
+                <FrameLayout
+                    android:id="@+id/cardCreateMemory"
+                    android:layout_width="104dp"
+                    android:layout_height="175dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_mem_add_card"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:clipToOutline="true">
+
+                    <!-- ১. উপরের ~৬৮% জুড়ে ইউজারের নিজের ছবি (HomeActivity-তে AvatarLoader দিয়ে রানটাইমে বসে) -->
+                    <ImageView
+                        android:id="@+id/ivMyProfileBg"
+                        android:layout_width="match_parent"
+                        android:layout_height="119dp"
+                        android:layout_gravity="top"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/bg_mem_placeholder" />
+
+                    <!-- ২. ছবি ও সাদা অংশের সীমায় নীল বৃত্ত + সাদা প্লাস (সাদা রিং সহ) -->
+                    <FrameLayout
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:layout_gravity="top|center_horizontal"
+                        android:layout_marginTop="101dp"
+                        android:background="@drawable/bg_mem_add_plus"
+                        android:elevation="2dp">
+
+                        <ImageView
+                            android:id="@+id/ivCreatePlusIcon"
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_gravity="center"
+                            android:src="@drawable/ic_mem_add_plus" />
+                    </FrameLayout>
+
+                    <!-- ৩. সাদা অংশে নিচে কালো "Add Memory" -->
+                    <TextView
+                        android:id="@+id/tvAddMemory"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="bottom"
+                        android:layout_marginBottom="8dp"
+                        android:gravity="center"
+                        android:singleLine="true"
+                        android:text="Add Memory"
+                        android:textColor="@color/c_ink"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </FrameLayout>
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <View
+            android:id="@+id/divPostFeed"
+            android:layout_width="match_parent"
+            android:layout_height="6dp"
+            android:background="@color/h_divider" />
+
+        </LinearLayout>
+        </FrameLayout>
     </com.familybook.app.PullRefreshLayout>
 
     <!-- নিচের বার: Home · Shorts · ClayStore · Notification · Profile -->
     <LinearLayout
+        android:id="@+id/bottomNav"
         android:layout_width="match_parent"
         android:layout_height="50dp"
         android:background="@color/h_bg"

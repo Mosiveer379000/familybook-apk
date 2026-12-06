@@ -26,6 +26,7 @@ public class PullRefreshLayout extends FrameLayout {
     private final int touchSlop;
 
     private View target;
+    private View scrollChild;   // আসলে যে ভিউ স্ক্রল হয় (RecyclerView)
     private OnRefreshListener listener;
     private boolean refreshing, dragging;
     private float startY, dragStartY, pull;
@@ -60,10 +61,23 @@ public class PullRefreshLayout extends FrameLayout {
     protected void onFinishInflate() {
         super.onFinishInflate();
         target = getChildAt(0);
+        scrollChild = findScrollable(target);
         LayoutParams lp = new LayoutParams(spinnerSize, spinnerSize,
                 Gravity.TOP | Gravity.CENTER_HORIZONTAL);
         addView(spinner, lp);
         spinner.setTranslationY(-spinnerSize);
+    }
+
+    private static View findScrollable(View v) {
+        if (v instanceof androidx.recyclerview.widget.RecyclerView) return v;
+        if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                View r = findScrollable(g.getChildAt(i));
+                if (r != null) return r;
+            }
+        }
+        return v;
     }
 
     public void setOnRefreshListener(OnRefreshListener l) { listener = l; }
@@ -92,7 +106,7 @@ public class PullRefreshLayout extends FrameLayout {
                 break;
             case MotionEvent.ACTION_MOVE:
                 if (!dragging && ev.getY() - startY > touchSlop
-                        && !target.canScrollVertically(-1)) {
+                        && !scrollChild.canScrollVertically(-1)) {
                     dragging = true;
                     dragStartY = ev.getY();
                     if (anim != null) anim.cancel();

@@ -37,6 +37,8 @@ final class SpouseRequest {
 
     interface SentCb { void on(String partnerUid, String partnerName); }
 
+    interface InlineCb { void on(List<String[]> rows); }   // প্রতিটি সারি: {id, name, username, city}
+
     interface ResultCb { void on(boolean ok, String message); }
 
     private static final class Person {
@@ -164,6 +166,34 @@ final class SpouseRequest {
             ad.notifyDataSetChanged();
             empty.setText(people.isEmpty() ? "No account found" : "");
             empty.setVisibility(people.isEmpty() ? View.VISIBLE : View.GONE);
+        });
+    }
+
+    /** Relationship পেজের ইনলাইন রিয়েল-টাইম সার্চ */
+    static void searchInline(String q, final InlineCb cb) {
+        final String me = SupabaseRest.uid();
+        if (me == null) return;
+        String enc;
+        try { enc = java.net.URLEncoder.encode(q, "UTF-8"); } catch (Exception e) { enc = q; }
+        String path = "/rest/v1/profiles?or=(name.ilike.*" + enc + "*,username.ilike.*" + enc + "*)"
+                + "&id=neq." + me + "&select=id,name,username,city&limit=8";
+        SupabaseRest.call("GET", path, null, null, true, r -> {
+            List<String[]> rows = new ArrayList<>();
+            if (r.ok()) {
+                try {
+                    JSONArray arr = new JSONArray(r.body);
+                    for (int i = 0; i < arr.length(); i++) {
+                        JSONObject o = arr.getJSONObject(i);
+                        String id = o.optString("id", "");
+                        if (id.isEmpty()) continue;
+                        rows.add(new String[]{id,
+                                o.isNull("name") ? "" : o.optString("name", ""),
+                                o.isNull("username") ? "" : o.optString("username", ""),
+                                o.isNull("city") ? "" : o.optString("city", "")});
+                    }
+                } catch (Exception ignored) { }
+            }
+            cb.on(rows);
         });
     }
 
