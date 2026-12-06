@@ -319,37 +319,37 @@
 
       <div id="tab-my">
       <!-- Private "Your Birthday" Section -->
-      <section class="px-5 pt-2.5">
+      <section class="px-5 pt-2">
 
-        <h3 id="my-greet" class="text-[22px] font-bold mt-0.5 leading-snug text-center">
+        <h3 id="my-greet" class="text-[17px] font-bold mt-0.5 leading-snug text-center">
           &nbsp;
         </h3>
 
-        <p id="birthday-countdown-text" class="text-[16px] text-[var(--text-sub)] leading-[1.35] mt-1 px-2 text-center">
+        <p id="birthday-countdown-text" class="text-[12.5px] text-[var(--text-sub)] leading-[1.35] mt-0.5 px-2 text-center">
           
         </p>
 
-        <div class="mt-2 flex flex-col items-center">
+        <div class="mt-2.5 flex flex-col items-center">
           <div class="w-full max-w-[225px] flex flex-col items-center">
-            <div class="relative" style="width:132px;height:132px">
-              <svg width="132" height="132" viewBox="0 0 132 132" style="transform:rotate(-90deg)">
+            <div class="relative" style="width:100px;height:100px">
+              <svg width="100" height="100" viewBox="0 0 132 132" style="transform:rotate(-90deg)">
                 <circle cx="66" cy="66" r="54" fill="none" stroke="var(--ring-track)" stroke-width="15"></circle>
                 <circle id="progress-bar-fill" cx="66" cy="66" r="54" fill="none" stroke="#0E9F4B" stroke-width="15" stroke-linecap="round"
                   stroke-dasharray="339.29" stroke-dashoffset="339.29" style="transition:stroke-dashoffset .6s ease"></circle>
               </svg>
               <div class="absolute inset-0 flex flex-col items-center justify-center leading-none">
-                <span id="progress-days-label" class="text-[28px] font-bold text-[#0E9F4B]"></span>
-                <span id="progress-fraction-label" class="text-[13px] font-medium text-[var(--text-sub)] mt-1"></span>
+                <span id="progress-days-label" class="text-[22px] font-bold text-[#0E9F4B]"></span>
+                <span id="progress-fraction-label" class="text-[10.5px] font-medium text-[var(--text-sub)] mt-0.5"></span>
               </div>
             </div>
-            <p id="progress-dob" class="text-[11.5px] font-medium text-[var(--text-sub)] mt-2"></p>
+            <p id="progress-dob" class="text-[10.5px] font-medium text-[var(--text-sub)] mt-1.5"></p>
 
             <button
               type="button"
               id="post-timeline-btn"
               onclick="handleOwnTimelinePost()"
               style="display:none"
-              class="mt-1.5 bg-[#0B66FF] text-white text-[10.5px] font-bold px-4 py-[3.5px] rounded-full tracking-wide active:scale-95 transition"
+              class="mt-2 bg-[#0B66FF] text-white text-[10px] font-bold px-3.5 py-[3px] rounded-full tracking-wide active:scale-95 transition"
             >
               Post on timeline.
             </button>
