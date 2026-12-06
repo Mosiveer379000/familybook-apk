@@ -116,6 +116,14 @@
     <string name="notif_follow">started following you</string>
     <string name="notif_share">shared your post</string>
     <string name="notif_mention">mentioned you in their comment</string>
+    <string name="notif_spouse_request">sent you a spouse request</string>
+    <string name="notif_spouse_accepted">accepted your spouse request</string>
+    <string name="spouse_request_title">Spouse request</string>
+    <string name="spouse_request_message">This person wants to link with you as husband/wife. If you accept, both accounts become Married and verified automatically.</string>
+    <string name="spouse_accept">Accept</string>
+    <string name="spouse_accepted_toast">Accepted. You are now Married and verified.</string>
+    <string name="spouse_already_accepted">You already accepted this request</string>
+    <string name="spouse_no_longer_pending">This request is no longer pending</string>
     <string name="notif_other">sent you a notification</string>
     <string name="notif_g_invite">%1$s invited you to join their group “%2$s”</string>
     <string name="notif_g_request">%1$s wants to join your group “%2$s”</string>
