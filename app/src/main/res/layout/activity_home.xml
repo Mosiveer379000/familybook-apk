@@ -321,7 +321,7 @@
                 android:layout_height="27dp"
                 android:layout_gravity="center_vertical"
                 android:contentDescription="Members"
-                android:src="@drawable/ic_people"
+                android:src="@drawable/ic_m_people"
                 android:tint="@color/h_icon" />
                 <View
                     android:id="@+id/navMembersDot"
