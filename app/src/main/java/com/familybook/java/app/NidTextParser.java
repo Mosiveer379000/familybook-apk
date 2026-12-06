@@ -200,7 +200,7 @@ public final class NidTextParser {
         Matcher m = NUM_TOKEN.matcher(text);
         while (m.find()) {
             String d = digits(m.group(1)).replace(" ", "");
-            if (d.matches("[0-9]+") && (d.length() == 10 || d.length() == 13 || d.length() == 17)) return d;
+            if (d.matches("[0-9]+") && (d.length() == 10 || d.length() == 13 || d.length() == 16 || d.length() == 17)) return d;
         }
         return null;
     }
@@ -217,7 +217,7 @@ public final class NidTextParser {
             Matcher lm = NID_LABEL.matcher(lines[i]);
             while (lm.find()) {
                 String d = numberIn(lines[i].substring(lm.end()));
-                for (int j = i + 1; d == null && j <= i + 2 && j < lines.length; j++) d = numberIn(lines[j]);
+                for (int j = i + 1; d == null && j <= i + 4 && j < lines.length; j++) d = numberIn(lines[j]);
                 if (d != null) return d;
             }
         }

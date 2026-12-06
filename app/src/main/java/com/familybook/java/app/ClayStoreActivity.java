@@ -95,8 +95,16 @@ public class ClayStoreActivity extends AppCompatActivity {
         });
         web.addJavascriptInterface(new Bridge(uid), "ClayApp");
 
-        // নাম, ছবি, ইমেইল জোগাড় করে তারপর পেজ খোলে
-        PostOps.loadMyName(uid, n -> { name = n == null ? "" : n; loadAvatar(uid, this::loadEmail); });
+        // পেজ সাথে সাথে খোলে (নাম/ছবি/ইমেইলের নেট-কলের জন্য আর অপেক্ষা নেই); পরে এসে পৌঁছালে onClayUser দিয়ে পেজে বসে
+        email = SupabaseRest.email() == null ? "" : SupabaseRest.email();
+        startPage();
+        if (email.isEmpty()) {   // পুরনো সেশনে ইমেইল সেভ নেই: পেছনে এনে পেজে পাঠায় (Admin চেনার জন্য)
+            SupabaseRest.call("GET", "/auth/v1/user", null, null, true, r -> {
+                try { if (r.ok()) email = new JSONObject(r.body).optString("email", ""); } catch (Exception ignored) { }
+                pushUser();
+            });
+        }
+        PostOps.loadMyName(uid, n -> { name = n == null ? "" : n; pushUser(); loadAvatar(uid, this::pushUser); });
 
         registerReceiver();
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -149,11 +157,13 @@ public class ClayStoreActivity extends AppCompatActivity {
         return "data:image/jpeg;base64," + Base64.encodeToString(bo.toByteArray(), Base64.NO_WRAP);
     }
 
-    private void loadEmail() {
-        SupabaseRest.call("GET", "/auth/v1/user", null, null, true, r -> {
-            try { if (r.ok()) email = new JSONObject(r.body).optString("email", ""); } catch (Exception ignored) { }
-            startPage();
-        });
+    /** নাম/ছবি পরে পৌঁছালে খোলা পেজকে জানায় (পেজ onClayUser(json) নিলে আপডেট হয়) */
+    private void pushUser() {
+        if (web == null || isFinishing() || isDestroyed()) return;
+        try {
+            String j = new Bridge(SupabaseRest.uid()).user();
+            web.evaluateJavascript("window.onClayUser&&onClayUser(" + j + ")", null);
+        } catch (Throwable ignored) { }
     }
 
     private void startPage() {

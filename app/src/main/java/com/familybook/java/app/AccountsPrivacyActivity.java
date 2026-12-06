@@ -304,7 +304,7 @@ public class AccountsPrivacyActivity extends AppCompatActivity {
             String mismatchWhy = null;
             if (isNidVerified) {
                 if (verName.isEmpty()) verName = info.optString("nidName", "");   // পুরনো অ্যাকাউন্টে স্ন্যাপশট নেই
-                String curName = isNidNamePublic ? "" : savedProfileName;
+                String curName = (isNidNamePublic || !EditProfileInfoActivity.STRICT_MATCH) ? "" : savedProfileName;   // Edit profile-এর মতোই: নাম না মেলায় ভেরিফাই বাদ যায় না
                 mismatchWhy = nidMismatch(verName, verDob, verGender, curName, dob, gender);
                 if (mismatchWhy != null) {
                     dropVerification();

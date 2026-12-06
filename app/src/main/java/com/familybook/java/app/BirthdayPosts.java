@@ -5,9 +5,11 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -19,6 +21,7 @@ final class BirthdayPosts {
 
     private static final Set<String> WISH = new HashSet<>();      // জানা শুভেচ্ছা-পোস্টের id
     private static final Set<String> CHECKED = new HashSet<>();   // যাচাই হয়ে গেছে (শুভেচ্ছা হোক বা না হোক)
+    private static final Map<String, String> TO = new HashMap<>();   // শুভেচ্ছা-পোস্ট id → যার জন্মদিন (প্রোফাইলের মালিক)
     private static final int CHUNK = 60;
 
     private BirthdayPosts() { }
@@ -30,6 +33,15 @@ final class BirthdayPosts {
         WISH.add(id);
         CHECKED.add(id);
     }
+
+    /** শুভেচ্ছা + কার (জন্মদিনের মানুষের uid) — পোস্টের হেডারে "লেখক ▶ জন্মদিনের মানুষ" দেখাতে */
+    static synchronized void addWish(String id, String toUid) {
+        addWish(id);
+        if (id != null && toUid != null && !toUid.isEmpty()) TO.put(id, toUid);
+    }
+
+    /** এই শুভেচ্ছা-পোস্ট যার জন্মদিনের জন্য (না জানলে null) */
+    static synchronized String recipient(String id) { return id == null ? null : TO.get(id); }
 
     /** জানা শুভেচ্ছাগুলো তালিকা থেকে সরায়; কিছু সরালে true */
     static boolean strip(List<Post> list) {
@@ -60,7 +72,7 @@ final class BirthdayPosts {
             StringBuilder in = new StringBuilder();
             for (String id : part) in.append(in.length() > 0 ? "," : "").append(id);
             final List<String> asked = new ArrayList<>(part);
-            SupabaseRest.call("GET", "/rest/v1/posts?id=in.(" + in + ")&birthday_for=not.is.null&select=id",
+            SupabaseRest.call("GET", "/rest/v1/posts?id=in.(" + in + ")&birthday_for=not.is.null&select=id,birthday_for",
                     null, null, true, r -> {
                 if (!r.ok()) return;                 // কলাম না থাকলে (SQL চালানো হয়নি) চুপচাপ বাদ
                 boolean found = false;
@@ -69,7 +81,11 @@ final class BirthdayPosts {
                         JSONArray a = new JSONArray(r.body);
                         for (int k = 0; k < a.length(); k++) {
                             JSONObject o = a.optJSONObject(k);
-                            if (o != null && WISH.add(o.optString("id"))) found = true;
+                            if (o == null) continue;
+                            String wid = o.optString("id");
+                            String to = o.optString("birthday_for", "");
+                            if (!to.isEmpty() && !"null".equals(to)) TO.put(wid, to);
+                            if (WISH.add(wid)) found = true;
                         }
                     } catch (Exception ignored) { }
                     CHECKED.addAll(asked);

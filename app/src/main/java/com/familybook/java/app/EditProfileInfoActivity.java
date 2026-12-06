@@ -118,13 +118,14 @@ public class EditProfileInfoActivity extends AppCompatActivity {
         s.setAllowFileAccessFromFileURLs(false);
         s.setAllowUniversalAccessFromFileURLs(false);
         s.setTextZoom(100);
-        s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
 
         web.setBackgroundColor(DC.bg());
-        web.setWebViewClient(new WebViewClient() {
+        web.setWebViewClient(new WebGuard.Client() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 String u = r.getUrl().toString();
-                return !(u.startsWith("file:///android_asset/") || u.startsWith("file:///android_res/"));
+                return !(u.startsWith("file:///android_asset/") || u.startsWith("file:///android_res/")
+                        || u.startsWith(WebGuard.OFFLINE));
             }
         });
         web.addJavascriptInterface(new Bridge(), "FBEdit");
@@ -224,7 +225,7 @@ public class EditProfileInfoActivity extends AppCompatActivity {
         if (nidVerified) {
             if (verName.isEmpty()) verName = nidName;
             String why = nidMismatch(verName, verDob, verGender,
-                    nidNamePublic ? "" : savedProfileName, dob, gender);
+                    (nidNamePublic || !STRICT_MATCH) ? "" : savedProfileName, dob, gender);
             if (why != null) {
                 dropVerification();
                 if (savedProfileName.isEmpty()) savedProfileName = dbName;
@@ -497,11 +498,15 @@ public class EditProfileInfoActivity extends AppCompatActivity {
         }
         if (!r.verified()) { verifyFailed("Some details could not be read. Try a sharper photo."); return; }
 
-        String why = nidMismatch(r.name == null ? "" : r.name, r.dob == null ? "" : r.dob,
-                r.male ? "Male" : "", nidNamePublic ? "" : currentTypedName, dob, gender);
-        if (why != null) {
-            verifyFailed("NID/BRC does not match your " + why + ". Verification not completed.");
-            return;
+        // Register page does not reject on mismatch: the card is the source of truth and its values fill the form.
+        // Set STRICT_MATCH = true to also block when the card differs from the saved profile.
+        if (STRICT_MATCH) {
+            String why = nidMismatch(r.name == null ? "" : r.name, r.dob == null ? "" : r.dob,
+                    r.gender == null ? "" : r.gender, nidNamePublic ? "" : currentTypedName, dob, gender);
+            if (why != null) {
+                verifyFailed("NID/BRC does not match your " + why + ". Verification not completed.");
+                return;
+            }
         }
         final String idNumber = (r.nid != null && !r.nid.isEmpty()) ? r.nid : IdentityLink.extractNumber(text);
         uploadDoc(isBrc ? uriBrc : uriNid, isBrc, () -> {
@@ -513,16 +518,19 @@ public class EditProfileInfoActivity extends AppCompatActivity {
     /** HTML-এ এই মুহূর্তে লেখা Full Name (ভেরিফাইয়ের সময় মিলাতে) */
     private String currentTypedName = "";
 
+    /** false = same as the Register page (card values win). true = reject when card differs from saved profile */
+    static final boolean STRICT_MATCH = false;
+
     private void completeVerify(NidAutoFill.Result r, String idNumber, boolean isBrc) {
         nidName = r.name == null ? "" : r.name;
         nationality = r.country != null ? r.country.demonym : "Bangladeshi";
-        if (r.male) { gender = "Male"; genderVerified = true; }
+        if (r.gender != null) { gender = r.gender; genderVerified = true; }
         if (r.dob != null) dob = r.dob;
         nidNo = idNumber == null ? "" : idNumber;
         nidDoc = isBrc ? "BRC" : "NID";
         verName = nidName;
         verDob = r.dob == null ? "" : normDob(r.dob);
-        verGender = r.male ? "Male" : "";
+        verGender = r.gender != null ? r.gender : "";
         nidVerified = true;
         busy = false;
         clearPicked();   // ভেরিফাইয়ের পর ছবি ফোনে/স্ক্রিনে রাখা হয় না
@@ -813,7 +821,7 @@ public class EditProfileInfoActivity extends AppCompatActivity {
                 }
 
                 if (nidVerified) {
-                    String why = nidMismatch(verName, verDob, verGender, nidNamePublic ? "" : profileName, dob, gender);
+                    String why = nidMismatch(verName, verDob, verGender, (nidNamePublic || !STRICT_MATCH) ? "" : profileName, dob, gender);
                     if (why != null) {
                         dropVerification();
                         saveNotes.add("NID verification removed: " + why + " does not match your NID/BRC.");

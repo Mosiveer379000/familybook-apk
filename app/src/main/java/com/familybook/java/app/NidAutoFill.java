@@ -49,7 +49,7 @@ final class NidAutoFill {
                     "\u09AC\u09BE\u0982\u09B2\u09BE\u09A6\u09C7\u09B6 \u09B8\u09B0\u0995\u09BE\u09B0",                 // বাংলাদেশ সরকার
                     "\u099C\u09BE\u09A4\u09C0\u09AF\u09BC \u09AA\u09B0\u09BF\u099A\u09AF\u09BC \u09AA\u09A4\u09CD\u09B0",         // জাতীয় পরিচয় পত্র
                     "\u099C\u09A8\u09CD\u09AE \u09A8\u09BF\u09AC\u09A8\u09CD\u09A7\u09A8"},                              // জন্ম নিবন্ধন
-            new int[]{10, 13, 17});
+            new int[]{10, 13, 16, 17});   // 16: স্যাম্পল জন্ম নিবন্ধনের নম্বর ১৬ ডিজিটের (আসল সনদ ১৭)
 
     /** পরে অন্য দেশ এখানে যোগ হবে (যেমন INDIA, PAKISTAN ...) */
     private static final Country[] COUNTRIES = {BANGLADESH};
@@ -100,7 +100,7 @@ final class NidAutoFill {
             r.dobOk = y >= 1900 && y <= Calendar.getInstance().get(Calendar.YEAR);
         }
         if (r.nid != null && r.country != null) r.nidLenOk = r.country.validLength(r.nid.length());
-        if (r.nid != null && r.nid.length() == 17 && r.dob != null) {
+        if (r.nid != null && (r.nid.length() == 17 || r.nid.length() == 16) && r.dob != null) {
             r.yearOk = r.nid.startsWith(r.dob.substring(6));
         }
         return r;
@@ -139,7 +139,7 @@ final class NidAutoFill {
         String low = text.toLowerCase(Locale.ROOT);
         boolean birth = low.contains("birth registration") || low.contains("birth certificate")
                 || text.contains("\u099C\u09A8\u09CD\u09AE \u09A8\u09BF\u09AC\u09A8\u09CD\u09A7\u09A8");
-        if (nid != null && nid.length() == 17 && birth) return "BRC";
+        if (nid != null && (nid.length() == 17 || nid.length() == 16) && birth) return "BRC";
         if (birth) return "BRC";
         return nid == null ? null : "NID";
     }
@@ -158,7 +158,7 @@ final class NidAutoFill {
                 if (c != null) return c;
             }
             if (label || bareLabel) {
-                for (int j = i + 1; j <= i + 3 && j < lines.length; j++) {
+                for (int j = i + 1; j <= i + 8 && j < lines.length; j++) {   // কলাম-ভিত্তিক OCR-এ Name-এর পর Mother/Nationality/Father লেবেল পেরিয়ে মান আসে
                     String c = candidate(lines[j], true);
                     if (c != null) return c;
                 }

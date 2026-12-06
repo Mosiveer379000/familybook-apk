@@ -20,7 +20,7 @@ const $ = id => document.getElementById(id);
 const B = window.ClayApp || {};
 const call = (f, ...a) => { try { return B[f] ? B[f](...a) : ""; } catch (e) { return ""; } };
 let me = {}; try { me = JSON.parse(call("user") || "{}"); } catch (e) { }
-const isAdmin = (me.email || "").toLowerCase() === ADMIN_EMAIL;
+let isAdmin = (me.email || "").toLowerCase() === ADMIN_EMAIL;
 
 let apps = [], meta = {}, counts = {}, chip = "", cat = "", term = "", cur = null, dev = null, myStars = 0, state = {}, prog = {};
 let loadFailed = false, editFrom = "you", tab = "apps", prevView = "home", inForm = false, youTab = null, edShots = [];
@@ -134,6 +134,8 @@ function status(a) {
   const t = Number(call("installedTime", pkgOf(a))) || 0, rel = Date.parse(a.updated_at) || 0;
   return rel - t > 5 * 60 * 1000 ? "update" : "installed";
 }
+// নাম/ছবি নেট থেকে একটু পরে আসে (পেজ আগেই খুলে যায়) — এলে You পেজ নতুন করে আঁকে
+window.onClayUser = u => { try { me = Object.assign(me, u || {}); isAdmin = (me.email || "").toLowerCase() === ADMIN_EMAIL; if (tab === "you" && !$("you").hidden && !inForm) renderYou(); } catch (e) { } };
 window.onClayState = (pkg, s) => { state[pkg] = s; if (s === "done") { delete state[pkg]; delete prog[pkg]; } render(); if (cur && !$("page").hidden) fillPage(cur); if (tab === "you" && !$("you").hidden && !inForm) renderYou(); };
 // ডাউনলোড/ইনস্টল প্রোগ্রেস (নেটিভ থেকে): pct = 0-100, -1 হলে মোট সাইজ অজানা; phase = download | install
 window.onClayProgress = (pkg, pct, phase) => { prog[pkg] = { pct, phase }; if (cur && pkgOf(cur) === pkg) showProg(); };

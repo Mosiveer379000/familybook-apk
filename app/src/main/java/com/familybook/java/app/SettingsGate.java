@@ -71,6 +71,7 @@ public final class SettingsGate {
         if ("BirthdayReminderActivity".equals(simpleName)) return WebGuard.ready() && BirthdayCache.hasData();
         if (HTML_AND_DATA_PAGES.contains(simpleName)) return WebGuard.ready() && SettingsCache.hasStatusData();
         if (HTML_PAGES.contains(simpleName)) return WebGuard.ready();
+        if ("EditProfileInfoActivity".equals(simpleName)) return WebGuard.ready() && SettingsCache.isWarm();   // HTML পেজ + সার্ভার-ডাটা দুটোই লাগে
         if (SERVER_PAGES.contains(simpleName)) return SettingsCache.isWarm();
         return true;
     }

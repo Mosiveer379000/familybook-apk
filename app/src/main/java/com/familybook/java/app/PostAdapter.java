@@ -607,6 +607,9 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.VH> {
             h.name.setText(sb);
         }
 
+        // জন্মদিনের শুভেচ্ছা: Facebook-এর মতো "লেখক ▶ জন্মদিনের মানুষ"
+        if (!isShare && BirthdayPosts.isWish(p.id)) bindWishHeader(h, p, extraNormal);
+
         String body = p.text == null ? "" : p.text;
         h.text.setText(collapsibleBody(h, p, body));
         h.text.setTextSize(2, sizeFor(body.length()));
@@ -1047,6 +1050,35 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.VH> {
     }
 
     /** লেখা যত ছোট, অক্ষর তত বড় (নতুন পোস্ট স্ক্রিন ও ফিড দুই জায়গায় একই) */
+    /** শুভেচ্ছা-পোস্টের নাম-লাইন: "Sabit Hassan ▶ MD Al Amin" (লেখক ও প্রাপক বোল্ড, মাঝে ছোট ধূসর ত্রিভুজ) */
+    private void bindWishHeader(final VH h, final Post p, int arrowColor) {
+        final String to = BirthdayPosts.recipient(p.id);
+        if (to == null || to.equals(p.uid)) return;          // প্রাপক অজানা, বা নিজের জন্মদিনে নিজেই লিখেছে
+        String toName = UserNames.cached(to);
+        if (toName == null) {
+            UserNames.fetch(to, n -> {
+                if (n == null || n.isEmpty()) return;
+                int at = items.indexOf(p);
+                if (at >= 0) notifyItemChanged(at);
+            });
+            return;
+        }
+        String who = p.name == null ? "" : p.name;
+        SpannableStringBuilder sb = new SpannableStringBuilder(who);
+        sb.setSpan(new StyleSpan(Typeface.BOLD), 0, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        int a = sb.length();
+        sb.append(" \u25B6\uFE0E ");                            // FE0E: ইমোজি নয়, সাধারণ ত্রিভুজ
+        sb.setSpan(new android.text.style.ForegroundColorSpan(arrowColor), a, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        sb.setSpan(new RelativeSizeSpan(0.8f), a, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        int b = sb.length();
+        sb.append(toName);
+        sb.setSpan(new StyleSpan(Typeface.BOLD), b, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        h.name.setTypeface(Typeface.DEFAULT);
+        h.name.setMaxLines(2);
+        h.name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        h.name.setText(sb);
+    }
+
     static float sizeFor(int len) {
         if (len <= 50) {
             return 34.0f;

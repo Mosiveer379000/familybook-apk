@@ -77,7 +77,7 @@ final class BirthdayWishesCard {
                     JSONObject o = a.optJSONObject(i);
                     if (o == null) continue;
                     String id = o.optString("id");
-                    BirthdayPosts.addWish(id);
+                    BirthdayPosts.addWish(id, ownerUid);
                     BirthdayCards.put(id, o.optInt("birthday_card", 0));
                     in.append(in.length() > 0 ? "," : "").append(id);
                 }
