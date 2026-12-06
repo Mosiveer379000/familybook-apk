@@ -36,6 +36,7 @@ import androidx.appcompat.app.AppCompatActivity;
  *   window.FBBirthday.sendWish(uid, name, text, card) : পেজের ভেতরের "Say what's good" বক্স থেকে সরাসরি তার টাইমলাইনে পোস্ট (composer খোলে না) → fbWishResult(uid, "ok"|"already"|"error", "wish", err)
  *   window.FBBirthday.postOwn() : নিজের জন্মদিনে (365/365) "Post on timeline" চাপলে Home-এর সাধারণ post composer খোলে
  *   window.FBBirthday.openProfile(uid, name) : তার প্রোফাইল খোলে
+ *   window.FBBirthday.editBirthday() : Edit Profile স্ক্রিন খোলে (জন্মতারিখ এডিট)
  *   window.FBBirthday.message(uid, name) : Family Chat-এ সরাসরি মেসেজ (তার "Wishes from followers" বন্ধ থাকলে)
  *   Java -> HTML: fbBirthdayBack() (হার্ডওয়্যার Back: Settings ট্যাব খোলা থাকলে আগে সেটা বন্ধ, true ফেরায়),
  *                 fbTheme(isDark)
@@ -332,6 +333,11 @@ public class BirthdayReminderActivity extends AppCompatActivity {
 
         @JavascriptInterface public void message(final String uid, final String name) {
             h.post(() -> FamilyChatOpen.open(BirthdayReminderActivity.this, uid, name));
+        }
+
+        /** Edit Birthday: Edit Profile স্ক্রিন খোলে (জন্মতারিখ সেখানে বদলানো যায়) */
+        @JavascriptInterface public void editBirthday() {
+            h.post(() -> startActivity(new android.content.Intent(BirthdayReminderActivity.this, EditProfileInfoActivity.class)));
         }
 
         @JavascriptInterface public void openProfile(final String uid, final String name) {

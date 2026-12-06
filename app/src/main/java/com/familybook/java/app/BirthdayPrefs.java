@@ -10,7 +10,6 @@ import org.json.JSONObject;
  *   "wishes": true,            // Birthday wishes (মাস্টার সুইচ)
  *   "followersWishes": true,   // Wishes from followers
  *   "followersMessage": false, // Message from Followers
- *   "animHome": true,          // Animation on home
  *   "animProfile": true,       // Animation on profile  (অফ হলে প্রোফাইলে অ্যানিমেশন চলে না)
  *   "animation": "Tornado"     // Select Animation: "Tornado" | "Volcano"
  * }
@@ -72,7 +71,7 @@ public final class BirthdayPrefs {
     public static JSONObject defaults() {
         try {
             return new JSONObject().put("wishes", true).put("followersWishes", true).put("followersMessage", false)
-                    .put("animHome", true).put("animProfile", true).put("animation", "Tornado");
+                    .put("animProfile", true).put("animation", "Tornado");
         } catch (Exception e) { return new JSONObject(); }
     }
 

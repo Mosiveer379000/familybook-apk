@@ -84,8 +84,8 @@
     /* Custom Toggle Switch */
     .fb-switch {
       position: relative;
-      width: 44px;
-      height: 22px;
+      width: 38px;
+      height: 19px;
       flex-shrink: 0;
       cursor: pointer;
       display: inline-flex;
@@ -94,8 +94,8 @@
     }
 
     .fb-switch-track {
-      width: 40px;
-      height: 18px;
+      width: 34px;
+      height: 15px;
       border-radius: 9999px;
       background-color: #555555;
       transition: background-color 0.2s ease;
@@ -107,8 +107,8 @@
 
     .fb-switch-knob {
       position: absolute;
-      width: 22px;
-      height: 22px;
+      width: 19px;
+      height: 19px;
       border-radius: 50%;
       background-color: #4a4a4a;
       left: 0px;
@@ -120,7 +120,7 @@
 
     .fb-switch.is-on .fb-switch-knob {
       background-color: #0b66ff;
-      transform: translateX(20px);
+      transform: translateX(17px);
     }
 
     .screen {
@@ -154,9 +154,9 @@
       -webkit-appearance: none;
       background-color: var(--card-bg);
       border: 1px solid #777777;
-      border-radius: 7px;
-      padding: 7px 32px 7px 11px;
-      font-size: 15px;
+      border-radius: 6px;
+      padding: 3px 24px 3px 9px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--text-main);
       width: 100%;
@@ -190,12 +190,22 @@
       background: linear-gradient(135deg, rgba(30, 58, 138, 0.25) 0%, rgba(49, 46, 129, 0.25) 100%);
     }
 
-    .demo-preview-box { display: block; padding: 0; background: #E5E7EB; }
+    /* প্রিভিউ: ছোট, মাঝখানে, কোনো বর্ডার/শেড ছাড়া — সাদা ব্যাকগ্রাউন্ডে অ্যানিমেশন চলে */
+    .demo-preview-box, body.night-mode .demo-preview-box { display: block; padding: 0; width: 66%; max-width: 270px; margin: 0 auto; border: 0; border-radius: 0; background: var(--card-bg); }
     .demo-preview-box iframe {
       position: absolute; top: 0; left: 0;
       width: 390px; height: 560px; border: 0;
       transform-origin: 0 0; background: transparent;
     }
+
+    /* Tornado / Volcano ড্রপডাউন: সাদা ব্যাকগ্রাউন্ড, কালো লেখা, ছোট মেনু */
+    .anim-dd-btn { width:100%; display:flex; align-items:center; justify-content:space-between; background:#fff; color:#000; border:1px solid #777; border-radius:6px; padding:3px 9px; font-size:12px; font-weight:700; line-height:1.4; cursor:pointer; }
+    .anim-dd-list { position:absolute; left:0; width:232px; top:calc(100% + 2px); z-index:40; background:#fff; border:1px solid #999; border-radius:6px; box-shadow:0 3px 10px rgba(0,0,0,.18); overflow:hidden; }
+    .anim-dd-item { background:#fff; color:#000; padding:8px 11px; cursor:pointer; }
+    .anim-dd-item + .anim-dd-item { border-top:1px solid #E4E6EB; }
+    .anim-dd-item .t { font-size:12.5px; font-weight:700; line-height:1.3; }
+    .anim-dd-item .h { font-size:10px; font-weight:500; color:#555; line-height:1.3; margin-top:2px; }
+    .anim-dd-item:active { background:#EEF1F5; }
 
     .toast-banner {
       position: fixed;
@@ -407,30 +417,35 @@
             <path d="M9.5 22.5C11.2 22.5 11.4 24.5 13.1 24.5C14.8 24.5 15 22.5 16.7 22.5C18.4 22.5 18.6 24.5 20.3 24.5C22 24.5 22.2 22.5 23.9 22.5C25.6 22.5 25.8 24.5 27.5 24.5C29.2 24.5 29.4 22.5 30.8 22.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
             <rect x="6.5" y="32" width="27" height="2.6" rx="1.3" fill="currentColor"/>
           </svg>
-          <span class="text-[20px] font-bold tracking-tight">Birthday</span>
+          <span class="text-[19px] font-bold tracking-tight" style="color:#474747">Birthday</span>
         </div>
       </header>
 
-      <div class="text-center mt-2 px-4">
-        <h1 id="my-full" class="text-[22px] font-bold tracking-tight">
+      <div class="text-center mt-1.5 px-4">
+        <h1 id="my-full" class="text-[17px] font-bold tracking-tight">
         </h1>
         <div class="flex items-center justify-center space-x-2 mt-1">
-          <span id="my-dob" class="text-[12.5px] font-bold text-[#2563EB]">
+          <span id="my-dob" class="text-[11px] font-bold text-[#2563EB]">
                       </span>
           <span id="my-verify" style="display:none" class="inline-flex items-center px-1.5 py-[1px] text-[10px] font-bold text-[#15803D] border border-[#22C55E] rounded-[4px] bg-white leading-tight">
             Verify
           </span>
         </div>
+        <button type="button" id="edit-bday-btn" onclick="editBirthday()"
+          class="mt-1.5 inline-flex items-center gap-1 text-[11px] font-bold text-[#005CE6] border border-[#005CE6] rounded-full px-3 py-[2px] active:scale-95 transition">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+          Edit Birthday
+        </button>
       </div>
 
-      <div class="px-4 mt-4 space-y-4">
+      <div class="px-4 mt-3 space-y-3">
         <!-- Setting 1: Birthday wishes -->
         <div class="flex items-center justify-between gap-3">
           <div class="pr-2">
-            <div class="text-[18px] font-bold leading-tight">
+            <div class="text-[14px] font-bold leading-tight">
               Birthday wishes
             </div>
-            <p class="text-[11.5px] text-[var(--text-sub)] font-medium leading-[1.3] mt-0.5">
+            <p class="text-[10px] text-[var(--text-sub)] font-medium leading-[1.3] mt-0.5">
               From <span class="text-[#3B82F6]">familybook</span> special celebration<br />
               with animation play.
             </p>
@@ -450,10 +465,10 @@
         <!-- Setting 2: Wishes from followers -->
         <div class="flex items-center justify-between gap-3">
           <div class="pr-2">
-            <div class="text-[18px] font-bold leading-tight">
+            <div class="text-[14px] font-bold leading-tight">
               Wishes from followers
             </div>
-            <p class="text-[11.5px] text-[var(--text-sub)] font-medium leading-[1.3] mt-0.5">
+            <p class="text-[10px] text-[var(--text-sub)] font-medium leading-[1.3] mt-0.5">
               Turn the switch on, followers &amp; following can<br />
               post birthday wishes on your timeline.
             </p>
@@ -473,10 +488,10 @@
         <!-- Setting 3: Message from Followers -->
         <div class="flex items-center justify-between gap-3 pt-1">
           <div class="pr-2">
-            <div class="text-[18px] font-bold leading-tight">
+            <div class="text-[14px] font-bold leading-tight">
               Message from Followers
             </div>
-            <p class="text-[11.5px] text-[var(--text-sub)] font-medium leading-[1.3] mt-0.5">
+            <p class="text-[10px] text-[var(--text-sub)] font-medium leading-[1.3] mt-0.5">
               If you turn off "wishes from followers" then<br />
               "Message" from followers &amp; following turns on.
             </p>
@@ -494,37 +509,14 @@
         </div>
 
         <!-- Collapsible Animation Controls Group -->
-        <div id="animation-settings-group" class="animation-controls-wrapper is-visible space-y-4 pt-1">
-          <!-- Setting 4: Animation on home -->
-          <div class="flex items-center justify-between gap-3">
-            <div class="pr-2">
-              <div class="text-[18px] font-bold leading-tight">
-                Animation on home
-              </div>
-              <p class="text-[11.5px] text-[var(--text-sub)] font-medium leading-[1.3] mt-0.5">
-                Turning this setting 'On' The Animation will celebrate<br />
-                your birthday from familybook team (<span class="text-[#3B82F6]">Home page top</span>)
-              </p>
-            </div>
-            <div
-              id="switch-anim-home"
-              role="switch"
-              aria-checked="true"
-              onclick="toggleSimpleSwitch(this, 'Animation on home')"
-              class="fb-switch is-on"
-            >
-              <div class="fb-switch-track"></div>
-              <div class="fb-switch-knob"></div>
-            </div>
-          </div>
-
+        <div id="animation-settings-group" class="animation-controls-wrapper is-visible space-y-3 pt-0.5">
           <!-- Setting 5: Animation on profile -->
           <div class="flex items-center justify-between gap-3 pt-1">
             <div class="pr-2">
-              <div class="text-[18px] font-bold leading-tight">
+              <div class="text-[14px] font-bold leading-tight">
                 Animation on &nbsp;profile.
               </div>
-              <p class="text-[11.5px] text-[var(--text-sub)] font-medium leading-[1.3] mt-0.5">
+              <p class="text-[10px] text-[var(--text-sub)] font-medium leading-[1.3] mt-0.5">
                 Turning this setting 'On' The selection Animation<br />
                 will play on your profile (<span class="text-[#3B82F6]">Cover photo area</span>)
               </p>
@@ -543,27 +535,36 @@
 
           <!-- Setting 6: Select Animation (Only Tornado & Volcano names + Demo Preview) -->
           <div id="selection-animation-wrapper" class="animation-controls-wrapper is-visible pt-0.5">
-            <label for="animation-choice" class="block text-[18px] font-bold mb-1">
+            <label for="animation-choice" class="block text-[14px] font-bold mb-1">
               Select Animation :
             </label>
-            <div class="flex items-center gap-2 w-full">
-              <div class="relative flex-1">
-                <select id="animation-choice" onchange="handleAnimationSelectionChange()" class="animation-select">
+            <div class="flex items-center gap-2">
+              <div class="relative flex-none" style="width:112px">
+                <select id="animation-choice" onchange="handleAnimationSelectionChange()" style="display:none">
                   <option value="Tornado" selected>Tornado</option>
                   <option value="Volcano">Volcano</option>
                 </select>
-                <span class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                    <polyline points="6 9 12 15 18 9"></polyline>
-                  </svg>
-                </span>
+                <button type="button" id="anim-dd-btn" class="anim-dd-btn" onclick="toggleAnimMenu(event)" aria-haspopup="listbox" aria-expanded="false">
+                  <span id="anim-dd-label">Tornado</span>
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="3"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div id="anim-dd-list" class="anim-dd-list" role="listbox" style="display:none">
+                  <div class="anim-dd-item" role="option" onclick="pickAnim('Tornado')">
+                    <div class="t">Tornado</div>
+                    <div class="h">Tornado animation will be shown on your profile</div>
+                  </div>
+                  <div class="anim-dd-item" role="option" onclick="pickAnim('Volcano')">
+                    <div class="t">Volcano</div>
+                    <div class="h">Volcano animation will be shown on your profile</div>
+                  </div>
+                </div>
               </div>
 
               <button
                 type="button"
                 id="demo-preview-btn"
                 onclick="triggerDemoPreview()"
-                class="bg-[#005CE6] hover:bg-[#004ec4] active:scale-95 text-white text-[13px] font-bold px-3.5 py-2 rounded-lg flex items-center gap-1.5 shadow-sm transition flex-shrink-0"
+                class="bg-[#005CE6] hover:bg-[#004ec4] active:scale-95 text-white text-[11.5px] font-bold px-3 py-1.5 rounded-lg flex items-center gap-1 shadow-sm transition flex-shrink-0"
               >
                 <span>👁️</span>
                 <span>Preview</span>
@@ -577,9 +578,8 @@
               </div>
             </div>
 
-            <p class="text-[11.5px] text-[var(--text-sub)] font-medium leading-[1.32] mt-1.5 pr-2">
-              Selection of Animation is only for profile page cover<br />
-              photo section. &nbsp;your animation will shown there if you<br />
+            <p class="text-[10px] text-[var(--text-sub)] font-medium leading-[1.32] mt-1.5 px-2 text-center">
+              Selection of Animation is only for profile page cover photo section. Your animation will be shown there if you
               Enable "<span class="text-[#3B82F6]">Animation On profile</span>".
             </p>
           </div>
@@ -591,18 +591,18 @@
             type="button"
             id="apply-settings-btn"
             onclick="applySettings()"
-            class="bg-[#005CE6] hover:bg-[#004ec4] active:scale-95 transition text-white text-[19px] font-bold px-12 py-2 rounded-full shadow-sm"
+            class="bg-[#005CE6] hover:bg-[#004ec4] active:scale-95 transition text-white text-[13px] font-bold px-7 py-1 rounded-full shadow-sm"
           >
             Apply
           </button>
         </div>
       </div>
 
-      <div class="mt-8 mb-4 text-center">
+      <div class="mt-5 mb-3 text-center">
         <button
           type="button"
           onclick="navigateTo('page-2')"
-          class="text-[#005CE6] hover:underline active:opacity-75 text-[17px] font-bold tracking-tight"
+          class="text-[#005CE6] hover:underline active:opacity-75 text-[14px] font-bold tracking-tight"
         >
           Birthday Reminder
         </button>
@@ -619,7 +619,6 @@
       birthdayWishesOn: true,
       wishesFromFollowersOn: true,
       messageFromFollowersOn: false,
-      animationOnHomeOn: true,
       animationOnProfileOn: true,
       selectedAnimation: 'Tornado',
       appliedAnimation: 'Tornado'
@@ -776,6 +775,31 @@
     });
     window.addEventListener('resize', fitPreview);
 
+    // Edit Birthday: অ্যাপের Edit Profile (জন্মতারিখ বদলানোর জায়গা) খোলে
+    function editBirthday() {
+      try { if (window.FBBirthday && FBBirthday.editBirthday) { FBBirthday.editBirthday(); return; } } catch (e) {}
+      showToast('Open this page inside FamilyBook to edit your birthday.');
+    }
+
+    function toggleAnimMenu(e) {
+      if (e) e.stopPropagation();
+      const l = el('anim-dd-list'), open = l.style.display === 'none';
+      l.style.display = open ? '' : 'none';
+      el('anim-dd-btn').setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    function syncAnimLabel() {
+      const sel = el('animation-choice');
+      if (sel) el('anim-dd-label').textContent = sel.value;
+    }
+    function pickAnim(v) {
+      const sel = el('animation-choice');
+      if (sel) sel.value = v;
+      syncAnimLabel();
+      el('anim-dd-list').style.display = 'none';
+      handleAnimationSelectionChange();
+    }
+    document.addEventListener('click', () => { const l = el('anim-dd-list'); if (l) l.style.display = 'none'; });
+
     function handleAnimationSelectionChange() {
       const selectEl = document.getElementById('animation-choice');
       appState.selectedAnimation = selectEl ? selectEl.value : 'Tornado';
@@ -799,9 +823,6 @@
         el.classList.remove('is-on');
         el.setAttribute('aria-checked', 'false');
       }
-      if (label === 'Animation on home') {
-        appState.animationOnHomeOn = nextState;
-      }
       showToast(`${label} turned ${nextState ? 'ON' : 'OFF'}`);
     }
 
@@ -821,7 +842,6 @@
             wishes: appState.birthdayWishesOn,
             followersWishes: appState.wishesFromFollowersOn,
             followersMessage: appState.messageFromFollowersOn,
-            animHome: appState.animationOnHomeOn,
             animProfile: appState.animationOnProfileOn,
             animation: appState.appliedAnimation
           }));
@@ -1194,10 +1214,6 @@
           setSwitchUI('switch-followers-wishes', appState.wishesFromFollowersOn);
           setSwitchUI('switch-followers-message', appState.messageFromFollowersOn);
         }
-        if (typeof p.animHome === 'boolean') {
-          appState.animationOnHomeOn = p.animHome;
-          setSwitchUI('switch-anim-home', p.animHome);
-        }
         if (typeof p.animProfile === 'boolean' && p.animProfile !== appState.animationOnProfileOn) {
           appState.animationOnProfileOn = p.animProfile;
           setSwitchUI('switch-anim-profile', p.animProfile);
@@ -1207,6 +1223,7 @@
           appState.selectedAnimation = appState.appliedAnimation = p.animation;
           const sel = document.getElementById('animation-choice');
           if (sel) sel.value = p.animation;
+          syncAnimLabel();
         }
       }
       if (previewReady) configurePreview();
