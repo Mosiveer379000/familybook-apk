@@ -217,11 +217,11 @@
         </FrameLayout>
     </com.familybook.app.PullRefreshLayout>
 
-    <!-- নিচের বার: Home · Shorts · ClayStore · Notification · Profile -->
+    <!-- নিচের বার: Home · Shorts · ClayStore · Members · Notification · Menu (ClayStore ও Members কাস্টমাইজেবল) -->
     <LinearLayout
         android:id="@+id/bottomNav"
         android:layout_width="match_parent"
-        android:layout_height="50dp"
+        android:layout_height="54dp"
         android:background="@color/h_bg"
         android:gravity="center_vertical"
         android:orientation="horizontal">
@@ -229,7 +229,7 @@
         <ImageView
             android:id="@+id/navHome"
             android:layout_width="0dp"
-            android:layout_height="24dp"
+            android:layout_height="27dp"
             android:layout_weight="1"
             android:contentDescription="Home"
             android:src="@drawable/ic_h_home"
@@ -243,7 +243,7 @@
             <ImageView
                 android:id="@+id/navGallery"
                 android:layout_width="match_parent"
-                android:layout_height="24dp"
+                android:layout_height="27dp"
                 android:layout_gravity="center_vertical"
                 android:contentDescription="Shorts"
                 android:src="@drawable/ic_shorts_logo"
@@ -255,8 +255,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="16dp"
                 android:layout_gravity="center"
-                android:layout_marginStart="18dp"
-                android:layout_marginBottom="12dp"
+                android:layout_marginStart="20dp"
+                android:layout_marginBottom="14dp"
                 android:background="@drawable/badge_bg"
                 android:gravity="center"
                 android:minWidth="16dp"
@@ -281,7 +281,7 @@
             <ImageView
                 android:id="@+id/navShop"
                 android:layout_width="match_parent"
-                android:layout_height="24dp"
+                android:layout_height="27dp"
                 android:layout_gravity="center_vertical"
                 android:contentDescription="ClayStore"
                 android:src="@drawable/marketplace"
@@ -293,8 +293,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="16dp"
                 android:layout_gravity="center"
-                android:layout_marginStart="22dp"
-                android:layout_marginBottom="14dp"
+                android:layout_marginStart="24dp"
+                android:layout_marginBottom="16dp"
                 android:background="@drawable/badge_bg"
                 android:gravity="center"
                 android:minWidth="16dp"
@@ -303,6 +303,89 @@
                 android:textColor="#FFFFFF"
                 android:textSize="10sp"
                 android:textStyle="bold"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <!-- Members পেজ: Clay Store-এর পাশে (লং-প্রেসে Pin / Auto / Hide) -->
+        <FrameLayout
+            android:id="@+id/navMembersWrap"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true">
+
+            <ImageView
+                android:id="@+id/navMembers"
+                android:layout_width="match_parent"
+                android:layout_height="27dp"
+                android:layout_gravity="center_vertical"
+                android:contentDescription="Members"
+                android:src="@drawable/ic_people"
+                android:tint="@color/h_icon" />
+                <View
+                    android:id="@+id/navMembersDot"
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:layout_gravity="center"
+                    android:layout_marginStart="24dp"
+                    android:layout_marginBottom="16dp"
+                    android:background="@drawable/dot_red"
+                    android:visibility="gone" />
+        </FrameLayout>
+
+        <!-- Groups (কাস্টমাইজেবল): Pin/Auto হলে ও জায়গা থাকলে দেখায় -->
+        <FrameLayout
+            android:id="@+id/navGroupsWrap"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="27dp"
+                android:layout_gravity="center_vertical"
+                android:contentDescription="Groups"
+                android:src="@drawable/ic_tm_groups"
+                android:tint="@color/h_icon" />
+                <View
+                    android:id="@+id/navGroupsDot"
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:layout_gravity="center"
+                    android:layout_marginStart="24dp"
+                    android:layout_marginBottom="16dp"
+                    android:background="@drawable/dot_red"
+                    android:visibility="gone" />
+        </FrameLayout>
+
+        <!-- Birthday (কাস্টমাইজেবল): আজ কারো জন্মদিন থাকলে লাল ডট -->
+        <FrameLayout
+            android:id="@+id/navBirthdayWrap"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="27dp"
+                android:layout_gravity="center_vertical"
+                android:contentDescription="Birthday"
+                android:src="@drawable/ic_birthday_reminder"
+                android:tint="@color/h_icon" />
+
+            <View
+                android:id="@+id/navBirthdayDot"
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:layout_gravity="center"
+                android:layout_marginStart="24dp"
+                android:layout_marginBottom="16dp"
+                android:background="@drawable/dot_red"
                 android:visibility="gone" />
         </FrameLayout>
 
@@ -317,7 +400,7 @@
             <ImageView
                 android:id="@+id/imgNotifIcon"
                 android:layout_width="match_parent"
-                android:layout_height="24dp"
+                android:layout_height="27dp"
                 android:layout_gravity="center_vertical"
                 android:contentDescription="Notifications"
                 android:src="@drawable/ic_h_bell"
@@ -328,8 +411,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="16dp"
                 android:layout_gravity="center"
-                android:layout_marginStart="18dp"
-                android:layout_marginBottom="12dp"
+                android:layout_marginStart="20dp"
+                android:layout_marginBottom="14dp"
                 android:background="@drawable/badge_bg"
                 android:gravity="center"
                 android:minWidth="16dp"
@@ -349,8 +432,8 @@
 
             <ImageView
                 android:id="@+id/imgNavAvatar"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
                 android:layout_gravity="center"
                 android:background="@drawable/bg_h_ring"
                 android:padding="2dp"

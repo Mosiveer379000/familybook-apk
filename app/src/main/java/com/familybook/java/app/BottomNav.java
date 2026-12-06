@@ -48,6 +48,11 @@ public final class BottomNav {
         });
 
         // Notification (আগে Dashboard ছিল) — Dashboard পরে Profile পেজে আসবে
+        // Clay Store · Members · Groups · Birthday (কাস্টমাইজেবল, বারে সর্বোচ্চ ২টা): লং-প্রেসে Pin / Auto / Hide; Hide করলে বার থেকে সরে যায়
+        TabBarKit.bind(a, a.findViewById(R.id.bnShop), a.findViewById(R.id.bnMembers),
+                a.findViewById(R.id.bnGroups), a.findViewById(R.id.bnBirthday),
+                a.findViewById(R.id.bnMembersDot), a.findViewById(R.id.bnGroupsDot), a.findViewById(R.id.bnBirthdayDot));
+
         a.findViewById(R.id.bnNotif).setOnClickListener(v -> {
             if (a instanceof NotificationActivity) return;
             a.startActivity(new Intent(a, NotificationActivity.class));

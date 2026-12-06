@@ -178,6 +178,7 @@ public class MembersActivity extends BaseActivity {
     @Override
     protected void onStart() {
         super.onStart();
+        TabBarDots.markMembersSeen(this);   // নিচের বারের Members ডট সরে যায়
         if (myUid == null) return;
         AvatarLoader.load(topAvatar, myUid);
         started = true;

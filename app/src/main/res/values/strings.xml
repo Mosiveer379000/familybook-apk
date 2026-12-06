@@ -163,4 +163,16 @@
     <string name="bday_see_less">See less</string>
     <string name="bday_close">Close</string>
     <string name="bday_private">Private</string>
+    <!-- Tab bar (নিচের বারের Clay Store / Members কাস্টমাইজ) -->
+    <string name="st_tab_bar">Tab bar</string>
+    <string name="tb_clay_store">Clay Store</string>
+    <string name="tb_members">Members</string>
+    <string name="tb_groups">Groups</string>
+    <string name="tb_birthday">Birthday</string>
+    <string name="tb_pin">Pin</string>
+    <string name="tb_pin_sub">Keep in your navigation bar</string>
+    <string name="tb_auto">Auto</string>
+    <string name="tb_auto_sub">Let us personalize your shortcut bar</string>
+    <string name="tb_hide">Hide</string>
+    <string name="tb_hide_sub">Don\'t show in your navigation bar</string>
 </resources>

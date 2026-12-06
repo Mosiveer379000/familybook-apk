@@ -103,6 +103,8 @@
         <!-- Account status / Profile status (assets/account_status.html) -->
         <activity android:name=".AccountStatusActivity" android:exported="false" android:configChanges="uiMode" />
         <activity android:name=".DarkModeActivity" android:exported="false" android:configChanges="uiMode" />
+        <!-- Settings & Privacy > Tab bar (assets/tab_bar_settings.html): নিচের বারের Clay Store / Members / Groups / Birthday -->
+        <activity android:name=".TabBarActivity" android:exported="false" android:configChanges="uiMode" />
         <activity android:name=".LanguageRegionActivity" android:exported="false" android:configChanges="uiMode|locale|layoutDirection" />
         <activity android:name=".ReactionPreferencesActivity" android:exported="false" />
         <activity android:name=".TreedotActivity" android:exported="false" />

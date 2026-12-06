@@ -59,6 +59,10 @@ public class SettingsActivity extends AppCompatActivity {
         layoutBlocking.setOnClickListener(v ->
                 SettingsGate.open(SettingsActivity.this, new Intent(SettingsActivity.this, BlockingActivity.class)));
 
+        // Tab bar: assets/tab_bar_settings.html (WebView, অফলাইনেও চলে) — নিচের বারের Clay Store / Members
+        findViewById(R.id.layoutTabBar).setOnClickListener(v ->
+                SettingsGate.open(SettingsActivity.this, new Intent(SettingsActivity.this, TabBarActivity.class)));
+
         // Media: ভিডিও অটো-প্লে বন্ধ করার অপশন
         findViewById(R.id.layoutMedia).setOnClickListener(v ->
                 SettingsGate.open(SettingsActivity.this, new Intent(SettingsActivity.this, MediaSettingsActivity.class)));
@@ -135,6 +139,7 @@ public class SettingsActivity extends AppCompatActivity {
             {R.id.layoutMedia, R.string.st_media},
             {R.id.layoutLanguage, R.string.st_language},
             {R.id.layoutBlocking, R.string.st_blocking},
+            {R.id.layoutTabBar, R.string.st_tab_bar},
             {R.id.layoutAdsPayments, R.string.st_ads_payments, R.string.st_payments},
             {R.id.layoutPayouts, R.string.st_payouts, R.string.st_payments},
             {R.id.layoutProfileLocking, R.string.st_profile_locking},

@@ -14,7 +14,7 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="50dp"
+        android:layout_height="54dp"
         android:background="@color/h_bg"
         android:gravity="center_vertical"
         android:orientation="horizontal">
@@ -22,7 +22,7 @@
         <ImageView
             android:id="@+id/bnHome"
             android:layout_width="0dp"
-            android:layout_height="24dp"
+            android:layout_height="27dp"
             android:layout_weight="1"
             android:contentDescription="Home"
             android:src="@drawable/ic_h_home"
@@ -36,7 +36,7 @@
             <ImageView
                 android:id="@+id/bnGallery"
                 android:layout_width="match_parent"
-                android:layout_height="24dp"
+                android:layout_height="27dp"
                 android:layout_gravity="center_vertical"
                 android:contentDescription="Shorts"
                 android:src="@drawable/ic_shorts_logo"
@@ -47,8 +47,8 @@
                 android:layout_width="7dp"
                 android:layout_height="7dp"
                 android:layout_gravity="center"
-                android:layout_marginStart="26dp"
-                android:layout_marginBottom="20dp"
+                android:layout_marginStart="28dp"
+                android:layout_marginBottom="22dp"
                 android:background="@drawable/dot_red"
                 android:visibility="gone" />
         </FrameLayout>
@@ -56,11 +56,86 @@
         <ImageView
             android:id="@+id/bnShop"
             android:layout_width="0dp"
-            android:layout_height="24dp"
+            android:layout_height="27dp"
             android:layout_weight="1"
             android:contentDescription="Shop"
             android:src="@drawable/marketplace"
             android:tint="@color/h_icon" />
+
+        <FrameLayout
+            android:id="@+id/bnMembers"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="27dp"
+                android:layout_gravity="center_vertical"
+                android:contentDescription="Members"
+                android:src="@drawable/ic_people"
+                android:tint="@color/h_icon" />
+
+            <View
+                android:id="@+id/bnMembersDot"
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:layout_gravity="center"
+                android:layout_marginStart="24dp"
+                android:layout_marginBottom="16dp"
+                android:background="@drawable/dot_red"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/bnGroups"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="27dp"
+                android:layout_gravity="center_vertical"
+                android:contentDescription="Groups"
+                android:src="@drawable/ic_tm_groups"
+                android:tint="@color/h_icon" />
+
+            <View
+                android:id="@+id/bnGroupsDot"
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:layout_gravity="center"
+                android:layout_marginStart="24dp"
+                android:layout_marginBottom="16dp"
+                android:background="@drawable/dot_red"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/bnBirthday"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="27dp"
+                android:layout_gravity="center_vertical"
+                android:contentDescription="Birthday"
+                android:src="@drawable/ic_birthday_reminder"
+                android:tint="@color/h_icon" />
+
+            <View
+                android:id="@+id/bnBirthdayDot"
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:layout_gravity="center"
+                android:layout_marginStart="24dp"
+                android:layout_marginBottom="16dp"
+                android:background="@drawable/dot_red"
+                android:visibility="gone" />
+        </FrameLayout>
 
         <FrameLayout
             android:id="@+id/bnNotif"
@@ -72,7 +147,7 @@
 
             <ImageView
                 android:layout_width="match_parent"
-                android:layout_height="24dp"
+                android:layout_height="27dp"
                 android:layout_gravity="center_vertical"
                 android:contentDescription="Notifications"
                 android:src="@drawable/ic_h_bell"
@@ -83,8 +158,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="16dp"
                 android:layout_gravity="center"
-                android:layout_marginStart="14dp"
-                android:layout_marginBottom="10dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginBottom="12dp"
                 android:background="@drawable/badge_bg"
                 android:gravity="center"
                 android:minWidth="16dp"
@@ -104,8 +179,8 @@
 
             <ImageView
                 android:id="@+id/bnAvatar"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
                 android:layout_gravity="center"
                 android:background="@drawable/bg_h_ring"
                 android:padding="2dp"

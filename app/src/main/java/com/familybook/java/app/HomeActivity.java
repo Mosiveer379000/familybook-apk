@@ -42,7 +42,7 @@ public class HomeActivity extends BaseActivity implements PostOps.Refreshable {
         navShown = show;
         if (navAnim != null) navAnim.cancel();
         final ViewGroup.LayoutParams lp = nav.getLayoutParams();
-        int full = Math.round(50 * getResources().getDisplayMetrics().density);
+        int full = Math.round(54 * getResources().getDisplayMetrics().density);
         navAnim = android.animation.ValueAnimator.ofInt(lp.height, show ? full : 0);
         navAnim.setDuration(180);
         navAnim.addUpdateListener(a -> { lp.height = (int) a.getAnimatedValue(); nav.setLayoutParams(lp); });
@@ -190,6 +190,10 @@ public class HomeActivity extends BaseActivity implements PostOps.Refreshable {
         shopBadge = findViewById(R.id.navShopBadge);
         findViewById(R.id.navShopWrap).setOnClickListener(v ->
                 startActivity(new Intent(this, ClayStoreActivity.class)));
+        // Clay Store · Members · Groups · Birthday (কাস্টমাইজেবল, বারে সর্বোচ্চ ২টা): লং-প্রেসে Pin / Auto / Hide; Hide করলে বার থেকে সরে যায়
+        TabBarKit.bind(this, findViewById(R.id.navShopWrap), findViewById(R.id.navMembersWrap),
+                findViewById(R.id.navGroupsWrap), findViewById(R.id.navBirthdayWrap),
+                findViewById(R.id.navMembersDot), findViewById(R.id.navGroupsDot), findViewById(R.id.navBirthdayDot));
         // Profile আইকনে চাপলে সরাসরি প্রোফাইল নয়, আগে Menu (TreedotActivity) খুলবে
         findViewById(R.id.navProfile).setOnClickListener(v ->
                 startActivity(new Intent(this, TreedotActivity.class)));
@@ -246,7 +250,8 @@ public class HomeActivity extends BaseActivity implements PostOps.Refreshable {
             return;
         }
         shopBadge.setText(count > 9 ? "9+" : String.valueOf(count));
-        shopBadge.setVisibility(View.VISIBLE);
+        // Settings > Tab bar > Manage notification dots-এ Clay Store ডট বন্ধ থাকলে ডট দেখায় না
+        shopBadge.setVisibility(TabBarPrefs.dotOn(this, TabBarPrefs.CLAY) ? View.VISIBLE : View.GONE);
         if (!UpdateChecker.popupNeeded(names)) return;
         UpdateChecker.popupShown(names);
         new androidx.appcompat.app.AlertDialog.Builder(this)
