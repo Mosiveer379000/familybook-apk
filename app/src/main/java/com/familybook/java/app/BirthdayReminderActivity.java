@@ -128,6 +128,10 @@ public class BirthdayReminderActivity extends AppCompatActivity {
 
         /** সেভ করা সেটিং + নাম এনে JS-এর fbBirthdayLoaded(json, name) ডাকে (অফলাইনে জমানো কপি থেকে) */
         @JavascriptInterface public void load() {
+            h.post(() -> {
+                String cj = BirthdayPrefs.cachedJson(SupabaseRest.uid());      // জমানো কপি আগে — লোডিং ছাড়া সেটিং বসে
+                if (cj != null || !BirthdayCache.myName().isEmpty()) pushLoaded(cj, BirthdayCache.myName());
+            });
             h.post(() -> BirthdayPrefs.fetch(SupabaseRest.uid(), json -> {
                 if (!Net.isOnline()) { pushLoaded(json, BirthdayCache.myName()); return; }
                 PostOps.loadMyName(SupabaseRest.uid(), name -> pushLoaded(json, name));
@@ -153,6 +157,7 @@ public class BirthdayReminderActivity extends AppCompatActivity {
                     pushToday(BirthdayCache.todayFromCache(), null);
                     return;
                 }
+                pushToday(BirthdayCache.todayFromCache(), null);     // জমানো তালিকা সাথে সাথে; নতুন তালিকা এলে বদলে যায়
                 BirthdayToday.load(true, found -> checkSettings(found, list -> {
                     if (web == null) return;
                     JSONArray a = new JSONArray();
@@ -196,7 +201,7 @@ public class BirthdayReminderActivity extends AppCompatActivity {
                     p.avatarKey = o.optString("avatarKey", "");
                     sendAvatar(p);
                 } catch (Exception ignored) { }
-            }));
+            }, true));
         }
 
         /** Follower + Following সবার জন্মতারিখ (অফলাইনে জমানো তালিকা) */
@@ -214,7 +219,7 @@ public class BirthdayReminderActivity extends AppCompatActivity {
                         sendAvatar(p);
                     }
                 } catch (Exception ignored) { }
-            }));
+            }, true));
         }
 
         /** দেখানোর আগে প্রত্যেকের সর্বশেষ সেটিং যাচাই: "Wishes from followers" অফ হলে message */
@@ -273,7 +278,7 @@ public class BirthdayReminderActivity extends AppCompatActivity {
                     j.uid = SupabaseRest.uid();
                     j.authorName = myName;
                     j.text = t;
-                    j.privacy = "public";
+                    j.privacy = "friends";   // শুভেচ্ছা: Friends (Followers)
                     j.birthdayFor = uid;
                     j.birthdayCard = card >= 1 && card <= BirthdayCards.COUNT ? card : 0;   // 0 = কার্ড ছাড়া (ক্রস দেওয়া / ৩০ অক্ষরের বেশি)
                     PostQueue.start(getApplicationContext(), j);

@@ -24,6 +24,18 @@ public final class BirthdayPrefs {
 
     private BirthdayPrefs() { }
 
+    /** ফোনে জমানো prefs JSON (নেট ছাড়াই, সাথে সাথে); না থাকলে null */
+    public static String cachedJson(String uid) {
+        if (uid == null) return null;
+        String c = SettingsCache.cached("/rest/v1/birthday_settings?user_id=eq." + uid + "&select=prefs&limit=1");
+        if (c == null) return null;
+        try {
+            JSONArray a = new JSONArray(c);
+            JSONObject p = a.length() > 0 ? a.getJSONObject(0).optJSONObject("prefs") : null;
+            return p == null ? null : p.toString();
+        } catch (Exception e) { return null; }
+    }
+
     /** কারো সেভ করা prefs JSON স্ট্রিং; নেই হলে null */
     public static void fetch(final String uid, final Json cb) {
         if (uid == null) { cb.on(null); return; }

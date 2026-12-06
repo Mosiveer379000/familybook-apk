@@ -57,6 +57,7 @@ final class ProfileBirthdayOverlay {
     private boolean destroyed;
     private String animation = "Tornado";
     private boolean scrollHooked;
+    private boolean checking;
 
     private final Runnable tick = this::playIfDue;
 
@@ -71,8 +72,12 @@ final class ProfileBirthdayOverlay {
 
     /** জন্মতারিখ জানা গেলে ডাকুন (ফরম্যাট "দিন/মাস/সাল")। আজ জন্মদিন না হলে কিছুই করে না। */
     void onBirthDate(String dmy) {
-        if (destroyed || !isBirthdayToday(dmy)) { allowed = false; return; }
+        if (destroyed || dmy == null || dmy.trim().isEmpty()) return;          // তারিখ নেই: আগের সিদ্ধান্ত বদলায় না
+        if (!isBirthdayToday(dmy)) { allowed = false; h.removeCallbacks(tick); return; }
+        if (checking) return;                                                   // একই সময়ে দুই উৎস থেকে এলে একবারই
+        checking = true;
         BirthdayPrefs.resolve(ownerUid, p -> {
+            checking = false;
             if (destroyed) return;
             allowed = p.optBoolean("wishes", true) && p.optBoolean("animProfile", true);
             String a = p.optString("animation", "Tornado");

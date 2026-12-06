@@ -976,7 +976,8 @@ public class NewPostActivity extends AppCompatActivity {
 
     // ডাটাবেসের ডিফল্ট 'public' (ছোট হাতের), তাই বাকিগুলোও ছোট হাতের
     private String privacyValue() {
-        if (inGroup() || bdayFor != null) return "public";   // গ্রুপ: ভিউ ঠিক করে; জন্মদিনের শুভেচ্ছা: সবসময় public
+        if (bdayFor != null) return "friends";   // জন্মদিনের শুভেচ্ছা: সবসময় Friends (Followers)
+        if (inGroup()) return "public";   // গ্রুপ: ভিউ ঠিক করে
         switch (currentPrivacy) {
             case "Friends": return "friends";
             case "Only Me": return "only_me";
@@ -989,7 +990,7 @@ public class NewPostActivity extends AppCompatActivity {
     // ---------------------------------------------------------
     private void togglePrivacy() {
         if (bdayFor != null) {
-            Toast.makeText(this, "Birthday wish: everyone can see it (Public)", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Birthday wish: your Friends (Followers) can see it", Toast.LENGTH_SHORT).show();
             return;
         }
         if (inGroup()) {

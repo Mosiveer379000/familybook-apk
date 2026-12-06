@@ -79,9 +79,13 @@ final class BirthdayCache {
     // ------------------------------------------------------------------ নিজের তথ্য
 
     /** অনলাইনে সার্ভার থেকে এনে জমায়; অফলাইনে বা ব্যর্থ হলে জমানো কপি দেয় (কিছু না থাকলে null) */
-    static void fetchMe(final Str cb) {
+    static void fetchMe(final Str cb) { fetchMe(cb, false); }
+
+    /** cacheFirst = true: জমানো কপি সাথে সাথে দেয় (লোডিং ছাড়া পেজ আঁকে), তারপর সার্ভার থেকে এনে আবার দেয় */
+    static void fetchMe(final Str cb, boolean cacheFirst) {
         final String id = SupabaseRest.uid();
         if (id == null) { cb.on(null); return; }
+        if (cacheFirst && Net.isOnline() && me() != null) cb.on(me());
         if (!Net.isOnline()) { cb.on(me()); return; }
         SupabaseRest.call("GET", "/rest/v1/profiles?id=eq." + id + "&select=name,avatar_key,info",
                 null, null, true, r -> {
@@ -105,8 +109,11 @@ final class BirthdayCache {
     // ------------------------------------------------------------------ সবার জন্মদিন
 
     /** birthdays_upcoming: অনলাইনে এনে জমায়; অফলাইনে বা ব্যর্থ হলে জমানো কপি */
-    static void fetchUpcoming(final Str cb) {
+    static void fetchUpcoming(final Str cb) { fetchUpcoming(cb, false); }
+
+    static void fetchUpcoming(final Str cb, boolean cacheFirst) {
         if (SupabaseRest.uid() == null) { cb.on(null); return; }
+        if (cacheFirst && Net.isOnline() && upcoming() != null) cb.on(upcoming());
         if (!Net.isOnline()) { cb.on(upcoming()); return; }
         SupabaseRest.call("POST", "/rest/v1/rpc/birthdays_upcoming", "{}", null, true, r -> {
             if (!r.ok()) { cb.on(upcoming()); return; }

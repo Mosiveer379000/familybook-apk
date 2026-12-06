@@ -1036,6 +1036,9 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
             this.pBirthday = s.child("birthday").getValue(String.class);
             this.pInfo = s.child("info");
             this.bUpdated = nz(this.pInfo.child("birthdayUpdated").getValue(String.class));
+            // জন্মতারিখের আসল উৎস profiles.info.dob (Edit profile/রেজিস্ট্রেশন এখানেই লেখে; পুরনো birth_info টেবিলে কেউ লেখে না)
+            String infoDob = this.pInfo.child("dob").getValue(String.class);
+            if (nz(infoDob) && validDob(infoDob.trim()) && this.bdayOverlay != null) this.bdayOverlay.onBirthDate(infoDob.trim());
             this.pWork = s.child("work").getValue(String.class);
             this.pEdu = s.child("education").getValue(String.class);
             Long j = s.child("joinedAt").getValue(Long.class);
@@ -1091,7 +1094,7 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
             this.bLocked = "locked".equals(s.child("privacy").getValue(Boolean.class));
             this.bIdSubmitted = Boolean.TRUE.equals(s.child("idSubmitted").getValue(Boolean.class));
             this.uDob = this.bDate;
-            if (this.bdayOverlay != null) this.bdayOverlay.onBirthDate(this.bDate);   // আজ জন্মদিন হলে অ্যানিমেশন
+            if (this.bdayOverlay != null && nz(this.bDate)) this.bdayOverlay.onBirthDate(this.bDate);   // (পুরনো টেবিল) আজ জন্মদিন হলে অ্যানিমেশন
             this.usersLoaded = true;
             render();
             maybeCreateProfile();
@@ -2415,6 +2418,7 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
                 JSONObject meta = new JSONObject(r.body).optJSONObject("user_metadata");
                 if (meta != null) {
                     piRegDob = meta.optString("dob", "").trim();
+                    if (validDob(piRegDob) && this.bdayOverlay != null) this.bdayOverlay.onBirthDate(piRegDob);
                     piRegGender = meta.optString("gender", "").trim();
                     refreshHomeCard();
                 }

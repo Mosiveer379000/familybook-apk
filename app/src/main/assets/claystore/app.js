@@ -172,6 +172,21 @@ async function ensureCounts() {
   await Promise.all(visible().map(async a => { if (counts[a.slug] === undefined) { try { counts[a.slug] = await sb(`clay_installs?app=in.(${[a.repo, a.slug].map(encodeURIComponent).join(",")})`, "GET", null, true); } catch (e) { counts[a.slug] = 0; } } }));
 }
 
+// ---- ফোনে জমানো স্ন্যাপশট: পরেরবার খুলতেই লোডিং ছাড়া অ্যাপ/হাইলাইট দেখায়, নেট থেকে নতুনটা এলে বদলে যায় ----
+let metaLoaded = false;
+function saveSnap() {
+  try { localStorage.setItem("clay:snap", JSON.stringify({ apps, meta, pkgCache, t: Date.now() })); } catch (e) { }
+}
+function restoreSnap() {
+  try {
+    const sn = JSON.parse(localStorage.getItem("clay:snap") || "null");
+    if (!sn || !Array.isArray(sn.apps) || !sn.apps.length) return false;
+    apps = sn.apps; meta = sn.meta || {}; Object.assign(pkgCache, sn.pkgCache || {});
+    metaLoaded = true;
+    return true;
+  } catch (e) { return false; }
+}
+
 // ---- হোম ----
 function render() {
   let list = visible().filter(a => (a.name + " " + a.description + " " + (a.tags || "")).toLowerCase().includes(term));
@@ -189,7 +204,7 @@ let hlTarget = null, hlEditMode = false, hlBusy = false;
 function renderHighlights() {
   const hs = visible().filter(a => mt(a).highlight), box = $("hl");
   box.classList.toggle("has", hs.length > 0);
-  const hide = !isAdmin && !hs.length;   // সাধারণ ইউজার: হাইলাইট না থাকলে পুরো অংশই লুকানো
+  const hide = (!isAdmin || !metaLoaded) && !hs.length;   // সাধারণ ইউজার: হাইলাইট না থাকলে পুরো অংশই লুকানো
   box.hidden = hide; $("hlGap").hidden = hide;
   if (hide) return;
   if (!hs.length) {
@@ -659,7 +674,7 @@ $("rvSend").onclick = async () => {
 
 // ---- অ্যাপের মেটা (Description / Screenshots / Hide / Delete) — Supabase clay_app_meta ----
 async function loadMeta() {
-  try { const rows = await sb("clay_app_meta?select=*"); meta = {}; rows.forEach(r => meta[r.app] = r); } catch (e) { }
+  try { const rows = await sb("clay_app_meta?select=*"); meta = {}; rows.forEach(r => meta[r.app] = r); metaLoaded = true; } catch (e) { }
 }
 async function setMeta(a, patch) {
   if (!isAdmin) throw new Error("Admin only");
@@ -844,7 +859,7 @@ async function load(force) {
     await Promise.all(found.map(async a => { if (!pkgOf(a)) { const p = await detectPkg(a); if (p) pkgCache[a.repo] = p; } }));
     apps = found.filter(a => pkgOf(a)).sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
     await overlaySupabase(); await loadMeta(); fixNotes();
-    loadFailed = false; render();
+    loadFailed = false; render(); saveSnap();
     const hit = deepLink && apps.find(x => x.slug === deepLink);
     if (hit && !cur) { deepLink = ""; openPage(hit); }
   } catch (e) {
@@ -870,7 +885,7 @@ async function overlaySupabase() {
   } catch (e) { }
 }
 (async () => { try { const d = await sb("clay_developers?select=*&limit=1"); dev = d[0] || false; } catch (e) { } render(); })();
-drawStars(); load(); setInterval(() => load(), REFRESH_MS);
+drawStars(); if (restoreSnap()) { fixNotes(); render(); } load(); setInterval(() => load(), REFRESH_MS);
 
 
 // ---- ডার্ক মোড / লোগো ----

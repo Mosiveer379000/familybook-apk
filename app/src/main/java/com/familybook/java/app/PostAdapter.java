@@ -104,6 +104,10 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.VH> {
     /** প্রোফাইলে পিন করা পোস্টের id — সময়ের আগে "📌 Pinned" দেখায় */
     public String pinnedPostId;
 
+    /** জন্মদিনের শুভেচ্ছা-কার্ড মোড (প্রোফাইলের Birthday Wishes) */
+    private boolean wishMode = false;
+    public void setWishMode(boolean on) { wishMode = on; }
+
     public PostAdapter(Actions actions, boolean showHide) {
         this(actions, showHide, false);
     }
@@ -809,6 +813,7 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.VH> {
         TextCopy.attach(h.text, () -> p.text);
         if (h.sharedText != null) TextCopy.attach(h.sharedText, () -> p.sharedText);
         bindHiddenCard(h, p, hid);
+        if (wishMode && !hid) applyWishStyle(h, p);
     }
 
     // ---------------- Hide করা পোস্টের "Post Hidden" কার্ড ----------------
@@ -1050,6 +1055,90 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.VH> {
     }
 
     /** লেখা যত ছোট, অক্ষর তত বড় (নতুন পোস্ট স্ক্রিন ও ফিড দুই জায়গায় একই) */
+    /**
+     * শুভেচ্ছা-কার্ডের নিচের অংশ Facebook-এর মতো: শুধু Like · Comment · Message আইকন (সংখ্যা/ভিউজ/কমেন্ট বক্স নেই),
+     * নিচে সরু ১dp লাইন, প্রাইভেসি Friends আইকন; ⋮ মেনু: শুভেচ্ছা-লেখক = Edit + Delete
+     */
+    private void applyWishStyle(final VH h, final Post p) {
+        final View v = h.itemView;
+        float dens = v.getResources().getDisplayMetrics().density;
+        final String me = SupabaseRest.uid();
+        final String to = BirthdayPosts.recipient(p.id);
+
+        if (h.likes != null) h.likes.setVisibility(View.GONE);
+        if (h.comments != null) h.comments.setVisibility(View.GONE);
+        if (h.shares != null) h.shares.setVisibility(View.GONE);
+        if (h.viewsBox != null) h.viewsBox.setVisibility(View.GONE);
+        if (h.reactIcons != null) h.reactIcons.setVisibility(View.GONE);
+        if (h.preview != null) h.preview.root.setVisibility(View.GONE);      // "Write a comment…" বক্স ও প্রোফাইল আইকন
+        if (h.music != null) h.music.setVisibility(View.GONE);
+
+        // Share আইকনের জায়গায় Message (Messenger-স্টাইল)
+        if (h.btnShare instanceof ImageView) {
+            ImageView ms = (ImageView) h.btnShare;
+            ms.setVisibility(View.VISIBLE);
+            ms.setImageResource(R.drawable.ic_wish_messenger);
+            ms.setColorFilter(col(ms, R.color.h_action));
+            ms.setAlpha(1f);
+            ViewGroup.LayoutParams lp = ms.getLayoutParams();
+            if (lp instanceof ViewGroup.MarginLayoutParams) ((ViewGroup.MarginLayoutParams) lp).setMarginStart(Math.round(24 * dens));
+            ms.setOnClickListener(x -> {
+                // আমি প্রেরক হলে যাকে শুভেচ্ছা দিয়েছি তার সাথে, নইলে প্রেরকের সাথে চ্যাট
+                boolean mine = me != null && me.equals(p.uid);
+                String uid = mine ? to : p.uid;
+                String nm = mine ? UserNames.cached(to) : p.name;
+                if (uid != null) FamilyChatOpen.open(x.getContext(), uid, nm == null ? "" : nm);
+            });
+        }
+        if (h.comment instanceof ImageView) {
+            ViewGroup.LayoutParams lp = h.comment.getLayoutParams();
+            if (lp instanceof ViewGroup.MarginLayoutParams) ((ViewGroup.MarginLayoutParams) lp).setMarginStart(Math.round(24 * dens));
+        }
+
+        // মোটা ৬dp ডিভাইডার → সরু ১dp লাইন
+        if (v instanceof ViewGroup && ((ViewGroup) v).getChildCount() > 0) {
+            ViewGroup root = (ViewGroup) v;
+            View last = root.getChildAt(root.getChildCount() - 1);
+            if (!(last instanceof ViewGroup)) {
+                ViewGroup.LayoutParams lp = last.getLayoutParams();
+                if (lp != null) {
+                    lp.height = Math.max(1, Math.round(dens));
+                    if (lp instanceof ViewGroup.MarginLayoutParams) ((ViewGroup.MarginLayoutParams) lp).topMargin = Math.round(4 * dens);
+                    last.setLayoutParams(lp);
+                }
+            }
+        }
+
+        bindPrivacy(h, "friends");     // Public (গ্লোব) নয়, Friends = Followers
+
+        // ⋮ মেনু
+        if (h.menu != null) {
+            h.menu.setOnClickListener(x -> {
+                final Activity a = activityOf(x);
+                boolean sender = me != null && me.equals(p.uid);
+                // শুভেচ্ছা লেখকের নিজের পোস্ট: সে-ই Edit/Delete করে; অন্য কেউ (প্রাপকসহ) সাধারণ ⋮ মেনু পায়
+                if (a == null || !sender) { actions.onMenu(p, x); return; }
+                android.widget.PopupMenu pm = new android.widget.PopupMenu(a, x);
+                pm.getMenu().add(0, 1, 0, "Edit");
+                pm.getMenu().add(0, 2, 1, "Delete");
+                pm.setOnMenuItemClickListener(it -> {
+                    if (it.getItemId() == 1) PostOps.editPost(a, p);
+                    else PostOps.confirmDelete(a, p);
+                    return true;
+                });
+                pm.show();
+            });
+        }
+    }
+
+    /** নামে চাপলে সেই ইউজারের প্রোফাইল (আন্ডারলাইন/রং বদলায় না) */
+    private static android.text.style.ClickableSpan profileLink(final String uid, final String name) {
+        return new android.text.style.ClickableSpan() {
+            @Override public void onClick(View w) { if (uid != null) ProfileActivity.open(w.getContext(), uid, name); }
+            @Override public void updateDrawState(android.text.TextPaint ds) { ds.setUnderlineText(false); }
+        };
+    }
+
     /** শুভেচ্ছা-পোস্টের নাম-লাইন: "Sabit Hassan ▶ MD Al Amin" (লেখক ও প্রাপক বোল্ড, মাঝে ছোট ধূসর ত্রিভুজ) */
     private void bindWishHeader(final VH h, final Post p, int arrowColor) {
         final String to = BirthdayPosts.recipient(p.id);
@@ -1063,9 +1152,11 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.VH> {
             });
             return;
         }
-        String who = p.name == null ? "" : p.name;
+        final String who = p.name == null ? "" : p.name;
+        final String toNameF = toName;
         SpannableStringBuilder sb = new SpannableStringBuilder(who);
         sb.setSpan(new StyleSpan(Typeface.BOLD), 0, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        sb.setSpan(profileLink(p.uid, who), 0, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);   // শুভেচ্ছা দাতার প্রোফাইল
         int a = sb.length();
         sb.append(" \u25B6\uFE0E ");                            // FE0E: ইমোজি নয়, সাধারণ ত্রিভুজ
         sb.setSpan(new android.text.style.ForegroundColorSpan(arrowColor), a, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -1073,6 +1164,9 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.VH> {
         int b = sb.length();
         sb.append(toName);
         sb.setSpan(new StyleSpan(Typeface.BOLD), b, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        sb.setSpan(profileLink(to, toNameF), b, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);   // যাকে শুভেচ্ছা তার প্রোফাইল
+        h.name.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
+        h.name.setHighlightColor(0);
         h.name.setTypeface(Typeface.DEFAULT);
         h.name.setMaxLines(2);
         h.name.setEllipsize(android.text.TextUtils.TruncateAt.END);

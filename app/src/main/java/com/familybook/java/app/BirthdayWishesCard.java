@@ -139,6 +139,7 @@ final class BirthdayWishesCard {
         rv.setLayoutManager(new LinearLayoutManager(act));
         rv.setNestedScrollingEnabled(false);
         final PostAdapter ad = new PostAdapter(actions, false, true);
+        ad.setWishMode(true);          // শুধু Like · Comment · Message, সরু লাইন, নামে প্রোফাইল-লিংক, শুভেচ্ছার ⋮ মেনু
         rv.setAdapter(ad);
         adapters.add(ad);
         box.addView(rv, new LinearLayout.LayoutParams(-1, -2));
