@@ -191,6 +191,29 @@
                         android:visibility="gone" />
                 </LinearLayout>
 
+                <TextView
+                    android:id="@+id/btnFindPartner"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginTop="10dp"
+                    android:padding="6dp"
+                    android:text="Find partner's account and send request"
+                    android:textColor="#1877F2"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/tvPartnerInfo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/d_hint"
+                    android:textSize="12.5sp"
+                    android:visibility="gone" />
+
                 <!-- Since -->
                 <TextView
                     android:layout_width="wrap_content"

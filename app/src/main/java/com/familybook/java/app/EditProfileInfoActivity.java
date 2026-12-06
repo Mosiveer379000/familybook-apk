@@ -508,9 +508,8 @@ public class EditProfileInfoActivity extends AppCompatActivity {
                 return;
             }
         }
-        final String idNumber = (r.nid != null && !r.nid.isEmpty()) ? r.nid : IdentityLink.extractNumber(text);
+        final String idNumber = (r.nid != null && !r.nid.isEmpty()) ? r.nid : NidTextParser.extractNidNumber(text);
         uploadDoc(isBrc ? uriBrc : uriNid, isBrc, () -> {
-            IdentityLink.saveMine(isBrc ? "BID" : "NID", idNumber);
             completeVerify(r, idNumber, isBrc);
         });
     }

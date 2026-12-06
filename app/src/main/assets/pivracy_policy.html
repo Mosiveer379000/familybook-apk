@@ -193,7 +193,7 @@ body .card.open .inner{padding:18px 28px 12px}
   <table>
     <tr><th>Person</th><th>Document</th><th>What we check</th></tr>
     <tr><td>Father and mother</td><td>NID (required)</td><td>The name you typed must appear on the document.</td></tr>
-    <tr><td>Spouse / Husband</td><td>NID or Birth Registration (BRC)</td><td>The name must appear on the document. Required if you add a spouse.</td></tr>
+    <tr><td>Spouse / Husband</td><td>No document needed</td><td>Verified by a request your spouse accepts in the app (see below).</td></tr>
     <tr><td>Child</td><td>Child&rsquo;s birth certificate</td><td>The child&rsquo;s name <b>and your own verified name</b> must appear. You must verify your own NID first.</td></tr>
   </table>
   </div>
@@ -204,11 +204,11 @@ body .card.open .inner{padding:18px 28px 12px}
   </ul>
   <h3>Husband / wife verification and linking</h3>
   <ul>
-    <li>If we can read your spouse&rsquo;s NID or BRC number, our server checks whether it matches the <b>verified</b> NID or BRC of another FamilyBook account (NID with NID, or BRC with BRC).</li>
-    <li>If it matches, both accounts are set to <b>Married</b> with each other and marked as a <b>verified relationship</b>. A verified relationship cannot be changed from the Relationship page.</li>
-    <li>If there is no match, nothing is linked. You can add the relationship manually, and it is shown as not verified.</li>
+    <li>On the Relationship page you choose <b>Married</b>, find your spouse&rsquo;s FamilyBook account and send a request. Your spouse receives a notification.</li>
+    <li>If your spouse <b>accepts</b>, both accounts are set to <b>Married</b> with each other and marked as a <b>verified relationship</b> automatically. A verified relationship cannot be changed from the Relationship page.</li>
+    <li>If your spouse declines, or does not answer, nothing is linked. You can still add the relationship manually, and it is shown as not verified.</li>
     <li>The other person can see that you linked with their account (your name is shown on their profile as their partner).</li>
-    <li>Document numbers used for matching are <b>not placed in your public profile</b>. They are stored on our server in a private table in hashed form (with a secret salt), and matching runs only on the server.</li>
+    <li>No NID or BRC number is used or stored for matching accounts.</li>
   </ul>
   <div class="note">What stays on your profile: the names you entered, the audience settings, the &ldquo;verified&rdquo; mark and your relationship details.</div>
 </div><div class="bn"><p><b>Profile info → Personal info → Family</b>-তে আপনি পরিবারের সদস্য যোগ করতে পারেন। এটি ঐচ্ছিক।</p>
@@ -223,7 +223,7 @@ body .card.open .inner{padding:18px 28px 12px}
 <div class="tablewrap"><table>
 <tr><th>ব্যক্তি</th><th>ডকুমেন্ট</th><th>আমরা কী দেখি</th></tr>
 <tr><td>বাবা ও মা</td><td>NID (বাধ্যতামূলক)</td><td>আপনার লেখা নাম ডকুমেন্টে থাকতে হবে।</td></tr>
-<tr><td>স্পাউস / স্বামী</td><td>NID বা জন্ম নিবন্ধন (BRC)</td><td>নাম ডকুমেন্টে থাকতে হবে। স্পাউস যোগ করলে এটি বাধ্যতামূলক।</td></tr>
+<tr><td>স্পাউস / স্বামী</td><td>ডকুমেন্ট লাগে না</td><td>অ্যাপে আপনার স্পাউস রিকোয়েস্ট Accept করলে ভেরিফাই হয় (নিচে দেখুন)।</td></tr>
 <tr><td>সন্তান</td><td>সন্তানের জন্ম সনদ</td><td>সন্তানের নাম এবং <b>আপনার নিজের ভেরিফাইড নাম</b> সনদে থাকতে হবে। আগে আপনার নিজের NID যাচাই করতে হবে।</td></tr>
 </table></div>
 <ul>
@@ -233,11 +233,11 @@ body .card.open .inner{padding:18px 28px 12px}
 </ul>
 <h3>স্বামী/স্ত্রীর ভেরিফিকেশন ও সংযুক্তি</h3>
 <ul>
-<li>স্পাউসের NID বা BRC নম্বর পড়া গেলে আমাদের সার্ভার দেখে ওটা অন্য কোনো FamilyBook অ্যাকাউন্টের <b>ভেরিফাইড</b> NID বা BRC-র সাথে মেলে কি না (NID-র সাথে NID, অথবা BRC-র সাথে BRC)।</li>
-<li>মিললে দুটি অ্যাকাউন্টই একে অপরের সাথে <b>Married</b> হয়ে যায় এবং <b>ভেরিফাইড সম্পর্ক</b> হিসেবে চিহ্নিত হয়। ভেরিফাইড সম্পর্ক Relationship পেজ থেকে বদলানো যায় না।</li>
-<li>না মিললে কিছুই সংযুক্ত হয় না। আপনি নিজে সম্পর্ক যোগ করতে পারেন, সেটি "ভেরিফাইড নয়" হিসেবে দেখানো হয়।</li>
+<li>Relationship পেজে <b>Married</b> বেছে স্পাউসের FamilyBook অ্যাকাউন্ট খুঁজে রিকোয়েস্ট পাঠাতে হয়। স্পাউসের কাছে নোটিফিকেশন যায়।</li>
+<li>স্পাউস <b>Accept</b> দিলে দুটি অ্যাকাউন্টই একে অপরের সাথে <b>Married</b> হয়ে যায় এবং <b>ভেরিফাইড সম্পর্ক</b> হিসেবে নিজে থেকেই চিহ্নিত হয়। ভেরিফাইড সম্পর্ক Relationship পেজ থেকে বদলানো যায় না।</li>
+<li>স্পাউস Decline করলে বা উত্তর না দিলে কিছুই সংযুক্ত হয় না। আপনি নিজে সম্পর্ক যোগ করতে পারেন, সেটি "ভেরিফাইড নয়" হিসেবে দেখানো হয়।</li>
 <li>অন্য ব্যক্তি দেখতে পান যে আপনি তার অ্যাকাউন্টের সাথে যুক্ত হয়েছেন (তার প্রোফাইলে সঙ্গী হিসেবে আপনার নাম দেখায়)।</li>
-<li>মেলানোর জন্য ব্যবহৃত ডকুমেন্ট নম্বর <b>আপনার পাবলিক প্রোফাইলে রাখা হয় না</b>। সার্ভারে একটি প্রাইভেট টেবিলে গোপন সল্ট সহ হ্যাশ করে রাখা হয় এবং মেলানো শুধু সার্ভারেই হয়।</li>
+<li>অ্যাকাউন্ট মেলানোর জন্য কোনো NID বা BRC নম্বর ব্যবহার বা সংরক্ষণ করা হয় না।</li>
 </ul>
 <div class="note">আপনার প্রোফাইলে যা থাকে: আপনার লেখা নামগুলো, অডিয়েন্স সেটিং, "ভেরিফাইড" চিহ্ন এবং সম্পর্কের তথ্য।</div></div></div></div>
 </section>

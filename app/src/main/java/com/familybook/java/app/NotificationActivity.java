@@ -160,6 +160,16 @@ public class NotificationActivity extends BaseActivity {
             return;
         }
 
+        // স্বামী/স্ত্রী রিকোয়েস্ট: Accept দিলে দু'জনেই Married + ভেরিফাইড হয়ে যায়
+        if ("spouse_request".equals(type)) {
+            openSpouseDialog(n);
+            return;
+        }
+        if ("spouse_accepted".equals(type)) {
+            startActivity(new Intent(this, RelationshipActivity.class));
+            return;
+        }
+
         // গ্রুপ ইনভাইট: Join / Decline; অন্য গ্রুপ নোটিফিকেশনে গ্রুপ খোলে
         if (type.startsWith("group") && n.groupId != null && !n.groupId.isEmpty()) {
             if ("group_invite".equals(type)) openInviteDialog(n);
@@ -230,6 +240,37 @@ public class NotificationActivity extends BaseActivity {
             if (isFinishing() || isDestroyed()) return;
             if (!r.ok()) Toast.makeText(this, SupabaseRest.errorText(r), Toast.LENGTH_LONG).show();
             load();
+        });
+    }
+
+    /** স্বামী/স্ত্রী রিকোয়েস্ট এখনো pending থাকলে Accept / Decline ডায়ালগ */
+    private void openSpouseDialog(final NotificationItem n) {
+        final String me = SupabaseRest.uid();
+        if (me == null || n.actorUid == null || n.actorUid.isEmpty()) return;
+        final String from = n.actorUid;
+        SpouseRequest.status(from, me, status -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (!"pending".equals(status)) {
+                Toast.makeText(this, "accepted".equals(status) ? getString(R.string.spouse_already_accepted)
+                        : getString(R.string.spouse_no_longer_pending), Toast.LENGTH_SHORT).show();
+                return;
+            }
+            new AlertDialog.Builder(this, R.style.FbAlertDialog)
+                    .setTitle(R.string.spouse_request_title)
+                    .setMessage(R.string.spouse_request_message)
+                    .setPositiveButton(R.string.spouse_accept, (d, w) ->
+                            SpouseRequest.respond(from, true, (ok, msg) -> {
+                                if (isFinishing() || isDestroyed()) return;
+                                Toast.makeText(this, ok ? getString(R.string.spouse_accepted_toast) : msg,
+                                        Toast.LENGTH_LONG).show();
+                            }))
+                    .setNegativeButton(R.string.notif_decline, (d, w) ->
+                            SpouseRequest.respond(from, false, (ok, msg) -> {
+                                if (isFinishing() || isDestroyed()) return;
+                                Toast.makeText(this, ok ? getString(R.string.notif_declined_toast) : msg,
+                                        Toast.LENGTH_SHORT).show();
+                            }))
+                    .show();
         });
     }
 

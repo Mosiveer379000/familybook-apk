@@ -30,7 +30,8 @@ import java.util.List;
  *   relationshipWith      : { "name": "পার্টনারের নাম", ... }   (Single / Unmarried হলে null)
  *   relationshipSince     : "yyyy" / "yyyy-MM" / "yyyy-MM-dd"
  *   relationshipNote      : নিজের কথা (সর্বোচ্চ ১৫০ অক্ষর)
- *   relationshipVerified  : 'Add family' এ স্পাউস ভেরিফাই হলে সার্ভার true করে (এখান থেকে বদলানো যায় না)
+ *   relationshipVerified  : স্বামী/স্ত্রী রিকোয়েস্ট Accept করলে সার্ভার দু'জনেরই true করে (এখান থেকে বদলানো যায় না)
+ *   (Married হলে "Find partner" চেপে পার্টনারের অ্যাকাউন্টে রিকোয়েস্ট যায় — SpouseRequest দেখুন)
  *   priv.relationship     : true = Public, false = Only me
  *
  * ভেরিফাইড Married হলে Status ও Partner লক থাকে (পাশে ✔ ব্যাজ); Since, Thoughts ও Privacy বদলানো যায়।
@@ -47,6 +48,7 @@ public class RelationshipActivity extends BaseActivity {
     private EditText etPartner, etThoughts;
     private TextView tvCharCount, tvPrivacy, btnSave;
     private View groupPartner, boxStatus;
+    private TextView btnFindPartner, tvPartnerInfo;
     private ImageView ivStatusVerified, ivPartnerVerified;
 
     private int currentYear;
@@ -76,6 +78,12 @@ public class RelationshipActivity extends BaseActivity {
         tvPrivacy = findViewById(R.id.tvPrivacy);
         btnSave = findViewById(R.id.btnSave);
         groupPartner = findViewById(R.id.groupPartner);
+        btnFindPartner = findViewById(R.id.btnFindPartner);
+        tvPartnerInfo = findViewById(R.id.tvPartnerInfo);
+        btnFindPartner.setOnClickListener(v -> SpouseRequest.showPicker(this, (uid, name) -> {
+            etPartner.setText(name);
+            showPartnerInfo("Request sent to " + name + ". When they accept, you both become Married and verified automatically.");
+        }));
         boxStatus = findViewById(R.id.boxStatus);
         ivStatusVerified = findViewById(R.id.ivStatusVerified);
         ivPartnerVerified = findViewById(R.id.ivPartnerVerified);
@@ -164,6 +172,7 @@ public class RelationshipActivity extends BaseActivity {
 
             applyLock();
             applyStatus();
+            loadPendingRequest();
             loaded = true;
             btnSave.setAlpha(1f);
         });
@@ -193,6 +202,28 @@ public class RelationshipActivity extends BaseActivity {
 
     private void applyStatus() {
         groupPartner.setVisibility(needsPartner() ? View.VISIBLE : View.GONE);
+        boolean married = spinnerStatus.getSelectedItemPosition() == 0;
+        btnFindPartner.setVisibility(married && !lockedVerified ? View.VISIBLE : View.GONE);
+        if (lockedVerified) showPartnerInfo("Verified: linked with your partner's account.");
+    }
+
+    private void showPartnerInfo(String s) {
+        tvPartnerInfo.setText(s);
+        tvPartnerInfo.setVisibility(s == null || s.isEmpty() ? View.GONE : View.VISIBLE);
+    }
+
+    /** আমার পাঠানো কোনো রিকোয়েস্ট এখনো pending থাকলে জানায় */
+    private void loadPendingRequest() {
+        final String me = Me.uid();
+        if (me == null) return;
+        SupabaseRest.call("GET", "/rest/v1/spouse_requests?from_id=eq." + me
+                + "&status=eq.pending&select=to_id&limit=1", null, null, true, r -> {
+            if (isFinishing() || !r.ok() || lockedVerified) return;
+            try {
+                if (new org.json.JSONArray(r.body).length() > 0)
+                    showPartnerInfo("Your spouse request is waiting for acceptance.");
+            } catch (Exception ignored) { }
+        });
     }
 
     /** ভেরিফাই হলে Status ও Partner লক + ✔ ব্যাজ */

@@ -18,7 +18,7 @@ public final class DarkPages {
     private DarkPages() { }
 
     private static final Set<String> PAGES = new HashSet<>(Arrays.asList(
-            "AccountsPrivacyActivity", "BlockingActivity", "LockProfileActivity", "ProfileInfoEditActivity",
+            "BlockingActivity", "LockProfileActivity", "ProfileInfoEditActivity",
             "PasswordSecurityActivity", "AddFamilyActivity", "PinnedDetailsActivity", "PlaceEditActivity",
             "BirthdayEditActivity", "GenderEditActivity", "LinksEditActivity", "HobbiesPickActivity",
             "InterestPickActivity", "CareerFormActivity", "ContactSocialActivity", "ContactFieldActivity",
