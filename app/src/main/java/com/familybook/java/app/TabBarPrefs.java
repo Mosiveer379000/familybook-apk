@@ -7,6 +7,7 @@ import org.json.JSONObject;
 
 /**
  * নিচের বারের "Clay Store" ও "Members" আইটেমের সেটিং (ফোনে সেভ, নেট লাগে না)।
+ * (Clay Store, Members, Groups, Birthday, Profile)
  * অবস্থা: pinned / auto / hidden — hidden হলে বারে দেখায় না। ডিফল্ট: দুটোই pinned, নোটিফিকেশন ডট চালু।
  * Settings > Tab bar পেজ (TabBarActivity) ও বারের লং-প্রেস শিট (TabBarKit) একই জায়গায় সেভ করে।
  */
@@ -17,8 +18,9 @@ public final class TabBarPrefs {
     public static final String MEMBERS = "members";
     public static final String GROUPS = "groups";
     public static final String BIRTHDAY = "birthday";
+    public static final String PROFILE = "profile";
     /** কাস্টমাইজেবল আইটেমের ক্রম (বারে এই ক্রমেই বসে) */
-    public static final String[] IDS = {CLAY, MEMBERS, GROUPS, BIRTHDAY};
+    public static final String[] IDS = {CLAY, MEMBERS, GROUPS, BIRTHDAY, PROFILE};
     /** বারে একসাথে সর্বোচ্চ কয়টা কাস্টমাইজেবল আইটেম দেখাবে */
     public static final int SLOTS = 2;
     public static final String PINNED = "pinned", AUTO = "auto", HIDDEN = "hidden";
@@ -36,7 +38,7 @@ public final class TabBarPrefs {
     }
 
     private static String defStatus(String id) {
-        return (GROUPS.equals(id) || BIRTHDAY.equals(id)) ? AUTO : PINNED;
+        return (GROUPS.equals(id) || BIRTHDAY.equals(id) || PROFILE.equals(id)) ? AUTO : PINNED;
     }
 
     private static boolean validStatus(String s) { return PINNED.equals(s) || AUTO.equals(s) || HIDDEN.equals(s); }
@@ -53,10 +55,57 @@ public final class TabBarPrefs {
     public static java.util.Set<String> shown(Context c) {
         java.util.ArrayList<String> pick = new java.util.ArrayList<>();
         for (String id : IDS) if (PINNED.equals(status(c, id)) && pick.size() < SLOTS) pick.add(id);
-        for (String id : IDS) if (AUTO.equals(status(c, id)) && pick.size() < SLOTS) pick.add(id);
+        for (String id : autoOrder(c)) if (AUTO.equals(status(c, id)) && pick.size() < SLOTS) pick.add(id);
         java.util.LinkedHashSet<String> out = new java.util.LinkedHashSet<>();
         for (String id : IDS) if (pick.contains(id)) out.add(id);
         return out;
+    }
+
+    /**
+     * Auto আইটেমের অগ্রাধিকার-ক্রম (আগেরটা আগে বারে জায়গা পায়)। Unpin/Replace করলে আইটেমটা এই তালিকার শেষে যায়,
+     * তাই বারে তার জায়গায় পরের Auto আইটেম এসে বসে।
+     */
+    public static java.util.List<String> autoOrder(Context c) {
+        java.util.ArrayList<String> out = new java.util.ArrayList<>();
+        String raw = sp(c).getString("auto_order", "");
+        for (String x : raw.split(",")) if (known(x) && !out.contains(x)) out.add(x);
+        for (String id : IDS) if (!out.contains(id)) out.add(id);
+        return out;
+    }
+
+    private static void sendToAutoEnd(Context c, SharedPreferences.Editor e, String id) {
+        java.util.ArrayList<String> o = new java.util.ArrayList<>(autoOrder(c));
+        o.remove(id);
+        o.add(id);
+        e.putString("auto_order", android.text.TextUtils.join(",", o));
+    }
+
+    /** লং-প্রেস মেনু: "Unpin from tab bar" — Auto হয়ে যায়, বারে তার জায়গায় আরেকটা Auto আইটেম আসে */
+    public static void unpin(Context c, String id) {
+        if (!known(id)) return;
+        SharedPreferences.Editor e = sp(c).edit();
+        e.putString("s_" + id, AUTO);
+        sendToAutoEnd(c, e, id);
+        e.apply();
+    }
+
+    /** লং-প্রেস মেনু: "Hide from tab bar" — Hidden সেকশনে যায় */
+    public static void hide(Context c, String id) {
+        if (!known(id)) return;
+        SharedPreferences.Editor e = sp(c).edit();
+        e.putString("s_" + id, HIDDEN);
+        sendToAutoEnd(c, e, id);
+        e.apply();
+    }
+
+    /** Customize > Tab bar list: oldId-এর জায়গায় newId পিন হয়; oldId Auto-তে নেমে যায় (বারে আর থাকে না) */
+    public static void replace(Context c, String oldId, String newId) {
+        if (!known(oldId) || !known(newId) || oldId.equals(newId)) return;
+        SharedPreferences.Editor e = sp(c).edit();
+        e.putString("s_" + oldId, AUTO);
+        e.putString("s_" + newId, PINNED);
+        sendToAutoEnd(c, e, oldId);
+        e.apply();
     }
 
     public static boolean dotOn(Context c, String id) {
@@ -105,7 +154,11 @@ public final class TabBarPrefs {
                 JSONObject o = root.optJSONObject(id);
                 if (o == null) continue;
                 String s = o.optString("status", PINNED);
-                if (validStatus(s)) e.putString("s_" + id, s);
+                if (validStatus(s)) {
+                    String old = status(c, id);
+                    e.putString("s_" + id, s);
+                    if (!old.equals(s) && !PINNED.equals(s)) sendToAutoEnd(c, e, id);
+                }
                 if (o.has("dot")) e.putBoolean("d_" + id, o.optBoolean("dot", true));
             }
             e.apply();

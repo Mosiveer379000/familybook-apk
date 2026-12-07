@@ -48,9 +48,9 @@ public final class BottomNav {
         });
 
         // Notification (আগে Dashboard ছিল) — Dashboard পরে Profile পেজে আসবে
-        // Clay Store · Members · Groups · Birthday (কাস্টমাইজেবল, বারে সর্বোচ্চ ২টা): লং-প্রেসে Pin / Auto / Hide; Hide করলে বার থেকে সরে যায়
+        // Clay Store · Members · Groups · Birthday · Profile (কাস্টমাইজেবল, বারে সর্বোচ্চ ২টা): লং-প্রেসে Unpin / Hide / Customize
         TabBarKit.bind(a, a.findViewById(R.id.bnShop), a.findViewById(R.id.bnMembers),
-                a.findViewById(R.id.bnGroups), a.findViewById(R.id.bnBirthday),
+                a.findViewById(R.id.bnGroups), a.findViewById(R.id.bnBirthday), a.findViewById(R.id.bnProfileTab),
                 a.findViewById(R.id.bnMembersDot), a.findViewById(R.id.bnGroupsDot), a.findViewById(R.id.bnBirthdayDot));
 
         a.findViewById(R.id.bnNotif).setOnClickListener(v -> {

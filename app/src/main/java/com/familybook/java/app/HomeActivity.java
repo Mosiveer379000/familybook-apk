@@ -190,9 +190,9 @@ public class HomeActivity extends BaseActivity implements PostOps.Refreshable {
         shopBadge = findViewById(R.id.navShopBadge);
         findViewById(R.id.navShopWrap).setOnClickListener(v ->
                 startActivity(new Intent(this, ClayStoreActivity.class)));
-        // Clay Store · Members · Groups · Birthday (কাস্টমাইজেবল, বারে সর্বোচ্চ ২টা): লং-প্রেসে Pin / Auto / Hide; Hide করলে বার থেকে সরে যায়
+        // Clay Store · Members · Groups · Birthday · Profile (কাস্টমাইজেবল, বারে সর্বোচ্চ ২টা): লং-প্রেসে Unpin / Hide / Customize
         TabBarKit.bind(this, findViewById(R.id.navShopWrap), findViewById(R.id.navMembersWrap),
-                findViewById(R.id.navGroupsWrap), findViewById(R.id.navBirthdayWrap),
+                findViewById(R.id.navGroupsWrap), findViewById(R.id.navBirthdayWrap), findViewById(R.id.navProfileTabWrap),
                 findViewById(R.id.navMembersDot), findViewById(R.id.navGroupsDot), findViewById(R.id.navBirthdayDot));
         // Profile আইকনে চাপলে সরাসরি প্রোফাইল নয়, আগে Menu (TreedotActivity) খুলবে
         findViewById(R.id.navProfile).setOnClickListener(v ->

@@ -173,6 +173,7 @@
     members: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><circle cx="16.2" cy="7.5" r="2.5"/><path d="M16.5 13c2.4 0 4.3 1.5 4.3 4"/></svg>',
     groups: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><circle cx="12" cy="9.2" r="2.3" style="fill:var(--cut)"/><path d="M7.5 17.2c.6-2.3 2.4-3.5 4.5-3.5s3.9 1.2 4.5 3.5z" style="fill:var(--cut)"/><circle cx="7.4" cy="10.6" r="1.5" style="fill:var(--cut)"/><circle cx="16.6" cy="10.6" r="1.5" style="fill:var(--cut)"/></svg>',
     birthday: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="11" width="17" height="8.5" rx="2"/><path d="M3.5 14.5c1.8 1.2 3.2 1.2 4.8 0s2.8-1.2 4.4 0 2.8 1.2 4.4 0 2.2-.8 3.4 0"/><line x1="12" y1="7.5" x2="12" y2="11"/><path d="M12 4.2c.8 1 .8 2 0 2.6-.8-.6-.8-1.6 0-2.6z" fill="currentColor" stroke="none"/></svg>',
+    profile: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><circle cx="12" cy="9.5" r="3.5" style="fill:var(--cut)"/><path d="M5.9 17.1C7.6 15.2 9.8 14.5 12 14.5s4.4.7 6.1 2.6A8.9 8.9 0 0 1 12 20.9a8.9 8.9 0 0 1-6.1-3.8z" style="fill:var(--cut)"/></svg>',
     gaming: '<svg viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="19" height="11" rx="5.5" fill="currentColor"/><path d="M7.5 10v4M5.5 12h4" stroke-width="1.7" stroke-linecap="round" style="stroke:var(--cut)"/><circle cx="16.5" cy="10.7" r="1.05" style="fill:var(--cut)"/><circle cx="14.5" cy="13.2" r="1.05" style="fill:var(--cut)"/></svg>',
     feeds: '<svg viewBox="0 0 24 24"><rect x="4" y="3.5" width="15" height="15" rx="2.5" fill="currentColor"/><line x1="7.2" y1="7.5" x2="15.8" y2="7.5" stroke-width="1.7" stroke-linecap="round" style="stroke:var(--cut)"/><rect x="7.2" y="10.5" width="5" height="4.5" rx=".8" style="fill:var(--cut)"/><circle cx="16.5" cy="16.5" r="4.5" fill="currentColor" stroke-width="1.5" style="stroke:var(--cut)"/><path d="M16.5 14.5v2.1l1.4.9" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--cut)"/></svg>'
   };
@@ -183,6 +184,7 @@
     { id: 'members',    label: 'Members',    icon: 'members',  active: true,  status: 'pinned', dot: true },
     { id: 'groups',     label: 'Groups',     icon: 'groups',   active: true,  status: 'auto',   dot: true },
     { id: 'birthday',   label: 'Birthday',   icon: 'birthday', active: true,  status: 'auto',   dot: true },
+    { id: 'profile',    label: 'Profile',    icon: 'profile',  active: true,  status: 'auto',   dot: false },
     { id: 'gaming',     label: 'Gaming',     icon: 'gaming',   active: false, status: 'auto',   dot: false },
     { id: 'feeds',      label: 'Feeds',      icon: 'feeds',    active: false, status: 'auto',   dot: false }
   ];
@@ -317,7 +319,7 @@
 
   // ---------- Notification dots ----------
   function renderDots() {
-    $('dots-list').innerHTML = TABS.map(function (t) {
+    $('dots-list').innerHTML = TABS.filter(function (t) { return t.id !== 'profile'; }).map(function (t) {
       return '<div class="dots-row' + (t.active ? '' : ' off') + '" data-id="' + t.id + '">' +
         '<div class="tab-left"><div class="dots-icon">' + ICONS[t.icon] + (t.dot ? '<span class="dot"></span>' : '') + '</div>' +
         '<div style="min-width:0"><div class="t1">' + t.label + '</div>' +

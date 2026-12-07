@@ -22,23 +22,25 @@ import androidx.lifecycle.LifecycleOwner;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 /**
- * নিচের বারের Clay Store ও Members আইটেম:
- *  - Members চাপলে MembersActivity খোলে
- *  - দুটোর যেকোনোটায় লং-প্রেস করলে নিচ থেকে Pin / Auto / Hide শিট ওঠে
- *  - Hide করলে বার থেকে সরে যায় (Settings > Tab bar থেকে আবার আনা যায়)
- * Home ও view_bottom_nav (Profile, Menu ইত্যাদি) — দুই জায়গাতেই একই কোড।
+ * নিচের বারের কাস্টমাইজেবল আইটেম (Clay Store, Members, Groups, Birthday, Profile):
+ *  - যেকোনোটায় লং-প্রেস করলে নিচ থেকে শিট ওঠে:
+ *      Unpin from tab bar  → Auto হয়ে যায়, বারে তার জায়গায় আরেকটা Auto আইটেম এসে বসে
+ *      Hide from tab bar   → Settings > Tab bar > Hidden সেকশনে যায়
+ *      Customize your tab bar → Tab bar list খোলে; সেখান থেকে বেছে এই ট্যাবটা Replace করা যায়
+ *  - Auto আইটেমে লং-প্রেস করলে প্রথম সারিটা "Pin to tab bar" হয়
+ * Home ও view_bottom_nav — দুই জায়গাতেই একই কোড।
  */
 public final class TabBarKit {
     private TabBarKit() { }
 
     /**
-     * চারটা কাস্টমাইজেবল আইটেম: Clay Store, Members, Groups, Birthday। বারে সর্বোচ্চ ২টা দেখায়
+     * পাঁচটা কাস্টমাইজেবল আইটেম: Clay Store, Members, Groups, Birthday, Profile। বারে সর্বোচ্চ ২টা দেখায়
      * (আগে Pinned, তারপর Auto; Hidden কখনো নয়)। বাকি আইটেম (Home, Shorts, Notification, Menu) ফিক্সড।
      */
     public static void bind(final Activity a, final View clay, final View members,
-                            final View groups, final View birthday,
+                            final View groups, final View birthday, final View profile,
                             final View membersDot, final View groupsDot, final View birthdayDot) {
-        if (a == null || clay == null || members == null || groups == null || birthday == null) return;
+        if (a == null || clay == null || members == null || groups == null || birthday == null || profile == null) return;
 
         members.setOnClickListener(v -> {
             if (a instanceof MembersActivity) return;
@@ -53,7 +55,12 @@ public final class TabBarKit {
             SettingsGate.open(a, new Intent(a, BirthdayReminderActivity.class));   // অফলাইনে জমানো ডাটা না থাকলে offline.html
         });
 
-        final View[] views = {clay, members, groups, birthday};
+        profile.setOnClickListener(v -> {
+            if (a instanceof ProfileActivity) return;
+            a.startActivity(new Intent(a, ProfileActivity.class));   // নিজের প্রোফাইল (uid না দিলে Me.uid())
+        });
+
+        final View[] views = {clay, members, groups, birthday, profile};
         final Runnable apply = () -> {
             java.util.Set<String> on = TabBarPrefs.shown(a);
             for (int i = 0; i < views.length; i++) {
@@ -99,83 +106,105 @@ public final class TabBarKit {
         return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, a.getResources().getDisplayMetrics()));
     }
 
-    private static void showSheet(final Activity a, final String id, final Runnable onChanged) {
-        if (a.isFinishing() || a.isDestroyed()) return;
-        final boolean night = DC.night();
-        final int bg = night ? 0xFF242526 : Color.WHITE;
-        final int txt = night ? 0xFFE4E6EB : 0xFF050505;
-        final int sub = night ? 0xFFB0B3B8 : 0xFF65676B;
-        final int circle = night ? 0xFF3A3B3C : 0xFFE4E6EB;
-        final int line = night ? 0xFF3E4042 : 0xFFE5E7EB;
-        final int blue = 0xFF1877F2;
+    private static int iconOf(String id) {
+        if (TabBarPrefs.CLAY.equals(id)) return R.drawable.marketplace;
+        if (TabBarPrefs.GROUPS.equals(id)) return R.drawable.ic_tm_groups;
+        if (TabBarPrefs.BIRTHDAY.equals(id)) return R.drawable.ic_birthday_reminder;
+        if (TabBarPrefs.PROFILE.equals(id)) return R.drawable.ic_profile;
+        return R.drawable.ic_people;
+    }
 
-        final BottomSheetDialog d = new BottomSheetDialog(a);
+    private static int titleOf(String id) {
+        if (TabBarPrefs.CLAY.equals(id)) return R.string.tb_clay_store;
+        if (TabBarPrefs.GROUPS.equals(id)) return R.string.tb_groups;
+        if (TabBarPrefs.BIRTHDAY.equals(id)) return R.string.tb_birthday;
+        if (TabBarPrefs.PROFILE.equals(id)) return R.string.tb_profile;
+        return R.string.tb_members;
+    }
+
+    /** শিটের রঙ (ডার্ক/লাইট) */
+    private static final class Pal {
+        final int bg, txt, sub, circle, line, grip;
+        Pal() {
+            boolean night = DC.night();
+            bg = night ? 0xFF242526 : Color.WHITE;
+            txt = night ? 0xFFE4E6EB : 0xFF050505;
+            sub = night ? 0xFFB0B3B8 : 0xFF65676B;
+            circle = night ? 0xFF3A3B3C : 0xFFE4E6EB;
+            line = night ? 0xFF3E4042 : 0xFFD8DADF;
+            grip = night ? 0xFF5A5C5F : 0xFFBCC0C4;
+        }
+    }
+
+    /** গোল কোণা, রঙিন শিটের ভেতরের রুট; BottomSheet-এর নিজের ব্যাকগ্রাউন্ড স্বচ্ছ করা হয় */
+    private static LinearLayout sheetRoot(Activity a, BottomSheetDialog d, Pal p) {
         LinearLayout root = new LinearLayout(a);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(bg);
-        root.setPadding(0, 0, 0, dp(a, 4));
+        GradientDrawable bgd = new GradientDrawable();
+        float r = dp(a, 18);
+        bgd.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
+        bgd.setColor(p.bg);
+        root.setBackground(bgd);
+        root.setPadding(0, 0, 0, dp(a, 10));
+        d.setOnShowListener(x -> {
+            View sheet = d.findViewById(com.google.android.material.R.id.design_bottom_sheet);
+            if (sheet != null) sheet.setBackgroundColor(Color.TRANSPARENT);
+        });
 
-        // হ্যান্ডেল
         View grip = new View(a);
         GradientDrawable gd = new GradientDrawable();
         gd.setCornerRadius(dp(a, 2));
-        gd.setColor(night ? 0xFF5A5C5F : 0xFFBCC0C4);
+        gd.setColor(p.grip);
         grip.setBackground(gd);
         LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(dp(a, 38), dp(a, 4));
         glp.gravity = Gravity.CENTER_HORIZONTAL;
-        glp.topMargin = dp(a, 8);
+        glp.topMargin = dp(a, 10);
         root.addView(grip, glp);
+        return root;
+    }
 
-        // হেডার: নীল বৃত্তে সাদা আইকন + শিরোনাম
+    private static void addDivider(Activity a, LinearLayout root, Pal p) {
+        View div = new View(a);
+        div.setBackgroundColor(p.line);
+        root.addView(div, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(a, 0.6f))));
+    }
+
+    /** ছবির মত হেডার: কালো বড় আইকন (বৃত্ত ছাড়া) + মোটা শিরোনাম (+ ঐচ্ছিক ছোট লেখা) */
+    private static void addHead(Activity a, LinearLayout root, Pal p, int icon, CharSequence title, CharSequence subtitle) {
         LinearLayout head = new LinearLayout(a);
         head.setOrientation(LinearLayout.VERTICAL);
         head.setGravity(Gravity.CENTER_HORIZONTAL);
-        head.setPadding(dp(a, 16), dp(a, 8), dp(a, 16), dp(a, 8));
-        FrameLayout badge = new FrameLayout(a);
-        GradientDrawable bd = new GradientDrawable();
-        bd.setShape(GradientDrawable.OVAL);
-        bd.setColor(blue);
-        badge.setBackground(bd);
+        head.setPadding(dp(a, 16), dp(a, 12), dp(a, 16), dp(a, 12));
         ImageView bi = new ImageView(a);
-        int headIcon = R.drawable.ic_people, headTitle = R.string.tb_members;
-        if (TabBarPrefs.CLAY.equals(id)) { headIcon = R.drawable.marketplace; headTitle = R.string.tb_clay_store; }
-        else if (TabBarPrefs.GROUPS.equals(id)) { headIcon = R.drawable.ic_tm_groups; headTitle = R.string.tb_groups; }
-        else if (TabBarPrefs.BIRTHDAY.equals(id)) { headIcon = R.drawable.ic_birthday_reminder; headTitle = R.string.tb_birthday; }
-        bi.setImageResource(headIcon);
-        bi.setColorFilter(Color.WHITE);
-        FrameLayout.LayoutParams bilp = new FrameLayout.LayoutParams(dp(a, 20), dp(a, 20), Gravity.CENTER);
-        badge.addView(bi, bilp);
-        head.addView(badge, new LinearLayout.LayoutParams(dp(a, 38), dp(a, 38)));
-        TextView title = new TextView(a);
-        title.setText(headTitle);
-        title.setTextColor(txt);
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
+        bi.setImageResource(icon);
+        bi.setColorFilter(p.txt);
+        head.addView(bi, new LinearLayout.LayoutParams(dp(a, 56), dp(a, 56)));
+        TextView t = new TextView(a);
+        t.setText(title);
+        t.setTextColor(p.txt);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+        t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        tlp.topMargin = dp(a, 4);
-        head.addView(title, tlp);
+        tlp.topMargin = dp(a, 2);
+        head.addView(t, tlp);
+        if (subtitle != null) {
+            TextView s = new TextView(a);
+            s.setText(subtitle);
+            s.setTextColor(p.sub);
+            s.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            s.setGravity(Gravity.CENTER);
+            head.addView(s);
+        }
         root.addView(head, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        View div = new View(a);
-        div.setBackgroundColor(line);
-        root.addView(div, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(a, 1)));
-
-        final String cur = TabBarPrefs.status(a, id);
-        addOption(a, d, root, id, TabBarPrefs.PINNED, R.drawable.ic_tb_pin, R.string.tb_pin, R.string.tb_pin_sub, cur, txt, sub, circle, blue, onChanged);
-        addOption(a, d, root, id, TabBarPrefs.AUTO, R.drawable.ic_tb_auto, R.string.tb_auto, R.string.tb_auto_sub, cur, txt, sub, circle, blue, onChanged);
-        addOption(a, d, root, id, TabBarPrefs.HIDDEN, R.drawable.ic_tb_hide, R.string.tb_hide, R.string.tb_hide_sub, cur, txt, sub, circle, blue, onChanged);
-
-        d.setContentView(root);
-        d.show();
     }
 
-    private static void addOption(final Activity a, final BottomSheetDialog d, LinearLayout root,
-                                  final String id, final String value, int iconRes, int titleRes, int subRes,
-                                  String current, int txt, int sub, int circle, int blue, final Runnable onChanged) {
+    /** ছবির মত সারি: ধূসর বৃত্তে আইকন + মাঝারি-মোটা লেখা (+ ঐচ্ছিক ছোট লেখা) */
+    private static LinearLayout addRow(Activity a, LinearLayout root, Pal p, int icon, CharSequence title, CharSequence sub, boolean enabled, View.OnClickListener click) {
         LinearLayout row = new LinearLayout(a);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(a, 16), dp(a, 6), dp(a, 16), dp(a, 6));
+        row.setPadding(dp(a, 16), dp(a, 8), dp(a, 16), dp(a, 8));
         TypedValue tv = new TypedValue();
         a.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, tv, true);
         row.setBackgroundResource(tv.resourceId);
@@ -183,56 +212,101 @@ public final class TabBarKit {
         FrameLayout ic = new FrameLayout(a);
         GradientDrawable cd = new GradientDrawable();
         cd.setShape(GradientDrawable.OVAL);
-        cd.setColor(circle);
+        cd.setColor(p.circle);
         ic.setBackground(cd);
         ImageView iv = new ImageView(a);
-        iv.setImageResource(iconRes);
-        iv.setColorFilter(txt);
-        ic.addView(iv, new FrameLayout.LayoutParams(dp(a, 18), dp(a, 18), Gravity.CENTER));
-        row.addView(ic, new LinearLayout.LayoutParams(dp(a, 34), dp(a, 34)));
+        iv.setImageResource(icon);
+        iv.setColorFilter(p.txt);
+        ic.addView(iv, new FrameLayout.LayoutParams(dp(a, 22), dp(a, 22), Gravity.CENTER));
+        row.addView(ic, new LinearLayout.LayoutParams(dp(a, 44), dp(a, 44)));
 
         LinearLayout texts = new LinearLayout(a);
         texts.setOrientation(LinearLayout.VERTICAL);
         TextView t1 = new TextView(a);
-        t1.setText(titleRes);
-        t1.setTextColor(txt);
-        t1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
-        t1.setTypeface(Typeface.DEFAULT_BOLD);
-        TextView t2 = new TextView(a);
-        t2.setText(subRes);
-        t2.setTextColor(sub);
-        t2.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+        t1.setText(title);
+        t1.setTextColor(p.txt);
+        t1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
+        t1.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         texts.addView(t1);
-        texts.addView(t2);
+        if (sub != null) {
+            TextView t2 = new TextView(a);
+            t2.setText(sub);
+            t2.setTextColor(p.sub);
+            t2.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+            texts.addView(t2);
+        }
         LinearLayout.LayoutParams txl = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        txl.setMarginStart(dp(a, 12));
+        txl.setMarginStart(dp(a, 16));
         row.addView(texts, txl);
 
-        // রেডিও: বেছে নেওয়াটায় নীল রিং + নীল বিন্দু, বাকিগুলোয় ধূসর রিং
-        boolean sel = value.equals(current);
-        FrameLayout radio = new FrameLayout(a);
-        GradientDrawable rd = new GradientDrawable();
-        rd.setShape(GradientDrawable.OVAL);
-        rd.setColor(Color.TRANSPARENT);
-        rd.setStroke(dp(a, 2), sel ? blue : sub);
-        radio.setBackground(rd);
-        if (sel) {
-            View dot = new View(a);
-            GradientDrawable dd = new GradientDrawable();
-            dd.setShape(GradientDrawable.OVAL);
-            dd.setColor(blue);
-            dot.setBackground(dd);
-            radio.addView(dot, new FrameLayout.LayoutParams(dp(a, 10), dp(a, 10), Gravity.CENTER));
-        }
-        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(dp(a, 20), dp(a, 20));
-        rlp.setMarginStart(dp(a, 10));
-        row.addView(radio, rlp);
+        if (enabled) row.setOnClickListener(click);
+        else { row.setAlpha(0.5f); row.setClickable(false); }
+        root.addView(row, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(a, 62)));
+        return row;
+    }
 
-        row.setOnClickListener(v -> {
-            TabBarPrefs.setStatus(a, id, value);
+    /** লং-প্রেস মেনু (ছবির মতই): Unpin / Hide / Customize */
+    private static void showSheet(final Activity a, final String id, final Runnable onChanged) {
+        if (a.isFinishing() || a.isDestroyed()) return;
+        final Pal p = new Pal();
+        final BottomSheetDialog d = new BottomSheetDialog(a);
+        LinearLayout root = sheetRoot(a, d, p);
+        addHead(a, root, p, iconOf(id), a.getString(titleOf(id)), null);
+        addDivider(a, root, p);
+
+        final boolean pinned = TabBarPrefs.PINNED.equals(TabBarPrefs.status(a, id));
+        if (pinned) {
+            addRow(a, root, p, R.drawable.ic_tb_unpin, a.getString(R.string.tb_unpin_bar), null, true, v -> {
+                TabBarPrefs.unpin(a, id);   // Auto হয়; বারে তার জায়গায় আরেকটা Auto আইটেম আসে
+                d.dismiss();
+                if (onChanged != null) onChanged.run();
+            });
+        } else {
+            addRow(a, root, p, R.drawable.ic_tb_pin, a.getString(R.string.tb_pin_bar), null, true, v -> {
+                TabBarPrefs.setStatus(a, id, TabBarPrefs.PINNED);
+                d.dismiss();
+                if (onChanged != null) onChanged.run();
+            });
+        }
+        addRow(a, root, p, R.drawable.ic_tb_hide, a.getString(R.string.tb_hide_bar), null, true, v -> {
+            TabBarPrefs.hide(a, id);   // Settings > Tab bar > Hidden সেকশনে যায়
             d.dismiss();
             if (onChanged != null) onChanged.run();
         });
-        root.addView(row, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        addRow(a, root, p, R.drawable.ic_tb_customize, a.getString(R.string.tb_customize_bar), null, true, v -> {
+            d.dismiss();
+            showListSheet(a, id, onChanged);
+        });
+
+        d.setContentView(root);
+        d.show();
+    }
+
+    /** Customize your tab bar → Tab bar list: এখান থেকে বেছে লং-প্রেস করা ট্যাবটা Replace করা যায় */
+    private static void showListSheet(final Activity a, final String oldId, final Runnable onChanged) {
+        if (a.isFinishing() || a.isDestroyed()) return;
+        final Pal p = new Pal();
+        final BottomSheetDialog d = new BottomSheetDialog(a);
+        LinearLayout root = sheetRoot(a, d, p);
+        addHead(a, root, p, R.drawable.ic_tb_customize, a.getString(R.string.tb_list_title),
+                a.getString(R.string.tb_list_sub, a.getString(titleOf(oldId))));
+        addDivider(a, root, p);
+
+        java.util.Set<String> on = TabBarPrefs.shown(a);
+        for (final String id : TabBarPrefs.IDS) {
+            if (id.equals(oldId)) continue;
+            boolean onBar = on.contains(id);
+            String state = onBar ? a.getString(R.string.tb_on_bar)
+                    : TabBarPrefs.HIDDEN.equals(TabBarPrefs.status(a, id)) ? a.getString(R.string.tb_hidden_tab)
+                    : a.getString(R.string.tb_available_tab);
+            addRow(a, root, p, iconOf(id), a.getString(titleOf(id)), state, !onBar, v -> {
+                TabBarPrefs.replace(a, oldId, id);   // id পিন হয়ে বারে বসে; oldId Auto-তে নামে
+                d.dismiss();
+                if (onChanged != null) onChanged.run();
+            });
+        }
+
+        d.setContentView(root);
+        d.show();
     }
 }

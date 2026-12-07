@@ -174,5 +174,15 @@
     <string name="tb_auto">Auto</string>
     <string name="tb_auto_sub">Let us personalize your shortcut bar</string>
     <string name="tb_hide">Hide</string>
+    <string name="tb_profile">Profile</string>
+    <string name="tb_unpin_bar">Unpin from tab bar</string>
+    <string name="tb_pin_bar">Pin to tab bar</string>
+    <string name="tb_hide_bar">Hide from tab bar</string>
+    <string name="tb_customize_bar">Customize your tab bar</string>
+    <string name="tb_list_title">Tab bar list</string>
+    <string name="tb_list_sub">Tap a tab to replace %1$s</string>
+    <string name="tb_on_bar">On your tab bar</string>
+    <string name="tb_hidden_tab">Hidden</string>
+    <string name="tb_available_tab">Available</string>
     <string name="tb_hide_sub">Don\'t show in your navigation bar</string>
 </resources>

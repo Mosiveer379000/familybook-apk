@@ -389,6 +389,24 @@
                 android:visibility="gone" />
         </FrameLayout>
 
+        <!-- Profile (কাস্টমাইজেবল): চাপলে নিজের প্রোফাইল পেজ খোলে -->
+        <FrameLayout
+            android:id="@+id/navProfileTabWrap"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="27dp"
+                android:layout_gravity="center_vertical"
+                android:contentDescription="Profile"
+                android:src="@drawable/ic_profile"
+                android:tint="@color/h_icon" />
+        </FrameLayout>
+
         <FrameLayout
             android:id="@+id/navNotif"
             android:layout_width="0dp"
