@@ -778,6 +778,10 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
             ea.setVisibility(0);
             en.setVisibility(8);
             eb.setVisibility(0);
+            // এডিট আইকনের জায়গার সমান বাঁ দিকে ফাঁকা রেখে বায়ো লেখা ঠিক সেন্টারে রাখা
+            if (this.tvBio.getLayoutParams() instanceof LinearLayout.LayoutParams) {
+                ((LinearLayout.LayoutParams) this.tvBio.getLayoutParams()).setMarginStart(dp(26));
+            }
             ed.setVisibility(0);
             ec.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -1267,22 +1271,7 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
         if (bell != null && bell.getParent() instanceof View) ((View) bell.getParent()).setVisibility(View.GONE);
         View navRow = (View) findViewById(R.id.navProfile).getParent();
         navRow.setVisibility(View.GONE);
-        View coverFrame = (View) this.imgCover.getParent();
-        if (coverFrame instanceof android.widget.FrameLayout) {
-            // Settings পেজগুলোর মতোই ব্যাক বাটন (ic_back_left, ব্যাকগ্রাউন্ড ছাড়া)
-            ImageView back = new ImageView(this);
-            back.setImageResource(R.drawable.ic_back_left);
-            back.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            back.setColorFilter(androidx.core.content.ContextCompat.getColor(this, R.color.s_text), android.graphics.PorterDuff.Mode.SRC_IN);
-            back.setPadding(dp(14), dp(14), dp(14), dp(14));
-            back.setContentDescription("Back");
-            back.setOnClickListener(v -> finish());
-            android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(dp(52), dp(52));
-            lp.gravity = Gravity.TOP | Gravity.START;
-            lp.topMargin = dp(2);
-            lp.leftMargin = dp(2);
-            ((android.widget.FrameLayout) coverFrame).addView(back, lp);
-        }
+        // Back icon on the cover removed permanently.
     }
 
     private boolean healing = false;
@@ -1461,14 +1450,9 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
         if (!word.equals("following") && n != 1) word += "s";
         SpannableStringBuilder sb = new SpannableStringBuilder();
         sb.append((CharSequence) num).append((CharSequence) " ").append((CharSequence) word);
-        if (this.isMe) {
-            sb.setSpan(new ForegroundColorSpan(pc(R.color.p_text)), 0, sb.length(), 33);
-            sb.setSpan(new StyleSpan(1), 0, num.length(), 33);
-        } else {
-            // অন্যের প্রোফাইলে সংখ্যা + লেখা দুটোই Black ও Bold
-            sb.setSpan(new ForegroundColorSpan(pc(R.color.p_text)), 0, sb.length(), 33);
-            sb.setSpan(new StyleSpan(1), 0, sb.length(), 33);
-        }
+        // নিজের ও অন্যের প্রোফাইল — সংখ্যা + লেখা (followers/following/posts) পুরোটাই একই Black ও Bold
+        sb.setSpan(new ForegroundColorSpan(pc(R.color.p_text)), 0, sb.length(), 33);
+        sb.setSpan(new StyleSpan(1), 0, sb.length(), 33);
         tv.setText(sb);
     }
 

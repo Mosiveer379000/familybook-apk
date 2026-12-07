@@ -462,40 +462,64 @@ public class HomeActivity extends BaseActivity implements PostOps.Refreshable {
 
     // ---------- + মেনু ----------
 
-    /** + বাটনের ছোট মেনু: Post / Photo / Short / GIF — + বাটনের ঠিক নিচে, মাঝ বরাবর */
+    /**
+     * + বাটনের মেনু (Facebook-এর মত): সাদা গোল-কোণা কার্ড, বাম দিকে আইকন, ডানে লেখা, সারির মাঝে হালকা দাগ।
+     * অপশন: Post / Photo / Short / GIF — + বাটনের ঠিক নিচে, মাঝ বরাবর।
+     * আইকন সরাসরি res/drawable থেকে: ic_h_postnew, ic_gallery, ic_shorts_logo, ic_plus_gif (GIF-এর আর কোনো আইকন ড্রয়েবলে নেই)
+     */
     private void showPlusMenu(View anchor) {
         int bgc = androidx.core.content.ContextCompat.getColor(this, R.color.h_bg);
         int txt = androidx.core.content.ContextCompat.getColor(this, R.color.h_text);
-        int sub = androidx.core.content.ContextCompat.getColor(this, R.color.h_text_sub);
+        int line = isNight() ? 0xFF3E4042 : 0xFFD8DADF;
 
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
+        // চওড়া: লেখার মাপ অনুযায়ী, অতিরিক্ত ফাঁকা নয় (কমপক্ষে ১৫৫dp)
+        col.setMinimumWidth(dp(155));
         col.setPadding(0, dp(6), 0, dp(6));
 
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
         bg.setColor(bgc);
-        bg.setCornerRadius(dp(8));
-        bg.setStroke(Math.max(1, dp(1) / 2), sub);
+        bg.setCornerRadius(dp(22));
+
+        // উচ্চতা: মেনুর নিচটা ঠিক প্রথম Short/Memory কার্ডের অর্ধেকে (মাঝ বরাবর) গিয়ে পড়ে।
+        // কার্ড স্ক্রিনে না থাকলে (স্ক্রল করা) আগের মাপ (৬২dp সারি)।
+        int rowH = dp(62);
+        try {
+            int[] ap = new int[2];
+            anchor.getLocationOnScreen(ap);
+            int anchorBottom = ap[1] + anchor.getHeight();
+            View card = findViewById(R.id.cardCreateMemory);
+            if (card != null && card.getHeight() > 0 && card.isShown()) {
+                int[] cp = new int[2];
+                card.getLocationOnScreen(cp);
+                int target = cp[1] + card.getHeight() / 2;
+                int avail = target - anchorBottom - dp(2) - dp(12) - 3 * Math.max(1, dp(1) / 2);
+                if (avail > 0) rowH = Math.max(dp(52), Math.min(dp(90), avail / 4));
+            }
+        } catch (Exception ignored) { }
 
         final android.widget.PopupWindow pw = new android.widget.PopupWindow(col,
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, true);
         pw.setBackgroundDrawable(bg);
-        pw.setElevation(dp(6));
+        pw.setElevation(dp(8));
 
-        // আইকনের ফাইল: res/drawable/ic_plus_post.png, ic_plus_photo.png, ic_plus_short.png, ic_plus_gif.png
-        col.addView(plusRow(R.drawable.ic_plus_post, "Post", txt, () -> {
+        col.addView(plusRow(R.drawable.ic_h_postnew, "Post", txt, rowH, () -> {
             pw.dismiss();
             showPostDialog(false);
         }));
-        col.addView(plusRow(R.drawable.ic_plus_photo, "Photo", txt, () -> {
+        col.addView(plusLine(line));
+        col.addView(plusRow(R.drawable.ic_gallery, "Photo", txt, rowH, () -> {
             pw.dismiss();
             showPostDialog(true);
         }));
-        col.addView(plusRow(R.drawable.ic_plus_short, "Short", txt, () -> {
+        col.addView(plusLine(line));
+        col.addView(plusRow(R.drawable.ic_shorts_logo, "Short", txt, rowH, () -> {
             pw.dismiss();
             ShortUploader.openCreate(HomeActivity.this);
         }));
-        col.addView(plusRow(R.drawable.ic_plus_gif, "GIF", txt, () -> {
+        col.addView(plusLine(line));
+        col.addView(plusRow(R.drawable.ic_plus_gif, "GIF", txt, rowH, () -> {
             pw.dismiss();
             startActivity(new Intent(HomeActivity.this, NewPostActivity.class)
                     .putExtra("name", myName)
@@ -506,31 +530,38 @@ public class HomeActivity extends BaseActivity implements PostOps.Refreshable {
         col.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
                 View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
         int xoff = (anchor.getWidth() - col.getMeasuredWidth()) / 2;
-        pw.showAsDropDown(anchor, xoff, 0);
+        pw.showAsDropDown(anchor, xoff, dp(2));
     }
 
-    private View plusRow(int iconRes, String label, int txt, final Runnable action) {
+    private View plusLine(int color) {
+        View v = new View(this);
+        v.setBackgroundColor(color);
+        v.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(1) / 2)));
+        return v;
+    }
+
+    private View plusRow(int iconRes, String label, int txt, int rowH, final Runnable action) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(5), dp(5), dp(6), dp(5));
+        row.setPadding(dp(20), 0, dp(22), 0);
 
         ImageView ic = new ImageView(this);
         ic.setImageResource(iconRes);
-        ic.setColorFilter(txt);
+        ic.setColorFilter(txt);   // লাইটে কালো, ডার্কে সাদা
         ic.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        row.addView(ic, new LinearLayout.LayoutParams(dp(16), dp(16)));
+        row.addView(ic, new LinearLayout.LayoutParams(dp(28), dp(28)));
 
         TextView t = new TextView(this);
         t.setText(label);
         t.setTextColor(txt);
-        t.setTextSize(18);
-        t.setTypeface(null, android.graphics.Typeface.BOLD);
+        t.setTextSize(19);
         t.setIncludeFontPadding(false);
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-2, -2);
-        tp.setMarginStart(dp(8));
+        tp.setMarginStart(dp(18));
         row.addView(t, tp);
 
+        row.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, rowH));
         row.setOnClickListener(v -> action.run());
         return row;
     }

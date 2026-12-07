@@ -140,6 +140,13 @@
                     android:layout_height="match_parent"
                     android:scaleType="centerCrop" />
 
+                <!-- 25% dark shade (solid at top, fades out below) behind the icons only, so the white icons stay visible -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="60dp"
+                    android:layout_gravity="top"
+                    android:background="@drawable/bg_cover_top_shade" />
+
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -151,19 +158,23 @@
 
                     <ImageView
                         android:id="@+id/btnCoverSearch"
-                        android:layout_width="34dp"
-                        android:layout_height="34dp"
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
                         android:contentDescription="Search"
                         android:padding="4dp"
-                        android:src="@drawable/ic_fb_cover_search" />
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_h_search"
+                        android:tint="#FFFFFF" />
 
                     <ImageView
                         android:id="@+id/btnCoverMore"
-                        android:layout_width="34dp"
-                        android:layout_height="34dp"
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
                         android:contentDescription="More"
                         android:padding="4dp"
-                        android:src="@drawable/ic_fb_cover_more" />
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_cover_more_white"
+                        android:tint="#FFFFFF" />
                 </LinearLayout>
 
                 <ImageView
@@ -269,7 +280,7 @@
                     android:id="@+id/statsRow"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="0dp"
                     android:gravity="center"
                     android:orientation="horizontal">
 
@@ -278,11 +289,12 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:clickable="true"
-                        android:paddingTop="4dp"
+                        android:paddingTop="2dp"
                         android:paddingBottom="4dp"
                         android:singleLine="true"
                         android:textColor="@color/p_text"
-                        android:textSize="15sp" />
+                        android:textStyle="bold"
+                        android:textSize="14sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -291,7 +303,7 @@
                         android:paddingEnd="8dp"
                         android:text="·"
                         android:textColor="@color/p_sub"
-                        android:textSize="15sp"
+                        android:textSize="14sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -299,11 +311,12 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:clickable="true"
-                        android:paddingTop="4dp"
+                        android:paddingTop="2dp"
                         android:paddingBottom="4dp"
                         android:singleLine="true"
                         android:textColor="@color/p_text"
-                        android:textSize="15sp" />
+                        android:textStyle="bold"
+                        android:textSize="14sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -312,23 +325,24 @@
                         android:paddingEnd="8dp"
                         android:text="·"
                         android:textColor="@color/p_sub"
-                        android:textSize="15sp"
+                        android:textSize="14sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/tvPosts"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:paddingTop="4dp"
+                        android:paddingTop="2dp"
                         android:paddingBottom="4dp"
                         android:singleLine="true"
                         android:textColor="@color/p_text"
-                        android:textSize="15sp" />
+                        android:textStyle="bold"
+                        android:textSize="14sp" />
                 </LinearLayout>
 
                 <!-- বায়ো -->
                 <LinearLayout
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
                     android:layout_marginTop="6dp"

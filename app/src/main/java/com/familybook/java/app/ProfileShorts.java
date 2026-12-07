@@ -252,30 +252,24 @@ final class ProfileShorts {
         }
     }
 
-    /** নীল বর্ডারের রাউন্ড কার্ড (স্ক্রিনশটের মতো) — সব মাপ স্ক্রিনশট থেকে (s = স্কেল) */
+    /** New "+New short" card: the uploaded gradient image (circle + reel icon + plus) with rounded corners */
     private View newShortCard(int cardPx) {
         final float s = cardPx / REF_W;
+        final float radius = RADIUS * s;
 
-        FrameLayout card = new FrameLayout(act);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(DC.bg());
-        bg.setCornerRadius(RADIUS * s);
-        bg.setStroke(Math.max(2, Math.round(5 * s)), BLUE);
-        card.setBackground(bg);
-        card.setAlpha(limitReached ? 0.4f : 1f);   // সীমা শেষ হলে ঝাপসা/ব্লক
-
-        // ---- "+New short" বাটন (পিল) ----
-        LinearLayout btn = new LinearLayout(act);
-        btn.setOrientation(LinearLayout.HORIZONTAL);
-        btn.setGravity(Gravity.CENTER_VERTICAL);
-        btn.setPadding(Math.round(52 * s), 0, 0, 0);
-        GradientDrawable pill = new GradientDrawable();
-        pill.setColor(DC.night() ? 0xFF242526 : 0xFFFAFBFE);
-        pill.setCornerRadius(60 * s);
-        pill.setStroke(Math.max(1, Math.round(2 * s)), BLUE);
-        btn.setBackground(pill);
-        btn.setClickable(true);
-        btn.setOnClickListener(v -> {
+        ImageView card = new ImageView(act);
+        card.setImageResource(R.drawable.bg_new_short_card);
+        card.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        card.setContentDescription("New short");
+        card.setOutlineProvider(new ViewOutlineProvider() {
+            @Override public void getOutline(View v, Outline o) {
+                o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), radius);
+            }
+        });
+        card.setClipToOutline(true);
+        card.setAlpha(limitReached ? 0.4f : 1f);   // blocked/dimmed when the weekly limit is reached
+        card.setClickable(true);
+        card.setOnClickListener(v -> {
             if (limitReached) {
                 Toast.makeText(act, "You have uploaded 8 Shorts this week. Please try again in a few days.",
                         Toast.LENGTH_LONG).show();
@@ -285,34 +279,6 @@ final class ProfileShorts {
                 act.startActivity(new Intent(act, ShortCreateActivity.class));
             }
         });
-
-        ImageView logo = new ImageView(act);
-        logo.setImageResource(R.drawable.ic_shorts_logo);
-        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        if (DC.night()) logo.setColorFilter(Color.WHITE, android.graphics.PorterDuff.Mode.SRC_IN);   // কালো লোগো -> সাদা
-        btn.addView(logo, new LinearLayout.LayoutParams(Math.round(44 * s), Math.round(44 * s)));
-
-        TextView label = new TextView(act);
-        label.setText("+New short");
-        label.setTextColor(BLUE);
-        label.setTextSize(TypedValue.COMPLEX_UNIT_PX, 32 * s);
-        label.setTypeface(null, Typeface.BOLD);
-        label.setSingleLine(true);
-        label.setIncludeFontPadding(false);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
-        lp.setMarginStart(Math.round(26 * s));
-        btn.addView(label, lp);
-
-        FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(Math.round(369 * s), Math.round(117 * s));
-        bp.leftMargin = Math.round(8 * s);
-        bp.topMargin = Math.round(8 * s);
-        card.addView(btn, bp);
-
-        // ---- Criteria ----
-        addText(card, s, "Criteria", 55, 185, 81f, DC.night() ? 0xFF2D88FF : 0xFF0A4DA6);
-        String[] lines = {"Stay Consistent", "Make Own Face", "Don’t use Sound", "Video in 1:1", "Upload 8 for 7Days"};
-        float[] cy = {263f, 335f, 408f, 480f, 553f};
-        for (int i = 0; i < lines.length; i++) addText(card, s, lines[i], 48, cy[i], 35f, ink(0xFF4F5155));
         return card;
     }
 

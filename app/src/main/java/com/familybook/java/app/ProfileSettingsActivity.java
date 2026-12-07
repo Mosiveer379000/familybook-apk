@@ -193,7 +193,7 @@ public class ProfileSettingsActivity extends Activity {
         r.addView(i, new LinearLayout.LayoutParams(dp(24), dp(24)));
         TextView t = new TextView(this);
         t.setText(label);
-        t.setTextSize(18);
+        t.setTextSize(17);   // 17sp
         t.setTypeface(Typeface.DEFAULT);
         t.setTextColor(Color.parseColor("#1C1E21"));
         t.setPadding(dp(20), 0, 0, 0);
