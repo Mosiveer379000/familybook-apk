@@ -465,7 +465,7 @@ public class HomeActivity extends BaseActivity implements PostOps.Refreshable {
     /**
      * + বাটনের মেনু (Facebook-এর মত): সাদা গোল-কোণা কার্ড, বাম দিকে আইকন, ডানে লেখা, সারির মাঝে হালকা দাগ।
      * অপশন: Post / Photo / Short / GIF — + বাটনের ঠিক নিচে, মাঝ বরাবর।
-     * আইকন সরাসরি res/drawable থেকে: ic_h_postnew, ic_gallery, ic_shorts_logo, ic_plus_gif (GIF-এর আর কোনো আইকন ড্রয়েবলে নেই)
+     * আইকন সরাসরি res/drawable থেকে: ic_edit_square, cam_gallery, ic_shorts_logo, ic_plus_gif (GIF-এর আর কোনো আইকন ড্রয়েবলে নেই)
      */
     private void showPlusMenu(View anchor) {
         int bgc = androidx.core.content.ContextCompat.getColor(this, R.color.h_bg);
@@ -509,7 +509,7 @@ public class HomeActivity extends BaseActivity implements PostOps.Refreshable {
             showPostDialog(false);
         }));
         col.addView(plusLine(line));
-        col.addView(plusRow(R.drawable.ic_gallery, "Photo", txt, rowH, () -> {
+        col.addView(plusRow(R.drawable.cam_gallery, "Photo", txt, rowH, () -> {
             pw.dismiss();
             showPostDialog(true);
         }));
@@ -964,7 +964,7 @@ public class HomeActivity extends BaseActivity implements PostOps.Refreshable {
         feedErrGroup.setOrientation(LinearLayout.VERTICAL);
         feedErrGroup.setGravity(Gravity.CENTER_HORIZONTAL);
         feedErrGroup.addView(centerText("Something went wrong", 17, sub, false));
-        feedErrGroup.addView(centerText("Please check your connection and try again.", 17, sub, false));
+        feedErrGroup.addView(centerText("Check your connection and try again.", 17, sub, false));
         TextView again = centerText("Try again", 17, txt, true);
         again.setPadding(dp(30), dp(13), dp(30), dp(13));
         again.setBackground(roundBg(pill, 14));
