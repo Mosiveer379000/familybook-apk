@@ -449,6 +449,21 @@
     margin-left: 0;
   }
 
+  .stack-item {
+    overflow: hidden;
+    background-size: cover;
+    background-position: center;
+  }
+
+  .stack-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .activity-card.empty .activity-stat { color: var(--text-muted); }
+
   .activity-stat {
     font-size: 14.5px;
     font-weight: 700;
@@ -1108,38 +1123,11 @@
   <section id="activity-page" class="page-view">
     <h2 class="section-heading">Fans and followers</h2>
 
-    <div class="activity-grid">
-      <div class="activity-card" onclick="showActivityDetail('Top Commenters (6)', 'Shagor Hossain, Farhana Kanom Dina, Abdur Rahman, Tanvir Ahmed, Nusrat Jahan, Mehedi Hasan')">
-        <div class="avatar-stack">
-          <div class="stack-item" style="background:#5C768D;">SH</div>
-          <div class="stack-item" style="background:#C07A5B;">FK</div>
-          <div class="stack-item" style="background:#1C1E21;">•••</div>
-        </div>
-        <div class="activity-stat">6 top commenters</div>
-        <div class="activity-sub">Most frequent</div>
-      </div>
-
-      <div class="activity-card" onclick="showActivityDetail('New Followers (3)', 'Shahedul Islam, Rafiqul Alam, Jannatul Ferdous joined since last week.')">
-        <div class="avatar-stack">
-          <div class="stack-item" style="background:#8D99AE;">SI</div>
-        </div>
-        <div class="activity-stat">3 new followers</div>
-        <div class="activity-sub">Since last week</div>
-      </div>
-
-      <div class="activity-card full-width" onclick="showActivityDetail('Birthdays This Month (2)', '🎂 Farhana Kanom Dina (Dec 12) • 🎂 Shagor Hossain (Dec 24)')">
-        <div class="avatar-stack">
-          <div class="stack-item" style="background:#D9534F;">FK</div>
-          <div class="stack-item" style="background:#E91E63;">SH</div>
-        </div>
-        <div class="activity-stat">2 birthdays</div>
-        <div class="activity-sub">This month</div>
-      </div>
-    </div>
+    <div class="activity-grid" id="activity-grid"></div>
 
     <div id="activity-drawer" class="activity-detail-drawer">
       <div style="font-weight:700;font-size:14.5px;margin-bottom:6px;" id="drawer-title"></div>
-      <div style="font-size:13.5px;color:#4B4F56;line-height:1.45;" id="drawer-content"></div>
+      <div style="font-size:13.5px;color:#4B4F56;line-height:1.45;white-space:pre-line;" id="drawer-content"></div>
     </div>
   </section>
 
@@ -1395,7 +1383,7 @@
 <script>
 // ফেক ডাটা সরানো; নিচে আসল ডাটা বসে
 const el = i => document.getElementById(i);
-el('comments-feed').innerHTML = el('activity-page').innerHTML = 'Loading…';
+el('comments-feed').innerHTML = 'Loading…';
 el('invite-page').innerHTML = '<h2>Invite people who reacted</h2><div id="reacted">Loading…</div>';
 el('rules-page').insertAdjacentHTML('afterbegin', '<p><b>Demo — coming soon</b></p>');
 document.querySelector('[onclick="openCategorySheet()"]').style.display = 'none';
@@ -1407,9 +1395,38 @@ window.fbDashData = d => {
   list = d.comments || [];
   el('comments-feed').innerHTML = list.map(c => row('<b>' + escapeHtml(c.name || 'Someone') + '</b><br>' + escapeHtml(c.text), btn('answer', c.id, 'Reply')) +
     '<div id="r-' + escapeHtml(c.id) + '" style="display:none"><input placeholder="Write a reply..." style="width:75%;border:1px solid #ccc;border-radius:16px;padding:6px 10px"> ' + btn('send', c.id, 'Send') + '</div>').join('') || 'No unanswered comments';
-  const f = d.followers || [];
-  el('activity-page').innerHTML = '<h2>Fans and followers</h2>' + row('Total followers', f.length) +
-    (d.followersDated === false ? '' : row('New followers (7 days)', f.filter(t => t >= d.weekAgo).length));
+};
+
+// ---- Members Activity (আসল ডাটা; ডিজাইন: Fans and followers কার্ড) ----
+const AV_COLORS = ['#5C768D', '#C07A5B', '#8D99AE', '#D9534F', '#E91E63', '#2E7D6B', '#7B5EA7'];
+function avatarHtml(u, i) {
+  if (u.img) return '<div class="stack-item"><img src="' + u.img + '" alt=""></div>';
+  const ini = (u.name || '?').trim().split(/\s+/).slice(0, 2).map(w => w.charAt(0)).join('').toUpperCase() || '?';
+  return '<div class="stack-item" style="background:' + AV_COLORS[i % AV_COLORS.length] + ';">' + escapeHtml(ini) + '</div>';
+}
+function activityCard(list, label, sub, title, fullWidth, detail, showDots) {
+  const n = list.length;
+  const stack = list.slice(0, showDots ? 2 : 3).map(avatarHtml).join('') +
+    (showDots && n > 2 ? '<div class="stack-item" style="background:#1C1E21;">•••</div>' : '');
+  const el2 = document.createElement('div');
+  el2.className = 'activity-card' + (fullWidth ? ' full-width' : '') + (n ? '' : ' empty');
+  el2.innerHTML = (n ? '<div class="avatar-stack">' + stack + '</div>' : '') +
+    '<div class="activity-stat">' + n + ' ' + label + '</div><div class="activity-sub">' + sub + '</div>';
+  el2.onclick = () => showActivityDetail(title + ' (' + n + ')', n ? detail : 'Nothing to show yet.');
+  return el2;
+}
+window.fbActivity = d => {
+  const grid = el('activity-grid');
+  grid.innerHTML = '';
+  const cm = d.commenters || [], nf = d.newFollowers || [], bd = d.birthdays || [];
+  const mon = new Date().toLocaleString('en-US', { month: 'short' });
+  grid.appendChild(activityCard(cm, cm.length === 1 ? 'top commenter' : 'top commenters', 'Most frequent', 'Top Commenters', false,
+    cm.map(u => (u.name || 'Someone') + ' · ' + u.n + (u.n === 1 ? ' comment' : ' comments')).join('\n'), true));
+  grid.appendChild(activityCard(nf, nf.length === 1 ? 'new follower' : 'new followers', 'Since last week', 'New Followers', false,
+    nf.map(u => u.name || 'Someone').join(', ') + ' joined since last week.', false));
+  grid.appendChild(activityCard(bd, bd.length === 1 ? 'birthday' : 'birthdays', 'This month', 'Birthdays This Month', true,
+    bd.map(u => '🎂 ' + (u.name || 'Someone') + ' (' + mon + ' ' + u.day + ')').join(' • '), false));
+  if (d.ok === false) showToast('Some activity could not be loaded');
 };
 function answer(id) { el('r-' + id).style.display = 'block'; }
 function send(id) {
@@ -1420,7 +1437,7 @@ window.fbDashReplied = (id, ok, msg) => { showToast(ok ? 'Reply sent' : msg); if
 window.fbPeople = p => el('reacted').innerHTML = p.map(u => row(escapeHtml(u.name || 'Someone'), btn('follow', u.id, 'Follow'))).join('') || 'No people to invite yet';
 function follow(id, b) { b.disabled = true; FBDash.follow(id); }
 window.fbFollowed = (id, ok) => showToast(ok ? 'Following' : 'Could not follow');
-if (window.FBDash) { FBDash.load(); FBDash.people(); }
+if (window.FBDash) { FBDash.load(); FBDash.people(); FBDash.activity(); }
 
   // Tab Navigation
   function switchTab(btn) {

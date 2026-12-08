@@ -39,6 +39,7 @@ import java.util.Set;
  *   close()                         — স্ক্রিন বন্ধ
  *   open(what)                      — settings | status | problem | rules (আসল অ্যাপ-স্ক্রিন)
  *   load()                          — আসল ডাটা আনে (Supabase) → JS: window.fbDashData(obj)
+ *   activity()                      — Community > Members Activity → JS: window.fbActivity(obj)
  *   reply(parentId, postId, toUid, text) — কমেন্টে আসল রিপ্লাই → JS: window.fbDashReplied(parentId, ok, msg)
  *   stats(force)                    — Analytics / Content / Monitize-এর আসল ডাটা → JS: window.fbStats(obj)
  *   collabs() / trending()          — Collaborations / Inspiration hub → JS: fbCollabs / fbTrending
@@ -414,6 +415,151 @@ public class DashboardActivity extends AppCompatActivity {
         });
     }
 
+
+    // ================================================================== Community > Members Activity
+
+    private boolean activityLoading = false;
+
+    /** নাম থেকে প্রথম দুই অক্ষর (অ্যাভাটার না থাকলে ইনিশিয়াল) */
+    private static JSONObject person(String id, String name, String avatarKey) throws Exception {
+        return new JSONObject().put("id", id).put("name", name == null ? "" : name)
+                .put("ak", avatarKey == null ? "" : avatarKey).put("img", "");
+    }
+
+    /**
+     * Members Activity: টপ কমেন্টার (আমার পোস্টে সবচেয়ে বেশি কমেন্ট), গত ৭ দিনের নতুন ফলোয়ার,
+     * এই মাসের জন্মদিন (ফলোয়ার + ফলো করা মানুষ; শুধু যাদের Birthday "public")।
+     * → JS: window.fbActivity({commenters:[..], newFollowers:[..], birthdays:[..{day}], ok})
+     * প্রতিটা কার্ডের প্রথম ৩ জনের অ্যাভাটার data-URL হয়ে যায়।
+     */
+    private void loadActivity() {
+        final String me = Me.uid();
+        if (me == null || activityLoading) return;
+        activityLoading = true;
+
+        final long weekAgo = System.currentTimeMillis() - 7L * 24 * 3600 * 1000;
+        final List<JSONObject> commenters = new ArrayList<>();
+        final List<JSONObject> newFollowers = new ArrayList<>();
+        final List<JSONObject> birthdays = new ArrayList<>();
+        final boolean[] ok = {true};
+
+        final Runnable publish = () -> {
+            // প্রতিটা তালিকার প্রথম ৩ জনের অ্যাভাটার আনি
+            final List<JSONObject> need = new ArrayList<>();
+            for (List<JSONObject> l : java.util.Arrays.asList(commenters, newFollowers, birthdays))
+                for (int i = 0; i < l.size() && i < 3; i++) need.add(l.get(i));
+            final int[] left = {need.size()};
+            final Runnable send = () -> {
+                try {
+                    JSONObject out = new JSONObject();
+                    out.put("commenters", new JSONArray(commenters));
+                    out.put("newFollowers", new JSONArray(newFollowers));
+                    out.put("birthdays", new JSONArray(birthdays));
+                    out.put("ok", ok[0]);
+                    activityLoading = false;
+                    String data = out.toString().replace("\u2028", " ").replace("\u2029", " ");
+                    js("window.fbActivity&&fbActivity(" + data + ")");
+                } catch (Exception e) {
+                    activityLoading = false;
+                }
+            };
+            if (need.isEmpty()) { send.run(); return; }
+            for (final JSONObject o : need) {
+                imageData(o.optString("ak"), 80, d -> {
+                    try { o.put("img", d == null ? "" : d); } catch (Exception ignored) { }
+                    if (--left[0] == 0) send.run();
+                });
+            }
+        };
+
+        // ধাপ ২: নাম/অ্যাভাটার/জন্মদিনের জন্য প্রোফাইল
+        final java.util.function.Consumer<Set<String>> fillProfiles = idSet -> {
+            if (idSet.isEmpty()) { publish.run(); return; }
+            final List<String> idList = new ArrayList<>(idSet);
+            get("/rest/v1/profiles?id=in.(" + ids(idList, 200) + ")&select=id,name,avatar_key,info&limit=200", (okp, pr) -> {
+                if (!okp) ok[0] = false;
+                Map<String, JSONObject> byId = new HashMap<>();
+                for (int i = 0; i < pr.length(); i++) byId.put(pr.optJSONObject(i).optString("id"), pr.optJSONObject(i));
+                // নাম/অ্যাভাটার বসাই
+                for (List<JSONObject> l : java.util.Arrays.asList(commenters, newFollowers)) {
+                    for (JSONObject o : l) {
+                        JSONObject p = byId.get(o.optString("id"));
+                        if (p == null) continue;
+                        try {
+                            if (str(p, "name") != null) o.put("name", str(p, "name"));
+                            o.put("ak", str(p, "avatar_key") == null ? "" : str(p, "avatar_key"));
+                        } catch (Exception ignored) { }
+                    }
+                }
+                // এই মাসের জন্মদিন: info.dob = "d/m/yyyy", info.priv.birthday = public
+                Calendar now = Calendar.getInstance();
+                int month = now.get(Calendar.MONTH) + 1;
+                for (JSONObject p : byId.values()) {
+                    if (p.optString("id").equals(me)) continue;
+                    JSONObject info = p.optJSONObject("info");
+                    if (info == null) continue;
+                    String dob = info.optString("dob", "").trim();
+                    if (!dob.matches("\\d{1,2}/\\d{1,2}/\\d{4}")) continue;
+                    if (!ContactStore.PUBLIC.equals(PersonalInfoStore.privOf(info.optJSONObject("priv"), "birthday", ContactStore.PUBLIC))) continue;
+                    String[] d = dob.split("/");
+                    int day = Integer.parseInt(d[0]), m = Integer.parseInt(d[1]);
+                    if (m != month) continue;
+                    try {
+                        birthdays.add(person(p.optString("id"), str(p, "name"), str(p, "avatar_key")).put("day", day));
+                    } catch (Exception ignored) { }
+                }
+                java.util.Collections.sort(birthdays, (a, b2) -> Integer.compare(a.optInt("day"), b2.optInt("day")));
+                publish.run();
+            });
+        };
+
+        // ধাপ ১: আমার পোস্ট → কমেন্ট; ফলোয়ার (সময়সহ); আমি যাদের ফলো করি
+        final int[] pending = {3};
+        final Set<String> allIds = new HashSet<>();
+        final Runnable stage1 = () -> { if (--pending[0] == 0) fillProfiles.accept(allIds); };
+
+        get("/rest/v1/post_cards_g?user_id=eq." + me + "&status=neq.trashed&order=created_at.desc&limit=200&select=id", (okc, posts) -> {
+            final List<String> pids = new ArrayList<>();
+            for (int i = 0; i < posts.length(); i++) pids.add(posts.optJSONObject(i).optString("id"));
+            if (pids.isEmpty()) { stage1.run(); return; }
+            get("/rest/v1/comments?post_id=in.(" + ids(pids, 150) + ")&user_id=neq." + me + "&select=user_id&limit=5000", (ok2, rows) -> {
+                if (!ok2) ok[0] = false;
+                Map<String, Integer> cnt = new HashMap<>();
+                for (int i = 0; i < rows.length(); i++) {
+                    String u = rows.optJSONObject(i).optString("user_id");
+                    cnt.put(u, cnt.containsKey(u) ? cnt.get(u) + 1 : 1);
+                }
+                List<Map.Entry<String, Integer>> es = new ArrayList<>(cnt.entrySet());
+                java.util.Collections.sort(es, (a, b2) -> b2.getValue() - a.getValue());
+                for (int i = 0; i < es.size() && i < 6; i++) {
+                    try {
+                        commenters.add(person(es.get(i).getKey(), "", null).put("n", es.get(i).getValue()));
+                        allIds.add(es.get(i).getKey());
+                    } catch (Exception ignored) { }
+                }
+                stage1.run();
+            });
+        });
+
+        get("/rest/v1/follows?followee_id=eq." + me + "&select=follower_id,created_at&order=created_at.desc&limit=5000", (okf, rows) -> {
+            if (!okf) { ok[0] = false; stage1.run(); return; }
+            for (int i = 0; i < rows.length(); i++) {
+                JSONObject o = rows.optJSONObject(i);
+                String u = o.optString("follower_id");
+                allIds.add(u);                                   // জন্মদিনের জন্য সব ফলোয়ার
+                if (ts(o, "created_at") >= weekAgo && newFollowers.size() < 50) {
+                    try { newFollowers.add(person(u, "", null)); } catch (Exception ignored) { }
+                }
+            }
+            stage1.run();
+        });
+
+        get("/rest/v1/follows?follower_id=eq." + me + "&select=followee_id&limit=5000", (okg, rows) -> {
+            for (int i = 0; i < rows.length(); i++) allIds.add(rows.optJSONObject(i).optString("followee_id"));
+            stage1.run();
+        });
+    }
+
     /** Community: আমার পোস্টে রিঅ্যাক্ট করেছে কিন্তু আমাকে ফলো করে না */
     private void loadPeople() {
         final String me = Me.uid();
@@ -779,6 +925,9 @@ public class DashboardActivity extends AppCompatActivity {
     }
 
     private final class Bridge {
+        /** Community > Members Activity → JS: window.fbActivity({commenters, newFollowers, birthdays, ok}) */
+        @JavascriptInterface public void activity() { h.post(DashboardActivity.this::loadActivity); }
+
         @JavascriptInterface public void people() { h.post(DashboardActivity.this::loadPeople); }
 
         @JavascriptInterface public void follow(final String uid) {
