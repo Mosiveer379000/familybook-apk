@@ -65,7 +65,13 @@ public class ClayStoreActivity extends AppCompatActivity {
     @Override protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
         if (req == REQ_PICK && fileCb != null) {
-            fileCb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data));
+            Uri[] picked = WebChromeClient.FileChooserParams.parseResult(res, data);
+            android.content.ClipData clip = data == null ? null : data.getClipData();
+            if (res == RESULT_OK && clip != null) {   // একাধিক ছবি
+                picked = new Uri[clip.getItemCount()];
+                for (int i = 0; i < picked.length; i++) picked[i] = clip.getItemAt(i).getUri();
+            }
+            fileCb.onReceiveValue(picked);
             fileCb = null;
         }
     }
@@ -88,7 +94,11 @@ public class ClayStoreActivity extends AppCompatActivity {
             @Override public boolean onShowFileChooser(WebView w, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (fileCb != null) fileCb.onReceiveValue(null);
                 fileCb = cb;
-                try { startActivityForResult(p.createIntent(), REQ_PICK); }
+                try {
+                    Intent pick = p.createIntent();
+                    if (p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) pick.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                    startActivityForResult(pick, REQ_PICK);
+                }
                 catch (Throwable e) { fileCb = null; return false; }
                 return true;
             }

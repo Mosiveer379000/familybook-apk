@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Community - Familybook</title>
+  <link rel="stylesheet" href="dashboard.css" />
+<style>
+  :root {
+    --primary: #1877F2;
+    --primary-light: #E7F3FF;
+    --bg: #FFFFFF;
+    --surface: #F0F2F5;
+    --text: #050505;
+    --text-muted: #65676B;
+    --border: #E4E6EB;
+    --card-border: #DADDE1;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "Noto Sans Bengali", sans-serif;
+  }
+
+  body {
+    background-color: #F0F2F5;
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 480px;
+    background-color: var(--bg);
+    min-height: 100vh;
+    position: relative;
+    box-shadow: 0 0 20px rgba(0,0,0,0.06);
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  /* Header */
+  .top-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: var(--bg);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: transparent;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text);
+  }
+
+  .icon-btn:active {
+    background: var(--surface);
+  }
+
+  .header-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  /* Navigation Pills */
+  .nav-tabs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 60px;
+    z-index: 19;
+  }
+
+  .nav-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tab-pill {
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .tab-pill.active {
+    background: var(--primary);
+    color: #FFFFFF;
+  }
+
+  /* Page Sections */
+  .page-view {
+    display: none;
+    padding: 14px 16px 40px;
+    flex: 1;
+    animation: fadeIn 0.18s ease;
+  }
+
+  .page-view.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0.4; transform: translateY(3px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ================= TAB 1: COMMENTS ================= */
+  .filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--primary-light);
+    color: var(--primary);
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 14px;
+  }
+
+  .comment-thread {
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .post-preview-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    background: #FFFFFF;
+    margin-bottom: 12px;
+    cursor: pointer;
+  }
+
+  .post-thumb {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: #E4E6EB;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: #1877F2;
+    text-align: center;
+    padding: 2px;
+  }
+
+  .post-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .post-title {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .post-time {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  .comment-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 4px 2px;
+  }
+
+  .avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    color: #fff;
+  }
+
+  .comment-body {
+    flex: 1;
+  }
+
+  .comment-author {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .comment-author span {
+    font-weight: 400;
+    color: var(--text-muted);
+    font-size: 12px;
+    margin-left: 4px;
+  }
+
+  .comment-text {
+    font-size: 14px;
+    color: var(--text);
+    margin-top: 2px;
+    line-height: 1.4;
+  }
+
+  .comment-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 6px;
+  }
+
+  .reply-btn {
+    border: none;
+    background: none;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+
+  .like-btn {
+    border: none;
+    background: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    padding: 4px;
+  }
+
+  .like-btn.liked {
+    color: var(--primary);
+  }
+
+  .inline-reply-box {
+    display: none;
+    margin-top: 8px;
+    gap: 6px;
+  }
+
+  .inline-reply-box.open {
+    display: flex;
+  }
+
+  .inline-reply-box input {
+    flex: 1;
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    padding: 6px 12px;
+    font-size: 13px;
+    outline: none;
+  }
+
+  .inline-reply-box button {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 18px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Bottom Sheet Modal */
+  .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 50;
+  }
+
+  .sheet-backdrop.open {
+    display: flex;
+  }
+
+  .bottom-sheet {
+    width: 100%;
+    max-width: 480px;
+    background: #FFFFFF;
+    border-radius: 18px 18px 0 0;
+    padding: 10px 0 24px;
+    animation: slideUp 0.2s ease-out;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  .sheet-handle {
+    width: 38px;
+    height: 4px;
+    background: #CED0D4;
+    border-radius: 4px;
+    margin: 0 auto 12px;
+  }
+
+  .sheet-title {
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .category-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .category-option:active {
+    background: var(--surface);
+  }
+
+  .radio-circle {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid #8A8D91;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .category-option.selected .radio-circle {
+    border-color: var(--primary);
+  }
+
+  .category-option.selected .radio-circle::after {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--primary);
+  }
+
+  /* ================= TAB 2: MEMBERS ACTIVITY ================= */
+  .section-heading {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: var(--text);
+  }
+
+  .activity-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .activity-card {
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 14px;
+    background: #FFFFFF;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .activity-card:active {
+    background: var(--surface);
+  }
+
+  .activity-card.full-width {
+    grid-column: span 2;
+  }
+
+  .avatar-stack {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .stack-item {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 2px solid #FFFFFF;
+    margin-left: -8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .stack-item:first-child {
+    margin-left: 0;
+  }
+
+  .activity-stat {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .activity-sub {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .activity-detail-drawer {
+    margin-top: 16px;
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 14px;
+    background: #F8F9FA;
+    display: none;
+  }
+
+  .activity-detail-drawer.open {
+    display: block;
+  }
+
+  /* ================= TAB 3: INVITE ================= */
+  .people-slider {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    scrollbar-width: none;
+  }
+
+  .people-slider::-webkit-scrollbar {
+    display: none;
+  }
+
+  .person-card {
+    min-width: 148px;
+    max-width: 148px;
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .person-photo {
+    width: 100%;
+    height: 140px;
+    object-fit: cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    font-weight: 700;
+    color: #fff;
+    position: relative;
+  }
+
+  .dismiss-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.45);
+    color: #fff;
+    border: none;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .person-card-body {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .person-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .add-friend-btn {
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: none;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .add-friend-btn.sent {
+    background: var(--surface);
+    color: var(--text-muted);
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 18px 0;
+  }
+
+  .share-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .share-icon-circle {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .share-info {
+    flex: 1;
+  }
+
+  .share-title {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .share-desc {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    line-height: 1.35;
+  }
+
+  .soft-blue-btn {
+    background: var(--primary-light);
+    color: var(--primary);
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .reacted-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .state-toggle-chip {
+    font-size: 11.5px;
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 4px 10px;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .empty-state-box {
+    text-align: center;
+    padding: 24px 16px;
+  }
+
+  .empty-illustration {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 12px;
+  }
+
+  .empty-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .empty-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin: 4px auto 14px;
+    max-width: 260px;
+    line-height: 1.4;
+  }
+
+  .primary-btn {
+    background: var(--primary);
+    color: #FFFFFF;
+    border: none;
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .reacted-list-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .reacted-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .ring-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 2px solid var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: var(--primary);
+    background: #F7FAFF;
+  }
+
+  .text-invite-btn {
+    background: none;
+    border: none;
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 13.5px;
+    cursor: pointer;
+    padding: 6px 10px;
+  }
+
+  .text-invite-btn.invited {
+    color: var(--text-muted);
+  }
+
+  .group-invite-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    cursor: pointer;
+  }
+
+  /* ================= TAB 4: RULES ================= */
+  .rules-intro {
+    font-size: 13.5px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    line-height: 1.4;
+  }
+
+  .accordion-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .accordion-title {
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+
+  /* Toggle Switch */
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+  }
+
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background-color: #CED0D4;
+    transition: 0.2s;
+    border-radius: 24px;
+  }
+
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: 0.2s;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+
+  input:checked + .slider {
+    background-color: var(--primary);
+  }
+
+  input:checked + .slider:before {
+    transform: translateX(20px);
+  }
+
+  .badwords-box {
+    border: 1.5px solid #4599FF;
+    border-radius: 14px;
+    padding: 14px;
+    background: #FFFFFF;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: #2C2E33;
+    transition: opacity 0.2s;
+  }
+
+  .badwords-box.disabled {
+    opacity: 0.45;
+  }
+
+  .badwords-box.collapsed {
+    display: none;
+  }
+
+  .bw-group {
+    margin-bottom: 10px;
+  }
+
+  .bw-group:last-child {
+    margin-bottom: 0;
+  }
+
+  .bw-letter {
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .custom-add-section {
+    margin-top: 20px;
+  }
+
+  .custom-input-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .custom-input-row input {
+    flex: 1;
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 14px;
+    outline: none;
+  }
+
+  .custom-input-row input:focus {
+    border-color: var(--primary);
+  }
+
+  .custom-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .word-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface);
+    padding: 6px 12px;
+    border-radius: 16px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .word-chip button {
+    border: none;
+    background: none;
+    color: var(--text-muted);
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+
+  /* Create Bottom Sheet */
+  .create-sheet {
+    width: 100%;
+    max-width: 480px;
+    background: #F0F2F5;
+    border-radius: 20px 20px 0 0;
+    padding: 12px 16px 24px;
+    animation: slideUp 0.2s ease-out;
+  }
+
+  .create-post-card {
+    background: #FFFFFF;
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    margin-bottom: 12px;
+  }
+
+  .create-post-card:active {
+    background: #F8F9FA;
+  }
+
+  .create-avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2B5876, #4E4376);
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .create-post-text {
+    flex: 1;
+  }
+
+  .create-post-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .create-post-sub {
+    font-size: 13.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .create-media-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .create-media-card {
+    background: #FFFFFF;
+    border-radius: 14px;
+    padding: 16px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  }
+
+  .create-media-card:active {
+    background: #F8F9FA;
+  }
+
+  .media-circle-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+  }
+
+  .media-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #1C1E21;
+    color: #FFFFFF;
+    padding: 10px 18px;
+    border-radius: 24px;
+    font-size: 13.5px;
+    font-weight: 500;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 100;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- Top Header -->
+  <header class="top-header">
+    <button class="icon-btn" onclick="window.location.href='overview.html'" aria-label="Back">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+    </button>
+    <div class="header-title">Community</div>
+    <button class="icon-btn" onclick="openCreatePostPrompt()" aria-label="Create">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+    </button>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="nav-tabs" role="tablist">
+    <button class="tab-pill active" data-target="comments-page" onclick="switchTab(this)">Comments</button>
+    <button class="tab-pill" data-target="activity-page" onclick="switchTab(this)">Members Activity</button>
+    <button class="tab-pill" data-target="invite-page" onclick="switchTab(this)">Invite</button>
+    <button class="tab-pill" data-target="rules-page" onclick="switchTab(this)">Rules</button>
+  </nav>
+
+  <!-- ==================== 1. COMMENTS PAGE ==================== -->
+  <main id="comments-page" class="page-view active">
+    <button class="filter-chip" onclick="openCategorySheet()">
+      <span id="selected-category-label">Important</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+    </button>
+
+    <div id="comments-feed">
+      <!-- Thread 1 -->
+      <div class="comment-thread" data-category="Important">
+        <div class="post-preview-card" onclick="showToast('Opening post details...')">
+          <div class="post-thumb" style="background:#E8F4FD;">ইসলামিক<br>পোস্ট</div>
+          <div class="post-info">
+            <div class="post-title">কিয়ামতের আগে পশুর কান ছিদ্র করে হালাল হারাম নির্ধারণ,...</div>
+            <div class="post-time">2d</div>
+          </div>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#65676B" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </div>
+        <div class="comment-row">
+          <div class="avatar" style="background:#3B5998;">SH</div>
+          <div class="comment-body">
+            <div class="comment-author">Shagor Hossain <span>1d</span></div>
+            <div class="comment-text">অনেক সুন্দর পোস্ট</div>
+            <div class="comment-actions">
+              <button class="reply-btn" onclick="toggleReplyBox(this)">Reply</button>
+            </div>
+            <div class="inline-reply-box">
+              <input type="text" placeholder="Write a reply...">
+              <button onclick="submitReply(this)">Send</button>
+            </div>
+          </div>
+          <button class="like-btn" onclick="toggleLike(this)" aria-label="Like">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Thread 2 -->
+      <div class="comment-thread" data-category="Questions">
+        <div class="post-preview-card" onclick="showToast('Opening post details...')">
+          <div class="post-info">
+            <div class="post-title">কারো নিজের নামে কোন App ও Web লাগলে জানাবেন, আমি ইনশাআল্লাহ বান...</div>
+            <div class="post-time">Nov 23</div>
+          </div>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#65676B" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </div>
+        <div class="comment-row">
+          <div class="avatar" style="background:#8E44AD;">FK</div>
+          <div class="comment-body">
+            <div class="comment-author">Farhana Kanom Dina <span>1w</span></div>
+            <div class="comment-text">Amr lagbe na,,, donnobhad</div>
+            <div class="comment-actions">
+              <button class="reply-btn" onclick="toggleReplyBox(this)">Reply</button>
+            </div>
+            <div class="inline-reply-box">
+              <input type="text" placeholder="Write a reply...">
+              <button onclick="submitReply(this)">Send</button>
+            </div>
+          </div>
+          <button class="like-btn" onclick="toggleLike(this)" aria-label="Like">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Thread 3 -->
+      <div class="comment-thread" data-category="Recent">
+        <div class="post-preview-card" onclick="showToast('Opening post details...')">
+          <div class="post-thumb" style="background:#2C3E50;color:#fff;">সূরা<br>মুমিন</div>
+          <div class="post-info">
+            <div class="post-title">সূরা আল মোমিনের প্রথম ১০ আয়াত এর বাংলা অনুবাদ ও তাফসীর</div>
+            <div class="post-time">3w</div>
+          </div>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#65676B" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </div>
+        <div class="comment-row">
+          <div class="avatar" style="background:#16A085;">AR</div>
+          <div class="comment-body">
+            <div class="comment-author">Abdur Rahman <span>2w</span></div>
+            <div class="comment-text">জাযাকাল্লাহু খাইরান ভাই, খুব উপকারী আলোচনা।</div>
+            <div class="comment-actions">
+              <button class="reply-btn" onclick="toggleReplyBox(this)">Reply</button>
+            </div>
+            <div class="inline-reply-box">
+              <input type="text" placeholder="Write a reply...">
+              <button onclick="submitReply(this)">Send</button>
+            </div>
+          </div>
+          <button class="like-btn" onclick="toggleLike(this)" aria-label="Like">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== 2. MEMBERS ACTIVITY PAGE ==================== -->
+  <section id="activity-page" class="page-view">
+    <h2 class="section-heading">Fans and followers</h2>
+
+    <div class="activity-grid">
+      <div class="activity-card" onclick="showActivityDetail('Top Commenters (6)', 'Shagor Hossain, Farhana Kanom Dina, Abdur Rahman, Tanvir Ahmed, Nusrat Jahan, Mehedi Hasan')">
+        <div class="avatar-stack">
+          <div class="stack-item" style="background:#5C768D;">SH</div>
+          <div class="stack-item" style="background:#C07A5B;">FK</div>
+          <div class="stack-item" style="background:#1C1E21;">•••</div>
+        </div>
+        <div class="activity-stat">6 top commenters</div>
+        <div class="activity-sub">Most frequent</div>
+      </div>
+
+      <div class="activity-card" onclick="showActivityDetail('New Followers (3)', 'Shahedul Islam, Rafiqul Alam, Jannatul Ferdous joined since last week.')">
+        <div class="avatar-stack">
+          <div class="stack-item" style="background:#8D99AE;">SI</div>
+        </div>
+        <div class="activity-stat">3 new followers</div>
+        <div class="activity-sub">Since last week</div>
+      </div>
+
+      <div class="activity-card full-width" onclick="showActivityDetail('Birthdays This Month (2)', '🎂 Farhana Kanom Dina (Dec 12) • 🎂 Shagor Hossain (Dec 24)')">
+        <div class="avatar-stack">
+          <div class="stack-item" style="background:#D9534F;">FK</div>
+          <div class="stack-item" style="background:#E91E63;">SH</div>
+        </div>
+        <div class="activity-stat">2 birthdays</div>
+        <div class="activity-sub">This month</div>
+      </div>
+    </div>
+
+    <div id="activity-drawer" class="activity-detail-drawer">
+      <div style="font-weight:700;font-size:14.5px;margin-bottom:6px;" id="drawer-title"></div>
+      <div style="font-size:13.5px;color:#4B4F56;line-height:1.45;" id="drawer-content"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. INVITE PAGE ==================== -->
+  <section id="invite-page" class="page-view">
+    <h2 class="section-heading">Connect with people you may know</h2>
+
+    <div class="people-slider" id="people-slider">
+      <div class="person-card">
+        <div class="person-photo" style="background:linear-gradient(135deg,#4B5563,#1F2937);">
+          MH
+          <button class="dismiss-badge" onclick="this.closest('.person-card').remove()">✕</button>
+        </div>
+        <div class="person-card-body">
+          <div class="person-name">Mahmudul Hasan</div>
+          <button class="add-friend-btn" onclick="toggleAddFriend(this)">Follow</button>
+        </div>
+      </div>
+
+      <div class="person-card">
+        <div class="person-photo" style="background:linear-gradient(135deg,#3B82F6,#1D4ED8);">
+          TI
+          <button class="dismiss-badge" onclick="this.closest('.person-card').remove()">✕</button>
+        </div>
+        <div class="person-card-body">
+          <div class="person-name">Tariqul Islam</div>
+          <button class="add-friend-btn" onclick="toggleAddFriend(this)">Follow</button>
+        </div>
+      </div>
+
+      <div class="person-card">
+        <div class="person-photo" style="background:linear-gradient(135deg,#059669,#047857);">
+          KA
+          <button class="dismiss-badge" onclick="this.closest('.person-card').remove()">✕</button>
+        </div>
+        <div class="person-card-body">
+          <div class="person-name">Kamrul Ahsan</div>
+          <button class="add-friend-btn" onclick="toggleAddFriend(this)">Follow</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <h2 class="section-heading">Invite friends to connect</h2>
+    <div class="share-row">
+      <div class="share-icon-circle">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M14 9V5l7 7-7 7v-4.1c-5 0-8.5 1.6-11 5.1 1-5 4-10 11-11z"/></svg>
+      </div>
+      <div class="share-info">
+        <div class="share-title">Share your profile</div>
+        <div class="share-desc">Connect with others by linking people directly to your profile</div>
+      </div>
+      <button class="soft-blue-btn" onclick="copyProfileLink()">Share</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="reacted-header">
+      <h2 class="section-heading" style="margin-bottom:4px;">Invite people who reacted</h2>
+      <button class="state-toggle-chip" onclick="toggleReactedState()">Switch View</button>
+    </div>
+    <p class="share-desc" style="margin-bottom:14px;">Send a connection invite to people who reacted to your posts, but who don't currently follow you.</p>
+
+    <!-- Empty State -->
+    <div id="reacted-empty-state" class="empty-state-box">
+      <svg class="empty-illustration" viewBox="0 0 64 64" fill="none">
+        <circle cx="22" cy="24" r="7" fill="#60A5FA"/>
+        <path d="M10 44c0-6.6 5.4-12 12-12s12 5.4 12 12H10z" fill="#60A5FA"/>
+        <circle cx="44" cy="24" r="7" fill="#93C5FD"/>
+        <path d="M32 44c0-6.6 5.4-12 12-12s12 5.4 12 12H32z" fill="#93C5FD"/>
+        <circle cx="32" cy="18" r="8" fill="#1877F2"/>
+        <path d="M18 46c0-7.7 6.3-14 14-14s14 6.3 14 14H18z" fill="#1877F2"/>
+      </svg>
+      <div class="empty-title">No people to invite yet</div>
+      <div class="empty-sub">Try creating a new post to encourage others to react to your content.</div>
+      <button class="primary-btn" onclick="openCreatePostPrompt()">Create post</button>
+    </div>
+
+    <!-- Populated List State -->
+    <div id="reacted-list-state" style="display:none;">
+      <div class="reacted-list-row">
+        <div class="reacted-user">
+          <div class="ring-avatar">S</div>
+          <span style="font-weight:700;font-size:14.5px;">Shahed</span>
+        </div>
+        <button class="text-invite-btn" onclick="toggleInviteText(this)">Invite</button>
+      </div>
+      <div class="reacted-list-row">
+        <div class="reacted-user">
+          <div class="ring-avatar">S</div>
+          <span style="font-weight:700;font-size:14.5px;">Shahed</span>
+        </div>
+        <button class="text-invite-btn" onclick="toggleInviteText(this)">Invite</button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <h2 class="section-heading">Send group invites</h2>
+    <div class="group-invite-row" onclick="showToast('Auto-invite settings opened')">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="share-icon-circle">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+        </div>
+        <div>
+          <div class="share-title">Auto-invite users</div>
+          <div class="share-desc">Automatically send group invites to people that react...</div>
+        </div>
+      </div>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#65676B" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+    </div>
+  </section>
+
+  <!-- ==================== 4. RULES PAGE ==================== -->
+  <section id="rules-page" class="page-view">
+    <h2 class="section-heading" style="margin-bottom:4px;">Keywords in comments</h2>
+    <p class="rules-intro">List of keywords that i can't use in my post comments or other post's comments.</p>
+
+    <div class="accordion-header">
+      <div class="accordion-title" onclick="toggleBadWordsBox()">
+        <span>1) Bengali bad words.:</span>
+        <span id="accordion-arrow">^</span>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="badwords-toggle" checked onchange="toggleBadWordsFilter(this)">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div id="badwords-box" class="badwords-box">
+      <div class="bw-group"><span class="bw-letter">অ &gt;</span> অমানুষের বাচ্চা, অজাত, অজাত কুজাত, অমাইষের বেটা, অমাইনশের পুত,</div>
+      <div class="bw-group"><span class="bw-letter">ক &gt;</span> কাফিরের বাচ্চা, কাফেরের বাচ্চা, তুই কাফের, তুই কাফির, কুত্তার বাচ্চা, কুকুরের বাচ্চা, কানার জাত, কানার ঘরের কানা, তুই কাজ্জাব, কানকির পোলা,</div>
+      <div class="bw-group"><span class="bw-letter">খ &gt;</span> খানকির পোলা, খানকির পুত,</div>
+      <div class="bw-group"><span class="bw-letter">গ &gt;</span> গাঁধার বেটা গাঁধা, গাঁধার দল, সালা তুই গাঁধা,</div>
+      <div class="bw-group"><span class="bw-letter">চ &gt;</span> চেটের বাল, চনুর বাল, চামারের বেটা, সালা চামার, সালা তুই চামচা,</div>
+      <div class="bw-group"><span class="bw-letter">জ &gt;</span> জারজের দল, তুই একটা জারজ, তুই তো জারজ সন্তান, জাউরার ঘরের জাউরা, সালা জাউরা, তুই তো জাউরা, তুই একটা জাউরা, তোরা তো জাউরা, তোরা/তুরা তো জাউরার দল, তুরা জাউরা, জাহিল সালা, জাহিলের দল, সালা জাহিল, সালা জাহেল তুই, তুই একটা জাহেল, জাত খারাপ, তোর/তুর জাত খারাপ। জাতের দোষ আছে।</div>
+      <div class="bw-group"><span class="bw-letter">ড &gt;</span> তুই তো/তুই একটা/তোরা তো/ তোরা ডাকাত,</div>
+      <div class="bw-group"><span class="bw-letter">ত &gt;</span> সালা তুৎলা, সালা তুতলা,</div>
+      <div class="bw-group"><span class="bw-letter">দ &gt;</span> তুই তো দালাল, দালালের বাচ্চা,</div>
+      <div class="bw-group"><span class="bw-letter">ধ &gt;</span> ধোন বানাইছিস, ধোন বানাইছো এটা?, আমার ধোন বানাইছো।</div>
+      <div class="bw-group"><span class="bw-letter">ন &gt;</span> নাপিতের ঘরের নাপিত, নাপিতের বেটা, নাপিতের বাচ্চা, নোংরার দল, সালা নোংরা, নাপাকির বাচ্চা, নাপাকের দল, নাপাকের দল, তুই তো নষ্ট মেয়ে, তুই তো নষ্ট ছেলে,তুই তো নষ্ট জন্ম,</div>
+      <div class="bw-group"><span class="bw-letter">প &gt;</span> পুন্দা পোয়া, পুন্দা পুয়া, পুন্দা পুআ, পোন্দা পুয়া,</div>
+      <div class="bw-group"><span class="bw-letter">ফ &gt;</span> ফাক বয়, ফাক গার্ল, আই ফাক ইউ, ফাকিং বয়,।</div>
+      <div class="bw-group"><span class="bw-letter">ব &gt;</span> বলদা, বলদের বাচ্চা, বলদের ঘরের বলদ।</div>
+      <div class="bw-group"><span class="bw-letter">ম &gt;</span> মাংগের নাতি, মাংগের পুলা, মাংগির পোলা, মাংগির নাতি, মাংগের নাতনি, মাংগির নাতনি, মাগিরপুত, মাগির পোলা, মাগি, মাদারি, মাদারির পুত, মাদারিরপোত, মাদার চুদ, মাদারির চুদ, মাদার ফাকার, মাদারচোদ, মাদারচুদ, মুনাফেকের বাচ্চা, মুনাফিকের বাচ্চা, তুই মুনাফিক, তুই মুনাফেক, তুই মুরতাদ, তুই মুশরিক, মুশরিকের বাচ্চা, তুই তো একটা মেন্টাল, সালা মেন্টাল, মাথায় সমস্যা আছে তোর, মাথায় কি সব গোবর?, মাথার তার ছেঁড়া?, মাথায় গন্ডগোল আছে,</div>
+      <div class="bw-group"><span class="bw-letter">শ &gt;</span> শয়তানের বাচ্চা, শয়তানের বেটা, তুই শয়তান, তুই তো শয়তান, তুই একটা শয়তান, শুয়োরের বাচ্চা, শুয়োরের জাত, শুয়রের বাচ্চা, শুকরের বাচ্চা,</div>
+      <div class="bw-group"><span class="bw-letter">স &gt;</span> সেক্সি মাল, সেক্সি লাগছে, তুকে সেক্সি লাগছে, ভাইকে খুব সেক্সি লাগছে, তোমাকে খুব সেক্সি লাগছে,</div>
+      <div class="bw-group"><span class="bw-letter">হ &gt;</span> হায়েনার বাচ্চা, হায়েনার বেটা, হায়ওয়ানের বেটা হাইওয়ান, সালা একটা হাইওয়ান, তুই তো হাইওয়ান।</div>
+    </div>
+
+    <div class="custom-add-section">
+      <h2 class="section-heading" style="margin-bottom:4px;">Custom Add</h2>
+      <p class="rules-intro" style="margin-bottom:8px;">You can add custom words to prevent you &amp; other to comment bad words.</p>
+
+      <div class="custom-input-row">
+        <input type="text" id="custom-word-input" placeholder="Enter blocked keyword...">
+        <button class="primary-btn" onclick="addCustomWord()">Add</button>
+      </div>
+
+      <div class="custom-tags" id="custom-word-list"></div>
+    </div>
+  </section>
+
+  <!-- ==================== CATEGORIES BOTTOM SHEET ==================== -->
+  <div id="category-sheet" class="sheet-backdrop" onclick="closeCategorySheet(event)">
+    <div class="bottom-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">Categories</div>
+
+      <div class="category-option selected" onclick="selectCategory(this, 'Important')">
+        <span>Important</span>
+        <div class="radio-circle"></div>
+      </div>
+      <div class="category-option" onclick="selectCategory(this, 'Questions')">
+        <span>Questions</span>
+        <div class="radio-circle"></div>
+      </div>
+      <div class="category-option" onclick="selectCategory(this, 'Non-followers')">
+        <span>Non-followers</span>
+        <div class="radio-circle"></div>
+      </div>
+      <div class="category-option" onclick="selectCategory(this, 'Recent')">
+        <span>Recent</span>
+        <div class="radio-circle"></div>
+      </div>
+      <div class="category-option" onclick="selectCategory(this, 'Mentions')">
+        <span>Mentions</span>
+        <div class="radio-circle"></div>
+      </div>
+      <div class="category-option" onclick="selectCategory(this, 'Tags')">
+        <span>Tags</span>
+        <div class="radio-circle"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CREATE BOTTOM SHEET ==================== -->
+  <div id="create-sheet" class="sheet-backdrop" onclick="closeCreateSheet(event)">
+    <div class="create-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+
+      <div class="create-post-card" onclick="handleCreateAction('Create a post')">
+        <div class="create-avatar">FB</div>
+        <div class="create-post-text">
+          <div class="create-post-title">Create a post</div>
+          <div class="create-post-sub">Say what's good</div>
+        </div>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="#45BD62">
+          <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zm-5.04-6.71l-2.75 3.54-1.96-2.36L6.5 17h11l-3.54-4.71z"/>
+        </svg>
+      </div>
+
+      <div class="create-media-grid">
+        <div class="create-media-card" onclick="handleCreateAction('Memory')">
+          <div class="media-circle-icon" style="background: linear-gradient(180deg, #2D88FF 0%, #1877F2 100%);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="8" stroke-dasharray="10 4"></circle>
+              <line x1="12" y1="8.5" x2="12" y2="15.5"></line>
+              <line x1="8.5" y1="12" x2="15.5" y2="12"></line>
+            </svg>
+          </div>
+          <span class="media-label">Memory</span>
+        </div>
+
+        <div class="create-media-card" onclick="handleCreateAction('Shorts')">
+          <div class="media-circle-icon" style="background: linear-gradient(135deg, #F58529 0%, #DD2A7B 55%, #8134AF 100%);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+              <line x1="3" y1="9" x2="21" y2="9"></line>
+              <line x1="9" y1="3" x2="7" y2="9"></line>
+              <line x1="15" y1="3" x2="13" y2="9"></line>
+              <polygon points="10 12.5 15 15 10 17.5 10 12.5" fill="currentColor" stroke="none"></polygon>
+            </svg>
+          </div>
+          <span class="media-label">Shorts</span>
+        </div>
+
+        <div class="create-media-card" onclick="handleCreateAction('GIF')">
+          <div class="media-circle-icon" style="background: linear-gradient(180deg, #F3425F 0%, #E41E3F 100%);">
+            <span style="font-weight:800;font-size:13px;letter-spacing:0.5px;">GIF</span>
+          </div>
+          <span class="media-label">GIF</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+</div>
+
+<script>
+// ফেক ডাটা সরানো; নিচে আসল ডাটা বসে
+const el = i => document.getElementById(i);
+el('comments-feed').innerHTML = el('activity-page').innerHTML = 'Loading…';
+el('invite-page').innerHTML = '<h2>Invite people who reacted</h2><div id="reacted">Loading…</div>';
+el('rules-page').insertAdjacentHTML('afterbegin', '<p><b>Demo — coming soon</b></p>');
+document.querySelector('[onclick="openCategorySheet()"]').style.display = 'none';
+document.querySelector('[aria-label="Create"]').style.visibility = 'hidden';
+const row = (a, b) => '<div style="display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #eee"><div>' + a + '</div>' + b + '</div>';
+const btn = (fn, id, t) => '<button style="color:#1877F2;font-weight:600" onclick="' + fn + '(\'' + escapeHtml(id) + '\',this)">' + t + '</button>';
+let list = [];
+window.fbDashData = d => {
+  list = d.comments || [];
+  el('comments-feed').innerHTML = list.map(c => row('<b>' + escapeHtml(c.name || 'Someone') + '</b><br>' + escapeHtml(c.text), btn('answer', c.id, 'Reply')) +
+    '<div id="r-' + escapeHtml(c.id) + '" style="display:none"><input placeholder="Write a reply..." style="width:75%;border:1px solid #ccc;border-radius:16px;padding:6px 10px"> ' + btn('send', c.id, 'Send') + '</div>').join('') || 'No unanswered comments';
+  const f = d.followers || [];
+  el('activity-page').innerHTML = '<h2>Fans and followers</h2>' + row('Total followers', f.length) +
+    (d.followersDated === false ? '' : row('New followers (7 days)', f.filter(t => t >= d.weekAgo).length));
+};
+function answer(id) { el('r-' + id).style.display = 'block'; }
+function send(id) {
+  const c = list.find(x => x.id === id), v = el('r-' + id).querySelector('input').value.trim();
+  if (c && v && window.FBDash) FBDash.reply(id, c.postId, c.uid, v);
+}
+window.fbDashReplied = (id, ok, msg) => { showToast(ok ? 'Reply sent' : msg); if (ok) el('r-' + id).style.display = 'none'; };
+window.fbPeople = p => el('reacted').innerHTML = p.map(u => row(escapeHtml(u.name || 'Someone'), btn('follow', u.id, 'Follow'))).join('') || 'No people to invite yet';
+function follow(id, b) { b.disabled = true; FBDash.follow(id); }
+window.fbFollowed = (id, ok) => showToast(ok ? 'Following' : 'Could not follow');
+if (window.FBDash) { FBDash.load(); FBDash.people(); }
+
+  // Tab Navigation
+  function switchTab(btn) {
+    document.querySelectorAll('.tab-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+
+    const targetId = btn.getAttribute('data-target');
+    document.querySelectorAll('.page-view').forEach(view => view.classList.remove('active'));
+    document.getElementById(targetId).classList.add('active');
+  }
+
+  // Categories Bottom Sheet
+  function openCategorySheet() {
+    document.getElementById('category-sheet').classList.add('open');
+  }
+
+  function closeCategorySheet(e) {
+    if (e.target.id === 'category-sheet') {
+      document.getElementById('category-sheet').classList.remove('open');
+    }
+  }
+
+  function selectCategory(el, name) {
+    document.querySelectorAll('.category-option').forEach(opt => opt.classList.remove('selected'));
+    el.classList.add('selected');
+    document.getElementById('selected-category-label').textContent = name;
+    document.getElementById('category-sheet').classList.remove('open');
+    showToast('Filtered by: ' + name);
+  }
+
+  // Comment Reply & Like
+  function toggleReplyBox(btn) {
+    const box = btn.closest('.comment-body').querySelector('.inline-reply-box');
+    box.classList.toggle('open');
+    if (box.classList.contains('open')) {
+      box.querySelector('input').focus();
+    }
+  }
+
+  function submitReply(btn) {
+    const input = btn.previousElementSibling;
+    const val = input.value.trim();
+    if (!val) return;
+    if (isBlockedWord(val)) {
+      showToast('⚠️ Blocked keyword detected by Community Rules!');
+      return;
+    }
+    const replyEl = document.createElement('div');
+    replyEl.style.cssText = 'margin-top:8px;padding:6px 10px;background:#F0F2F5;border-radius:10px;font-size:13px;';
+    replyEl.innerHTML = '<strong>You:</strong> ' + escapeHtml(val);
+    btn.closest('.comment-body').appendChild(replyEl);
+    input.value = '';
+    btn.closest('.inline-reply-box').classList.remove('open');
+    showToast('Reply posted');
+  }
+
+  function toggleLike(btn) {
+    btn.classList.toggle('liked');
+    const svg = btn.querySelector('svg');
+    svg.setAttribute('fill', btn.classList.contains('liked') ? '#1877F2' : 'none');
+  }
+
+  // Members Activity
+  function showActivityDetail(title, text) {
+    const drawer = document.getElementById('activity-drawer');
+    document.getElementById('drawer-title').textContent = title;
+    document.getElementById('drawer-content').textContent = text;
+    drawer.classList.add('open');
+  }
+
+  // Invite Tab Actions
+  function toggleAddFriend(btn) {
+    if (btn.classList.contains('sent')) {
+      btn.classList.remove('sent');
+      btn.textContent = 'Follow';
+    } else {
+      btn.classList.add('sent');
+      btn.textContent = 'Following';
+      showToast('Following user');
+    }
+  }
+
+  function copyProfileLink() {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText('https://familybook.xyz/community/profile');
+    }
+    showToast('Profile link copied to clipboard!');
+  }
+
+  let showingReactedList = false;
+  function toggleReactedState() {
+    showingReactedList = !showingReactedList;
+    document.getElementById('reacted-empty-state').style.display = showingReactedList ? 'none' : 'block';
+    document.getElementById('reacted-list-state').style.display = showingReactedList ? 'block' : 'none';
+  }
+
+  function toggleInviteText(btn) {
+    if (btn.classList.contains('invited')) {
+      btn.classList.remove('invited');
+      btn.textContent = 'Invite';
+    } else {
+      btn.classList.add('invited');
+      btn.textContent = 'Invited';
+      showToast('Connection invite sent');
+    }
+  }
+
+  function openCreatePostPrompt() {
+    document.getElementById('create-sheet').classList.add('open');
+  }
+
+  function closeCreateSheet(e) {
+    if (e.target.id === 'create-sheet') {
+      document.getElementById('create-sheet').classList.remove('open');
+    }
+  }
+
+  function handleCreateAction(type) {
+    document.getElementById('create-sheet').classList.remove('open');
+    showToast('Opening ' + type + '...');
+  }
+
+  // Rules Tab Actions
+  function toggleBadWordsBox() {
+    const box = document.getElementById('badwords-box');
+    const arrow = document.getElementById('accordion-arrow');
+    box.classList.toggle('collapsed');
+    arrow.textContent = box.classList.contains('collapsed') ? 'v' : '^';
+  }
+
+  function toggleBadWordsFilter(checkbox) {
+    const box = document.getElementById('badwords-box');
+    if (checkbox.checked) {
+      box.classList.remove('disabled');
+      showToast('Bengali bad words filter enabled');
+    } else {
+      box.classList.add('disabled');
+      showToast('Bengali bad words filter paused');
+    }
+  }
+
+  const customWords = [];
+  function addCustomWord() {
+    const input = document.getElementById('custom-word-input');
+    const word = input.value.trim();
+    if (!word) return;
+    if (!customWords.includes(word)) {
+      customWords.push(word);
+      renderCustomWords();
+      showToast('Added "' + word + '" to blocked keywords');
+    }
+    input.value = '';
+  }
+
+  function removeCustomWord(index) {
+    customWords.splice(index, 1);
+    renderCustomWords();
+  }
+
+  function renderCustomWords() {
+    const container = document.getElementById('custom-word-list');
+    container.innerHTML = '';
+    customWords.forEach((w, idx) => {
+      const chip = document.createElement('span');
+      chip.className = 'word-chip';
+      chip.innerHTML = `${escapeHtml(w)} <button onclick="removeCustomWord(${idx})">×</button>`;
+      container.appendChild(chip);
+    });
+  }
+
+  function isBlockedWord(text) {
+    const lower = text.toLowerCase();
+    return customWords.some(w => lower.includes(w.toLowerCase()));
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+</script>
+</body>
+</html>

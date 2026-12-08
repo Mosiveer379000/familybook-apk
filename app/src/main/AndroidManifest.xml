@@ -127,6 +127,7 @@
         <!-- নোটিফিকেশন থেকে মূল পোস্ট -->
         <activity android:name=".PostViewActivity" android:exported="false" />
         <activity android:name=".SearchActivity" android:exported="false" />
+        <activity android:name=".DashboardActivity" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
         <activity android:name=".PostDashboardActivity" android:exported="false" />
         <activity android:name=".NewPostActivity" android:exported="false" />
         <activity android:name=".WhatsOnMindActivity" android:exported="false" />

@@ -351,9 +351,6 @@ public class ShortEditActivity extends BaseActivity {
         if (mUrl.startsWith(MusicApi.PREFIX)) {
             MusicApi.fetchAudio(app, mUrl.substring(MusicApi.PREFIX.length()),
                     (file, err) -> H.post(() -> cb.on(file)));
-        } else if (mUrl.startsWith(DeezerApi.PREFIX)) {
-            DeezerApi.resolvePreview(mUrl.substring(DeezerApi.PREFIX.length()),
-                    preview -> download(preview, cb));
         } else {
             download(mUrl, cb);
         }

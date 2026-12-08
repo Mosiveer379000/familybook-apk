@@ -1,0 +1,914 @@
+package com.familybook.app;
+
+import android.annotation.SuppressLint;
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+
+import android.util.Base64;
+
+import androidx.activity.OnBackPressedCallback;
+import androidx.appcompat.app.AppCompatActivity;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Creator Dashboard: assets/dashboard/overview.html (WebView)।
+ * পেজ, CSS ও ফন্ট সবই assets-এ, তাই নেট ছাড়াও খোলে ও CSS ভাঙে না।
+ * 3-dot menu ও Profile-এর Dashboard চাপলে এটা খোলে: DashboardActivity.open(context)।
+ *
+ * HTML <-> Java (window.FBDash):
+ *   close()                         — স্ক্রিন বন্ধ
+ *   open(what)                      — settings | status | problem | rules (আসল অ্যাপ-স্ক্রিন)
+ *   load()                          — আসল ডাটা আনে (Supabase) → JS: window.fbDashData(obj)
+ *   reply(parentId, postId, toUid, text) — কমেন্টে আসল রিপ্লাই → JS: window.fbDashReplied(parentId, ok, msg)
+ *   stats(force)                    — Analytics / Content / Monitize-এর আসল ডাটা → JS: window.fbStats(obj)
+ *   collabs() / trending()          — Collaborations / Inspiration hub → JS: fbCollabs / fbTrending
+ *   thumb(id, key)                  — থাম্বনেইল → JS: fbThumb(id, dataUrl)
+ *   openPost / openStats / openShort / compose / createShort / createMemory / playlists / payout — আসল অ্যাপ-স্ক্রিন
+ *   (createShort / createMemory সাপ্তাহিক আপলোড কোটা মেনে চলে — UploadQuota)
+ * Family A.i ও Family Education এখনো "Coming soon" (HTML-এ); বাকি সব আসল ডাটা ও Family Book নিয়মে।
+ * Back বাটন: পেজের ইতিহাস থাকলে এক পেজ পিছনে, না থাকলে স্ক্রিন বন্ধ।
+ */
+public class DashboardActivity extends AppCompatActivity {
+
+    static final String EXTRA_PAGE = "page";
+    private static final String BASE = "file:///android_asset/dashboard/";
+
+    private WebView web;
+    private final Handler h = new Handler(Looper.getMainLooper());
+    private String myName = "";
+    private boolean loading = false;
+
+    public static void open(Context c) { open(c, "overview"); }
+
+    /** page: overview | analytics | content | community | monitize */
+    public static void open(Context c, String page) {
+        c.startActivity(new Intent(c, DashboardActivity.class).putExtra(EXTRA_PAGE, page));
+    }
+
+    @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        if (!Me.isLoggedIn() || Me.uid() == null) { finish(); return; }
+
+        web = new WebView(this);
+        setContentView(web);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setAllowFileAccess(false);          // file:///android_asset তবুও চলে
+        s.setAllowContentAccess(false);
+        s.setAllowFileAccessFromFileURLs(false);
+        s.setAllowUniversalAccessFromFileURLs(false);
+        s.setTextZoom(100);
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
+
+        web.setBackgroundColor(0xFFF1F5F9);
+        web.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                // শুধু অ্যাপের নিজের dashboard পেজ; বাইরের লিংক খোলে না
+                return !r.getUrl().toString().startsWith(BASE);
+            }
+        });
+        web.addJavascriptInterface(new Bridge(), "FBDash");
+
+        String page = getIntent().getStringExtra(EXTRA_PAGE);
+        if (page == null || !page.matches("overview|analytics|content|community|monitize")) page = "overview";
+        web.loadUrl(BASE + page + ".html");
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() {
+                if (web != null && web.canGoBack()) web.goBack(); else finish();
+            }
+        });
+    }
+
+    @Override protected void onDestroy() {
+        h.removeCallbacksAndMessages(null);
+        if (web != null) {
+            web.removeJavascriptInterface("FBDash");
+            web.destroy();
+            web = null;
+        }
+        super.onDestroy();
+    }
+
+
+    // ------------------------------------------------------------------ আসল ডাটা
+
+    private void js(final String code) {
+        if (web != null) web.evaluateJavascript(code, null);
+    }
+
+    private static String lit(String s) { return JSONObject.quote(s == null ? "" : s); }
+
+    private void sendReply(final String parentId, final String postId, final String toUid, String text) {
+        final String me = Me.uid();
+        final String t = text == null ? "" : text.trim();
+        if (me == null || parentId == null || postId == null || t.isEmpty()) {
+            js("window.fbDashReplied&&fbDashReplied(" + lit(parentId) + ",false," + lit("Write something first") + ")");
+            return;
+        }
+        try {
+            JSONObject row = new JSONObject()
+                    .put("post_id", postId)
+                    .put("user_id", me)
+                    .put("author_name", myName)
+                    .put("text", t)
+                    .put("parent_id", parentId);
+            SupabaseRest.call("POST", "/rest/v1/comments", row.toString(), "return=minimal", true, r -> {
+                if (web == null) return;
+                if (r.ok()) {
+                    if (toUid != null && !toUid.isEmpty()) NotificationHelper.send(toUid, "comment", postId);
+                    js("window.fbDashReplied&&fbDashReplied(" + lit(parentId) + ",true,\"\")");
+                } else {
+                    js("window.fbDashReplied&&fbDashReplied(" + lit(parentId) + ",false," + lit(SupabaseRest.errorText(r)) + ")");
+                }
+            });
+        } catch (Exception e) {
+            js("window.fbDashReplied&&fbDashReplied(" + lit(parentId) + ",false," + lit("Reply could not be sent") + ")");
+        }
+    }
+
+    private interface Rows { void on(boolean ok, JSONArray rows); }
+
+    private static void get(String path, final Rows cb) {
+        SupabaseRest.call("GET", path, null, null, true, r -> {
+            JSONArray a = new JSONArray();
+            if (r.ok()) {
+                try { a = new JSONArray(r.body); } catch (Exception ignored) { }
+            }
+            cb.on(r.ok(), a);
+        });
+    }
+
+    private static String ids(List<String> l, int max) {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < l.size() && i < max; i++) {
+            if (i > 0) b.append(',');
+            b.append(l.get(i));
+        }
+        return b.toString();
+    }
+
+    private static String str(JSONObject o, String k) {
+        return o.isNull(k) ? null : o.optString(k, null);
+    }
+
+    private static long ts(JSONObject o, String k) {
+        String v = str(o, k);
+        return v == null ? 0 : NotificationItem.parseIso(v);
+    }
+
+    private static long startOfToday() {
+        Calendar c = Calendar.getInstance();
+        c.set(Calendar.HOUR_OF_DAY, 0); c.set(Calendar.MINUTE, 0);
+        c.set(Calendar.SECOND, 0); c.set(Calendar.MILLISECOND, 0);
+        return c.getTimeInMillis();
+    }
+
+    /** R2 ছবি → ছোট JPEG data-URL (WebView-তে দেখানোর জন্য); না পেলে "" */
+    private void imageData(String key, final int px, final java.util.function.Consumer<String> done) {
+        if (key == null || key.isEmpty()) { done.accept(""); return; }
+        Media.loadBitmap(key, bm -> {
+            if (bm == null) { done.accept(""); return; }
+            try {
+                int w = bm.getWidth(), hgt = bm.getHeight();
+                float sc = Math.min(1f, (float) px / Math.max(w, hgt));
+                Bitmap small = sc < 1f ? Bitmap.createScaledBitmap(bm, Math.max(1, Math.round(w * sc)),
+                        Math.max(1, Math.round(hgt * sc)), true) : bm;
+                ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                small.compress(Bitmap.CompressFormat.JPEG, 80, bo);
+                done.accept("data:image/jpeg;base64," + Base64.encodeToString(bo.toByteArray(), Base64.NO_WRAP));
+            } catch (Throwable t) {
+                done.accept("");
+            }
+        }, (a, b2) -> done.accept(""));
+    }
+
+    private void loadAll() {
+        final String me = Me.uid();
+        if (me == null || loading) return;
+        loading = true;
+
+        final JSONObject out = new JSONObject();
+        final long weekAgo = System.currentTimeMillis() - 7L * 24 * 3600 * 1000;
+        final int[] pending = {4};
+        final List<String> postIds = new ArrayList<>();
+        final JSONArray posts = new JSONArray();
+        final JSONArray shorts = new JSONArray();
+        final JSONArray followers = new JSONArray();
+        final String[] avatarKey = {null};
+        final boolean[] followersDated = {true};
+        final long[] today = {startOfToday()};
+
+        final Runnable stageB = () -> {
+            // posts: নতুন → পুরনো; আইডি লিস্ট
+            final JSONArray reactions = new JSONArray();
+            final JSONArray unanswered = new JSONArray();
+            final int[] left = {2};
+            final Runnable finish = () -> {
+                if (--left[0] > 0) return;
+                try {
+                    out.put("reactions", reactions);
+                    out.put("comments", unanswered);
+                    out.put("ok", true);
+                } catch (Exception ignored) { }
+                final String latestKey = out.optString("_latestKey", "");
+                out.remove("_latestKey");
+                imageData(avatarKey[0], 160, av -> imageData(latestKey, 420, im -> {
+                    try {
+                        out.put("avatar", av);
+                        JSONObject lp = out.optJSONObject("latest");
+                        if (lp != null) lp.put("image", im);
+                    } catch (Exception ignored) { }
+                    loading = false;
+                    final String data = out.toString().replace("\u2028", " ").replace("\u2029", " ");
+                    UploadQuota.load(q -> {
+                        String quota = !q.known ? "null" : "{p:" + (q.textUsed + q.photoUsed + q.gifUsed)
+                                + ",pm:" + (q.textLimit + q.photoLimit + q.gifLimit)
+                                + ",s:" + (q.shortUsed + q.videoUsed) + ",sm:" + (q.shortLimit + q.videoLimit) + "}";
+                        js("(function(d){d.quota=" + quota + ";window.fbDashData&&fbDashData(d)})(" + data + ")");
+                    });
+                }));
+            };
+
+            if (postIds.isEmpty()) {
+                left[0] = 1;
+                finish.run();
+                return;
+            }
+            final String in = ids(postIds, 150);
+
+            // রিঅ্যাকশন (অন্যদের, আমার পোস্টে)
+            get("/rest/v1/post_reactions?post_id=in.(" + in + ")&user_id=neq." + me + "&select=post_id,created_at&limit=20000", (ok, rows) -> {
+                if (!ok) {
+                    get("/rest/v1/post_reactions?post_id=in.(" + in + ")&user_id=neq." + me + "&select=post_id&limit=20000", (ok2, rows2) -> {
+                        try { out.put("reactionsDated", false); } catch (Exception ignored) { }
+                        for (int i = 0; i < rows2.length(); i++) reactions.put(0L);
+                        finish.run();
+                    });
+                    return;
+                }
+                try { out.put("reactionsDated", true); } catch (Exception ignored) { }
+                for (int i = 0; i < rows.length(); i++) reactions.put(ts(rows.optJSONObject(i), "created_at"));
+                finish.run();
+            });
+
+            // উত্তর-না-দেওয়া কমেন্ট (আমার পোস্টে অন্যের টপ-লেভেল কমেন্ট, যেগুলোর রিপ্লাই আমি দিইনি)
+            get("/rest/v1/comments?post_id=in.(" + in + ")&user_id=neq." + me
+                    + "&parent_id=is.null&order=created_at.desc&limit=60&select=id,post_id,user_id,author_name,text,created_at", (ok, crow) -> {
+                if (!ok || crow.length() == 0) { finish.run(); return; }
+                final List<String> cids = new ArrayList<>();
+                for (int i = 0; i < crow.length(); i++) cids.add(crow.optJSONObject(i).optString("id"));
+                get("/rest/v1/comments?parent_id=in.(" + ids(cids, 60) + ")&user_id=eq." + me + "&select=parent_id", (ok2, mine) -> {
+                    Set<String> answered = new HashSet<>();
+                    for (int i = 0; i < mine.length(); i++) answered.add(mine.optJSONObject(i).optString("parent_id"));
+                    final List<JSONObject> todo = new ArrayList<>();
+                    for (int i = 0; i < crow.length(); i++) {
+                        JSONObject c = crow.optJSONObject(i);
+                        if (!answered.contains(c.optString("id"))) todo.add(c);
+                    }
+                    final int total = todo.size();
+                    final List<String> uids = new ArrayList<>();
+                    final int shown = Math.min(total, 5);
+                    for (int i = 0; i < shown; i++) {
+                        String u = todo.get(i).optString("user_id");
+                        if (!uids.contains(u)) uids.add(u);
+                    }
+                    try { out.put("unansweredTotal", total); } catch (Exception ignored) { }
+                    if (shown == 0) { finish.run(); return; }
+                    get("/rest/v1/profiles?id=in.(" + ids(uids, 10) + ")&select=id,name", (ok3, pr) -> {
+                        Map<String, String> nm = new HashMap<>();
+                        for (int i = 0; i < pr.length(); i++) nm.put(pr.optJSONObject(i).optString("id"), str(pr.optJSONObject(i), "name"));
+                        for (int i = 0; i < shown; i++) {
+                            JSONObject c = todo.get(i);
+                            try {
+                                String n = nm.get(c.optString("user_id"));
+                                if (n == null || n.isEmpty()) n = str(c, "author_name");
+                                unanswered.put(new JSONObject()
+                                        .put("id", c.optString("id"))
+                                        .put("postId", c.optString("post_id"))
+                                        .put("uid", c.optString("user_id"))
+                                        .put("name", n == null ? "" : n)
+                                        .put("text", str(c, "text") == null ? "" : str(c, "text"))
+                                        .put("t", ts(c, "created_at")));
+                            } catch (Exception ignored) { }
+                        }
+                        finish.run();
+                    });
+                });
+            });
+        };
+
+        final Runnable stageA = () -> {
+            if (--pending[0] > 0) return;
+            try {
+                out.put("followers", followers);
+                out.put("followersDated", followersDated[0]);
+                out.put("posts", posts);
+                out.put("shorts", shorts);
+                out.put("now", System.currentTimeMillis());
+                out.put("today", today[0]);
+                out.put("weekAgo", weekAgo);
+            } catch (Exception ignored) { }
+            stageB.run();
+        };
+
+        // প্রোফাইল
+        get("/rest/v1/profiles?id=eq." + me + "&select=name,username,avatar_key&limit=1", (ok, rows) -> {
+            JSONObject p = rows.optJSONObject(0);
+            try {
+                if (p != null) {
+                    myName = str(p, "name") == null ? "" : str(p, "name");
+                    avatarKey[0] = str(p, "avatar_key");
+                    out.put("name", myName);
+                    out.put("username", str(p, "username") == null ? "" : str(p, "username"));
+                } else {
+                    out.put("name", "").put("username", "");
+                }
+            } catch (Exception ignored) { }
+            stageA.run();
+        });
+
+        // ফলোয়ার (created_at থাকলে ট্রেন্ডের জন্য)
+        get("/rest/v1/follows?followee_id=eq." + me + "&select=created_at&limit=100000", (ok, rows) -> {
+            if (ok) {
+                for (int i = 0; i < rows.length(); i++) followers.put(ts(rows.optJSONObject(i), "created_at"));
+                stageA.run();
+            } else {
+                followersDated[0] = false;
+                get("/rest/v1/follows?followee_id=eq." + me + "&select=follower_id&limit=100000", (ok2, rows2) -> {
+                    for (int i = 0; i < rows2.length(); i++) followers.put(0L);
+                    stageA.run();
+                });
+            }
+        });
+
+        // পোস্ট (কার্ড ভিউ থেকে গণনাসহ)
+        get("/rest/v1/post_cards_g?user_id=eq." + me + "&status=neq.trashed&order=created_at.desc&limit=1000"
+                + "&select=id,text,hashtags,privacy,created_at,like_count,view_count,comment_count,share_count", (ok, rows) -> {
+            for (int i = 0; i < rows.length(); i++) {
+                JSONObject o = rows.optJSONObject(i);
+                postIds.add(o.optString("id"));
+                try {
+                    posts.put(new JSONObject()
+                            .put("t", ts(o, "created_at"))
+                            .put("views", o.optInt("view_count", 0)));
+                    if (i == 0) {
+                        out.put("latest", new JSONObject()
+                                .put("id", o.optString("id"))
+                                .put("text", str(o, "text") == null ? "" : str(o, "text"))
+                                .put("tags", str(o, "hashtags") == null ? "" : str(o, "hashtags"))
+                                .put("privacy", str(o, "privacy") == null ? "public" : str(o, "privacy"))
+                                .put("t", ts(o, "created_at"))
+                                .put("views", o.optInt("view_count", 0))
+                                .put("reactions", o.optInt("like_count", 0))
+                                .put("comments", o.optInt("comment_count", 0))
+                                .put("shares", o.optInt("share_count", 0)));
+                    }
+                } catch (Exception ignored) { }
+            }
+            if (rows.length() > 0) {
+                // সবচেয়ে নতুন পোস্টের ছবির key
+                get("/rest/v1/posts?id=eq." + rows.optJSONObject(0).optString("id") + "&select=image_key&limit=1", (ok2, r2) -> {
+                    JSONObject p = r2.optJSONObject(0);
+                    try { out.put("_latestKey", p == null || str(p, "image_key") == null ? "" : str(p, "image_key")); }
+                    catch (Exception ignored) { }
+                    stageA.run();
+                });
+            } else {
+                stageA.run();
+            }
+        });
+
+        // শর্টস
+        get("/rest/v1/shorts?user_id=eq." + me + "&status=neq.deleted&limit=1000&select=created_at,views", (ok, rows) -> {
+            for (int i = 0; i < rows.length(); i++) {
+                JSONObject o = rows.optJSONObject(i);
+                try {
+                    shorts.put(new JSONObject().put("t", ts(o, "created_at")).put("views", o.optLong("views", 0)));
+                } catch (Exception ignored) { }
+            }
+            stageA.run();
+        });
+    }
+
+    /** Community: আমার পোস্টে রিঅ্যাক্ট করেছে কিন্তু আমাকে ফলো করে না */
+    private void loadPeople() {
+        final String me = Me.uid();
+        get("/rest/v1/post_cards_g?user_id=eq." + me + "&status=neq.trashed&order=created_at.desc&limit=100&select=id", (ok, posts) -> {
+            List<String> pids = new ArrayList<>();
+            for (int i = 0; i < posts.length(); i++) pids.add(posts.optJSONObject(i).optString("id"));
+            if (pids.isEmpty()) { js("window.fbPeople&&fbPeople([])"); return; }
+            get("/rest/v1/post_reactions?post_id=in.(" + ids(pids, 100) + ")&user_id=neq." + me + "&select=user_id&limit=2000", (ok2, rs) ->
+                get("/rest/v1/follows?followee_id=eq." + me + "&select=follower_id&limit=100000", (ok3, fr) ->
+                    get("/rest/v1/follows?follower_id=eq." + me + "&select=followee_id&limit=5000", (ok4, fg) -> {
+                        Set<String> skip = new HashSet<>();
+                        for (int i = 0; i < fr.length(); i++) skip.add(fr.optJSONObject(i).optString("follower_id"));
+                        for (int i = 0; i < fg.length(); i++) skip.add(fg.optJSONObject(i).optString("followee_id"));
+                        List<String> u = new ArrayList<>();
+                        for (int i = 0; i < rs.length(); i++) {
+                            String id = rs.optJSONObject(i).optString("user_id");
+                            if (!skip.contains(id) && !u.contains(id)) u.add(id);
+                        }
+                        if (!ok2 || !ok3 || !ok4 || u.isEmpty()) { js("window.fbPeople&&fbPeople([])"); return; }
+                        get("/rest/v1/profiles?id=in.(" + ids(u, 30) + ")&select=id,name", (ok5, pr) ->
+                                js("window.fbPeople&&fbPeople(" + pr.toString() + ")"));
+                    })));
+        });
+    }
+
+    // ================================================================== Analytics / Content (আসল ডাটা)
+
+    private boolean statsLoading = false;
+    private String lastStats = null;
+    private long lastStatsAt = 0;
+    /** থাম্বনেইল ক্যাশ: Analytics থেকে Content-এ গেলেও (নতুন পেজ) ছবি আবার পাঠানো যায় */
+    private final Map<String, String> thumbCache = new HashMap<>();
+    private final Set<String> thumbBusy = new HashSet<>();
+
+    private static String clip(String s, int n) {
+        if (s == null) return "";
+        s = s.replace('\n', ' ').trim();
+        return s.length() > n ? s.substring(0, n) : s;
+    }
+
+    private void sendStats(String data) {
+        js("window.fbStats&&fbStats(" + data + ")");
+    }
+
+    /**
+     * Analytics ও Content পেজের সব আসল ডাটা এক জায়গায় (Supabase):
+     *  items      : আমার পোস্ট + Shorts (Short-এর ফিড-পোস্ট Short-এর সাথে মিলিয়ে একটাই)
+     *  memories   : ২৪ ঘণ্টার Memory + ভিউ
+     *  reactions  : অন্যদের রিঅ্যাকশন [সময়, ধরন, ফলোয়ার?]
+     *  followers  : ফলোয়ারদের সময়
+     *  warnings   : Community Standards স্ট্রাইক (Profile health)
+     *  (Earnings এখনো ডেমো: $0.00 / Coming soon)
+     *  quota      : সাপ্তাহিক আপলোড সীমা
+     */
+    private void loadStats(final boolean force) {
+        final String me = Me.uid();
+        if (me == null) return;
+        if (!force && lastStats != null && System.currentTimeMillis() - lastStatsAt < 45000L) {
+            sendStats(lastStats);
+            return;
+        }
+        if (statsLoading) return;
+        statsLoading = true;
+
+        final JSONObject out = new JSONObject();
+        final JSONArray cards = new JSONArray();
+        final Map<String, JSONObject> meta = new HashMap<>();
+        final JSONArray shortsA = new JSONArray();
+        final JSONArray memsA = new JSONArray();
+        final JSONArray followersA = new JSONArray();
+        final Set<String> followerIds = new HashSet<>();
+        final JSONArray warnA = new JSONArray();
+        final boolean[] flags = {true, true};   // followersDated, warnOk
+        final String[] names = {"", ""};
+        final int[] pending = {7};
+        final boolean[] bad = {false};   // মূল পোস্ট-ডাটাই আনা যায়নি (নেট নেই)
+
+        final Runnable stageB = () -> {
+            final JSONArray reactions = new JSONArray();
+            final JSONObject memViews = new JSONObject();
+            final int[] left = {2};
+            final Runnable fin = () -> {
+                if (--left[0] > 0) return;
+                try {
+                    out.put("items", buildItems(cards, meta, shortsA));
+                    JSONArray mems = new JSONArray();
+                    for (int i = 0; i < memsA.length(); i++) {
+                        JSONObject m = memsA.optJSONObject(i);
+                        mems.put(new JSONObject()
+                                .put("id", m.optString("id"))
+                                .put("t", ts(m, "created_at"))
+                                .put("v", memViews.optInt(m.optString("id"), 0))
+                                .put("tk", str(m, "thumb_key") == null ? "" : str(m, "thumb_key")));
+                    }
+                    out.put("memories", mems);
+                    out.put("reactions", reactions);
+                    out.put("followers", followersA);
+                    out.put("followersDated", flags[0]);
+                    out.put("warnings", warnA);
+                    out.put("warnOk", flags[1]);
+                    out.put("name", names[0]);
+                    out.put("username", names[1]);
+                    out.put("now", System.currentTimeMillis());
+                    out.put("today", startOfToday());
+                    out.put("ok", !bad[0]);
+                } catch (Exception ignored) { }
+                UploadQuota.load(q -> {
+                    try {
+                        out.put("quota", !q.known ? JSONObject.NULL : new JSONObject()
+                                .put("text", new JSONArray().put(q.textUsed).put(q.textLimit))
+                                .put("photo", new JSONArray().put(q.photoUsed).put(q.photoLimit))
+                                .put("gif", new JSONArray().put(q.gifUsed).put(q.gifLimit))
+                                .put("short", new JSONArray().put(q.shortUsed).put(q.shortLimit))
+                                .put("video", new JSONArray().put(q.videoUsed).put(q.videoLimit)));
+                    } catch (Exception ignored) { }
+                    statsLoading = false;
+                    final String data = out.toString().replace("\u2028", " ").replace("\u2029", " ");
+                    lastStats = data;
+                    lastStatsAt = System.currentTimeMillis();
+                    sendStats(data);
+                });
+            };
+
+            // ১) অন্যদের রিঅ্যাকশন (আমার পোস্টে), ১০০টা করে পোস্ট-আইডি
+            final List<String> pids = new ArrayList<>();
+            for (int i = 0; i < cards.length(); i++) pids.add(cards.optJSONObject(i).optString("id"));
+            fetchReactions(me, pids, 0, true, followerIds, reactions, ok -> {
+                try { out.put("reactionsDated", ok); } catch (Exception ignored) { }
+                fin.run();
+            });
+
+            // ২) Memory ভিউ
+            final List<String> mids = new ArrayList<>();
+            for (int i = 0; i < memsA.length(); i++) mids.add(memsA.optJSONObject(i).optString("id"));
+            if (mids.isEmpty()) { fin.run(); return; }
+            get("/rest/v1/memory_views?memory_id=in.(" + ids(mids, 100) + ")&select=memory_id&limit=20000", (ok, rows) -> {
+                for (int i = 0; i < rows.length(); i++) {
+                    String id = rows.optJSONObject(i).optString("memory_id");
+                    try { memViews.put(id, memViews.optInt(id, 0) + 1); } catch (Exception ignored) { }
+                }
+                fin.run();
+            });
+        };
+
+        final Runnable stageA = () -> { if (--pending[0] == 0) stageB.run(); };
+
+        get("/rest/v1/profiles?id=eq." + me + "&select=name,username&limit=1", (ok, rows) -> {
+            JSONObject p = rows.optJSONObject(0);
+            if (p != null) {
+                names[0] = str(p, "name") == null ? "" : str(p, "name");
+                names[1] = str(p, "username") == null ? "" : str(p, "username");
+                myName = names[0];
+            }
+            stageA.run();
+        });
+
+        get("/rest/v1/post_cards_g?user_id=eq." + me + "&status=neq.trashed&order=created_at.desc&limit=1000"
+                + "&select=id,text,privacy,created_at,like_count,view_count,comment_count,share_count,group_id,group_name,shared_post_id", (ok, rows) -> {
+            if (!ok) bad[0] = true;
+            for (int i = 0; i < rows.length(); i++) cards.put(rows.optJSONObject(i));
+            stageA.run();
+        });
+
+        get("/rest/v1/posts?user_id=eq." + me + "&order=created_at.desc&limit=1000&select=id,image_key,activity,birthday_for", (ok, rows) -> {
+            if (ok) {
+                for (int i = 0; i < rows.length(); i++) meta.put(rows.optJSONObject(i).optString("id"), rows.optJSONObject(i));
+                stageA.run();
+            } else {
+                get("/rest/v1/posts?user_id=eq." + me + "&order=created_at.desc&limit=1000&select=id,image_key,activity", (ok2, r2) -> {
+                    for (int i = 0; i < r2.length(); i++) meta.put(r2.optJSONObject(i).optString("id"), r2.optJSONObject(i));
+                    stageA.run();
+                });
+            }
+        });
+
+        get("/rest/v1/shorts?user_id=eq." + me + "&status=neq.deleted&order=created_at.desc&limit=1000&select=id,created_at,views,title,thumb_key", (ok, rows) -> {
+            for (int i = 0; i < rows.length(); i++) shortsA.put(rows.optJSONObject(i));
+            stageA.run();
+        });
+
+        get("/rest/v1/memories?user_id=eq." + me + "&order=created_at.desc&limit=200&select=id,created_at,thumb_key", (ok, rows) -> {
+            if (ok) {
+                for (int i = 0; i < rows.length(); i++) memsA.put(rows.optJSONObject(i));
+                stageA.run();
+            } else {
+                get("/rest/v1/memories?user_id=eq." + me + "&limit=200&select=id,thumb_key", (ok2, r2) -> {
+                    for (int i = 0; i < r2.length(); i++) memsA.put(r2.optJSONObject(i));
+                    stageA.run();
+                });
+            }
+        });
+
+        get("/rest/v1/follows?followee_id=eq." + me + "&select=follower_id,created_at&limit=100000", (ok, rows) -> {
+            if (ok) {
+                for (int i = 0; i < rows.length(); i++) {
+                    JSONObject o = rows.optJSONObject(i);
+                    followerIds.add(o.optString("follower_id"));
+                    followersA.put(ts(o, "created_at"));
+                }
+                stageA.run();
+            } else {
+                flags[0] = false;
+                get("/rest/v1/follows?followee_id=eq." + me + "&select=follower_id&limit=100000", (ok2, r2) -> {
+                    for (int i = 0; i < r2.length(); i++) {
+                        followerIds.add(r2.optJSONObject(i).optString("follower_id"));
+                        followersA.put(0L);
+                    }
+                    stageA.run();
+                });
+            }
+        });
+
+        get("/rest/v1/user_warnings?user_id=eq." + me + "&select=strike_number,created_at,lifted,cycle_closed&order=created_at.desc&limit=50", (ok, rows) -> {
+            flags[1] = ok;
+            for (int i = 0; i < rows.length(); i++) {
+                JSONObject w = rows.optJSONObject(i);
+                warnA.put(new JSONArray().put(w.optInt("strike_number", 1))
+                        .put(w.optBoolean("lifted", false) ? 1 : 0)
+                        .put(w.optBoolean("cycle_closed", false) ? 1 : 0)
+                        .put(ts(w, "created_at")));
+            }
+            stageA.run();
+        });
+    }
+
+    private interface BoolCb { void on(boolean ok); }
+
+    /** post_reactions: ১০০টা করে পোস্ট। created_at না থাকলে (পুরনো স্কিমা) তারিখ ছাড়া গোনে */
+    private void fetchReactions(final String me, final List<String> pids, final int from, final boolean dated,
+                                final Set<String> followerIds, final JSONArray out, final BoolCb done) {
+        if (from >= pids.size()) { done.on(dated); return; }
+        final List<String> chunk = pids.subList(from, Math.min(from + 100, pids.size()));
+        final String sel = dated ? "post_id,user_id,reaction,created_at" : "post_id,user_id,reaction";
+        get("/rest/v1/post_reactions?post_id=in.(" + ids(chunk, 100) + ")&user_id=neq." + me + "&select=" + sel + "&limit=20000", (ok, rows) -> {
+            if (!ok && dated) { fetchReactions(me, pids, from, false, followerIds, out, done); return; }
+            for (int i = 0; i < rows.length(); i++) {
+                JSONObject o = rows.optJSONObject(i);
+                String r = str(o, "reaction");
+                out.put(new JSONArray().put(dated ? ts(o, "created_at") : 0L)
+                        .put(r == null || r.isEmpty() ? "like" : ReactionKit.normalize(r))
+                        .put(followerIds.contains(o.optString("user_id")) ? 1 : 0));
+            }
+            fetchReactions(me, pids, from + 100, dated, followerIds, out, done);
+        });
+    }
+
+    /** পোস্টের ধরন: short | profile | shared | birthday | photo | text (Short-এর ফিড-পোস্ট Short-এর সাথে এক) */
+    private JSONArray buildItems(JSONArray cards, Map<String, JSONObject> meta, JSONArray shorts) {
+        final JSONArray items = new JSONArray();
+        final Map<String, JSONObject> byThumb = new HashMap<>();
+        final Set<String> used = new HashSet<>();
+        for (int i = 0; i < shorts.length(); i++) {
+            JSONObject s = shorts.optJSONObject(i);
+            String tk = str(s, "thumb_key");
+            if (tk != null && !tk.isEmpty()) byThumb.put(tk, s);
+        }
+        for (int i = 0; i < cards.length(); i++) {
+            JSONObject c = cards.optJSONObject(i);
+            JSONObject m = meta.get(c.optString("id"));
+            String img = m == null ? null : str(m, "image_key");
+            String act = m == null ? null : str(m, "activity");
+            String bday = m == null ? null : str(m, "birthday_for");
+            String shared = str(c, "shared_post_id");
+            String kind;
+            if (act != null && act.contains(ShortUploader.SHORT_PHRASE)) kind = "short";
+            else if (act != null && act.startsWith(ProfilePhotoPost.MARK)) kind = "profile";
+            else if (shared != null && !shared.isEmpty()) kind = "shared";
+            else if (bday != null && !bday.isEmpty()) kind = "birthday";
+            else if (img != null && !img.isEmpty()) kind = "photo";
+            else kind = "text";
+
+            long views = c.optLong("view_count", 0);
+            long t = ts(c, "created_at");
+            String title = clip(str(c, "text"), 140);
+            String tk = img == null ? "" : img;
+            String sid = "";
+            if ("short".equals(kind)) {
+                JSONObject s = img == null ? null : byThumb.get(img);
+                if (s != null) {
+                    used.add(s.optString("id"));
+                    sid = s.optString("id");
+                    views = Math.max(views, s.optLong("views", 0));
+                    if (title.isEmpty()) title = clip(str(s, "title"), 140);
+                    long st = ts(s, "created_at");
+                    if (st > 0) t = st;
+                }
+            }
+            try {
+                items.put(new JSONObject()
+                        .put("id", "short".equals(kind) && !sid.isEmpty() ? sid : c.optString("id"))
+                        .put("pid", c.optString("id"))
+                        .put("k", kind)
+                        .put("pv", str(c, "privacy") == null ? "public" : str(c, "privacy"))
+                        .put("g", str(c, "group_name") == null ? "" : str(c, "group_name"))
+                        .put("tx", title)
+                        .put("t", t)
+                        .put("v", views)
+                        .put("l", c.optInt("like_count", 0))
+                        .put("c", c.optInt("comment_count", 0))
+                        .put("s", c.optInt("share_count", 0))
+                        .put("tk", tk));
+            } catch (Exception ignored) { }
+        }
+        // ফিড-পোস্ট ছাড়া পড়ে থাকা Short
+        for (int i = 0; i < shorts.length(); i++) {
+            JSONObject s = shorts.optJSONObject(i);
+            if (used.contains(s.optString("id"))) continue;
+            try {
+                items.put(new JSONObject().put("id", s.optString("id")).put("pid", "").put("k", "short")
+                        .put("pv", "public").put("g", "").put("tx", clip(str(s, "title"), 140))
+                        .put("t", ts(s, "created_at")).put("v", s.optLong("views", 0))
+                        .put("l", 0).put("c", 0).put("s", 0)
+                        .put("tk", str(s, "thumb_key") == null ? "" : str(s, "thumb_key")));
+            } catch (Exception ignored) { }
+        }
+        return items;
+    }
+
+    /** Collaborations: আমাকে যে পোস্টে collaborator করা হয়েছে */
+    private void loadCollabs() {
+        final String me = Me.uid();
+        if (me == null) return;
+        get("/rest/v1/post_collaborators?collaborator_id=eq." + me + "&select=post_id,status&limit=100", (ok, rows) -> {
+            if (!ok || rows.length() == 0) { js("window.fbCollabs&&fbCollabs([])"); return; }
+            final Map<String, String> st = new HashMap<>();
+            final List<String> pids = new ArrayList<>();
+            for (int i = 0; i < rows.length(); i++) {
+                String id = rows.optJSONObject(i).optString("post_id");
+                st.put(id, rows.optJSONObject(i).optString("status"));
+                pids.add(id);
+            }
+            get("/rest/v1/post_cards_g?id=in.(" + ids(pids, 100) + ")&select=id,text,author_name,created_at,view_count,like_count,comment_count,share_count&order=created_at.desc", (ok2, cr) -> {
+                JSONArray a = new JSONArray();
+                for (int i = 0; i < cr.length(); i++) {
+                    JSONObject c = cr.optJSONObject(i);
+                    try {
+                        a.put(new JSONObject().put("pid", c.optString("id")).put("st", st.get(c.optString("id")))
+                                .put("by", str(c, "author_name") == null ? "" : str(c, "author_name"))
+                                .put("tx", clip(str(c, "text"), 140)).put("t", ts(c, "created_at"))
+                                .put("v", c.optInt("view_count", 0)).put("l", c.optInt("like_count", 0))
+                                .put("c", c.optInt("comment_count", 0)).put("s", c.optInt("share_count", 0)));
+                    } catch (Exception ignored) { }
+                }
+                js("window.fbCollabs&&fbCollabs(" + a + ")");
+            });
+        });
+    }
+
+    /** Inspiration hub: Family Book-এর ট্রেন্ডিং Shorts (র‍্যাংক: শেয়ার×৪, কমেন্ট×৩, লাইক×২, ভিউ×১) */
+    private void loadTrending() {
+        ShortStore.loadTrending(20, list -> {
+            JSONArray a = new JSONArray();
+            if (list != null) {
+                for (ShortStore.Info i : list) {
+                    try {
+                        a.put(new JSONObject().put("id", i.id).put("tx", clip(i.title, 120))
+                                .put("v", i.views).put("tk", i.thumbKey == null ? "" : i.thumbKey));
+                    } catch (Exception ignored) { }
+                }
+            }
+            js("window.fbTrending&&fbTrending(" + a + "," + (list != null) + ")");
+        });
+    }
+
+    private final class Bridge {
+        @JavascriptInterface public void people() { h.post(DashboardActivity.this::loadPeople); }
+
+        @JavascriptInterface public void follow(final String uid) {
+            if (uid == null || !uid.matches("[0-9a-fA-F-]{36}")) return;
+            h.post(() -> FollowState.follow(uid, ok ->
+                    js("window.fbFollowed&&fbFollowed(" + lit(uid) + "," + ok + ")")));
+        }
+
+        @JavascriptInterface public void close() { h.post(DashboardActivity.this::finish); }
+
+        /** Analytics / Content: আসল ডাটা (force = true হলে ক্যাশ না দেখে নতুন করে আনে) → JS: window.fbStats(obj) */
+        @JavascriptInterface public void stats(final boolean force) { h.post(() -> loadStats(force)); }
+
+        /** Collaborations → JS: window.fbCollabs([..]) */
+        @JavascriptInterface public void collabs() { h.post(DashboardActivity.this::loadCollabs); }
+
+        /** Inspiration hub (ট্রেন্ডিং Shorts) → JS: window.fbTrending([..], ok) */
+        @JavascriptInterface public void trending() { h.post(DashboardActivity.this::loadTrending); }
+
+        /** ছোট থাম্বনেইল (R2 → data-URL); একবার আনলে ক্যাশ থেকে → JS: window.fbThumb(id, dataUrl) */
+        @JavascriptInterface public void thumb(final String id, final String key) {
+            if (id == null || key == null || key.isEmpty()) return;
+            h.post(() -> {
+                String cached = thumbCache.get(id);
+                if (cached != null) {
+                    js("window.fbThumb&&fbThumb(" + lit(id) + "," + lit(cached) + ")");
+                    return;
+                }
+                if (!thumbBusy.add(id)) return;
+                imageData(key, 240, d -> {
+                    thumbBusy.remove(id);
+                    if (d != null && !d.isEmpty()) thumbCache.put(id, d);
+                    js("window.fbThumb&&fbThumb(" + lit(id) + "," + lit(d) + ")");
+                });
+            });
+        }
+
+        /** Short খোলা (Shorts viewer) */
+        @JavascriptInterface public void openShort(final String id) {
+            if (id == null || !id.matches("[0-9a-fA-F-]{36}")) return;
+            h.post(() -> {
+                ArrayList<String> one = new ArrayList<>();
+                one.add(id);
+                ShortViewerActivity.open(DashboardActivity.this, one, 0);
+            });
+        }
+
+        /** নতুন Short বানানো — সাপ্তাহিক Shorts সীমা মেনে */
+        @JavascriptInterface public void createShort() {
+            h.post(() -> UploadQuota.load(q -> {
+                if (isFinishing()) return;
+                if (q.shortFull()) {
+                    android.widget.Toast.makeText(DashboardActivity.this,
+                            "You have uploaded " + q.shortLimit + " Shorts this week. Please try again in a few days.",
+                            android.widget.Toast.LENGTH_LONG).show();
+                } else if (ShortUploader.isSubmitted()) {
+                    android.widget.Toast.makeText(DashboardActivity.this,
+                            "Previous Short is still uploading, please wait until it finishes",
+                            android.widget.Toast.LENGTH_SHORT).show();
+                } else {
+                    startActivity(new Intent(DashboardActivity.this, ShortCreateActivity.class));
+                }
+            }));
+        }
+
+        /** নতুন Memory (২৪ ঘণ্টা) — সাপ্তাহিক ছবি/Memory কোটা মেনে */
+        @JavascriptInterface public void createMemory() {
+            h.post(() -> UploadQuota.load(q -> {
+                if (isFinishing()) return;
+                if (q.memoryFull()) {
+                    android.widget.Toast.makeText(DashboardActivity.this, UploadQuota.LIMIT_MSG,
+                            android.widget.Toast.LENGTH_LONG).show();
+                } else {
+                    MemoryRow.openCreate(DashboardActivity.this);
+                }
+            }));
+        }
+
+        /** পোস্ট খোলা */
+        @JavascriptInterface public void openPost(final String pid) {
+            if (pid == null || !pid.matches("[0-9a-fA-F-]{36}")) return;
+            h.post(() -> PostViewActivity.open(DashboardActivity.this, pid, false));
+        }
+
+        /** রিঅ্যাকশন/কমেন্ট/শেয়ার-এর শিট (tab: 0 = রিঅ্যাকশন, 1 = কমেন্ট, 2 = শেয়ার) */
+        @JavascriptInterface public void openStats(final String pid, final int likes, final int comments,
+                                                   final int shares, final int tab) {
+            if (pid == null || !pid.matches("[0-9a-fA-F-]{36}")) return;
+            h.post(() -> PostStatsSheet.show(DashboardActivity.this, pid, likes, comments, shares, tab));
+        }
+
+        /** নতুন পোস্ট (What's on your mind) */
+        @JavascriptInterface public void compose() {
+            h.post(() -> startActivity(new Intent(DashboardActivity.this, WhatsOnMindActivity.class)));
+        }
+
+        /** Shorts প্লেলিস্ট */
+        @JavascriptInterface public void playlists() {
+            h.post(() -> startActivity(new Intent(DashboardActivity.this, ShortPlaylistActivity.class)));
+        }
+
+        /** আয় ও উত্তোলন (Payout) */
+        @JavascriptInterface public void payout() {
+            h.post(() -> startActivity(new Intent(DashboardActivity.this, PayoutActivity.class)));
+        }
+
+        /** আসল ডাটা চাওয়া (পেজ খোলার সময় ও রিফ্রেশে) */
+        @JavascriptInterface public void load() { h.post(DashboardActivity.this::loadAll); }
+
+        /** কমেন্টে রিপ্লাই: comments টেবিলে parent_id সহ সারি */
+        @JavascriptInterface public void reply(final String parentId, final String postId,
+                                               final String toUid, final String text) {
+            h.post(() -> sendReply(parentId, postId, toUid, text));
+        }
+
+        /** "Other" গ্রিড: settings | status | problem | rules */
+        @JavascriptInterface public void open(final String what) {
+            h.post(() -> {
+                Context c = DashboardActivity.this;
+                if ("settings".equals(what)) {
+                    SettingsGate.open(c, new Intent(c, SettingsActivity.class));
+                } else if ("status".equals(what)) {        // Family Status = Profile status
+                    SettingsGate.open(c, new Intent(c, AccountStatusActivity.class)
+                            .putExtra(AccountStatusActivity.EXTRA_START, "profile"));
+                } else if ("problem".equals(what)) {       // Family Problem = Report a problem
+                    SettingsGate.open(c, new Intent(c, ReportProblemActivity.class));
+                } else if ("rules".equals(what)) {         // Family Rules = Terms & Conditions
+                    c.startActivity(new Intent(c, TermsActivity.class).putExtra(TermsActivity.EXTRA_PAGE, "terms"));
+                }
+            });
+        }
+    }
+}

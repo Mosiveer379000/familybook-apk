@@ -747,7 +747,7 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
         findViewById(R.id.btnDashboard).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                soon("Dashboard");
+                DashboardActivity.open(ProfileActivity.this);
             }
         });
         findViewById(R.id.btnSettings).setOnClickListener(new View.OnClickListener() {

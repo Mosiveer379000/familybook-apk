@@ -281,7 +281,7 @@
             <ImageView
                 android:id="@+id/navShop"
                 android:layout_width="match_parent"
-                android:layout_height="27dp"
+                android:layout_height="24dp"
                 android:layout_gravity="center_vertical"
                 android:contentDescription="ClayStore"
                 android:src="@drawable/marketplace"
@@ -345,7 +345,7 @@
 
             <ImageView
                 android:layout_width="match_parent"
-                android:layout_height="27dp"
+                android:layout_height="23dp"
                 android:layout_gravity="center_vertical"
                 android:contentDescription="Groups"
                 android:src="@drawable/ic_tm_groups"
@@ -399,12 +399,12 @@
             android:focusable="true">
 
             <ImageView
-                android:layout_width="match_parent"
-                android:layout_height="27dp"
-                android:layout_gravity="center_vertical"
+                android:id="@+id/imgTabAvatar"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="center"
                 android:contentDescription="Profile"
-                android:src="@drawable/ic_profile"
-                android:tint="@color/h_icon" />
+                android:src="@drawable/ic_profile" />
         </FrameLayout>
 
         <FrameLayout
@@ -450,11 +450,11 @@
 
             <ImageView
                 android:id="@+id/imgNavAvatar"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
                 android:layout_gravity="center"
                 android:background="@drawable/bg_h_ring"
-                android:padding="2dp"
+                android:padding="3dp"
                 android:src="@drawable/ic_profile" />
         </FrameLayout>
     </LinearLayout>

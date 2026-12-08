@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <title>Content</title>
+  <link rel="stylesheet" href="dashboard.css" />
+
+  <style>
+    /* Base native mobile web app styling */
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: #E9EBEE;
+      color: #050505;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", "Hind Siliguri", sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      min-height: 100dvh;
+    }
+
+    /* Mobile Web App Container */
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100dvh;
+      background-color: #FFFFFF;
+      position: relative;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 28px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Hide scrollbars cleanly */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Bottom Sheet Backdrop & Transitions */
+    .sheet-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 999;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+    }
+
+    .sheet-backdrop.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .bottom-sheet {
+      width: 100%;
+      max-width: 430px;
+      background-color: #F2F3F5;
+      border-top-left-radius: 18px;
+      border-top-right-radius: 18px;
+      padding: 10px 16px calc(24px + env(safe-area-inset-bottom)) 16px;
+      transform: translateY(100%);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      max-height: 88dvh;
+      overflow-y: auto;
+      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.14);
+    }
+
+    .sheet-backdrop.active .bottom-sheet {
+      transform: translateY(0);
+    }
+
+    /* Drag handle pill */
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      background-color: #8A8D91;
+      border-radius: 999px;
+      margin: 0 auto 12px auto;
+    }
+
+    /* Custom Facebook Radio Button */
+    .fb-radio {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #65676B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .fb-radio.checked {
+      border-color: #1877F2;
+    }
+
+    .fb-radio.checked::after {
+      content: "";
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background-color: #1877F2;
+    }
+
+    /* Toast Notification */
+    .fb-toast {
+      position: fixed;
+      bottom: calc(24px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1C1E21;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 1100;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    }
+
+    .fb-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Single line truncation for Bengali & English titles */
+    .line-clamp-1-custom {
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Web App Container -->
+  <div class="app-shell" id="appShell">
+
+    <!-- =========================================================
+         VIEW 1: MAIN CONTENT SCREEN
+    ========================================================= -->
+    <div id="mainContentView" class="flex flex-col flex-1 bg-white">
+
+      <!-- Top Header Bar -->
+      <header class="sticky top-0 z-30 bg-white px-3.5 h-[52px] flex items-center justify-between border-b border-gray-100">
+        <!-- Back anchor button -->
+        <a href="overview.html" onclick="if(!document.referrer){event.preventDefault(); showToast('Back to Overview');}" aria-label="Back to Overview"
+           class="w-9 h-9 -ml-1.5 flex items-center justify-center rounded-full active:bg-gray-100 text-[#050505] no-underline">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#050505" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </a>
+
+        <!-- Center Title -->
+        <h1 class="text-[18px] font-bold tracking-[-0.01em] text-[#050505]">Content</h1>
+
+        <!-- Right Plus Button (Opens Create a post sheet) -->
+        <button id="openCreateSheetBtn" type="button" onclick="openModal('createPostBackdrop')" aria-label="Create content"
+                class="w-9 h-9 -mr-1.5 flex items-center justify-center rounded-full active:bg-gray-100 text-[#050505]">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#050505" stroke-width="2.1" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+      </header>
+
+      <!-- Horizontal Scrollable Navigation Tabs -->
+      <nav class="px-3.5 pt-2 pb-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar bg-white" id="topTabs">
+        <button type="button" data-tab="library" onclick="switchTab('library')"
+                class="tab-pill px-3.5 py-[7px] rounded-full text-[14.5px] font-semibold whitespace-nowrap bg-[#E7F3FF] text-[#1877F2] transition-colors">
+          Library
+        </button>
+        <button type="button" data-tab="collaborations" onclick="switchTab('collaborations')"
+                class="tab-pill px-3.5 py-[7px] rounded-full text-[14.5px] font-semibold whitespace-nowrap bg-transparent text-[#050505] active:bg-gray-100 transition-colors">
+          Collaborations
+        </button>
+        <button type="button" data-tab="inspiration" onclick="switchTab('inspiration')"
+                class="tab-pill px-3.5 py-[7px] rounded-full text-[14.5px] font-semibold whitespace-nowrap bg-transparent text-[#050505] active:bg-gray-100 transition-colors">
+          Inspiration hub
+        </button>
+        <button type="button" data-tab="playlists" onclick="switchTab('playlists')"
+                class="tab-pill px-3.5 py-[7px] rounded-full text-[14.5px] font-semibold whitespace-nowrap bg-transparent text-[#050505] active:bg-gray-100 transition-colors">
+          Playlists
+        </button>
+      </nav>
+
+      <div id="loadBanner" style="display:none;margin:4px 14px 8px;font-size:12px;color:#65676B;background:#F0F2F5;border-radius:10px;padding:8px 12px"></div>
+
+      <!-- Tab Content Container -->
+      <main id="libraryTabContent" class="flex-1 flex flex-col">
+
+        <!-- Highlight Cards Section (Most viewed & Most engaged) -->
+        <section id="highlightCardsSection" class="px-3.5 pt-1.5 pb-3 flex items-start gap-3">
+          <!-- Card 1: Most viewed -->
+          <div id="openMostViewedBtn" role="button" tabindex="0" onclick="openSubPage('viewed')"
+               class="w-[116px] flex flex-col items-center cursor-pointer group active:opacity-85">
+            <div id="mvTile" class="w-[116px] h-[116px] rounded-[14px] overflow-hidden border border-gray-200 shadow-[0_1px_3px_rgba(0,0,0,0.06)] bg-white relative"></div>
+            <span class="mt-2 text-[13.5px] font-semibold text-[#050505] leading-tight">Most viewed</span>
+            <span class="mt-0.5 text-[12px] text-[#65676B] leading-tight">Last 28 days</span>
+          </div>
+
+          <!-- Card 2: Most engaged -->
+          <div id="openMostEngagedBtn" role="button" tabindex="0" onclick="openSubPage('engaged')"
+               class="w-[116px] flex flex-col items-center cursor-pointer group active:opacity-85">
+            <div id="meTile" class="w-[116px] h-[116px] rounded-[14px] overflow-hidden border border-gray-200 shadow-[0_1px_3px_rgba(0,0,0,0.06)] bg-white relative"></div>
+            <span class="mt-2 text-[13.5px] font-semibold text-[#050505] leading-tight">Most engaged</span>
+            <span class="mt-0.5 text-[12px] text-[#65676B] leading-tight">Last 28 days</span>
+          </div>
+        </section>
+
+        <!-- Filter & View Controls Bar -->
+        <section class="px-3.5 py-2 flex items-center justify-between gap-2 bg-white sticky top-[52px] z-20">
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <!-- Date Range Pill -->
+            <button id="dateRangePill" type="button" onclick="openDateRangeSheet()"
+                    class="h-[34px] px-3 rounded-[8px] bg-[#E4E6EB] text-[#050505] text-[13.5px] font-semibold flex items-center gap-1.5 whitespace-nowrap active:opacity-80 transition-colors">
+              <svg id="datePillIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+                <rect x="7" y="14" width="2" height="2" fill="currentColor"></rect>
+                <rect x="11" y="14" width="2" height="2" fill="currentColor"></rect>
+                <rect x="15" y="14" width="2" height="2" fill="currentColor"></rect>
+              </svg>
+              <span id="datePillText">All time</span>
+            </button>
+
+            <!-- Filters Pill -->
+            <button id="filtersPill" type="button" onclick="openModal('filtersBackdrop')"
+                    class="h-[34px] px-3 rounded-[8px] bg-[#E4E6EB] text-[#050505] text-[13.5px] font-semibold flex items-center gap-1.5 whitespace-nowrap active:opacity-80 transition-colors">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <line x1="4" y1="8" x2="20" y2="8"></line>
+                <circle cx="9" cy="8" r="2.2" fill="currentColor"></circle>
+                <line x1="4" y1="16" x2="20" y2="16"></line>
+                <circle cx="15" cy="16" r="2.2" fill="currentColor"></circle>
+              </svg>
+              <span id="filtersPillText">Filters</span>
+            </button>
+
+            <!-- Views / Metric Displayed Pill -->
+            <button id="viewsMetricPill" type="button" onclick="openMetricSheet()"
+                    class="h-[34px] px-3 rounded-[8px] bg-[#E7F3FF] text-[#1877F2] text-[13.5px] font-semibold flex items-center gap-1.5 whitespace-nowrap active:opacity-80 transition-colors">
+              <svg id="metricPillIcon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 5C6.5 5 2 9.5 1 12c1 2.5 5.5 7 11 7s10-4.5 11-7c-1-2.5-5.5-7-11-7zm0 11.5c-2.5 0-4.5-2-4.5-4.5s2-4.5 4.5-4.5 4.5 2 4.5 4.5-2 4.5-4.5 4.5zm0-7.2c-1.5 0-2.7 1.2-2.7 2.7s1.2 2.7 2.7 2.7 2.7-1.2 2.7-2.7-1.2-2.7-2.7-2.7z"/>
+              </svg>
+              <span id="metricPillText">Views</span>
+            </button>
+          </div>
+
+          <!-- Right View Toggle Button -->
+          <button id="viewToggleBtn" type="button" onclick="toggleViewMode()" aria-label="Toggle Grid or List View"
+                  class="w-[44px] h-[34px] rounded-[8px] bg-[#E4E6EB] text-[#050505] flex items-center justify-center flex-shrink-0 active:opacity-80">
+            <svg id="viewToggleIcon" width="16" height="16" viewBox="0 0 18 18" fill="currentColor">
+              <rect x="1" y="1" width="4" height="4" rx="0.6"/>
+              <rect x="7" y="1" width="4" height="4" rx="0.6"/>
+              <rect x="13" y="1" width="4" height="4" rx="0.6"/>
+              <rect x="1" y="7" width="4" height="4" rx="0.6"/>
+              <rect x="7" y="7" width="4" height="4" rx="0.6"/>
+              <rect x="13" y="7" width="4" height="4" rx="0.6"/>
+              <rect x="1" y="13" width="4" height="4" rx="0.6"/>
+              <rect x="7" y="13" width="4" height="4" rx="0.6"/>
+              <rect x="13" y="13" width="4" height="4" rx="0.6"/>
+            </svg>
+          </button>
+        </section>
+
+        <!-- Dynamic Posts Container -->
+        <section id="postsContainer" class="flex-1 pb-10"></section>
+
+      </main>
+
+      <!-- Secondary Tabs Placeholder Content -->
+      <main id="otherTabContent" class="hidden flex-1 flex-col" style="padding:8px 14px 24px">
+        <div class="w-16 h-16 rounded-full bg-[#E7F3FF] text-[#1877F2] flex items-center justify-center mb-3">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+            <line x1="12" y1="8" x2="12" y2="16"></line>
+            <line x1="8" y1="12" x2="16" y2="12"></line>
+          </svg>
+        </div>
+        <h2 id="otherTabTitle" class="text-[17px] font-bold text-[#050505]">Collaborations</h2>
+        <p id="otherTabDesc" class="text-[13.5px] text-[#65676B] mt-1 max-w-[260px]">
+          Manage your brand partnerships, collabs, and shared content insights here.
+        </p>
+        <button type="button" onclick="switchTab('library')"
+                class="mt-4 px-4 py-2 rounded-[8px] bg-[#1877F2] text-white text-[14px] font-semibold">
+          Back to Library
+        </button>
+      </main>
+    </div>
+
+    <!-- =========================================================
+         VIEW 2: "MOST VIEWED" / "MOST ENGAGED" SUB-PAGE
+    ========================================================= -->
+    <div id="subPageView" class="hidden flex-col flex-1 bg-white">
+      <!-- Top Header Bar -->
+      <header class="sticky top-0 z-30 bg-white px-3.5 h-[52px] flex items-center justify-between border-b border-gray-100">
+        <button id="closeSubPageBtn" type="button" onclick="closeSubPage()" aria-label="Back to Content"
+                class="w-9 h-9 -ml-1.5 flex items-center justify-center rounded-full active:bg-gray-100 text-[#050505]">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#050505" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+
+        <h1 id="subPageTitle" class="text-[18px] font-bold tracking-[-0.01em] text-[#050505]">Most viewed</h1>
+
+        <div class="w-9 h-9"></div>
+      </header>
+
+      <!-- Sub-page Filter Row -->
+      <div class="px-3.5 py-2 flex items-center justify-between">
+        <button id="subPageDatePill" type="button" onclick="showToast('Showing top posts from Last 28 days')"
+                class="h-[34px] px-3 rounded-[8px] bg-[#E7F3FF] text-[#1877F2] text-[13.5px] font-semibold flex items-center gap-1.5">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+            <rect x="7" y="14" width="2" height="2" fill="currentColor"></rect>
+            <rect x="11" y="14" width="2" height="2" fill="currentColor"></rect>
+            <rect x="15" y="14" width="2" height="2" fill="currentColor"></rect>
+          </svg>
+          <span>Last 28 days</span>
+        </button>
+
+        <button id="subPageGridBtn" type="button" onclick="toggleSubPageLayout()"
+                class="w-[44px] h-[34px] rounded-[8px] bg-[#E4E6EB] text-[#050505] flex items-center justify-center">
+          <svg id="subPageGridIcon" width="16" height="16" viewBox="0 0 18 18" fill="currentColor">
+            <rect x="1" y="1" width="4" height="4" rx="0.6"/>
+            <rect x="7" y="1" width="4" height="4" rx="0.6"/>
+            <rect x="13" y="1" width="4" height="4" rx="0.6"/>
+            <rect x="1" y="7" width="4" height="4" rx="0.6"/>
+            <rect x="7" y="7" width="4" height="4" rx="0.6"/>
+            <rect x="13" y="7" width="4" height="4" rx="0.6"/>
+            <rect x="1" y="13" width="4" height="4" rx="0.6"/>
+            <rect x="7" y="13" width="4" height="4" rx="0.6"/>
+            <rect x="13" y="13" width="4" height="4" rx="0.6"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Sub-page Posts List -->
+      <div id="subPageListContainer" class="flex-1 pb-10"></div>
+    </div>
+
+  </div>
+
+  <!-- =========================================================
+       BOTTOM SHEET 1: FILTERS (6 Post Type Cards in 2x3 Grid)
+  ========================================================= -->
+  <div id="filtersBackdrop" class="sheet-backdrop" onclick="closeModal('filtersBackdrop')">
+    <div class="bottom-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <h2 class="text-center text-[17px] font-bold text-[#050505] mb-3.5">Filters</h2>
+
+      <!-- Card 1: Post type -->
+      <div class="bg-white rounded-[14px] p-3.5 mb-3 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+        <div class="text-[15px] font-bold text-[#050505] mb-3">Post type</div>
+        <div class="grid grid-cols-3 gap-2.5" id="postTypeGrid">
+          <button type="button" data-type="All" onclick="selectPostType('All', this)"
+                  class="type-card h-[76px] rounded-[10px] border-2 border-[#1877F2] bg-white flex flex-col items-center justify-center gap-1.5 transition-all">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="#050505">
+              <rect x="4" y="4" width="16" height="16" rx="4"/>
+              <line x1="8" y1="9" x2="13" y2="9" stroke="#FFF" stroke-width="1.8" stroke-linecap="round"/>
+              <line x1="8" y1="12.5" x2="16" y2="12.5" stroke="#FFF" stroke-width="1.8" stroke-linecap="round"/>
+              <line x1="8" y1="16" x2="16" y2="16" stroke="#FFF" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <span class="text-[13px] font-medium text-[#050505]">All</span>
+          </button>
+
+          <button type="button" data-type="Shorts" onclick="selectPostType('Shorts', this)"
+                  class="type-card h-[76px] rounded-[10px] border border-[#CED0D4] bg-white flex flex-col items-center justify-center gap-1.5 transition-all">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <rect x="3.5" y="4.5" width="17" height="15" rx="3.5" fill="#050505"/>
+              <line x1="3.5" y1="9" x2="20.5" y2="9" stroke="#FFFFFF" stroke-width="1.5"/>
+              <line x1="8.5" y1="4.5" x2="10" y2="9" stroke="#FFFFFF" stroke-width="1.5"/>
+              <line x1="14" y1="4.5" x2="15.5" y2="9" stroke="#FFFFFF" stroke-width="1.5"/>
+              <polygon points="10.5,11.5 15.5,14.2 10.5,17" fill="#FFFFFF"/>
+            </svg>
+            <span class="text-[13px] font-medium text-[#050505]">Shorts</span>
+          </button>
+
+          <button type="button" data-type="Photos" onclick="selectPostType('Photos', this)"
+                  class="type-card h-[76px] rounded-[10px] border border-[#CED0D4] bg-white flex flex-col items-center justify-center gap-1.5 transition-all">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#050505" stroke-width="2">
+              <rect x="3" y="4" width="18" height="16" rx="3.5"/>
+              <circle cx="8.5" cy="9.5" r="1.6" fill="#050505"/>
+              <path d="M4 18l5.5-5.5 4 4 3-3L20 17v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="#050505"/>
+            </svg>
+            <span class="text-[13px] font-medium text-[#050505]">Photos</span>
+          </button>
+
+          <button type="button" data-type="Memories" onclick="selectPostType('Memories', this)"
+                  class="type-card h-[76px] rounded-[10px] border border-[#CED0D4] bg-white flex flex-col items-center justify-center gap-1.5 transition-all">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M3 6.5C3 5.7 3.7 5 4.5 5H11v14H4.5C3.7 19 3 18.3 3 17.5v-11z" stroke="#050505" stroke-width="1.8"/>
+              <path d="M12 4.5L20 6v13l-8-1.5V4.5z" fill="#050505"/>
+            </svg>
+            <span class="text-[13px] font-medium text-[#050505]">Memories</span>
+          </button>
+
+          <button type="button" data-type="Text" onclick="selectPostType('Text', this)"
+                  class="type-card h-[76px] rounded-[10px] border border-[#CED0D4] bg-white flex flex-col items-center justify-center gap-1.5 transition-all">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#050505" stroke-width="1.9" stroke-linecap="round"><line x1="5" y1="7" x2="19" y2="7"/><line x1="5" y1="12" x2="19" y2="12"/><line x1="5" y1="17" x2="13" y2="17"/></svg>
+            <span class="text-[13px] font-medium text-[#050505]">Text</span>
+          </button>
+
+          <button type="button" data-type="Shared" onclick="selectPostType('Shared', this)"
+                  class="type-card h-[76px] rounded-[10px] border border-[#CED0D4] bg-white flex flex-col items-center justify-center gap-1.5 transition-all">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#050505" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 3 21 7 17 11"/><path d="M3 11V9a2 2 0 0 1 2-2h16"/><polyline points="7 21 3 17 7 13"/><path d="M21 13v2a2 2 0 0 1-2 2H3"/></svg>
+            <span class="text-[13px] font-medium text-[#050505]">Shared</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Card 2: Post status -->
+      <div onclick="showToast('Posts in your Post bin trash are not counted here')"
+           class="bg-white rounded-[14px] px-4 py-3.5 mb-3 flex items-center justify-between cursor-pointer active:bg-gray-50 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+        <div>
+          <div class="text-[15px] font-bold text-[#050505] leading-tight">Post status</div>
+          <div class="text-[13.5px] text-[#65676B] mt-0.5">Published</div>
+        </div>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#65676B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </div>
+
+      <!-- Card 3: Post placement -->
+      <div onclick="cyclePlacement()"
+           class="bg-white rounded-[14px] px-4 py-3.5 flex items-center justify-between cursor-pointer active:bg-gray-50 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+        <div>
+          <div class="text-[15px] font-bold text-[#050505] leading-tight">Post placement</div>
+          <div id="placementText" class="text-[13.5px] text-[#65676B] mt-0.5">All</div>
+        </div>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#65676B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       BOTTOM SHEET 1B: METRIC DISPLAYED
+  ========================================================= -->
+  <div id="metricDisplayedBackdrop" class="sheet-backdrop" onclick="closeModal('metricDisplayedBackdrop')">
+    <div class="bottom-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <h2 class="text-center text-[17px] font-bold text-[#050505] mb-3.5">Metric displayed</h2>
+
+      <div class="bg-white rounded-[14px] px-4 py-1.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]" id="metricRadioList">
+        <div data-metric="Views" onclick="selectMetric('Views')" class="metric-option py-3 flex items-center justify-between cursor-pointer border-b border-gray-100">
+          <span class="text-[15.5px] text-[#050505]">Views (default)</span>
+          <div class="fb-radio checked"></div>
+        </div>
+        <div data-metric="Earnings" onclick="selectMetric('Earnings')" class="metric-option py-3 flex items-center justify-between cursor-pointer border-b border-gray-100">
+          <span class="text-[15.5px] text-[#050505]">Earnings</span>
+          <div class="fb-radio"></div>
+        </div>
+        
+        <div data-metric="Reactions" onclick="selectMetric('Reactions')" class="metric-option py-3 flex items-center justify-between cursor-pointer border-b border-gray-100">
+          <span class="text-[15.5px] text-[#050505]">Reactions</span>
+          <div class="fb-radio"></div>
+        </div>
+        <div data-metric="Comments" onclick="selectMetric('Comments')" class="metric-option py-3 flex items-center justify-between cursor-pointer border-b border-gray-100">
+          <span class="text-[15.5px] text-[#050505]">Comments</span>
+          <div class="fb-radio"></div>
+        </div>
+        
+        <div data-metric="Shares" onclick="selectMetric('Shares')" class="metric-option py-3 flex items-center justify-between cursor-pointer">
+          <span class="text-[15.5px] text-[#050505]">Shares</span>
+          <div class="fb-radio"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       BOTTOM SHEET 2: DATE RANGE
+  ========================================================= -->
+  <div id="dateRangeBackdrop" class="sheet-backdrop" onclick="closeModal('dateRangeBackdrop')">
+    <div class="bottom-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <h2 class="text-center text-[17px] font-bold text-[#050505] mb-3.5">Date range</h2>
+
+      <!-- Radio List Card -->
+      <div class="bg-white rounded-[14px] px-4 py-1.5 mb-3 shadow-[0_1px_2px_rgba(0,0,0,0.04)]" id="dateRadioList">
+        <div data-range="All time" onclick="selectPendingDateRange('All time')" class="date-option py-3 flex items-center justify-between cursor-pointer border-b border-gray-100">
+          <span class="text-[15.5px] text-[#050505]">All time (default)</span>
+          <div class="fb-radio checked"></div>
+        </div>
+        <div data-range="Today" onclick="selectPendingDateRange('Today')" class="date-option py-3 flex items-center justify-between cursor-pointer border-b border-gray-100">
+          <span class="text-[15.5px] text-[#050505]">Today</span>
+          <div class="fb-radio"></div>
+        </div>
+        <div data-range="Last 7 days" onclick="selectPendingDateRange('Last 7 days')" class="date-option py-3 flex items-center justify-between cursor-pointer border-b border-gray-100">
+          <span class="text-[15.5px] text-[#050505]">Last 7 days</span>
+          <div class="fb-radio"></div>
+        </div>
+        <div data-range="Last 28 days" onclick="selectPendingDateRange('Last 28 days')" class="date-option py-3 flex items-center justify-between cursor-pointer border-b border-gray-100">
+          <span class="text-[15.5px] text-[#050505]">Last 28 days</span>
+          <div class="fb-radio"></div>
+        </div>
+        <div data-range="Last 6 months" onclick="selectPendingDateRange('Last 6 months')" class="date-option py-3 flex items-center justify-between cursor-pointer border-b border-gray-100">
+          <span class="text-[15.5px] text-[#050505]">Last 6 months</span>
+          <div class="fb-radio"></div>
+        </div>
+        <div data-range="This year" onclick="selectPendingDateRange('This year')" class="date-option py-3 flex items-center justify-between cursor-pointer">
+          <span class="text-[15.5px] text-[#050505]">This year</span>
+          <div class="fb-radio"></div>
+        </div>
+      </div>
+
+      <!-- Start Date & End Date Inputs -->
+      <div class="grid grid-cols-2 gap-2.5 mb-3.5">
+        <label class="bg-white rounded-[10px] border border-[#CED0D4] px-3 h-[46px] flex items-center justify-between cursor-pointer relative overflow-hidden">
+          <span id="startDateText" class="text-[14px] text-[#65676B]">Start date</span>
+          <input id="startDateInput" type="date" onchange="pickCustomDate('start', this.value)" class="absolute inset-0 opacity-0 cursor-pointer" />
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#65676B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+            <rect x="7" y="14" width="2" height="2" fill="#65676B"></rect>
+            <rect x="11" y="14" width="2" height="2" fill="#65676B"></rect>
+            <rect x="15" y="14" width="2" height="2" fill="#65676B"></rect>
+          </svg>
+        </label>
+
+        <label class="bg-white rounded-[10px] border border-[#CED0D4] px-3 h-[46px] flex items-center justify-between cursor-pointer relative overflow-hidden">
+          <span id="endDateText" class="text-[14px] text-[#65676B]">End date</span>
+          <input id="endDateInput" type="date" onchange="pickCustomDate('end', this.value)" class="absolute inset-0 opacity-0 cursor-pointer" />
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#65676B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+            <rect x="7" y="14" width="2" height="2" fill="#65676B"></rect>
+            <rect x="11" y="14" width="2" height="2" fill="#65676B"></rect>
+            <rect x="15" y="14" width="2" height="2" fill="#65676B"></rect>
+          </svg>
+        </label>
+      </div>
+
+      <!-- Primary Blue Done Button -->
+      <button id="applyDateRangeBtn" type="button" onclick="applyDateRange()"
+              class="w-full h-[42px] rounded-[8px] bg-[#1877F2] active:bg-[#166FE5] text-white text-[15px] font-semibold transition-colors">
+        Done
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       BOTTOM SHEET 3: CREATE A POST
+  ========================================================= -->
+  <div id="createPostBackdrop" class="sheet-backdrop" onclick="closeModal('createPostBackdrop')">
+    <div class="bottom-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+
+      <!-- Top White Card: Create a post -->
+      <div onclick="handleCreateAction('post')"
+           class="bg-white rounded-[14px] p-3.5 mb-2.5 flex items-center justify-between cursor-pointer active:bg-gray-50 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+        <div class="flex items-center gap-3">
+          <div class="w-[52px] h-[52px] rounded-full overflow-hidden border border-gray-200 flex-shrink-0 bg-gradient-to-b from-[#BCE6E6] to-[#E6F4F1] relative">
+            <svg viewBox="0 0 60 60" class="w-full h-full">
+              <defs>
+                <radialGradient id="skyGlow" cx="50%" cy="35%" r="60%">
+                  <stop offset="0%" stop-color="#E6FAFA"/>
+                  <stop offset="100%" stop-color="#9BD3D3"/>
+                </radialGradient>
+              </defs>
+              <rect width="60" height="60" fill="url(#skyGlow)"/>
+              <path d="M10 60 C12 44, 48 44, 50 60 Z" fill="#2E3235"/>
+              <path d="M24 44 L30 52 L36 44 Z" fill="#1C1E21"/>
+              <rect x="26" y="34" width="8" height="10" fill="#B68A6E"/>
+              <ellipse cx="30" cy="24" rx="10" ry="12" fill="#C49578"/>
+              <path d="M20 21 C20 11, 40 11, 40 21 C38 16, 22 16, 20 21 Z" fill="#1D1B1A"/>
+              <rect x="21" y="21" width="7.5" height="4.5" rx="1.5" fill="#18191A"/>
+              <rect x="31.5" y="21" width="7.5" height="4.5" rx="1.5" fill="#18191A"/>
+              <line x1="28.5" y1="22.5" x2="31.5" y2="22.5" stroke="#18191A" stroke-width="1.4"/>
+            </svg>
+          </div>
+          <div>
+            <div class="text-[17px] font-bold text-[#050505] leading-snug">Create a post</div>
+            <div class="text-[14px] text-[#65676B]">What's on your mind?</div>
+          </div>
+        </div>
+
+        <div class="w-9 h-9 flex items-center justify-center text-[#2E8B3E]">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2E8B3E" stroke-width="2">
+            <rect x="3" y="4" width="18" height="16" rx="3"/>
+            <circle cx="8.5" cy="9.5" r="1.5" fill="#2E8B3E"/>
+            <path d="M4 18l5.5-5.5 3.5 3.5 3-3L20 17v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="#2E8B3E"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Bottom 3-Column Grid: Story, Reel, Live -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <button type="button" onclick="handleCreateAction('memory')"
+                class="bg-white rounded-[14px] py-4 px-2 flex flex-col items-center justify-center gap-2.5 active:bg-gray-50 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+          <div class="w-[46px] h-[46px] rounded-full bg-[#1877F2] flex items-center justify-center text-white">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="8.5" stroke-dasharray="3.2 2.4"/>
+              <line x1="12" y1="8.5" x2="12" y2="15.5"/>
+              <line x1="8.5" y1="12" x2="15.5" y2="12"/>
+            </svg>
+          </div>
+          <span class="text-[15px] font-semibold text-[#050505]">Memory</span>
+        </button>
+
+        <button type="button" onclick="handleCreateAction('short')"
+                class="bg-white rounded-[14px] py-4 px-2 flex flex-col items-center justify-center gap-2.5 active:bg-gray-50 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+          <div class="w-[46px] h-[46px] rounded-full flex items-center justify-center text-white"
+               style="background: linear-gradient(135deg, #D93B6B 0%, #F16529 55%, #F7941D 100%);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="#FFFFFF">
+              <path d="M5 7h14v10a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 17V7z"/>
+              <path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5V7H5v-.5z" fill="#FFFFFF"/>
+              <line x1="9" y1="4" x2="10.5" y2="7" stroke="#E04E4E" stroke-width="1.6"/>
+              <line x1="14" y1="4" x2="15.5" y2="7" stroke="#E04E4E" stroke-width="1.6"/>
+              <polygon points="10.5,10.5 15,13 10.5,15.5" fill="#E04E4E"/>
+            </svg>
+          </div>
+          <span class="text-[15px] font-semibold text-[#050505]">Short</span>
+        </button>
+
+        <button type="button" onclick="handleCreateAction('live')"
+                class="bg-white rounded-[14px] py-4 px-2 flex flex-col items-center justify-center gap-2.5 active:bg-gray-50 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+          <div class="w-[46px] h-[46px] rounded-full bg-[#E4262E] flex items-center justify-center text-white">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="#FFFFFF">
+              <rect x="4" y="7" width="11" height="10" rx="2.5"/>
+              <polygon points="16,10 20.5,7.5 20.5,16.5 16,14"/>
+              <circle cx="9.5" cy="12" r="1.6" fill="#E4262E"/>
+            </svg>
+          </div>
+          <span class="text-[15px] font-semibold text-[#050505]">Live voice</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Feedback -->
+  <div id="fbToast" class="fb-toast"></div>
+
+  <!-- =========================================================
+       APPLICATION LOGIC & DATA (FIXED & COMPLETE)
+  ========================================================= -->
+  <script>
+    // ==================== Content — আসল Family Book ডাটা ====================
+    // Android: FBDash.stats() → window.fbStats(obj)
+    //   items    : আমার পোস্ট + Shorts {id,pid,k,pv,g,tx,t,v,l,c,s,tk}
+    //            k = short | photo | profile | text | shared | birthday
+    //   memories : ২৪ ঘণ্টার Memory {id,t,v,tk}
+    // Collaborations: FBDash.collabs() → fbCollabs([...])
+    // Inspiration hub: FBDash.trending() → fbTrending([...], ok)
+    // Earnings: Monetize "Coming soon" — সব জায়গায় $0.00 (ডেমো)।
+
+    const DAY = 86400000;
+    const EARN = '$0.00';
+    const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const PAGE_SIZE = 30;
+
+    let D = null;                  // সার্ভার থেকে আসা ডাটা
+    let LIB = [];                  // লাইব্রেরির সব কনটেন্ট (পোস্ট + Short + Memory)
+    let shown = PAGE_SIZE;         // লিস্টে এখন কতটা দেখানো হচ্ছে
+    const THUMB = {};              // id -> data-URL
+    let COLLABS = null, TRENDING = null;
+
+    const TYPE_LABEL = {
+      short: 'Short', photo: 'Photo', profile: 'Photo', text: 'Text',
+      shared: 'Shared', birthday: 'Birthday wish', memory: 'Memory'
+    };
+    // ফিল্টার কার্ড -> কোন ধরনগুলো
+    const FILTER_KINDS = {
+      Shorts: ['short'], Photos: ['photo', 'profile'], Memories: ['memory'],
+      Text: ['text', 'birthday'], Shared: ['shared']
+    };
+
+    // App State
+    let state = {
+      activeTab: 'library',
+      viewMode: 'list',
+      subPageMode: 'viewed',
+      subPageGrid: false,
+      dateRange: 'All time',
+      pendingDateRange: 'All time',
+      customStart: '', customEnd: '',
+      postTypeFilter: 'All',
+      placement: 'All',
+      metricMode: 'Views'
+    };
+
+    // ---------- সহায়ক ----------
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str == null ? '' : String(str);
+      return div.innerHTML;
+    }
+    function compact(n) {
+      n = Number(n) || 0;
+      if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M';
+      if (n >= 1e3) return (n / 1e3).toFixed(n >= 1e4 ? 0 : 1).replace(/\.0$/, '') + 'K';
+      return String(Math.round(n));
+    }
+    function fmtDateTime(t) {
+      if (!t) return '';
+      const d = new Date(t);
+      return MON[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear() + ' ' +
+        d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    }
+    function startOfToday() {
+      if (D && D.today) return D.today;
+      const d = new Date();
+      return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    }
+
+    function buildLibrary() {
+      LIB = [];
+      ((D && D.items) || []).forEach(i => LIB.push(Object.assign({}, i, { kind: i.k })));
+      ((D && D.memories) || []).forEach(m => LIB.push({
+        id: m.id, pid: '', k: 'memory', kind: 'memory', pv: 'public', g: '', tx: '', t: m.t, v: m.v || 0,
+        l: 0, c: 0, s: 0, tk: m.tk || ''
+      }));
+      LIB.sort((a, b) => b.t - a.t);
+    }
+
+    // ---------- থাম্বনেইল ----------
+    const TILE_TEXT = '<div class="w-full h-full bg-[#CCCCCC] flex items-center justify-center"><div class="w-[24px] h-[24px] rounded-[6px] bg-white flex items-center justify-center"><span class="text-[#CCCCCC] font-extrabold text-[15px] leading-none">A</span></div></div>';
+    const TILE_SHORT = '<div class="w-full h-full flex items-center justify-center" style="background:#3A3532"><svg width="22" height="22" viewBox="0 0 24 24" fill="#FFFFFF"><polygon points="8,5 19,12 8,19"/></svg></div>';
+    const TILE_PHOTO = '<div class="w-full h-full flex items-center justify-center" style="background:#E4E6EB"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#65676B" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5" fill="#65676B"/><path d="M4 18l5.5-5.5 3.5 3.5 3-3L20 17" /></svg></div>';
+    const TILE_MEMORY = '<div class="w-full h-full flex items-center justify-center" style="background:#E7F3FF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1877F2" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg></div>';
+
+    function thumbOf(it) {
+      const d = THUMB[it.id];
+      if (d) return '<img src="' + d + '" alt="" style="width:100%;height:100%;object-fit:cover" />';
+      if (it.kind === 'short') return TILE_SHORT;
+      if (it.kind === 'memory') return TILE_MEMORY;
+      if (it.kind === 'photo' || it.kind === 'profile') return TILE_PHOTO;
+      return TILE_TEXT;
+    }
+    function askThumbs(list) {
+      if (!(window.FBDash && FBDash.thumb)) return;
+      list.forEach(it => { if (it.tk && !THUMB[it.id]) FBDash.thumb(it.id, it.tk); });
+    }
+    window.fbThumb = function (id, data) {
+      if (!data) return;
+      THUMB[id] = data;
+      document.querySelectorAll('[data-thumb="' + id + '"]').forEach(el => {
+        el.innerHTML = '<img src="' + data + '" alt="" style="width:100%;height:100%;object-fit:cover" />';
+      });
+    };
+
+    // ---------- আইকন ----------
+    function getMetaTypeIcon(type) {
+      if (type === 'Photo') {
+        return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#65676B" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5" fill="#65676B"/><path d="M4 18l5.5-5.5 3.5 3.5 3-3L20 17v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="#65676B"/></svg>';
+      }
+      if (type === 'Short') {
+        return '<svg width="13" height="13" viewBox="0 0 24 24" fill="#65676B"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="3" y1="8.5" x2="21" y2="8.5" stroke="#FFFFFF" stroke-width="1.5"/><line x1="8" y1="4" x2="9.5" y2="8.5" stroke="#FFFFFF" stroke-width="1.5"/><line x1="14" y1="4" x2="15.5" y2="8.5" stroke="#FFFFFF" stroke-width="1.5"/><polygon points="10.5,11 15.5,14 10.5,17" fill="#FFFFFF"/></svg>';
+      }
+      if (type === 'Memory') {
+        return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#65676B" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>';
+      }
+      return '<svg width="13" height="13" viewBox="0 0 24 24" fill="#65676B"><rect x="3" y="3" width="18" height="18" rx="4"/><text x="12" y="16.5" text-anchor="middle" fill="#FFFFFF" font-size="12.5" font-weight="800" font-family="sans-serif">A</text></svg>';
+    }
+    function getPrivacyIcon(it) {
+      if (it.g) {
+        return '<svg width="13" height="13" viewBox="0 0 24 24" fill="#65676B"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#65676B" stroke-width="1.6"/><circle cx="9.5" cy="10" r="2.2"/><path d="M5.8 16.5c0-2 1.7-3.3 3.7-3.3s3.7 1.3 3.7 3.3"/><circle cx="15" cy="10.5" r="1.8"/><path d="M13.5 16.5c.3-1.5 1.4-2.5 2.8-2.5 1.2 0 2.2.8 2.4 2.5"/></svg>';
+      }
+      if (it.pv === 'me') {
+        return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#65676B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+      }
+      if (it.pv === 'friends') {
+        return '<svg width="13" height="13" viewBox="0 0 24 24" fill="#65676B"><circle cx="9" cy="9" r="2.8"/><path d="M3.5 18c0-2.8 2.4-4.5 5.5-4.5s5.5 1.7 5.5 4.5"/><circle cx="16.5" cy="10" r="2.2"/><path d="M15 18c.4-1.9 1.8-3.2 3.8-3.2 1 0 1.9.3 2.7 1.2"/></svg>';
+      }
+      return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#65676B" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><line x1="3.5" y1="9" x2="20.5" y2="9"/><line x1="3.5" y1="15" x2="20.5" y2="15"/></svg>';
+    }
+
+    // ---------- ফিল্টার ----------
+    function inDateRange(t) {
+      const dr = state.dateRange;
+      if (dr === 'All time') return true;
+      if (!t) return false;
+      const today = startOfToday();
+      if (dr === 'Today') return t >= today;
+      if (dr === 'Last 7 days') return t >= today - 6 * DAY;
+      if (dr === 'Last 28 days') return t >= today - 27 * DAY;
+      if (dr === 'Last 6 months') {
+        const d = new Date(today); d.setMonth(d.getMonth() - 6);
+        return t >= d.getTime();
+      }
+      if (dr === 'This year') return t >= new Date(new Date(today).getFullYear(), 0, 1).getTime();
+      if (dr === 'Custom') {
+        const s = state.customStart ? new Date(state.customStart + 'T00:00:00').getTime() : -Infinity;
+        const e = state.customEnd ? new Date(state.customEnd + 'T00:00:00').getTime() + DAY : Infinity;
+        return t >= s && t < e;
+      }
+      return true;
+    }
+    function matchesType(it) {
+      if (state.postTypeFilter === 'All') return true;
+      const kinds = FILTER_KINDS[state.postTypeFilter];
+      return kinds ? kinds.indexOf(it.kind) >= 0 : true;
+    }
+    function matchesPlacement(it) {
+      if (state.placement === 'Groups') return !!it.g;
+      if (state.placement === 'Timeline') return !it.g;
+      return true;
+    }
+    function filtered() {
+      return LIB.filter(it => inDateRange(it.t) && matchesType(it) && matchesPlacement(it));
+    }
+    function metricValue(it) {
+      switch (state.metricMode) {
+        case 'Views': return compact(it.v || 0);
+        case 'Earnings': return EARN;
+        case 'Reactions': return compact(it.l || 0);
+        case 'Comments': return compact(it.c || 0);
+        case 'Shares': return compact(it.s || 0);
+        default: return compact(it.v || 0);
+      }
+    }
+    function engaged(it) { return (it.l || 0) + (it.c || 0) + (it.s || 0); }
+
+    // ---------- মূল লাইব্রেরি ----------
+    function emptyStateHtml(title, btn) {
+      return '<div class="flex flex-col items-center justify-center pt-16 pb-12 px-6 text-center">' +
+        '<div class="w-[92px] h-[78px] mb-4 flex items-center justify-center"><svg width="88" height="74" viewBox="0 0 88 74" fill="none"><rect x="6" y="4" width="76" height="66" rx="9" fill="#1877F2"/><circle cx="15.5" cy="12" r="2.6" fill="#FFFFFF"/><rect x="22" y="10.2" width="20" height="3.2" rx="1.6" fill="#FFFFFF"/><rect x="12" y="20" width="64" height="44" rx="5" fill="#CFE5FF"/><line x1="44" y1="31" x2="44" y2="53" stroke="#1877F2" stroke-width="4.2" stroke-linecap="round"/><line x1="33" y1="42" x2="55" y2="42" stroke="#1877F2" stroke-width="4.2" stroke-linecap="round"/></svg></div>' +
+        '<h3 class="text-[20px] font-bold text-[#5F6368] tracking-[-0.01em]">' + title + '</h3>' +
+        (btn ? '<button type="button" onclick="openModal(\'createPostBackdrop\')" class="mt-3.5 px-4 py-2 rounded-[8px] bg-[#1877F2] active:bg-[#166FE5] text-white text-[14.5px] font-semibold">Create post</button>' : '') +
+        '</div>';
+    }
+
+    function renderMainContent() {
+      const container = document.getElementById('postsContainer');
+      const highlightSection = document.getElementById('highlightCardsSection');
+      const viewToggleBtn = document.getElementById('viewToggleBtn');
+
+      document.getElementById('metricPillText').textContent = state.metricMode;
+
+      const datePill = document.getElementById('dateRangePill');
+      document.getElementById('datePillText').textContent =
+        state.dateRange === 'Custom' ? customLabel() : state.dateRange;
+      datePill.classList.toggle('bg-[#E7F3FF]', state.dateRange !== 'All time');
+      datePill.classList.toggle('text-[#1877F2]', state.dateRange !== 'All time');
+      datePill.classList.toggle('bg-[#E4E6EB]', state.dateRange === 'All time');
+      datePill.classList.toggle('text-[#050505]', state.dateRange === 'All time');
+
+      const filtersActive = state.postTypeFilter !== 'All' || state.placement !== 'All';
+      const filtersPill = document.getElementById('filtersPill');
+      document.getElementById('filtersPillText').textContent =
+        state.postTypeFilter !== 'All' ? state.postTypeFilter : (state.placement !== 'All' ? state.placement : 'Filters');
+      filtersPill.classList.toggle('bg-[#E7F3FF]', filtersActive);
+      filtersPill.classList.toggle('text-[#1877F2]', filtersActive);
+      filtersPill.classList.toggle('bg-[#E4E6EB]', !filtersActive);
+      filtersPill.classList.toggle('text-[#050505]', !filtersActive);
+
+      const gridIcon = '<svg width="16" height="16" viewBox="0 0 18 18" fill="currentColor"><rect x="1" y="1" width="4" height="4" rx="0.6"/><rect x="7" y="1" width="4" height="4" rx="0.6"/><rect x="13" y="1" width="4" height="4" rx="0.6"/><rect x="1" y="7" width="4" height="4" rx="0.6"/><rect x="7" y="7" width="4" height="4" rx="0.6"/><rect x="13" y="7" width="4" height="4" rx="0.6"/><rect x="1" y="13" width="4" height="4" rx="0.6"/><rect x="7" y="13" width="4" height="4" rx="0.6"/><rect x="13" y="13" width="4" height="4" rx="0.6"/></svg>';
+      const listIcon = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="4" cy="6" r="1.2" fill="currentColor"/><line x1="9" y1="6" x2="20" y2="6"/><circle cx="4" cy="12" r="1.2" fill="currentColor"/><line x1="9" y1="12" x2="20" y2="12"/><circle cx="4" cy="18" r="1.2" fill="currentColor"/><line x1="9" y1="18" x2="20" y2="18"/></svg>';
+      viewToggleBtn.innerHTML = state.viewMode === 'grid' ? listIcon : gridIcon;
+      highlightSection.classList.toggle('hidden', state.viewMode === 'grid');
+
+      renderHighlights();
+
+      const list = filtered();
+      if (!D) {
+        highlightSection.classList.add('hidden');
+        container.innerHTML = '<p style="text-align:center;color:#65676B;font-size:14px;padding:60px 20px">Loading your content…</p>';
+        return;
+      }
+      if (list.length === 0) {
+        highlightSection.classList.add('hidden');
+        container.innerHTML = emptyStateHtml('No posts to show', LIB.length === 0);
+        return;
+      }
+
+      const visible = list.slice(0, shown);
+      askThumbs(visible);
+      const more = list.length > shown
+        ? '<div style="padding:14px;text-align:center"><button type="button" onclick="showMore()" class="px-4 py-2 rounded-[8px] bg-[#E4E6EB] text-[#050505] text-[14px] font-semibold">Show more</button></div>' : '';
+
+      if (state.viewMode === 'grid') {
+        container.innerHTML = activityHtml(list) +
+          '<div class="grid grid-cols-3 gap-[2px] bg-white">' + visible.map((it, idx) =>
+            '<div onclick="openItem(\'' + it.id + '\')" class="aspect-square relative overflow-hidden bg-gray-100 cursor-pointer active:opacity-90">' +
+            '<div data-thumb="' + escapeHtml(it.id) + '" style="width:100%;height:100%">' + thumbOf(it) + '</div>' +
+            '<div class="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded-[5px] bg-black/55 text-white text-[11.5px] font-semibold flex items-center gap-1"><span>' + metricValue(it) + '</span></div>' +
+            (it.g ? '<div class="absolute bottom-1.5 right-1.5 w-6 h-5 rounded-[4px] bg-black/55 text-white flex items-center justify-center"><svg width="13" height="13" viewBox="0 0 24 24" fill="#FFFFFF"><circle cx="9" cy="9" r="2.5"/><path d="M4 18c0-2.5 2.2-4 5-4s5 1.5 5 4"/><circle cx="16.5" cy="10" r="2"/><path d="M15 18c.4-1.8 1.7-3 3.5-3 1.4 0 2.5 1 2.8 3"/></svg></div>' : '') +
+            '</div>').join('') + '</div>' + more;
+        return;
+      }
+
+      container.innerHTML = '<div class="divide-y divide-gray-50">' + visible.map(it => {
+        const type = TYPE_LABEL[it.kind] || 'Text';
+        const title = it.tx || (it.kind === 'memory' ? 'Memory' : (it.kind === 'short' ? 'Short' : ''));
+        return '<div onclick="openItem(\'' + it.id + '\')" class="px-3.5 py-2.5 flex items-center justify-between gap-3 active:bg-gray-50 cursor-pointer">' +
+          '<div data-thumb="' + escapeHtml(it.id) + '" class="w-[50px] h-[50px] rounded-[10px] overflow-hidden border border-gray-100 flex-shrink-0 bg-gray-50">' + thumbOf(it) + '</div>' +
+          '<div class="flex-1 min-w-0">' +
+          (title ? '<div class="text-[14.5px] font-medium text-[#050505] leading-[1.3] line-clamp-1-custom">' + escapeHtml(title) + '</div>' : '<div class="h-[14px]"></div>') +
+          (it.g ? '<div class="mt-0.5 inline-flex items-center gap-1 px-1.5 py-[2px] rounded-[4px] bg-[#F0F2F5] text-[#050505] text-[11.5px] font-medium"><span>' + escapeHtml(it.g) + '</span></div>' : '') +
+          '<div class="mt-0.5 flex items-center gap-1 text-[12px] text-[#65676B] whitespace-nowrap overflow-hidden">' +
+          getMetaTypeIcon(type) + '<span>' + type + '</span><span>·</span>' + getPrivacyIcon(it) +
+          '<span class="truncate">' + escapeHtml(fmtDateTime(it.t)) + '</span></div></div>' +
+          '<div class="text-[14.5px] font-semibold text-[#050505] pl-1 flex-shrink-0">' + metricValue(it) + '</div></div>';
+      }).join('') + '</div>' + more;
+    }
+
+    function showMore() { shown += PAGE_SIZE; renderMainContent(); }
+
+    function customLabel() {
+      const f = s => { if (!s) return '…'; const d = new Date(s + 'T00:00:00'); return MON[d.getMonth()] + ' ' + d.getDate(); };
+      return f(state.customStart) + ' – ' + f(state.customEnd);
+    }
+
+    // Publishing activity (গ্রিড ভিউয়ের উপরে)
+    function activityHtml(list) {
+      const cnt = { Shorts: 0, Photos: 0, Text: 0, Shared: 0, Memories: 0 };
+      list.forEach(it => {
+        const k = it.kind;
+        if (k === 'short') cnt.Shorts++;
+        else if (k === 'photo' || k === 'profile') cnt.Photos++;
+        else if (k === 'shared') cnt.Shared++;
+        else if (k === 'memory') cnt.Memories++;
+        else cnt.Text++;
+      });
+      const max = Math.max.apply(null, Object.keys(cnt).map(k => cnt[k]).concat([1]));
+      const rows = Object.keys(cnt).filter(k => cnt[k] > 0).map(k =>
+        '<div class="mb-3"><div class="text-[14px] text-[#050505] mb-1">' + k + '</div><div class="flex items-center gap-3">' +
+        '<div class="flex-1 h-[8px] rounded-full bg-gray-100 overflow-hidden"><div class="h-full bg-[#1877F2] rounded-full" style="width:' + Math.max(4, cnt[k] / max * 100) + '%"></div></div>' +
+        '<span class="text-[14.5px] font-medium text-[#050505] w-6 text-right">' + cnt[k] + '</span></div></div>').join('');
+      return '<div class="px-3.5 pt-2.5 pb-4"><div class="flex items-center justify-between mb-3"><div class="flex items-center gap-1.5">' +
+        '<span class="text-[16.5px] font-bold text-[#050505]">Publishing activity: ' + list.length + (list.length === 1 ? ' item' : ' items') + '</span></div></div>' + rows + '</div>';
+    }
+
+    // ---------- Most viewed / Most engaged ----------
+    function last28() {
+      const s = startOfToday() - 27 * DAY;
+      return LIB.filter(it => it.t >= s && it.kind !== 'memory');
+    }
+    function topBy(mode) {
+      const f = mode === 'engaged' ? engaged : (it => it.v || 0);
+      return last28().filter(it => f(it) > 0).sort((a, b) => f(b) - f(a));
+    }
+    function highlightTile(it, valueText, fallbackIcon) {
+      if (!it) {
+        return '<div class="w-full h-full flex items-center justify-center" style="background:#F0F2F5">' + fallbackIcon + '</div>';
+      }
+      return '<div data-thumb="' + escapeHtml(it.id) + '" style="width:100%;height:100%;position:relative">' + thumbOf(it) + '</div>' +
+        '<div style="position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:600;padding:1px 7px;border-radius:6px">' + valueText + '</div>';
+    }
+    function renderHighlights() {
+      if (!D) return;
+      const mv = topBy('viewed')[0], me = topBy('engaged')[0];
+      const eye = '<svg width="26" height="26" viewBox="0 0 24 24" fill="#8A8D91"><path d="M12 5C6.5 5 2 9.5 1 12c1 2.5 5.5 7 11 7s10-4.5 11-7c-1-2.5-5.5-7-11-7zm0 11.5c-2.5 0-4.5-2-4.5-4.5s2-4.5 4.5-4.5 4.5 2 4.5 4.5-2 4.5-4.5 4.5z"/></svg>';
+      const heart = '<svg width="26" height="26" viewBox="0 0 24 24" fill="#8A8D91"><path d="M12 21s-7-4.6-9.5-9C0.8 8.6 2.6 5 6 5c2.1 0 3.4 1.2 4 2.2.6-1 1.9-2.2 4-2.2 3.4 0 5.2 3.6 3.5 7C19 16.4 12 21 12 21z"/></svg>';
+      document.getElementById('mvTile').innerHTML = highlightTile(mv, mv ? compact(mv.v) + ' views' : '', eye);
+      document.getElementById('meTile').innerHTML = highlightTile(me, me ? compact(engaged(me)) + ' engaged' : '', heart);
+      askThumbs([mv, me].filter(Boolean));
+    }
+
+    function renderSubPage(mode) {
+      state.subPageMode = mode || state.subPageMode;
+      const listContainer = document.getElementById('subPageListContainer');
+      document.getElementById('subPageTitle').textContent = state.subPageMode === 'engaged' ? 'Most engaged' : 'Most viewed';
+      const items = topBy(state.subPageMode).slice(0, 20);
+      const count = it => compact(state.subPageMode === 'engaged' ? engaged(it) : (it.v || 0));
+      if (!items.length) {
+        listContainer.innerHTML = '<p style="text-align:center;color:#65676B;font-size:14px;padding:60px 20px">Nothing in the last 28 days yet.</p>';
+        return;
+      }
+      askThumbs(items);
+      if (state.subPageGrid) {
+        listContainer.innerHTML = '<div class="grid grid-cols-3 gap-[2px] bg-white pt-1">' + items.map(it =>
+          '<div onclick="openItem(\'' + it.id + '\')" class="aspect-square relative overflow-hidden bg-gray-100 cursor-pointer">' +
+          '<div data-thumb="' + escapeHtml(it.id) + '" style="width:100%;height:100%">' + thumbOf(it) + '</div>' +
+          '<div class="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded-[5px] bg-black/60 text-white text-[11px] font-semibold">' + count(it) + '</div></div>').join('') + '</div>';
+        return;
+      }
+      listContainer.innerHTML = items.map(it => {
+        const type = TYPE_LABEL[it.kind] || 'Text';
+        return '<div onclick="openItem(\'' + it.id + '\')" class="px-3.5 py-2.5 flex items-center justify-between gap-3 active:bg-gray-50 cursor-pointer">' +
+          '<div data-thumb="' + escapeHtml(it.id) + '" class="w-[50px] h-[50px] rounded-[10px] overflow-hidden flex-shrink-0 border border-gray-100">' + thumbOf(it) + '</div>' +
+          '<div class="flex-1 min-w-0"><div class="text-[14.5px] font-medium text-[#050505] leading-[1.3] line-clamp-1-custom">' + escapeHtml(it.tx || type) + '</div>' +
+          '<div class="mt-1 flex items-center gap-1 text-[12px] text-[#65676B] whitespace-nowrap">' + getMetaTypeIcon(type) + '<span>' + type + '</span><span>·</span>' + getPrivacyIcon(it) +
+          '<span class="truncate">' + escapeHtml(fmtDateTime(it.t)) + '</span></div></div>' +
+          '<div class="text-[14.5px] font-semibold text-[#050505] pl-1 flex-shrink-0">' + count(it) + '</div></div>';
+      }).join('');
+    }
+    function toggleSubPageLayout() { state.subPageGrid = !state.subPageGrid; renderSubPage(state.subPageMode); }
+    function openSubPage(mode) {
+      state.subPageGrid = false;
+      renderSubPage(mode);
+      document.getElementById('mainContentView').classList.add('hidden');
+      document.getElementById('subPageView').classList.remove('hidden');
+      document.getElementById('subPageView').classList.add('flex');
+      window.scrollTo(0, 0);
+    }
+    function closeSubPage() {
+      document.getElementById('subPageView').classList.add('hidden');
+      document.getElementById('subPageView').classList.remove('flex');
+      document.getElementById('mainContentView').classList.remove('hidden');
+      window.scrollTo(0, 0);
+    }
+
+    // ---------- আইটেম খোলা (আসল অ্যাপ-স্ক্রিন) ----------
+    function openItem(id) {
+      const it = LIB.find(x => x.id === id);
+      if (!it) return;
+      if (!(window.FBDash)) { showToast('Open the dashboard inside the Family Book app'); return; }
+      if (it.kind === 'memory') { showToast(compact(it.v || 0) + ' views · Memories disappear after 24 hours'); return; }
+      if (it.pid && FBDash.openStats) FBDash.openStats(it.pid, it.l || 0, it.c || 0, it.s || 0, 0);
+      else if (it.kind === 'short' && FBDash.openShort) FBDash.openShort(it.id);
+    }
+
+    // ---------- ট্যাব ----------
+    function switchTab(tabKey) {
+      state.activeTab = tabKey;
+      document.querySelectorAll('.tab-pill').forEach(btn => {
+        const on = btn.dataset.tab === tabKey;
+        btn.classList.toggle('bg-[#E7F3FF]', on);
+        btn.classList.toggle('text-[#1877F2]', on);
+        btn.classList.toggle('bg-transparent', !on);
+        btn.classList.toggle('text-[#050505]', !on);
+      });
+      const libraryMain = document.getElementById('libraryTabContent');
+      const otherMain = document.getElementById('otherTabContent');
+      if (tabKey === 'library') {
+        libraryMain.classList.remove('hidden');
+        otherMain.classList.add('hidden');
+        otherMain.classList.remove('flex');
+        return;
+      }
+      libraryMain.classList.add('hidden');
+      otherMain.classList.remove('hidden');
+      otherMain.classList.add('flex');
+      if (tabKey === 'collaborations') renderCollabs();
+      else if (tabKey === 'inspiration') renderInspiration();
+      else renderPlaylists();
+    }
+    function otherShell(title, inner) {
+      document.getElementById('otherTabContent').innerHTML =
+        '<div style="width:100%;max-width:400px;text-align:left;align-self:flex-start;padding:4px 0 24px"><h2 class="text-[17px] font-bold text-[#050505]" style="margin-bottom:10px">' + title + '</h2>' + inner + '</div>';
+    }
+    function simpleRow(thumbHtml, title, sub, right) {
+      return '<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #F0F2F5">' +
+        '<div style="width:50px;height:50px;border-radius:10px;overflow:hidden;flex-shrink:0;background:#F0F2F5">' + thumbHtml + '</div>' +
+        '<div style="flex:1;min-width:0"><div class="text-[14.5px] font-medium text-[#050505] line-clamp-1-custom">' + title + '</div>' +
+        '<div class="text-[12px] text-[#65676B]" style="margin-top:2px">' + sub + '</div></div>' +
+        (right ? '<div class="text-[14px] font-semibold text-[#050505]" style="flex-shrink:0">' + right + '</div>' : '') + '</div>';
+    }
+
+    // Collaborations (আমাকে যে পোস্টে collaborator করা হয়েছে)
+    function renderCollabs() {
+      const hint = '<p class="text-[13px] text-[#65676B]" style="margin-bottom:8px">Posts where someone added you as a collaborator.</p>';
+      if (COLLABS === null) {
+        otherShell('Collaborations', hint + '<p class="text-[13.5px] text-[#65676B]" style="padding:24px 0">Loading…</p>');
+        if (window.FBDash && FBDash.collabs) FBDash.collabs();
+        else otherShell('Collaborations', hint + '<p class="text-[13.5px] text-[#65676B]" style="padding:24px 0">Open the dashboard inside the Family Book app.</p>');
+        return;
+      }
+      if (!COLLABS.length) {
+        otherShell('Collaborations', hint + '<p class="text-[13.5px] text-[#65676B]" style="padding:24px 0;text-align:center">No collaborations yet. When someone tags you as a collaborator, it will show up here.</p>');
+        return;
+      }
+      const st = { accepted: 'Accepted', pending: 'Waiting for your approval', declined: 'Declined' };
+      otherShell('Collaborations', hint + COLLABS.map((c, i) =>
+        '<div onclick="openCollab(' + i + ')" style="cursor:pointer">' + simpleRow(TILE_TEXT,
+          escapeHtml(c.tx || 'Post'), escapeHtml('By ' + (c.by || 'Someone') + ' · ' + (st[c.st] || c.st || '')) +
+          '<br>' + escapeHtml(fmtDateTime(c.t)) + ' · ' + compact(c.v) + ' views · ' + compact(c.l) + ' reactions',
+          '') + '</div>').join(''));
+    }
+    window.fbCollabs = function (list) { COLLABS = list || []; if (state.activeTab === 'collaborations') renderCollabs(); };
+    function openCollab(i) {
+      const c = COLLABS && COLLABS[i];
+      if (c && window.FBDash && FBDash.openStats) FBDash.openStats(c.pid, c.l || 0, c.c || 0, c.s || 0, 0);
+    }
+
+    // Inspiration hub (Family Book-এর ট্রেন্ডিং Shorts)
+    function renderInspiration() {
+      const hint = '<p class="text-[13px] text-[#65676B]" style="margin-bottom:8px">Trending Shorts on Family Book. Ranked by shares, comments, reactions and views.</p>';
+      if (TRENDING === null) {
+        otherShell('Inspiration hub', hint + '<p class="text-[13.5px] text-[#65676B]" style="padding:24px 0">Loading…</p>');
+        if (window.FBDash && FBDash.trending) FBDash.trending();
+        else otherShell('Inspiration hub', hint + '<p class="text-[13.5px] text-[#65676B]" style="padding:24px 0">Open the dashboard inside the Family Book app.</p>');
+        return;
+      }
+      if (!TRENDING.ok) {
+        otherShell('Inspiration hub', hint + '<p class="text-[13.5px] text-[#65676B]" style="padding:24px 0;text-align:center">Could not load trending Shorts. Check your internet.</p>' +
+          '<div style="text-align:center"><button onclick="TRENDING=null;renderInspiration()" class="px-4 py-2 rounded-[8px] bg-[#1877F2] text-white text-[14px] font-semibold">Retry</button></div>');
+        return;
+      }
+      if (!TRENDING.list.length) {
+        otherShell('Inspiration hub', hint + '<p class="text-[13.5px] text-[#65676B]" style="padding:24px 0;text-align:center">No trending Shorts yet.</p>');
+        return;
+      }
+      askThumbs(TRENDING.list);
+      otherShell('Inspiration hub', hint + '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2px">' + TRENDING.list.map(it =>
+        '<div onclick="openTrending(\'' + it.id + '\')" class="aspect-square relative overflow-hidden bg-gray-100 cursor-pointer">' +
+        '<div data-thumb="' + escapeHtml(it.id) + '" style="width:100%;height:100%">' + thumbOf({ id: it.id, kind: 'short' }) + '</div>' +
+        '<div class="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded-[5px] bg-black/60 text-white text-[11px] font-semibold">' + compact(it.v) + '</div></div>').join('') + '</div>');
+    }
+    window.fbTrending = function (list, ok) {
+      TRENDING = { ok: ok !== false, list: (list || []).map(x => ({ id: x.id, tx: x.tx, v: x.v, tk: x.tk })) };
+      if (state.activeTab === 'inspiration') renderInspiration();
+    };
+    function openTrending(id) { if (window.FBDash && FBDash.openShort) FBDash.openShort(id); }
+
+    // Playlists (Shorts প্লেলিস্ট — আসল অ্যাপ-স্ক্রিন)
+    function renderPlaylists() {
+      otherShell('Playlists',
+        '<p class="text-[13px] text-[#65676B]" style="margin-bottom:14px">Group your Shorts into playlists so people can watch them one after another.</p>' +
+        '<button type="button" onclick="if(window.FBDash&&FBDash.playlists)FBDash.playlists();else showToast(\'Open the dashboard inside the Family Book app\')" class="px-4 py-2 rounded-[8px] bg-[#1877F2] text-white text-[14.5px] font-semibold">Open Shorts playlists</button>');
+    }
+
+    // ---------- শিট / মডাল ----------
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) { el.classList.add('active'); document.body.style.overflow = 'hidden'; }
+    }
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) { el.classList.remove('active'); document.body.style.overflow = ''; }
+    }
+    function openDateRangeSheet() {
+      state.pendingDateRange = state.dateRange;
+      syncDateRadioUI();
+      document.getElementById('startDateText').textContent = state.customStart || 'Start date';
+      document.getElementById('endDateText').textContent = state.customEnd || 'End date';
+      openModal('dateRangeBackdrop');
+    }
+    function openMetricSheet() { syncMetricRadioUI(); openModal('metricDisplayedBackdrop'); }
+    function toggleViewMode() { state.viewMode = state.viewMode === 'list' ? 'grid' : 'list'; renderMainContent(); }
+
+    function selectPostType(type, cardEl) {
+      document.querySelectorAll('.type-card').forEach(c => {
+        c.classList.remove('border-2', 'border-[#1877F2]');
+        c.classList.add('border', 'border-[#CED0D4]');
+      });
+      if (cardEl) {
+        cardEl.classList.remove('border', 'border-[#CED0D4]');
+        cardEl.classList.add('border-2', 'border-[#1877F2]');
+      }
+      state.postTypeFilter = type;
+      shown = PAGE_SIZE;
+      renderMainContent();
+      setTimeout(() => closeModal('filtersBackdrop'), 160);
+    }
+    function cyclePlacement() {
+      const order = ['All', 'Timeline', 'Groups'];
+      state.placement = order[(order.indexOf(state.placement) + 1) % order.length];
+      document.getElementById('placementText').textContent = state.placement;
+      shown = PAGE_SIZE;
+      renderMainContent();
+    }
+    function syncMetricRadioUI() {
+      document.querySelectorAll('.metric-option').forEach(opt => {
+        opt.querySelector('.fb-radio').classList.toggle('checked', opt.dataset.metric === state.metricMode);
+      });
+    }
+    function selectMetric(metric) {
+      state.metricMode = metric;
+      syncMetricRadioUI();
+      renderMainContent();
+      setTimeout(() => { closeModal('metricDisplayedBackdrop'); showToast('Metric displayed: ' + state.metricMode); }, 140);
+    }
+    function syncDateRadioUI() {
+      document.querySelectorAll('.date-option').forEach(opt => {
+        opt.querySelector('.fb-radio').classList.toggle('checked', opt.dataset.range === state.pendingDateRange);
+      });
+    }
+    function selectPendingDateRange(range) {
+      state.pendingDateRange = range;
+      state.customStart = ''; state.customEnd = '';
+      document.getElementById('startDateText').textContent = 'Start date';
+      document.getElementById('endDateText').textContent = 'End date';
+      document.getElementById('startDateInput').value = '';
+      document.getElementById('endDateInput').value = '';
+      syncDateRadioUI();
+    }
+    function pickCustomDate(which, value) {
+      if (which === 'start') { state.customStart = value; document.getElementById('startDateText').textContent = value || 'Start date'; }
+      else { state.customEnd = value; document.getElementById('endDateText').textContent = value || 'End date'; }
+      if (state.customStart || state.customEnd) { state.pendingDateRange = 'Custom'; syncDateRadioUI(); }
+    }
+    function applyDateRange() {
+      state.dateRange = state.pendingDateRange;
+      if (state.dateRange === 'Custom' && state.customStart && state.customEnd && state.customStart > state.customEnd) {
+        const t = state.customStart; state.customStart = state.customEnd; state.customEnd = t;
+      }
+      shown = PAGE_SIZE;
+      closeModal('dateRangeBackdrop');
+      renderMainContent();
+      showToast('Date range: ' + (state.dateRange === 'Custom' ? customLabel() : state.dateRange));
+    }
+
+    // ---------- তৈরি করা (আসল অ্যাপ-স্ক্রিন) ----------
+    function handleCreateAction(what) {
+      closeModal('createPostBackdrop');
+      if (what === 'live') { showToast('Live voice is coming soon'); return; }
+      if (!window.FBDash) { showToast('Open the dashboard inside the Family Book app'); return; }
+      if (what === 'post' && FBDash.compose) FBDash.compose();
+      else if (what === 'memory' && FBDash.createMemory) FBDash.createMemory();
+      else if (what === 'short' && FBDash.createShort) FBDash.createShort();
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('fbToast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    // ---------- আসল ডাটা ----------
+    window.fbStats = function (d) {
+      if (!d) return;
+      D = d;
+      buildLibrary();
+      const b = document.getElementById('loadBanner');
+      if (D.ok === false) {
+        b.innerHTML = 'Could not load all data. Check your internet. <button onclick="reloadStats()" style="color:#1877F2;font-weight:600;margin-left:6px">Retry</button>';
+        b.style.display = 'block';
+      } else {
+        b.style.display = 'none';
+      }
+      renderMainContent();
+      if (state.activeTab === 'library' && !document.getElementById('subPageView').classList.contains('hidden')) renderSubPage(state.subPageMode);
+    };
+    function reloadStats() {
+      if (window.FBDash && FBDash.stats) FBDash.stats(true);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderMainContent();
+      const b = document.getElementById('loadBanner');
+      if (window.FBDash && FBDash.stats) {
+        FBDash.stats(false);
+      } else {
+        b.textContent = 'Open the dashboard inside the Family Book app to see your content.';
+        b.style.display = 'block';
+        D = { items: [], memories: [], now: Date.now(), today: startOfToday(), ok: true };
+        buildLibrary();
+        renderMainContent();
+      }
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && window.FBDash && FBDash.stats) FBDash.stats(false);
+    });
+  </script>
+</body>
+</html>

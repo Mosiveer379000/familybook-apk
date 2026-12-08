@@ -183,7 +183,7 @@ public class TreedotActivity extends BaseActivity {
                 startActivity(new Intent(this, MembersActivity.class));
                 break;
             case "dashboard":
-                soon(getString(R.string.tm_dashboard));
+                DashboardActivity.open(this);
                 break;
             case "messenger":
                 openFamilyChat();

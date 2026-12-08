@@ -252,9 +252,6 @@ public class ShortSoundActivity extends AppCompatActivity {
         coverView.setPadding(dp(22), dp(22), dp(22), dp(22));
         coverView.setImageResource(R.drawable.ic_music_note);
         coverView.setImageTintList(android.content.res.ColorStateList.valueOf(0xFF8A8D91));
-        if (url.startsWith(DeezerApi.PREFIX) && cover != null && !cover.isEmpty()) {
-            DeezerApi.loadCover(cover, b -> { if (b != null && !isFinishing()) setCover(b); });
-        }
     }
 
     private void setCover(Bitmap bm) {

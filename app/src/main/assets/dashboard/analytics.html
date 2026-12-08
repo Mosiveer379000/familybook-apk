@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Analytics</title>
+  <link rel="stylesheet" href="dashboard.css" />
+  <style>
+    /* ফন্ট এবং বেসিক রিসেট */
+    body {
+      font-family: 'Inter', 'Hind Siliguri', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F0F2F5;
+      color: #050505;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* হরাইজন্টাল স্ক্রলবার হাইড করার জন্য */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* ক্যারোসেল স্ন্যাপিং */
+    .snap-x-mandatory {
+      scroll-snap-type: x mandatory;
+    }
+    .snap-center {
+      scroll-snap-align: center;
+    }
+
+    /* বটম শিট অ্যানিমেশন */
+    .bottom-sheet-backdrop {
+      transition: opacity 0.25s ease;
+    }
+    .bottom-sheet-panel {
+      transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    /* প্রোগ্রেস বার অ্যানিমেশন */
+    .bar-fill {
+      transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1), height 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* কাস্টম রেডিও বাটন স্টাইল (কমপ্যাক্ট 18px) */
+    .fb-radio {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border: 1.8px solid #8A8D91;
+      border-radius: 50%;
+      outline: none;
+      cursor: pointer;
+      position: relative;
+      transition: border-color 0.2s ease;
+      flex-shrink: 0;
+    }
+    .fb-radio:checked {
+      border-color: #0866FF;
+    }
+    .fb-radio:checked::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: #0866FF;
+    }
+  </style>
+</head>
+<body class="flex justify-center min-h-screen">
+
+  <!-- মূল মোবাইল অ্যাপ কন্টেইনার (কমপ্যাক্ট ম্যাক্স-উইডথ) -->
+  <div id="app-shell" class="w-full max-w-[400px] bg-white min-h-screen shadow-sm relative flex flex-col">
+
+    <!-- ==================== পেজ ১: মূল ANALYTICS পেজ ==================== -->
+    <div id="page-analytics" class="flex-1 flex flex-col">
+
+      <!-- স্টিকি টপ হেডার + স্টিকি হরাইজন্টাল কার্ড ট্যাব (স্ক্রোল করলে স্থির থাকবে) -->
+      <div class="sticky top-0 z-40 bg-white">
+        <!-- কমপ্যাক্ট টপ নেভিগেশন বার (সঠিকভাবে ক্লোজ করা হয়েছে এবং ডানপাশে ক্যালেন্ডার বাটন যুক্ত করা হয়েছে) -->
+        <header class="flex items-center justify-between px-3 pt-2 pb-1.5 bg-white">
+          <a href="overview.html" class="p-1.5 -ml-1.5 rounded-full hover:bg-gray-100 active:bg-gray-200 transition inline-flex items-center justify-center" aria-label="Back">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#050505" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </a>
+
+          <div onclick="openDateSheet()" class="text-center cursor-pointer px-2 py-0.5 rounded-lg hover:bg-gray-50 active:bg-gray-100 transition" title="তারিখ পরিবর্তন করুন">
+            <h1 class="text-[14.5px] font-bold text-[#050505] leading-tight">Analytics</h1>
+            <div class="flex items-center justify-center gap-0.5">
+              <p id="header-date-label" class="text-[11px] text-[#65676B] font-normal leading-tight">Last 7 days</p>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#65676B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </div>
+          </div>
+
+          <!-- তারিখ নির্বাচনের ক্যালেন্ডার বাটন -->
+          <button onclick="openDateSheet()" class="p-1.5 -mr-1.5 rounded-full hover:bg-gray-100 active:bg-gray-200 transition text-[#050505]" aria-label="Select date range" title="Date ranges">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+          </button>
+        </header>
+
+        <!-- কমপ্যাক্ট স্টিকি হরাইজন্টাল কার্ড ট্যাব (Views, Earnings, Reaction, Audience) -->
+        <div id="sticky-tabs-bar" class="bg-white px-3 pt-1 pb-2 border-b border-gray-100">
+          <div id="metric-tabs-container" class="flex gap-1.5 overflow-x-auto no-scrollbar snap-x">
+
+            <!-- ট্যাব ১: Views -->
+            <button id="tab-views" onclick="selectMetricTab('views')" class="metric-tab snap-start flex-shrink-0 w-[108px] text-left px-2.5 py-2 rounded-xl border-2 border-[#0866FF] bg-white transition-all">
+              <div id="icon-wrap-views" class="w-5 h-5 rounded-full bg-[#0866FF] text-white flex items-center justify-center mb-1.5">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+                </svg>
+              </div>
+              <div class="text-[12.5px] font-bold text-[#050505] leading-tight">Views</div>
+              <div class="flex items-center gap-1 mt-0.5 text-[11.5px] leading-tight">
+                <span id="card-views-val" class="font-semibold text-[#65676B]">–</span>
+                <span id="card-views-trend" class="font-semibold text-[#E41E3F]"></span>
+              </div>
+            </button>
+
+            <!-- ট্যাব ২: Earnings -->
+            <button id="tab-earnings" onclick="selectMetricTab('earnings')" class="metric-tab snap-start flex-shrink-0 w-[108px] text-left px-2.5 py-2 rounded-xl border border-[#CED0D4] bg-white transition-all">
+              <div id="icon-wrap-earnings" class="w-5 h-5 rounded-full border-[1.6px] border-[#050505] text-[#050505] flex items-center justify-center mb-1.5">
+                <span class="text-[11px] font-bold leading-none">$</span>
+              </div>
+              <div class="text-[12.5px] font-bold text-[#050505] leading-tight">Earnings</div>
+              <div class="flex items-center gap-1 mt-0.5 text-[11.5px] leading-tight">
+                <span id="card-earnings-val" class="font-semibold text-[#65676B]">$0.00</span>
+                <span id="card-earnings-trend" class="font-semibold text-[#65676B]">↑0%</span>
+              </div>
+            </button>
+
+            <!-- ট্যাব ৩: Reaction -->
+            <button id="tab-reaction" onclick="selectMetricTab('reaction')" class="metric-tab snap-start flex-shrink-0 w-[108px] text-left px-2.5 py-2 rounded-xl border border-[#CED0D4] bg-white transition-all">
+              <div id="icon-wrap-reaction" class="w-5 h-5 rounded-full border-[1.6px] border-[#050505] text-[#050505] flex items-center justify-center mb-1.5">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>
+                </svg>
+              </div>
+              <div class="text-[12.5px] font-bold text-[#050505] leading-tight">Reaction</div>
+              <div class="flex items-center gap-1 mt-0.5 text-[11.5px] leading-tight">
+                <span id="card-reaction-val" class="font-semibold text-[#65676B]">–</span>
+                <span id="card-reaction-trend" class="font-semibold text-[#31A24C]"></span>
+              </div>
+            </button>
+
+            <!-- ট্যাব ৪: Audience -->
+            <button id="tab-audience" onclick="selectMetricTab('audience')" class="metric-tab snap-start flex-shrink-0 w-[108px] text-left px-2.5 py-2 rounded-xl border border-[#CED0D4] bg-white transition-all">
+              <div id="icon-wrap-audience" class="w-5 h-5 rounded-full border-[1.6px] border-[#050505] text-[#050505] flex items-center justify-center mb-1.5">
+                <svg width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+              </div>
+              <div class="text-[12.5px] font-bold text-[#050505] leading-tight">Audience</div>
+              <div class="flex items-center gap-1 mt-0.5 text-[11.5px] leading-tight">
+                <span id="card-audience-val" class="font-semibold text-[#65676B]">–</span>
+                <span id="card-audience-trend" class="font-semibold text-[#31A24C]"></span>
+              </div>
+            </button>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- মূল কমপ্যাক্ট স্ক্রোলযোগ্য কন্টেন্ট এরিয়া -->
+      <main class="px-3 pb-7 space-y-4 pt-2">
+        <div id="load-banner" style="display:none;font-size:12px;color:#65676B;background:#F0F2F5;border-radius:10px;padding:8px 12px"></div>
+
+        <!-- সেকশন ১: Total views / কমপ্যাক্ট লাইন চার্ট -->
+        <section>
+          <div class="flex items-center gap-1 mb-1">
+            <h2 id="chart-section-title" class="text-[14.5px] font-bold text-[#050505]">Total views</h2>
+            <button onclick="showToast('নির্বাচিত সময়ের মধ্যে মোট ভিউ বা অ্যাক্টিভিটির দৈনিক গ্রাফ')" class="text-[#65676B] hover:text-[#050505]" aria-label="Info">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- কমপ্যাক্ট ইন্টারঅ্যাক্টিভ SVG লাইন চার্ট কন্টেইনার -->
+          <div class="relative w-full select-none pt-1">
+            <!-- ফ্লোটিং টুলটিপ (কমপ্যাক্ট সাইজ) -->
+            <div id="chart-tooltip" class="absolute z-20 bg-white border border-gray-200 shadow-sm rounded-lg px-2 py-1 pointer-events-none transition-all duration-150" style="top: 4px; left: 32%;">
+              <div id="tooltip-date" class="text-[10px] text-[#65676B] font-medium leading-tight">Oct 1, 2026</div>
+              <div class="flex items-center gap-1 mt-0.5">
+                <span class="w-2 h-2 rounded-full bg-[#0866FF] inline-block"></span>
+                <span id="tooltip-value" class="text-[12px] font-bold text-[#050505] leading-none">340</span>
+              </div>
+            </div>
+
+            <svg id="line-chart-svg" viewBox="0 0 380 135" class="w-full h-[125px] overflow-visible cursor-crosshair">
+              <!-- Y-Axis লেবেল এবং গ্রিড লাইন -->
+              <text id="y-label-top" x="2" y="14" fill="#8A8D91" font-size="10" font-family="Inter, sans-serif">4</text>
+              <text id="y-label-mid" x="2" y="62" fill="#8A8D91" font-size="10" font-family="Inter, sans-serif">1K</text>
+              <line x1="24" y1="10" x2="375" y2="10" stroke="#F0F2F5" stroke-width="1" />
+
+              <line x1="24" y1="58" x2="375" y2="58" stroke="#F0F2F5" stroke-width="1" />
+
+              <text x="6" y="110" fill="#8A8D91" font-size="10" font-family="Inter, sans-serif">0</text>
+              <line x1="24" y1="106" x2="375" y2="106" stroke="#E4E6EB" stroke-width="1" />
+
+              <!-- ভার্টিক্যাল ড্যাশড নির্দেশক লাইন -->
+              <line id="chart-guide-line" x1="120" y1="10" x2="120" y2="106" stroke="#BCC0C4" stroke-width="1.1" stroke-dasharray="3,3" />
+
+              <!-- মূল নীল লাইন পাথ -->
+              <path id="chart-line-path" d="" fill="none" stroke="#0866FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+
+              <!-- অ্যাক্টিভ পয়েন্ট সার্কেল -->
+              <circle id="chart-active-dot" cx="120" cy="80" r="3.8" fill="#FFFFFF" stroke="#0866FF" stroke-width="2.2" />
+
+              <!-- X-Axis তারিখ লেবেল গ্রুপ -->
+              <g id="chart-x-labels"></g>
+            </svg>
+          </div>
+
+          <!-- Viewers কমপ্যাক্ট সামারি রো -->
+          <div class="flex items-center justify-between pt-1">
+            <span id="summary-row-label" class="text-[13.5px] font-bold text-[#050505]">Viewers</span>
+            <span id="summary-row-value" class="text-[13.5px] font-medium text-[#050505]">0</span>
+          </div>
+        </section>
+
+        <!-- সেকশন ২: ব্রেকডাউন ক্যারোসেল (আসল ডাটা, ট্যাব অনুযায়ী) -->
+        <section>
+          <div class="flex items-center gap-1 mb-2">
+            <h2 id="breakdown-title" class="text-[14.5px] font-bold text-[#050505]">Views breakdown</h2>
+            <button onclick="showToast('Breakdown of your real Family Book content for the selected period')" class="text-[#65676B] hover:text-[#050505]" aria-label="Breakdown Info">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+              </svg>
+            </button>
+          </div>
+          <div id="breakdown-carousel" class="flex gap-2.5 overflow-x-auto no-scrollbar snap-x-mandatory"></div>
+          <div id="breakdown-dots" class="flex items-center justify-center gap-1.5 mt-2"></div>
+        </section>
+
+        <!-- সেকশন ৩: কমপ্যাক্ট What's working for you -> ক্লিক করলে ৫নং পেজ খুলবে -->
+        <section>
+          <div class="flex items-baseline justify-between mb-2">
+            <div>
+              <h2 class="text-[14.5px] font-bold text-[#050505] leading-tight">What's working for you</h2>
+              <p id="working-date-sub" class="text-[11.5px] text-[#65676B]">Last 7 days</p>
+            </div>
+          </div>
+
+          <button onclick="openCreatorDashboardPage()" class="w-full text-left border border-[#CED0D4] rounded-xl p-3 bg-white hover:bg-gray-50 active:scale-[0.99] transition-all flex items-center gap-3">
+            <!-- ছোট ম্যাজিক ওয়ান্ড আইকন -->
+            <div class="w-9 h-9 rounded-lg bg-[#F0F2F5] text-[#050505] flex items-center justify-center flex-shrink-0">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 4V2"></path>
+                <path d="M15 16v-2"></path>
+                <path d="M8 9h2"></path>
+                <path d="M20 9h2"></path>
+                <path d="M17.8 11.8L19 13"></path>
+                <path d="M15 9h.01"></path>
+                <path d="M17.8 6.2L19 5"></path>
+                <path d="M3 21l9-9"></path>
+                <path d="M12.2 6.2L11 5"></path>
+              </svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="text-[13.5px] font-bold text-[#050505] leading-tight">Best format</div>
+              <div id="best-format-line" class="text-[12.5px] font-semibold text-[#050505] mt-0.5 leading-tight">Loading…</div>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#65676B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </section>
+
+        <!-- সেকশন ৪: Weekly limits, Views explained, Top content -->
+        <section class="pt-2 border-t border-gray-100">
+          <h2 class="text-[15px] font-bold text-[#050505] leading-tight">Weekly upload limits</h2>
+          <p class="text-[11.5px] text-[#65676B] mt-0.5 mb-2.5">Family Book limits keep the community fair for everyone.</p>
+          <div id="quota-card" class="border border-[#CED0D4] rounded-xl p-3 bg-white"></div>
+        </section>
+
+        <section class="pt-2 border-t border-gray-100">
+          <h2 class="text-[15px] font-bold text-[#050505] leading-tight">Views explained</h2>
+          <p class="text-[11.5px] text-[#65676B] mt-0.5">Learn what drove views and how to get more.</p>
+
+          <div onclick="if(window.FBDash&&FBDash.open)FBDash.open('status');else showToast('Open inside the Family Book app')" class="flex items-center gap-2.5 py-2.5 cursor-pointer active:bg-gray-50">
+            <div class="w-6 h-6 rounded-full border-[1.8px] border-[#050505] flex items-center justify-center flex-shrink-0">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#050505" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </div>
+            <div>
+              <div id="rec-title" class="text-[13.5px] font-bold text-[#050505] leading-tight">Recommendable profile</div>
+              <div id="rec-sub" class="text-[11.5px] text-[#65676B] leading-tight mt-0.5">Checking your profile…</div>
+            </div>
+          </div>
+
+          <h3 class="text-[14.5px] font-bold text-[#050505] mt-1.5 mb-2">Top content by views</h3>
+          <div id="top-content-row" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        </section>
+      </main>
+    </div>
+
+    <!-- ==================== পেজ ৫: কমপ্যাক্ট CREATOR DASHBOARD - VIEWS BREAKDOWN ==================== -->
+    <div id="page-creator-dashboard" class="hidden flex-1 flex flex-col bg-white">
+      <header class="sticky top-0 z-30 flex items-center gap-2.5 px-3 py-2 bg-white border-b border-gray-200">
+        <button onclick="closeCreatorDashboardPage()" class="p-1.5 -ml-1.5 rounded-full hover:bg-gray-100 active:bg-gray-200 transition" aria-label="Back to Analytics">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#050505" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <div>
+          <h1 class="text-[14.5px] font-bold text-[#050505] leading-tight">Creator Dashboard</h1>
+          <p class="text-[11px] text-[#65676B] leading-tight">Views by content type</p>
+        </div>
+      </header>
+
+      <div class="p-3">
+        <h2 class="text-[16px] font-bold text-[#050505] mb-2.5">Content type</h2>
+
+        <div class="flex items-center gap-1.5 mb-4">
+          <button id="pill-avg" onclick="switchDashboardMode('avg')" class="px-3 py-1.5 rounded-full text-[12px] font-semibold bg-[#E7F3FF] text-[#0866FF] transition">
+            Average per post
+          </button>
+          <button id="pill-total" onclick="switchDashboardMode('total')" class="px-3 py-1.5 rounded-full text-[12px] font-semibold bg-transparent text-[#050505] hover:bg-gray-100 transition">
+            Total
+          </button>
+        </div>
+
+        <div class="relative pt-1">
+          <div class="absolute inset-y-0 left-0 right-[38px] flex justify-between pointer-events-none">
+            <div class="border-l border-gray-100 h-full"></div>
+            <div class="border-l border-gray-100 h-full"></div>
+            <div class="border-l border-gray-100 h-full"></div>
+          </div>
+
+          <div id="dash-rows" class="space-y-3 relative z-10"></div>
+          <div id="dash-axis-labels" class="flex justify-between pr-[38px] mt-2 text-[10px] text-[#8A8D91]">
+            <span>0</span><span></span><span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== কমপ্যাক্ট DATE RANGES বটম শিট মেনু ==================== -->
+    <div id="date-sheet-modal" class="fixed inset-0 z-50 hidden flex justify-center items-end">
+      <div id="date-sheet-backdrop" onclick="closeDateSheet()" class="bottom-sheet-backdrop fixed inset-0 bg-black/45 opacity-0"></div>
+
+      <div id="date-sheet-panel" class="bottom-sheet-panel relative z-10 w-full max-w-[400px] bg-white rounded-t-2xl px-4 pt-2.5 pb-5 shadow-2xl translate-y-full">
+        <div class="w-8 h-1 bg-[#CED0D4] rounded-full mx-auto mb-2.5"></div>
+
+        <h3 class="text-center text-[14.5px] font-bold text-[#050505] mb-3">Date ranges</h3>
+
+        <div class="space-y-2.5">
+          <label onclick="selectDateRange('today')" class="flex items-center justify-between cursor-pointer py-1">
+            <div>
+              <div class="text-[13.5px] font-semibold text-[#050505] leading-tight">Today</div>
+              <div class="text-[11.5px] text-[#65676B]">Dec 7</div>
+            </div>
+            <input type="radio" name="dateRange" value="today" class="fb-radio" />
+          </label>
+
+          <label onclick="selectDateRange('7d')" class="flex items-center justify-between cursor-pointer py-1">
+            <div>
+              <div class="text-[13.5px] font-semibold text-[#050505] leading-tight">Last 7 days</div>
+              <div class="text-[11.5px] text-[#65676B]">Nov 30 - Dec 6</div>
+            </div>
+            <input type="radio" name="dateRange" value="7d" class="fb-radio" checked />
+          </label>
+
+          <label onclick="selectDateRange('14d')" class="flex items-center justify-between cursor-pointer py-1">
+            <div>
+              <div class="text-[13.5px] font-semibold text-[#050505] leading-tight">Last 14 days</div>
+              <div class="text-[11.5px] text-[#65676B]">Nov 23 - Dec 6</div>
+            </div>
+            <input type="radio" name="dateRange" value="14d" class="fb-radio" />
+          </label>
+
+          <label onclick="selectDateRange('28d')" class="flex items-center justify-between cursor-pointer py-1">
+            <div>
+              <div class="text-[13.5px] font-semibold text-[#050505] leading-tight">Last 28 days</div>
+              <div class="text-[11.5px] text-[#65676B]">Nov 9 - Dec 6</div>
+            </div>
+            <input type="radio" name="dateRange" value="28d" class="fb-radio" />
+          </label>
+
+          <label onclick="selectDateRange('90d')" class="flex items-center justify-between cursor-pointer py-1">
+            <div>
+              <div class="text-[13.5px] font-semibold text-[#050505] leading-tight">Last 90 days</div>
+              <div class="text-[11.5px] text-[#65676B]">Sep 8 - Dec 6</div>
+            </div>
+            <input type="radio" name="dateRange" value="90d" class="fb-radio" />
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- ছোট নোটিফিকেশন টোস্ট -->
+    <div id="toast-msg" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 bg-[#1C1E21] text-white text-[11.5px] px-3.5 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap"></div>
+
+  </div>
+
+  <script>
+    // ==================== Analytics — আসল Family Book ডাটা ====================
+    // ডাটা আসে Android থেকে: FBDash.stats() → window.fbStats(obj)
+    //   items     : আমার পোস্ট + Shorts  {id,pid,k,pv,g,tx,t,v,l,c,s,tk}
+    //   memories  : ২৪ ঘণ্টার Memory     {id,t,v,tk}
+    //   reactions : অন্যদের রিঅ্যাকশন    [সময়, ধরন, ফলোয়ার?]
+    //   followers : ফলোয়ারদের সময়
+    //   warnings  : Community Standards স্ট্রাইক  [নম্বর, lifted, cycle_closed, সময়]
+    //   quota     : সাপ্তাহিক আপলোড সীমা {text,photo,gif,short,video} = [ব্যবহার, সীমা]
+    // ভিউ গোনা হয় পোস্ট/Short/Memory প্রকাশের তারিখ ধরে (Overview-এর মতোই)।
+    // Earnings: Monetize "Coming soon" — সব জায়গায় $0.00 (ডেমো)।
+
+    const DAY = 86400000, HOUR = 3600000;
+    const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const EARN = '$0.00';
+
+    let D = null;                 // সার্ভার থেকে আসা ডাটা
+    let currentTab = 'views';     // 'views' | 'earnings' | 'reaction' | 'audience'
+    let currentRange = '7d';      // 'today' | '7d' | '14d' | '28d' | '90d'
+    let dashMode = 'avg';         // Creator Dashboard পেজ: 'avg' | 'total'
+    let TOP = [];                 // "Top content by views" তালিকা
+    const THUMB = {};             // id -> data-URL
+
+    const FORMATS = {
+      short: 'Shorts', photo: 'Photos', profile: 'Profile photos',
+      text: 'Text', shared: 'Shared', birthday: 'Birthday wishes'
+    };
+    const REACTION_NAMES = {
+      like: 'Like', love: 'Love', check: 'Check', stop: 'Stop', angry: 'Angry', haha: 'Haha', wow: 'Wow'
+    };
+
+    // ---------- সহায়ক ----------
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str == null ? '' : String(str);
+      return div.innerHTML;
+    }
+    function compact(n) {
+      n = Number(n) || 0;
+      if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M';
+      if (n >= 1e3) return (n / 1e3).toFixed(n >= 1e4 ? 0 : 1).replace(/\.0$/, '') + 'K';
+      return String(Math.round(n));
+    }
+    function fmtDate(t, withYear) {
+      const d = new Date(t);
+      return MON[d.getMonth()] + ' ' + d.getDate() + (withYear ? ', ' + d.getFullYear() : '');
+    }
+    function fmtTime(t) {
+      return new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    }
+    function niceMax(v) {
+      if (v <= 4) return 4;
+      const p = Math.pow(10, Math.floor(Math.log10(v)));
+      const f = v / p;
+      const n = f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10;
+      return n * p;
+    }
+    function emptyData() {
+      const d = new Date();
+      const today = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+      return { items: [], memories: [], reactions: [], followers: [], warnings: [], quota: null,
+               reactionsDated: true, followersDated: true, warnOk: true, now: Date.now(), today: today, ok: true };
+    }
+    function formatOf(it) { return FORMATS[it.k] || 'Text'; }
+
+    // ---------- সময়সীমা ----------
+    function rangeInfo(key) {
+      const now = D.now, t0 = D.today;
+      if (key === 'today') {
+        const len = Math.max(now - t0, HOUR);
+        const n = Math.max(2, Math.min(8, Math.ceil(len / (3 * HOUR))));
+        return { key: key, label: 'Today', cs: t0, ce: now, ps: t0 - DAY, pe: t0 - DAY + len, n: n, step: len / n, hourly: true };
+      }
+      const days = { '7d': 7, '14d': 14, '28d': 28, '90d': 90 }[key] || 7;
+      const n = days === 90 ? 30 : days;
+      const step = days === 90 ? 3 * DAY : DAY;
+      const cs = t0 - (days - 1) * DAY;
+      return { key: key, label: 'Last ' + days + ' days', cs: cs, ce: now, ps: cs - days * DAY, pe: cs, n: n, step: step, hourly: false };
+    }
+
+    // ---------- ডাটা সংগ্রহ ----------
+    function pairsFor(tab) {
+      if (tab === 'views') {
+        return (D.items || []).map(i => [i.t, i.v || 0]).concat((D.memories || []).map(m => [m.t, m.v || 0]));
+      }
+      if (tab === 'reaction') return D.reactionsDated === false ? [] : (D.reactions || []).map(r => [r[0], 1]);
+      if (tab === 'audience') return D.followersDated === false ? [] : (D.followers || []).map(t => [t, 1]);
+      return [];
+    }
+    function sumIn(pairs, s, e) {
+      let v = 0;
+      pairs.forEach(p => { if (p[0] > 0 && p[0] >= s && p[0] < e) v += p[1]; });
+      return v;
+    }
+    function seriesFor(tab, R) {
+      const pts = new Array(R.n).fill(0);
+      if (tab === 'earnings') return pts;
+      pairsFor(tab).forEach(p => {
+        const t = p[0];
+        if (!(t > 0) || t < R.cs || t > R.ce) return;
+        let i = Math.floor((t - R.cs) / R.step);
+        if (i >= R.n) i = R.n - 1;
+        if (i < 0) i = 0;
+        pts[i] += p[1];
+      });
+      return pts;
+    }
+    function itemsIn(R, cur) {
+      const s = cur ? R.cs : R.ps, e = cur ? R.ce + 1 : R.pe;
+      return (D.items || []).filter(i => i.t > 0 && i.t >= s && i.t < e);
+    }
+    function memoriesIn(R) {
+      return (D.memories || []).filter(m => m.t > 0 && m.t >= R.cs && m.t <= R.ce);
+    }
+    function trendOf(cur, prev, dated) {
+      if (dated === false) return { txt: '', color: '#65676B' };
+      if (!prev && !cur) return { txt: '↑0%', color: '#65676B' };
+      if (!prev) return { txt: '↑New', color: '#31A24C' };
+      const p = Math.round((cur - prev) / prev * 100);
+      if (p < 0) return { txt: '↓' + p + '%', color: '#E41E3F' };
+      return { txt: '↑' + (p > 0 ? '+' : '') + p + '%', color: p === 0 ? '#65676B' : '#31A24C' };
+    }
+
+    function metricNumbers(tab, R) {
+      if (tab === 'earnings') return { cur: 0, prev: 0, dated: true, text: EARN };
+      const pairs = pairsFor(tab);
+      const dated = tab === 'views' ? true : (tab === 'reaction' ? D.reactionsDated !== false : D.followersDated !== false);
+      if (!dated) {
+        const total = tab === 'reaction' ? (D.reactions || []).length : (D.followers || []).length;
+        return { cur: total, prev: 0, dated: false, text: compact(total) };
+      }
+      const cur = sumIn(pairs, R.cs, R.ce + 1), prev = sumIn(pairs, R.ps, R.pe);
+      return { cur: cur, prev: prev, dated: true, text: compact(cur) };
+    }
+
+    // ---------- ট্যাব ----------
+    function selectMetricTab(tabKey) {
+      currentTab = tabKey;
+      ['views', 'earnings', 'reaction', 'audience'].forEach(t => {
+        const card = document.getElementById('tab-' + t);
+        const iconWrap = document.getElementById('icon-wrap-' + t);
+        if (t === tabKey) {
+          card.classList.remove('border', 'border-[#CED0D4]');
+          card.classList.add('border-2', 'border-[#0866FF]');
+          iconWrap.className = 'w-5 h-5 rounded-full bg-[#0866FF] text-white flex items-center justify-center mb-1.5';
+          card.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        } else {
+          card.classList.remove('border-2', 'border-[#0866FF]');
+          card.classList.add('border', 'border-[#CED0D4]');
+          iconWrap.className = 'w-5 h-5 rounded-full border-[1.6px] border-[#050505] text-[#050505] flex items-center justify-center mb-1.5';
+        }
+      });
+      const titleMap = {
+        views: { chart: 'Total views', breakdown: 'Views breakdown' },
+        earnings: { chart: 'Total earnings', breakdown: 'Earnings breakdown' },
+        reaction: { chart: 'Total reactions', breakdown: 'Reactions breakdown' },
+        audience: { chart: 'New followers', breakdown: 'Audience breakdown' }
+      };
+      document.getElementById('chart-section-title').textContent = titleMap[tabKey].chart;
+      document.getElementById('breakdown-title').textContent = titleMap[tabKey].breakdown;
+      renderDashboardData();
+    }
+
+    // ---------- মূল রেন্ডার ----------
+    function renderDashboardData() {
+      if (!D) D = emptyData();
+      const R = rangeInfo(currentRange);
+
+      document.getElementById('header-date-label').textContent = R.label;
+      document.getElementById('working-date-sub').textContent = R.label;
+
+      // উপরের ৪টি কার্ড
+      ['views', 'earnings', 'reaction', 'audience'].forEach(k => {
+        const m = metricNumbers(k, R);
+        const t = k === 'earnings' ? { txt: '↑0%', color: '#65676B' } : trendOf(m.cur, m.prev, m.dated);
+        document.getElementById('card-' + k + '-val').textContent = m.text;
+        const el = document.getElementById('card-' + k + '-trend');
+        el.textContent = t.txt;
+        el.style.color = t.color;
+      });
+
+      // চার্ট
+      const pts = seriesFor(currentTab, R);
+      const dates = [], xl = [];
+      for (let i = 0; i < R.n; i++) {
+        const a = R.cs + i * R.step, b = a + R.step;
+        if (R.hourly) dates.push(fmtDate(a) + ', ' + fmtTime(a));
+        else if (R.step > DAY) dates.push(fmtDate(a) + ' – ' + fmtDate(Math.min(b - 1, R.ce), true));
+        else dates.push(fmtDate(a, true));
+      }
+      for (let i = 0; i < 5; i++) {
+        const idx = Math.round(i * (R.n - 1) / 4);
+        const a = R.cs + idx * R.step;
+        xl.push(R.hourly ? new Date(a).toLocaleTimeString([], { hour: 'numeric' }) : fmtDate(a));
+      }
+      const maxVal = currentTab === 'earnings' ? 4 : niceMax(Math.max.apply(null, pts.concat([0])));
+      drawLineChart(pts, dates, xl, maxVal);
+
+      renderSummary(R);
+      renderBreakdown(R);
+      renderWorking(R);
+      renderTop(R);
+      renderQuota();
+      renderCreator();
+      renderDateLabels();
+    }
+
+    function renderSummary(R) {
+      let label, val;
+      if (currentTab === 'views') {
+        label = 'Content published';
+        val = itemsIn(R, true).length + memoriesIn(R).length;
+      } else if (currentTab === 'earnings') {
+        label = 'Estimated revenue'; val = EARN;
+      } else if (currentTab === 'reaction') {
+        label = 'Reactions from followers';
+        val = D.reactionsDated === false ? (D.reactions || []).filter(r => r[2] === 1).length
+          : (D.reactions || []).filter(r => r[0] >= R.cs && r[0] <= R.ce && r[2] === 1).length;
+      } else {
+        label = 'Total followers'; val = (D.followers || []).length;
+      }
+      document.getElementById('summary-row-label').textContent = label;
+      document.getElementById('summary-row-value').textContent = typeof val === 'number' ? compact(val) : val;
+    }
+
+    // ---------- লাইন চার্ট ----------
+    function drawLineChart(points, dates, xLabels, maxVal) {
+      const pathEl = document.getElementById('chart-line-path');
+      const xLabelsGroup = document.getElementById('chart-x-labels');
+      const startX = 28, endX = 370, topY = 12, bottomY = 104;
+
+      document.getElementById('y-label-top').textContent = currentTab === 'earnings' ? '$0.04' : compact(maxVal);
+      const mid = document.getElementById('y-label-mid');
+      if (mid) mid.textContent = currentTab === 'earnings' ? '$0.02' : compact(maxVal / 2);
+
+      const coords = points.map((val, idx) => {
+        const x = startX + (idx / Math.max(points.length - 1, 1)) * (endX - startX);
+        const y = bottomY - (Math.min(val, maxVal) / maxVal) * (bottomY - topY);
+        return { x: x, y: y, val: val, date: dates[idx] || '' };
+      });
+
+      let d = 'M ' + coords[0].x.toFixed(1) + ' ' + coords[0].y.toFixed(1);
+      for (let i = 0; i < coords.length - 1; i++) {
+        const p0 = coords[i], p1 = coords[i + 1];
+        const midX = (p0.x + p1.x) / 2;
+        d += ' Q ' + p0.x.toFixed(1) + ' ' + p0.y.toFixed(1) + ', ' + midX.toFixed(1) + ' ' + ((p0.y + p1.y) / 2).toFixed(1);
+      }
+      const last = coords[coords.length - 1];
+      d += ' T ' + last.x.toFixed(1) + ' ' + last.y.toFixed(1);
+      pathEl.setAttribute('d', d);
+
+      xLabelsGroup.innerHTML = '';
+      xLabels.forEach((lbl, idx) => {
+        const lx = startX + (idx / (xLabels.length - 1)) * (endX - startX - 18);
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', lx);
+        text.setAttribute('y', 122);
+        text.setAttribute('fill', '#8A8D91');
+        text.setAttribute('font-size', '10');
+        text.setAttribute('font-family', 'Inter, sans-serif');
+        text.textContent = lbl;
+        xLabelsGroup.appendChild(text);
+      });
+
+      window._currentCoords = coords;
+      updateTooltipAt(coords.length - 1);
+    }
+
+    function updateTooltipAt(index) {
+      const coords = window._currentCoords;
+      if (!coords || !coords[index]) return;
+      const pt = coords[index];
+      document.getElementById('chart-guide-line').setAttribute('x1', pt.x);
+      document.getElementById('chart-guide-line').setAttribute('x2', pt.x);
+      document.getElementById('chart-active-dot').setAttribute('cx', pt.x);
+      document.getElementById('chart-active-dot').setAttribute('cy', pt.y);
+      document.getElementById('tooltip-date').textContent = pt.date;
+      document.getElementById('tooltip-value').textContent = currentTab === 'earnings' ? EARN : pt.val.toLocaleString();
+      const pctLeft = (pt.x / 380) * 100;
+      document.getElementById('chart-tooltip').style.left = Math.min(Math.max(pctLeft - 10, 4), 66) + '%';
+    }
+
+    const chartSvg = document.getElementById('line-chart-svg');
+    function handleChartPointer(clientX) {
+      const coords = window._currentCoords;
+      if (!coords) return;
+      const rect = chartSvg.getBoundingClientRect();
+      const relX = ((clientX - rect.left) / rect.width) * 380;
+      let best = 0, minDiff = Infinity;
+      coords.forEach((c, idx) => {
+        const diff = Math.abs(c.x - relX);
+        if (diff < minDiff) { minDiff = diff; best = idx; }
+      });
+      updateTooltipAt(best);
+    }
+    chartSvg.addEventListener('mousemove', e => handleChartPointer(e.clientX));
+    chartSvg.addEventListener('touchmove', e => { if (e.touches[0]) handleChartPointer(e.touches[0].clientX); }, { passive: true });
+    chartSvg.addEventListener('touchstart', e => { if (e.touches[0]) handleChartPointer(e.touches[0].clientX); }, { passive: true });
+
+    // ---------- ব্রেকডাউন ক্যারোসেল ----------
+    function barRow(label, valueText, pct) {
+      const w = pct > 0 ? Math.max(2, Math.min(100, pct)) : 0;
+      return '<div><div style="font-size:12px;color:#050505;margin-bottom:2px;line-height:1.2">' + escapeHtml(label) + '</div>' +
+        '<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;height:10px"><div class="bar-fill" style="height:100%;background:#0866FF;border-radius:3px;width:' + w + '%"></div></div>' +
+        '<span style="width:54px;text-align:right;font-size:12px;font-weight:500;color:#050505">' + valueText + '</span></div></div>';
+    }
+    function bars(rows) {
+      const max = Math.max.apply(null, rows.map(r => r[1]).concat([0]));
+      return '<div style="display:flex;flex-direction:column;gap:10px">' +
+        rows.map(r => barRow(r[0], r[2] != null ? r[2] : compact(r[1]), max > 0 ? r[1] / max * 100 : 0)).join('') + '</div>';
+    }
+    function cardWrap(title, inner, note) {
+      return '<div class="snap-center flex-shrink-0 border border-[#CED0D4] rounded-xl p-3 bg-white" style="width:92%">' +
+        '<h3 style="font-size:14px;font-weight:700;color:#050505;margin-bottom:10px">' + escapeHtml(title) + '</h3>' + inner +
+        (note ? '<p style="font-size:11px;color:#65676B;margin-top:10px;line-height:1.35">' + note + '</p>' : '') + '</div>';
+    }
+    function emptyNote(txt) {
+      return '<p style="font-size:12.5px;color:#65676B;padding:14px 0;text-align:center">' + txt + '</p>';
+    }
+    function donut(aLabel, aVal, bLabel, bVal) {
+      const total = aVal + bVal;
+      const C = 217.4;
+      const aPct = total ? aVal / total : 0;
+      const pa = total ? (aPct * 100).toFixed(1) : '0.0', pb = total ? ((1 - aPct) * 100).toFixed(1) : '0.0';
+      return '<div style="display:flex;flex-direction:column;align-items:center;margin:2px 0">' +
+        '<svg width="86" height="86" viewBox="0 0 120 120"><circle cx="60" cy="60" r="34.6" fill="none" stroke="' + (total ? '#003366' : '#E4E6EB') + '" stroke-width="14"/>' +
+        (total ? '<circle cx="60" cy="60" r="34.6" fill="none" stroke="#0866FF" stroke-width="14" stroke-dasharray="' + (aPct * C).toFixed(1) + ' 300" transform="rotate(-90 60 60)"/>' : '') + '</svg>' +
+        '<div style="display:flex;gap:20px;margin-top:8px">' +
+        '<div style="text-align:center"><div style="font-size:14px;font-weight:700;color:#050505">' + pb + '%</div><div style="font-size:11px;color:#65676B;display:flex;align-items:center;gap:4px">' + bLabel + ' <span style="width:8px;height:8px;border-radius:50%;background:#003366;display:inline-block"></span></div></div>' +
+        '<div style="text-align:center"><div style="font-size:14px;font-weight:700;color:#050505">' + pa + '%</div><div style="font-size:11px;color:#65676B;display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:50%;background:#0866FF;display:inline-block"></span> ' + aLabel + '</div></div>' +
+        '</div></div>';
+    }
+
+    function groupViews(items) {
+      const g = {};
+      items.forEach(i => {
+        const f = formatOf(i);
+        g[f] = g[f] || { n: 0, v: 0 };
+        g[f].n++; g[f].v += i.v || 0;
+      });
+      return g;
+    }
+
+    function renderBreakdown(R) {
+      const cur = itemsIn(R, true), mems = memoriesIn(R);
+      const cards = [];
+
+      if (currentTab === 'views') {
+        const shortsV = cur.filter(i => i.k === 'short').reduce((a, i) => a + (i.v || 0), 0);
+        const postsV = cur.filter(i => i.k !== 'short').reduce((a, i) => a + (i.v || 0), 0);
+        const memV = mems.reduce((a, m) => a + (m.v || 0), 0);
+        cards.push(cardWrap('Views by content',
+          bars([['Posts', postsV], ['Shorts', shortsV], ['Memories', memV]]),
+          'Views are counted by the date the content was published.'));
+
+        const g = groupViews(cur);
+        const rows = Object.keys(g).sort((a, b) => g[b].v - g[a].v).map(k => [k, g[k].v]);
+        cards.push(cardWrap('Views by format', rows.length ? bars(rows) : emptyNote('No posts in this period')));
+
+        const aud = { 'Public': 0, 'Friends': 0, 'Only me': 0, 'In groups': 0 };
+        cur.forEach(i => {
+          const v = i.v || 0;
+          if (i.g) aud['In groups'] += v;
+          else if (i.pv === 'friends') aud['Friends'] += v;
+          else if (i.pv === 'me') aud['Only me'] += v;
+          else aud['Public'] += v;
+        });
+        cards.push(cardWrap('Views by audience setting',
+          bars(Object.keys(aud).map(k => [k, aud[k]]))));
+      } else if (currentTab === 'earnings') {
+        cards.push(cardWrap('Earnings',
+          bars([['Total', 0, EARN], ['Shorts', 0, EARN], ['Posts', 0, EARN], ['Memories', 0, EARN]]),
+          'Monetization is coming soon. Earnings will appear here once it launches.'));
+      } else if (currentTab === 'reaction') {
+        const dated = D.reactionsDated !== false;
+        const list = (D.reactions || []).filter(r => !dated || (r[0] >= R.cs && r[0] <= R.ce));
+        const cnt = {};
+        list.forEach(r => { cnt[r[1]] = (cnt[r[1]] || 0) + 1; });
+        const keys = Object.keys(REACTION_NAMES).concat(Object.keys(cnt).filter(k => !REACTION_NAMES[k]));
+        const rows = keys.filter(k => cnt[k]).map(k => [REACTION_NAMES[k] || k, cnt[k]]).sort((a, b) => b[1] - a[1]);
+        cards.push(cardWrap('Reaction types', rows.length ? bars(rows) : emptyNote('No reactions in this period'),
+          dated ? '' : 'Reaction dates are not available, so all reactions are shown.'));
+
+        const f = list.filter(r => r[2] === 1).length;
+        cards.push(cardWrap('Reaction audience', donut('Followers', f, 'Non-followers', list.length - f)));
+
+        const l = cur.reduce((a, i) => a + (i.l || 0), 0), c = cur.reduce((a, i) => a + (i.c || 0), 0), s = cur.reduce((a, i) => a + (i.s || 0), 0);
+        cards.push(cardWrap('Engagement on content published in this period',
+          bars([['Reactions', l], ['Comments', c], ['Shares', s]])));
+      } else {
+        const total = (D.followers || []).length;
+        if (D.followersDated === false) {
+          cards.push(cardWrap('Followers', bars([['Total followers', total]]),
+            'Follow dates are not available, so growth cannot be shown.'));
+        } else {
+          const nw = sumIn(pairsFor('audience'), R.cs, R.ce + 1), pv = sumIn(pairsFor('audience'), R.ps, R.pe);
+          cards.push(cardWrap('Followers', bars([['Total followers', total], ['New in this period', nw], ['Previous period', pv]])));
+        }
+        const dated = D.reactionsDated !== false;
+        const list = (D.reactions || []).filter(r => !dated || (r[0] >= R.cs && r[0] <= R.ce));
+        const f = list.filter(r => r[2] === 1).length;
+        cards.push(cardWrap('People who react to you', donut('Followers', f, 'Non-followers', list.length - f),
+          'Non-followers who react are good people to invite from the Community tab.'));
+      }
+
+      document.getElementById('breakdown-carousel').innerHTML = cards.join('');
+      const dots = document.getElementById('breakdown-dots');
+      dots.innerHTML = cards.length < 2 ? '' : cards.map((_, i) =>
+        '<button onclick="scrollBreakdownTo(' + i + ')" id="dot-' + i + '" class="w-1.5 h-1.5 rounded-full ' + (i === 0 ? 'bg-[#050505]' : 'bg-[#BCC0C4]') + ' transition-all" aria-label="Slide ' + (i + 1) + '"></button>').join('');
+      document.getElementById('breakdown-carousel').scrollLeft = 0;
+    }
+
+    const carouselEl = document.getElementById('breakdown-carousel');
+    carouselEl.addEventListener('scroll', () => {
+      const cardWidth = carouselEl.clientWidth * 0.92;
+      const activeIdx = Math.round(carouselEl.scrollLeft / cardWidth);
+      carouselEl.parentElement.querySelectorAll('#breakdown-dots button').forEach((dot, i) => {
+        dot.classList.toggle('bg-[#050505]', i === activeIdx);
+        dot.classList.toggle('bg-[#BCC0C4]', i !== activeIdx);
+      });
+    }, { passive: true });
+    function scrollBreakdownTo(idx) {
+      carouselEl.scrollTo({ left: idx * carouselEl.clientWidth * 0.92, behavior: 'smooth' });
+    }
+
+    // ---------- What's working / Recommendable / Top content ----------
+    function bestFormat(R) {
+      const cur = itemsIn(R, true);
+      const mems = memoriesIn(R);
+      const g = groupViews(cur);
+      if (mems.length) g['Memories'] = { n: mems.length, v: mems.reduce((a, m) => a + (m.v || 0), 0) };
+      const keys = Object.keys(g);
+      if (keys.length < 2) return null;
+      const totN = keys.reduce((a, k) => a + g[k].n, 0), totV = keys.reduce((a, k) => a + g[k].v, 0);
+      let best = null;
+      keys.forEach(k => {
+        const on = totN - g[k].n, ov = totV - g[k].v;
+        if (on <= 0) return;
+        const avgK = g[k].v / g[k].n, avgO = ov / on;
+        if (avgK <= 0) return;
+        const pct = avgO > 0 ? Math.round((avgK - avgO) / avgO * 100) : null;
+        const score = pct === null ? 1e9 : pct;
+        if (score > 0 && (!best || score > best.score)) best = { name: k, pct: pct, score: score };
+      });
+      return best;
+    }
+
+    function renderWorking(R) {
+      const b = bestFormat(R);
+      const el = document.getElementById('best-format-line');
+      if (!b) {
+        el.innerHTML = '<span style="font-weight:400;font-size:11.5px;color:#65676B">Not enough data yet. Publish in more than one format to compare.</span>';
+      } else {
+        el.innerHTML = escapeHtml(b.name) + (b.pct === null ? ' <span class="text-[#31A24C]">New</span>' : ' <span class="text-[#31A24C]">+' + b.pct + '%</span>') +
+          ' <span class="font-normal text-[11.5px] text-[#65676B]">Versus other formats</span>';
+      }
+
+      // Profile health = Community Standards স্ট্রাইক
+      const w = D.warnings || [];
+      const active = w.filter(x => x[1] === 0 && x[2] === 0).length;
+      const t = document.getElementById('rec-title'), s = document.getElementById('rec-sub');
+      if (D.warnOk === false) {
+        t.textContent = 'Recommendation status unavailable';
+        s.textContent = 'Could not check your profile health right now.';
+      } else if (active === 0) {
+        t.textContent = 'Recommendable profile';
+        s.textContent = 'Your profile is eligible for recommendations.';
+      } else {
+        t.textContent = 'Recommendations are limited';
+        s.textContent = 'You have ' + active + ' active Community Standards ' + (active === 1 ? 'strike' : 'strikes') + '. Open Family Status to review.';
+      }
+    }
+
+    function topCardHtml(it, idx) {
+      const th = THUMB[it.id];
+      const inner = th ? '<img src="' + th + '" alt="" style="width:100%;height:100%;object-fit:cover" />'
+        : (it.tx ? '<div style="padding:8px;font-size:11.5px;line-height:1.35;color:#050505;overflow:hidden;height:100%;word-break:break-word">' + escapeHtml(it.tx) + '</div>'
+          : '<div style="height:100%;display:flex;align-items:center;justify-content:center;color:#8A8D91;font-size:11px">' + escapeHtml(formatOf(it)) + '</div>');
+      return '<div onclick="openTop(' + idx + ')" class="flex-shrink-0 border border-[#CED0D4] rounded-xl overflow-hidden bg-white flex flex-col cursor-pointer active:scale-[0.98] transition" style="width:122px">' +
+        '<div data-thumb="' + escapeHtml(it.id) + '" style="height:118px;background:#F0F2F5;position:relative;overflow:hidden">' + inner +
+        (it.k === 'short' ? '<span style="position:absolute;top:6px;left:6px;background:rgba(0,0,0,.55);color:#fff;font-size:10px;font-weight:600;padding:1px 6px;border-radius:5px">Short</span>' : '') + '</div>' +
+        '<div style="padding:8px"><p style="font-size:11.5px;color:#050505;line-height:1.3;height:30px;overflow:hidden;word-break:break-word">' + escapeHtml(it.tx || formatOf(it)) + '</p>' +
+        '<div style="margin-top:6px;display:inline-flex;align-items:center;gap:4px;background:#F0F2F5;padding:2px 6px;border-radius:4px;font-size:11px;font-weight:600;color:#050505">' +
+        '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg><span>' + compact(it.v || 0) + '</span></div></div></div>';
+    }
+
+    function renderTop(R) {
+      TOP = itemsIn(R, true).filter(i => (i.v || 0) > 0).sort((a, b) => (b.v || 0) - (a.v || 0)).slice(0, 8);
+      const wrap = document.getElementById('top-content-row');
+      if (!TOP.length) {
+        wrap.innerHTML = '<p style="font-size:12.5px;color:#65676B;padding:10px 2px">No views on content published in this period yet.</p>';
+        return;
+      }
+      wrap.innerHTML = TOP.map(topCardHtml).join('');
+      TOP.forEach(it => {
+        if (it.tk && !THUMB[it.id] && window.FBDash && FBDash.thumb) FBDash.thumb(it.id, it.tk);
+      });
+    }
+    window.fbThumb = function (id, data) {
+      if (!data) return;
+      THUMB[id] = data;
+      document.querySelectorAll('[data-thumb="' + id + '"]').forEach(el => {
+        const badge = el.querySelector('span');
+        el.innerHTML = '<img src="' + data + '" alt="" style="width:100%;height:100%;object-fit:cover" />' + (badge ? badge.outerHTML : '');
+      });
+    };
+    function openTop(i) {
+      const it = TOP[i];
+      if (!it || !window.FBDash) return;
+      if (it.pid && FBDash.openPost) FBDash.openPost(it.pid);
+      else if (it.k === 'short' && it.id && FBDash.openShort) FBDash.openShort(it.id);
+    }
+
+    // ---------- সাপ্তাহিক আপলোড সীমা (Family Book নিয়ম) ----------
+    function renderQuota() {
+      const q = D.quota;
+      const el = document.getElementById('quota-card');
+      if (!q) {
+        el.innerHTML = '<p style="font-size:12px;color:#65676B">Could not load your weekly limits right now.</p>';
+        return;
+      }
+      const rows = [['Text posts', q.text], ['Photos & Memories', q.photo], ['GIFs', q.gif], ['Shorts', q.short], ['Videos', q.video]];
+      el.innerHTML = rows.map(r => {
+        const used = r[1][0], lim = r[1][1] || 1;
+        const pct = Math.min(100, used / lim * 100);
+        const full = used >= lim;
+        return '<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:12px;color:#050505;margin-bottom:3px"><span>' + r[0] + '</span><span style="font-weight:600;color:' + (full ? '#E41E3F' : '#050505') + '">' + used + ' / ' + r[1][1] + '</span></div>' +
+          '<div style="height:8px;background:#F0F2F5;border-radius:99px;overflow:hidden"><div class="bar-fill" style="height:100%;width:' + pct + '%;background:' + (full ? '#E41E3F' : '#0866FF') + ';border-radius:99px"></div></div></div>';
+      }).join('') + '<p style="font-size:11px;color:#65676B;line-height:1.35">Limits count your last 7 days. When a limit is full: “' + 'Limit full, try for next week' + '”.</p>';
+    }
+
+    // ---------- Creator Dashboard পেজ (Content type) ----------
+    function renderCreator() {
+      const R = rangeInfo(currentRange);
+      const cur = itemsIn(R, true);
+      const g = groupViews(cur);
+      const mems = memoriesIn(R);
+      if (mems.length) g['Memories'] = { n: mems.length, v: mems.reduce((a, m) => a + (m.v || 0), 0) };
+      const keys = Object.keys(g).sort((a, b) => g[b].v - g[a].v);
+      const box = document.getElementById('dash-rows');
+      const axis = document.getElementById('dash-axis-labels');
+      if (!keys.length) {
+        box.innerHTML = emptyNote('No content in this period');
+        axis.innerHTML = '<span>0</span><span></span><span></span>';
+        return;
+      }
+      const val = k => dashMode === 'avg' ? g[k].v / g[k].n : g[k].v;
+      const max = niceMax(Math.max.apply(null, keys.map(val)));
+      box.innerHTML = keys.map(k => barRow(k, compact(val(k)), val(k) / max * 100)).join('');
+      axis.innerHTML = '<span>0</span><span>' + compact(max / 2) + '</span><span>' + compact(max) + '</span>';
+    }
+    function switchDashboardMode(mode) {
+      dashMode = mode;
+      document.getElementById('pill-avg').className = 'px-3 py-1.5 rounded-full text-[12px] font-semibold ' + (mode === 'avg' ? 'bg-[#E7F3FF] text-[#0866FF]' : 'bg-transparent text-[#050505] hover:bg-gray-100') + ' transition';
+      document.getElementById('pill-total').className = 'px-3 py-1.5 rounded-full text-[12px] font-semibold ' + (mode === 'total' ? 'bg-[#E7F3FF] text-[#0866FF]' : 'bg-transparent text-[#050505] hover:bg-gray-100') + ' transition';
+      renderCreator();
+    }
+    function openCreatorDashboardPage() {
+      document.getElementById('page-analytics').classList.add('hidden');
+      document.getElementById('page-creator-dashboard').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    function closeCreatorDashboardPage() {
+      document.getElementById('page-creator-dashboard').classList.add('hidden');
+      document.getElementById('page-analytics').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    // ---------- Date ranges শিট ----------
+    function renderDateLabels() {
+      const labels = document.querySelectorAll('#date-sheet-panel label');
+      const keys = ['today', '7d', '14d', '28d', '90d'];
+      labels.forEach((lb, i) => {
+        const R = rangeInfo(keys[i]);
+        const sub = lb.querySelector('div').children[1];
+        if (sub) sub.textContent = keys[i] === 'today' ? fmtDate(R.cs) : fmtDate(R.cs) + ' - ' + fmtDate(R.ce);
+        const radio = lb.querySelector('input');
+        if (radio) radio.checked = keys[i] === currentRange;
+      });
+    }
+    function openDateSheet() {
+      const modal = document.getElementById('date-sheet-modal');
+      modal.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        document.getElementById('date-sheet-backdrop').classList.remove('opacity-0');
+        document.getElementById('date-sheet-panel').classList.remove('translate-y-full');
+      });
+    }
+    function closeDateSheet() {
+      document.getElementById('date-sheet-backdrop').classList.add('opacity-0');
+      document.getElementById('date-sheet-panel').classList.add('translate-y-full');
+      setTimeout(() => document.getElementById('date-sheet-modal').classList.add('hidden'), 260);
+    }
+    function selectDateRange(rangeKey) {
+      currentRange = rangeKey;
+      renderDashboardData();
+      setTimeout(closeDateSheet, 180);
+    }
+
+    // ---------- টোস্ট ও লোডিং ----------
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast-msg');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2200);
+    }
+    function banner(html) {
+      const b = document.getElementById('load-banner');
+      if (!html) { b.style.display = 'none'; return; }
+      b.innerHTML = html;
+      b.style.display = 'block';
+    }
+    function reload() {
+      banner('Loading your analytics…');
+      if (window.FBDash && FBDash.stats) FBDash.stats(true);
+    }
+
+    // Android থেকে আসল ডাটা
+    window.fbStats = function (d) {
+      if (!d) return;
+      D = d;
+      if (D.ok === false) {
+        banner('Could not load all data. Check your internet. <button onclick="reload()" style="color:#0866FF;font-weight:600;margin-left:6px">Retry</button>');
+      } else {
+        banner('');
+      }
+      renderDashboardData();
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      D = emptyData();
+      renderDashboardData();
+      if (window.FBDash && FBDash.stats) {
+        banner('Loading your analytics…');
+        FBDash.stats(false);
+      } else {
+        banner('Open the dashboard inside the Family Book app to see your analytics.');
+      }
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && window.FBDash && FBDash.stats) FBDash.stats(false);
+    });
+  </script>
+</body>
+</html>

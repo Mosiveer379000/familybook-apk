@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Creator Dashboard</title>
+  <link rel="stylesheet" href="dashboard.css" />
+
+  <style>
+    :root {
+      --icon-size: 16px;
+      --icon-sm: 16px;
+      --text-title: 15px;
+      --text-section: 13.5px;
+      --text-metric: 14px;
+      --text-body: 12px;
+      --text-sub: 11px;
+      --border-crisp: #E2E8F0;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', 'Hind Siliguri', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F1F5F9;
+      color: #0F172A;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Hide horizontal scrollbar on tab bar */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Strict Uniform Icon & Text Classes */
+    .ui-icon {
+      width: var(--icon-size);
+      height: var(--icon-size);
+      flex-shrink: 0;
+    }
+
+    .ui-icon-sm {
+      width: var(--icon-sm);
+      height: var(--icon-sm);
+      flex-shrink: 0;
+    }
+
+    .ui-title {
+      font-size: var(--text-title);
+      line-height: 1.25;
+    }
+
+    .ui-section {
+      font-size: var(--text-section);
+      line-height: 1.25;
+    }
+
+    .ui-metric {
+      font-size: var(--text-metric);
+      line-height: 1.25;
+    }
+
+    .ui-body {
+      font-size: var(--text-body);
+      line-height: 1.35;
+    }
+
+    .ui-sub {
+      font-size: var(--text-sub);
+      line-height: 1.3;
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(100%);
+        opacity: 0.7;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .animate-modal-up {
+      animation: slideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="flex justify-center min-h-screen">
+
+  <!-- Mobile Web App Frame (430px centered on desktop, full width on mobile) -->
+  <div id="app-shell" class="w-full max-w-[430px] min-h-screen bg-white sm:my-3 sm:min-h-[840px] sm:rounded-[24px] sm:shadow-md sm:border sm:border-slate-200 flex flex-col relative overflow-x-hidden">
+
+    <!-- 1. Sticky Header & Pill Navigation -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200/80 pt-2 pb-2">
+      <!-- Top Bar -->
+      <div class="px-3.5 h-9 flex items-center justify-between">
+        <!-- Back Arrow (16px) -->
+        <button onclick="dashBack()" aria-label="Back" class="p-1.5 -ml-1.5 rounded-full hover:bg-slate-100 active:scale-95 transition">
+          <svg class="ui-icon text-slate-900" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+          </svg>
+        </button>
+
+        <!-- Title (15px semibold) -->
+        <h1 class="ui-title font-semibold text-slate-950 tracking-tight">Creator Dashboard</h1>
+
+        <!-- Search Icon (16px) + Small Profile Avatar (26px) with Downward Chevron -->
+        <div class="flex items-center gap-2">
+          <button onclick="toggleSearchBar()" aria-label="Search" class="p-1.5 rounded-full hover:bg-slate-100 active:scale-95 transition">
+            <svg class="ui-icon text-slate-900" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </button>
+
+          <button onclick="openProfileModal()" aria-label="Account" class="relative flex items-center active:scale-95 transition">
+            <span id="hdr-avatar" class="w-[26px] h-[26px] rounded-full overflow-hidden border border-slate-200 bg-slate-200 flex items-center justify-center text-[10px] font-bold text-slate-600"></span>
+            <span class="w-3.5 h-3.5 rounded-full bg-white border border-slate-200 flex items-center justify-center -ml-2 mt-3 shadow-2xs">
+              <svg class="w-2.5 h-2.5 text-slate-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+              </svg>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Search Input -->
+      <div id="search-box" class="hidden px-3.5 pt-1.5 pb-0.5">
+        <div class="relative">
+          <input
+            id="search-input"
+            type="text"
+            oninput="handleSearch(this.value)"
+            placeholder="Search posts, comments, tools..."
+            class="w-full bg-slate-100 text-[12px] text-slate-900 rounded-full pl-8 pr-7 py-1.5 focus:outline-none focus:ring-1 focus:ring-slate-400"
+          />
+          <svg class="ui-icon-sm text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <button onclick="clearSearch()" class="absolute right-2.5 top-1.5 text-[11px] text-slate-500 hover:text-slate-900">✕</button>
+        </div>
+      </div>
+
+      <!-- Horizontal Scrollable Pill Tabs (12px medium, uniform padding 5px 12px) -->
+      <nav aria-label="Dashboard Navigation" class="mt-2 px-3.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <button data-tab="overview" onclick="switchTab('overview')" style="padding: 5px 12px;" class="tab-pill rounded-full text-[12px] font-medium bg-[#333333] text-white whitespace-nowrap transition">
+          Overview
+        </button>
+        <a href="analytics.html" data-tab="analytics" style="padding: 5px 12px;" class="tab-pill inline-block rounded-full text-[12px] font-medium text-slate-800 hover:bg-slate-100 whitespace-nowrap transition">
+          Analytics
+        </a>
+        <a href="content.html" data-tab="content" style="padding: 5px 12px;" class="tab-pill inline-block rounded-full text-[12px] font-medium text-slate-800 hover:bg-slate-100 whitespace-nowrap transition">
+          Content
+        </a>
+        <a href="community.html" data-tab="community" style="padding: 5px 12px;" class="tab-pill inline-block rounded-full text-[12px] font-medium text-slate-800 hover:bg-slate-100 whitespace-nowrap transition">
+          Community
+        </a>
+        <a href="monitize.html" data-tab="monitize" style="padding: 5px 12px;" class="tab-pill inline-block rounded-full text-[12px] font-medium text-slate-800 hover:bg-slate-100 whitespace-nowrap transition">
+          Monitize
+        </a>
+      </nav>
+    </header>
+
+    <!-- Main Scrollable Content (Compact Native WebView Density) -->
+    <main class="flex-1 px-3.5 pt-3 pb-7 space-y-4">
+
+      <!-- 2. Profile Row + 3. Circular Upload Limits (All 0/60 & 0/100) -->
+      <section id="sec-overview" class="dash-section">
+        <!-- Profile Row: 40px Avatar + 14px Green Verified Badge + 15px Bold Name + 11px Followers -->
+        <div class="flex items-center gap-2.5">
+          <div class="relative shrink-0">
+            <div id="pf-avatar" class="w-[40px] h-[40px] rounded-full overflow-hidden border border-slate-200 bg-slate-200 flex items-center justify-center text-[13px] font-bold text-slate-600"></div>
+            <span class="absolute -bottom-0.5 -right-0.5 w-[14px] h-[14px] rounded-full bg-[#188038] border-[1.5px] border-white flex items-center justify-center">
+              <svg class="w-2.5 h-2.5 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+              </svg>
+            </span>
+          </div>
+          <div>
+            <h2 id="pf-name" class="ui-title font-bold text-slate-950">&nbsp;</h2>
+            <p id="pf-followers" class="ui-sub text-slate-500 font-normal mt-0.5">&nbsp;</p>
+          </div>
+        </div>
+
+        <!-- Tight 3-Column Circular Progress Rings (64px diameter, 4px stroke) -->
+        <div class="mt-3.5 grid grid-cols-3 gap-2 text-center px-3">
+          <!-- Ring 1: Posts (#8AB4F8) -->
+          <div class="flex flex-col items-center select-none group">
+            <div class="relative w-[64px] h-[64px] flex items-center justify-center group-active:scale-95 transition">
+              <svg class="w-[64px] h-[64px] -rotate-90" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="28" fill="none" stroke="#E8F0FE" stroke-width="4" />
+                <circle id="ring-posts" cx="32" cy="32" r="28" fill="none" stroke="#8AB4F8" stroke-width="4" stroke-linecap="round" stroke-dasharray="175.93" stroke-dashoffset="175.93" class="transition-all duration-300" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <svg class="w-[15px] h-[15px] text-slate-800 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <rect x="3" y="4" width="18" height="16" rx="2.5" />
+                  <circle cx="8.5" cy="9.5" r="1.5" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 15l-5-5L5 20" />
+                </svg>
+                <span id="val-posts" class="text-[11px] font-bold text-[#1A73E8] leading-none">0/55</span>
+              </div>
+            </div>
+            <span class="mt-1 text-[12px] font-semibold text-slate-900">Posts</span>
+          </div>
+
+          <!-- Ring 2: Shorts (#D7AEFB) -->
+          <div class="flex flex-col items-center select-none group">
+            <div class="relative w-[64px] h-[64px] flex items-center justify-center group-active:scale-95 transition">
+              <svg class="w-[64px] h-[64px] -rotate-90" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="28" fill="none" stroke="#F3E8FD" stroke-width="4" />
+                <circle id="ring-shorts" cx="32" cy="32" r="28" fill="none" stroke="#D7AEFB" stroke-width="4" stroke-linecap="round" stroke-dasharray="175.93" stroke-dashoffset="175.93" class="transition-all duration-300" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <svg class="w-[15px] h-[15px] text-slate-800 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <rect x="3" y="4" width="18" height="16" rx="2.5" />
+                  <path d="M3 9h18M8 4l2 5M14 4l2 5" />
+                  <path fill="currentColor" stroke="none" d="M10.5 12.2v4.6l4-2.3-4-2.3z" />
+                </svg>
+                <span id="val-shorts" class="text-[11px] font-bold text-[#1A73E8] leading-none">0/13</span>
+              </div>
+            </div>
+            <span class="mt-1 text-[12px] font-semibold text-slate-900">Shorts</span>
+          </div>
+
+          <!-- Ring 3: Reactions (#81C995) - Weekly Monetization Goal 0/100 -->
+          <div class="flex flex-col items-center select-none group">
+            <div class="relative w-[64px] h-[64px] flex items-center justify-center group-active:scale-95 transition">
+              <svg class="w-[64px] h-[64px] -rotate-90" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="28" fill="none" stroke="#E6F4EA" stroke-width="4" />
+                <circle id="ring-reactions" cx="32" cy="32" r="28" fill="none" stroke="#81C995" stroke-width="4" stroke-linecap="round" stroke-dasharray="175.93" stroke-dashoffset="175.93" class="transition-all duration-300" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <svg class="ui-icon text-slate-800 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="9" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 13.5h3.2a1 1 0 00.9-.6l.8-1.8a.8.8 0 00-.7-1.1h-1.8V8.6a.9.9 0 00-.9-.9L10 10.3v3.2z" />
+                </svg>
+                <span id="val-reactions" class="text-[11px] font-bold text-[#1A73E8] leading-none">0/100</span>
+              </div>
+            </div>
+            <span class="mt-1 text-[12px] font-semibold text-slate-900">Reactions</span>
+          </div>
+        </div>
+
+        <!-- Evenly Balanced Two-Line Upload & Weekly Reaction Notice -->
+        <p class="w-fit mx-auto text-center text-[10px] leading-[1.35] text-slate-600 mt-1.5">
+          Posts &amp; Shorts: weekly upload limits.<br />
+          Once full, uploads fail until next week.<br />
+          Reactions: at least 100 per week required.
+        </p>
+      </section>
+
+      <!-- 4. Analytics Section -->
+      <section id="sec-analytics" class="dash-section scroll-mt-24">
+        <a href="analytics.html" class="inline-flex items-center gap-1 ui-section font-bold text-slate-950 hover:opacity-80">
+          <span>Analytics</span>
+          <svg class="ui-icon text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+          </svg>
+        </a>
+
+        <!-- Timeframe Filter Pills (11px medium) -->
+        <div class="mt-1.5 flex items-center gap-1.5">
+          <button data-range="28d" onclick="setAnalyticsRange('28d')" class="range-pill px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#E8F0FE] text-[#1A73E8] transition">
+            28 days
+          </button>
+          <button data-range="7d" onclick="setAnalyticsRange('7d')" class="range-pill px-2.5 py-1 rounded-full text-[11px] font-medium text-slate-700 hover:bg-slate-100 transition">
+            7 days
+          </button>
+          <button data-range="today" onclick="setAnalyticsRange('today')" class="range-pill px-2.5 py-1 rounded-full text-[11px] font-medium text-slate-700 hover:bg-slate-100 transition">
+            Today
+          </button>
+        </div>
+
+        <!-- Compact 2x2 Grid (gap: 8px, padding: 10px 12px, border: 1px solid #E2E8F0, border-radius: 10px) -->
+        <div class="mt-2 grid grid-cols-2 gap-[8px]">
+          <!-- Card 1: Views -->
+          <div style="padding: 10px 12px; border: 1px solid #E2E8F0; border-radius: 10px;" class="bg-white flex flex-col justify-between">
+            <div>
+              <p class="ui-sub text-slate-500">Views</p>
+              <p id="metric-views" class="ui-metric font-bold text-slate-950 mt-0.5">–</p>
+            </div>
+            <div id="trend-views" class="flex items-center justify-end gap-0.5 text-[11px] font-semibold text-[#D93025] mt-1.5"></div>
+          </div>
+
+          <!-- Card 2: Approximately earning. -->
+          <div style="padding: 10px 12px; border: 1px solid #E2E8F0; border-radius: 10px;" class="bg-white flex flex-col justify-between">
+            <div>
+              <p class="ui-sub text-slate-500">Approximately earning.</p>
+              <p id="metric-earning" class="ui-metric font-bold text-slate-950 mt-0.5">$0.00</p>
+            </div>
+            <div id="trend-earning" class="flex items-center justify-end gap-0.5 text-[11px] font-semibold text-slate-500 mt-1.5"></div>
+          </div>
+
+          <!-- Card 3: Reaction -->
+          <div style="padding: 10px 12px; border: 1px solid #E2E8F0; border-radius: 10px;" class="bg-white flex flex-col justify-between">
+            <div>
+              <p class="ui-sub text-slate-500">Reaction</p>
+              <p id="metric-reaction" class="ui-metric font-bold text-slate-950 mt-0.5">–</p>
+            </div>
+            <div id="trend-reaction" class="flex items-center justify-end gap-0.5 text-[11px] font-semibold text-[#188038] mt-1.5"></div>
+          </div>
+
+          <!-- Card 4: Followers -->
+          <div style="padding: 10px 12px; border: 1px solid #E2E8F0; border-radius: 10px;" class="bg-white flex flex-col justify-between">
+            <div>
+              <p class="ui-sub text-slate-500">Followers</p>
+              <p id="metric-followers" class="ui-metric font-bold text-slate-950 mt-0.5">–</p>
+            </div>
+            <div id="trend-followers" class="flex items-center justify-end gap-0.5 text-[11px] font-semibold text-[#188038] mt-1.5"></div>
+          </div>
+        </div>
+        <p class="ui-sub text-slate-400 mt-1.5">Views count content published in the selected period.</p>
+      </section>
+
+      <!-- 5. Content Section (আসল ডাটা: সবচেয়ে নতুন পোস্ট) -->
+      <section id="sec-content" class="dash-section scroll-mt-24">
+        <a href="content.html" class="inline-flex items-center gap-1 ui-section font-bold text-slate-950 hover:opacity-80">
+          <span>Content</span>
+          <svg class="ui-icon text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+          </svg>
+        </a>
+        <p class="ui-sub text-slate-500">Latest post</p>
+        <div id="latest-wrap" class="mt-2">
+          <div style="padding: 12px; border: 1px solid #E2E8F0; border-radius: 10px;" class="bg-white text-[12px] text-slate-500">Loading…</div>
+        </div>
+      </section>
+
+      <!-- 6. Community Section (আসল ডাটা: উত্তর-না-দেওয়া কমেন্ট) -->
+      <section id="sec-community" class="dash-section scroll-mt-24">
+        <a href="community.html" class="inline-flex items-center gap-1 ui-section font-bold text-slate-950 hover:opacity-80">
+          <span>Community</span>
+          <svg class="ui-icon-sm text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+          </svg>
+        </a>
+        <p id="unanswered-text" class="ui-sub text-slate-500">–</p>
+        <div id="comment-list" class="mt-2 flex flex-col gap-[8px]"></div>
+      </section>
+
+      <!-- 7. Monetize Section -->
+      <section id="sec-monitize" class="dash-section scroll-mt-24">
+        <a href="monitize.html" class="inline-flex items-center gap-1 ui-section font-bold text-slate-950 hover:opacity-80">
+          <span>Monetize</span>
+          <svg class="ui-icon text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+          </svg>
+        </a>
+
+        <div onclick="openMonetizeModal()" style="padding: 10px 12px; border: 1px solid #E2E8F0; border-radius: 10px;" class="mt-2 bg-white cursor-pointer hover:border-slate-300 active:scale-[0.99] transition">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="ui-sub text-slate-500">December earnings</p>
+              <p class="ui-metric font-bold text-slate-950 mt-0.5">$0.00</p>
+            </div>
+            <svg class="ui-icon text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. Other Section (Strict 2-Column Horizontal Grid: 2 cards per row) -->
+      <section id="sec-other" class="dash-section scroll-mt-24">
+        <h3 class="ui-section font-bold text-slate-950">Other</h3>
+
+        <div style="grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;" class="mt-2 grid">
+          <!-- 1. Family A.i -->
+          <button onclick="openFamilySheet('Family A.i')" style="min-height: 54px; padding: 12px; border: 1px solid #E5E7EB; border-radius: 12px;" class="other-item w-full bg-white flex items-center gap-[8px] text-left hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98] transition">
+            <svg class="ui-icon text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
+            </svg>
+            <span class="text-[12.5px] font-bold text-[#1E293B] truncate">Family A.i</span>
+          </button>
+
+          <!-- 2. Family Settings -->
+          <button onclick="openFamilySheet('Family Settings')" style="min-height: 54px; padding: 12px; border: 1px solid #E5E7EB; border-radius: 12px;" class="other-item w-full bg-white flex items-center gap-[8px] text-left hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98] transition">
+            <svg class="ui-icon text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span class="text-[12.5px] font-bold text-[#1E293B] truncate">Family Settings</span>
+          </button>
+
+          <!-- 3. Family Status -->
+          <button onclick="openFamilySheet('Family Status')" style="min-height: 54px; padding: 12px; border: 1px solid #E5E7EB; border-radius: 12px;" class="other-item w-full bg-white flex items-center gap-[8px] text-left hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98] transition">
+            <svg class="ui-icon text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+            </svg>
+            <span class="text-[12.5px] font-bold text-[#1E293B] truncate">Family Status</span>
+          </button>
+
+          <!-- 4. Family Education -->
+          <button onclick="openFamilySheet('Family Education')" style="min-height: 54px; padding: 12px; border: 1px solid #E5E7EB; border-radius: 12px;" class="other-item w-full bg-white flex items-center gap-[8px] text-left hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98] transition">
+            <svg class="ui-icon text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342" />
+            </svg>
+            <span class="text-[12.5px] font-bold text-[#1E293B] truncate">Family Education</span>
+          </button>
+
+          <!-- 5. Family Problem -->
+          <button onclick="openFamilySheet('Family Problem')" style="min-height: 54px; padding: 12px; border: 1px solid #E5E7EB; border-radius: 12px;" class="other-item w-full bg-white flex items-center gap-[8px] text-left hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98] transition">
+            <svg class="ui-icon text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+            </svg>
+            <span class="text-[12.5px] font-bold text-[#1E293B] truncate">Family Problem</span>
+          </button>
+
+          <!-- 6. Family Rules -->
+          <button onclick="openFamilySheet('Family Rules')" style="min-height: 54px; padding: 12px; border: 1px solid #E5E7EB; border-radius: 12px;" class="other-item w-full bg-white flex items-center gap-[8px] text-left hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98] transition">
+            <svg class="ui-icon text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+            </svg>
+            <span class="text-[12.5px] font-bold text-[#1E293B] truncate">Family Rules</span>
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Sheet Modal -->
+    <div id="sheet-backdrop" onclick="if(event.target === this) closeSheet()" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-[1px]">
+      <div class="w-full max-w-[430px] bg-white rounded-t-[20px] sm:rounded-[20px] p-4 shadow-xl animate-modal-up">
+        <div class="w-8 h-1 bg-slate-300 rounded-full mx-auto mb-2.5 sm:hidden"></div>
+        <div class="flex items-center justify-between">
+          <h4 id="sheet-title" class="ui-title font-bold text-slate-950">Details</h4>
+          <button onclick="closeSheet()" class="p-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600">
+            <svg class="ui-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <div id="sheet-content" class="mt-2.5 ui-body text-slate-600"></div>
+        <button onclick="closeSheet()" class="mt-4 w-full py-2 rounded-full bg-[#333333] text-white text-[12.5px] font-semibold hover:bg-slate-800 active:scale-[0.98] transition">
+          Close
+        </button>
+      </div>
+    </div>
+
+    <!-- Floating Toast -->
+    <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-opacity duration-200">
+      <div id="toast-text" class="bg-slate-900/90 text-white text-[12px] font-medium px-3.5 py-1.5 rounded-full shadow-md whitespace-nowrap">
+        Updated
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ---------- আসল ডাটা (Android FBDash.load() → fbDashData) ----------
+    // Monetize, Family A.i ও Family Education এখনো ডেমো।
+    const RING_CIRCUMFERENCE = 175.93; // 2 * Math.PI * 28
+    const maxLimits = { posts: 55, shorts: 13, reactions: 100 };
+    let D = null;            // সার্ভার থেকে আসা ডাটা
+    let curRange = '28d';
+    const DAY = 86400000;
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str == null ? '' : String(str);
+      return div.innerHTML;
+    }
+
+    function compact(n) {
+      n = Number(n) || 0;
+      if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M';
+      if (n >= 1e3) return (n / 1e3).toFixed(n >= 1e4 ? 0 : 1).replace(/\.0$/, '') + 'K';
+      return String(n);
+    }
+
+    function initials(name) {
+      const p = String(name || '').trim().split(/\s+/).filter(Boolean);
+      if (!p.length) return '?';
+      return (p[0][0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase();
+    }
+
+    function setAvatar(el, name, dataUrl) {
+      if (!el) return;
+      el.innerHTML = '';
+      if (dataUrl) {
+        const img = document.createElement('img');
+        img.src = dataUrl; img.alt = name || '';
+        img.className = 'w-full h-full object-cover';
+        el.appendChild(img);
+      } else {
+        el.textContent = initials(name);
+      }
+    }
+
+    function ago(t) {
+      const s = Math.max(0, (Date.now() - t) / 1000);
+      if (s < 60) return 'now';
+      if (s < 3600) return Math.floor(s / 60) + 'm';
+      if (s < 86400) return Math.floor(s / 3600) + 'h';
+      if (s < 604800) return Math.floor(s / 86400) + 'd';
+      return Math.floor(s / 604800) + 'w';
+    }
+
+    function whenText(t) {
+      if (!t) return '';
+      const d = new Date(t), n = new Date();
+      const tm = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      const sod = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+      const diff = Math.round((sod(n) - sod(d)) / DAY);
+      if (diff === 0) return 'Today at ' + tm;
+      if (diff === 1) return 'Yesterday at ' + tm;
+      return d.toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    // 1. রিং: আজকের পোস্ট/শর্টস (সর্বোচ্চ ৫০) ও গত ৭ দিনের রিঅ্যাকশন (লক্ষ্য ১০০)
+    function setRing(key, val) {
+      const max = maxLimits[key];
+      const textEl = document.getElementById('val-' + key);
+      const circleEl = document.getElementById('ring-' + key);
+      if (textEl) textEl.textContent = val + '/' + max;
+      if (circleEl) circleEl.style.strokeDashoffset = RING_CIRCUMFERENCE - (Math.min(val, max) / max) * RING_CIRCUMFERENCE;
+    }
+
+    function weeklyReactions() {
+      if (!D) return 0;
+      if (D.reactionsDated === false) return (D.reactions || []).length;
+      return (D.reactions || []).filter(t => t >= D.weekAgo).length;
+    }
+
+    function renderRings() {
+      const today = D.today;
+      const q = D.quota;
+      if (q) { maxLimits.posts = q.pm; maxLimits.shorts = q.sm; setRing('posts', q.p); setRing('shorts', q.s); }
+      setRing('reactions', weeklyReactions());
+    }
+
+    // 2. অ্যানালিটিক্স (সময়সীমা অনুযায়ী, আগের সমান সময়ের সাথে তুলনা)
+    function bounds(range) {
+      const now = D.now;
+      const len = range === '7d' ? 7 * DAY : range === 'today' ? Math.max(now - D.today, 60000) : 28 * DAY;
+      return { cs: now - len, ce: now, ps: now - 2 * len, pe: now - len };
+    }
+    function countIn(arr, s, e) { return arr.filter(t => t >= s && t < e).length; }
+    function viewsIn(s, e) {
+      let v = 0;
+      (D.posts || []).forEach(p => { if (p.t >= s && p.t < e) v += p.views || 0; });
+      (D.shorts || []).forEach(p => { if (p.t >= s && p.t < e) v += p.views || 0; });
+      return v;
+    }
+
+    function trendHtml(cur, prev) {
+      let txt, cls, arrow = '↑';
+      if (prev === 0 && cur === 0) { txt = '0%'; cls = 'text-slate-500'; }
+      else if (prev === 0) { txt = 'New'; cls = 'text-[#188038]'; }
+      else {
+        const pct = Math.round((cur - prev) / prev * 100);
+        txt = (pct > 0 ? '+' : '') + pct + '%';
+        if (pct < 0) { arrow = '↓'; cls = 'text-[#D93025]'; }
+        else cls = pct === 0 ? 'text-slate-500' : 'text-[#188038]';
+      }
+      return ['flex items-center justify-end gap-0.5 text-[11px] font-semibold ' + cls + ' mt-1.5',
+              '<span>' + arrow + '</span><span>' + txt + '</span>'];
+    }
+
+    function putMetric(name, value, trend) {
+      document.getElementById('metric-' + name).textContent = value;
+      const el = document.getElementById('trend-' + name);
+      if (trend) { el.className = trend[0]; el.innerHTML = trend[1]; }
+      else { el.innerHTML = ''; }
+    }
+
+    function setAnalyticsRange(range) {
+      curRange = range;
+      document.querySelectorAll('.range-pill').forEach(btn => {
+        const active = btn.dataset.range === range;
+        btn.className = active
+          ? 'range-pill px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#E8F0FE] text-[#1A73E8] transition'
+          : 'range-pill px-2.5 py-1 rounded-full text-[11px] font-medium text-slate-700 hover:bg-slate-100 transition';
+      });
+      if (!D) return;
+      const b = bounds(range);
+      const vc = viewsIn(b.cs, b.ce), vp = viewsIn(b.ps, b.pe);
+      putMetric('views', compact(vc), trendHtml(vc, vp));
+      putMetric('earning', '$0.00', null);   // Monetize ডেমো
+      if (D.reactionsDated === false) {
+        putMetric('reaction', compact((D.reactions || []).length), null);
+      } else {
+        const rc = countIn(D.reactions || [], b.cs, b.ce), rp = countIn(D.reactions || [], b.ps, b.pe);
+        putMetric('reaction', compact(rc), trendHtml(rc, rp));
+      }
+      if (D.followersDated === false) {
+        putMetric('followers', compact((D.followers || []).length), null);
+      } else {
+        const fc = countIn(D.followers || [], b.cs, b.ce), fp = countIn(D.followers || [], b.ps, b.pe);
+        putMetric('followers', compact(fc), trendHtml(fc, fp));
+      }
+    }
+
+    // 3. প্রোফাইল সারি
+    function renderProfile() {
+      const n = D.name || '';
+      document.getElementById('pf-name').textContent = n || 'Your profile';
+      const f = (D.followers || []).length;
+      document.getElementById('pf-followers').textContent = compact(f) + (f === 1 ? ' follower' : ' followers');
+      setAvatar(document.getElementById('pf-avatar'), n, D.avatar);
+      setAvatar(document.getElementById('hdr-avatar'), n, D.avatar);
+    }
+
+    // 4. সবচেয়ে নতুন পোস্ট
+    const GLOBE = '<svg class="ui-icon text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 010 18M12 3a14.5 14.5 0 000 18" /></svg>';
+    const IMGICON = '<svg class="ui-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="8.5" cy="9.5" r="1.5" /><path stroke-linecap="round" stroke-linejoin="round" d="M21 15l-5-5L5 20" /></svg>';
+
+    function privacyLabel(p) { return p === 'friends' ? 'Friends' : p === 'me' ? 'Only me' : 'Public'; }
+
+    function metricBox(label, value) {
+      return '<div style="padding: 6px 10px; border: 1px solid #E2E8F0; border-radius: 8px;" class="bg-slate-50/70 flex-1 flex flex-col justify-center">' +
+        '<p class="ui-sub text-slate-500">' + label + '</p>' +
+        '<p class="ui-metric font-bold text-slate-950 leading-tight mt-0.5">' + value + '</p></div>';
+    }
+
+    function renderLatest() {
+      const wrap = document.getElementById('latest-wrap');
+      const p = D.latest;
+      if (!p) {
+        wrap.innerHTML = '<div style="padding: 12px; border: 1px solid #E2E8F0; border-radius: 10px;" class="bg-white text-[12px] text-slate-500">You have not posted yet.</div>';
+        return;
+      }
+      const text = p.text ? escapeHtml(p.text) : '<span class="text-slate-400">(photo / video post)</span>';
+      const tags = p.tags ? '<p class="text-[11px] font-medium text-[#1A73E8] mt-0.5 break-words">' + escapeHtml(p.tags) + '</p>' : '';
+      const photo = p.image
+        ? '<div class="relative w-full aspect-[4/3] rounded-[6px] overflow-hidden bg-slate-100 my-1.5"><img src="' + p.image + '" alt="" class="w-full h-full object-cover" />' +
+          '<span class="absolute bottom-1.5 left-1.5 bg-black/55 text-white p-1 rounded-[4px]">' + IMGICON + '</span></div>'
+        : '';
+      wrap.innerHTML =
+        '<div style="grid-template-columns: 1.15fr 1fr; gap: 8px;" class="grid items-stretch">' +
+          '<article onclick="openPostModal()" style="padding: 8px; border: 1px solid #E2E8F0; border-radius: 10px;" class="bg-white flex flex-col justify-between cursor-pointer hover:border-slate-300 transition">' +
+            '<div><p class="text-[12px] font-semibold text-slate-900 leading-snug break-words" style="display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;">' + text + '</p>' + tags + '</div>' +
+            photo +
+            '<div class="flex items-center gap-1 text-[11px] text-slate-500 mt-1">' + GLOBE +
+              '<span class="truncate">' + escapeHtml(whenText(p.t)) + ' · ' + privacyLabel(p.privacy) + '</span></div>' +
+          '</article>' +
+          '<div class="flex flex-col justify-between gap-[6px]">' +
+            metricBox('Views', compact(p.views)) +
+            metricBox('Approximate earnings', '$0.00') +
+            metricBox('Reaction', compact(p.reactions)) +
+            metricBox('Comments', compact(p.comments)) +
+          '</div>' +
+        '</div>';
+    }
+
+    // 5. কমেন্ট ও আসল রিপ্লাই
+    const pendingReply = {};   // commentId -> text
+
+    function renderComments() {
+      const list = document.getElementById('comment-list');
+      const total = D.unansweredTotal || 0;
+      const cs = D.comments || [];
+      document.getElementById('unanswered-text').textContent =
+        total === 0 ? 'No unanswered comments' : total + (total === 1 ? ' unanswered comment' : ' unanswered comments');
+      list.innerHTML = cs.map(c => {
+        const id = escapeHtml(c.id);
+        return '<div style="padding: 8px 10px; border: 1px solid #E2E8F0; border-radius: 10px;" class="comment-card bg-white" id="cm-' + id + '" data-search="' + escapeHtml((c.name + ' ' + c.text).toLowerCase()) + '">' +
+          '<div class="flex items-start gap-2.5">' +
+            '<div class="w-[32px] h-[32px] rounded-full shrink-0 border border-slate-200 bg-slate-200 flex items-center justify-center text-[11px] font-bold text-slate-600">' + escapeHtml(initials(c.name)) + '</div>' +
+            '<div class="flex-1 min-w-0">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<p class="text-[12px] font-semibold text-slate-900 truncate">' + escapeHtml(c.name || 'Someone') + ' <span class="text-[11px] font-normal text-slate-400">· ' + ago(c.t) + '</span></p>' +
+                '<button onclick="toggleReply(\'' + id + '\')" class="text-[11px] font-semibold text-[#1A73E8] hover:underline shrink-0">Reply</button>' +
+              '</div>' +
+              '<p class="text-[12px] text-slate-700 mt-0.5 leading-snug break-words">' + escapeHtml(c.text) + '</p>' +
+              '<div id="reply-preview-' + id + '" class="hidden mt-1.5 pl-2 border-l-2 border-[#1A73E8] text-[11px] text-slate-600 bg-blue-50/60 py-1 px-2 rounded-r"></div>' +
+              '<div id="reply-box-' + id + '" class="hidden mt-1.5 flex items-center gap-1.5">' +
+                '<input id="reply-input-' + id + '" type="text" placeholder="Write a quick reply..." class="flex-1 text-[11.5px] border border-slate-300 rounded-full px-2.5 py-1 focus:outline-none focus:border-[#1A73E8]" />' +
+                '<button id="reply-send-' + id + '" onclick="sendReply(\'' + id + '\')" class="bg-[#1A73E8] text-white text-[11px] font-semibold px-2.5 py-1 rounded-full active:scale-95 transition">Send</button>' +
+              '</div>' +
+            '</div></div></div>';
+      }).join('');
+    }
+
+    function toggleReply(id) {
+      const box = document.getElementById('reply-box-' + id);
+      if (!box) return;
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) document.getElementById('reply-input-' + id).focus();
+    }
+
+    function sendReply(id) {
+      const input = document.getElementById('reply-input-' + id);
+      const text = input.value.trim();
+      if (!text) return;
+      const c = (D.comments || []).find(x => x.id === id);
+      if (!c) return;
+      if (!(window.FBDash && FBDash.reply)) { showToast('Open the dashboard inside the Familybook app'); return; }
+      pendingReply[id] = text;
+      const btn = document.getElementById('reply-send-' + id);
+      if (btn) { btn.disabled = true; btn.style.opacity = '.6'; }
+      FBDash.reply(id, c.postId, c.uid, text);
+    }
+
+    // Java থেকে ফলাফল
+    window.fbDashReplied = function (id, ok, msg) {
+      const btn = document.getElementById('reply-send-' + id);
+      if (btn) { btn.disabled = false; btn.style.opacity = ''; }
+      if (!ok) { showToast(msg || 'Reply could not be sent'); return; }
+      const text = pendingReply[id] || '';
+      delete pendingReply[id];
+      const preview = document.getElementById('reply-preview-' + id);
+      if (preview) {
+        preview.innerHTML = '<span class="font-semibold text-slate-900">' + escapeHtml(D.name || 'You') + ':</span> ' + escapeHtml(text);
+        preview.classList.remove('hidden');
+      }
+      const box = document.getElementById('reply-box-' + id);
+      if (box) box.classList.add('hidden');
+      const input = document.getElementById('reply-input-' + id);
+      if (input) input.value = '';
+      const c = (D.comments || []).find(x => x.id === id);
+      if (c && !c.replied) {
+        c.replied = true;
+        D.unansweredTotal = Math.max(0, (D.unansweredTotal || 0) - 1);
+        const left = D.unansweredTotal;
+        document.getElementById('unanswered-text').textContent =
+          left === 0 ? 'No unanswered comments' : left + (left === 1 ? ' unanswered comment' : ' unanswered comments');
+      }
+      showToast('Reply sent');
+    };
+
+    window.fbDashData = function (data) {
+      D = data;
+      renderProfile();
+      renderRings();
+      setAnalyticsRange(curRange);
+      renderLatest();
+      renderComments();
+    };
+
+    function loadDash() {
+      if (window.FBDash && FBDash.load) FBDash.load();
+    }
+
+    // পেজ ট্যাব
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-pill').forEach(btn => {
+        const isActive = btn.dataset.tab === tabId;
+        btn.className = isActive
+          ? 'tab-pill rounded-full text-[12px] font-medium bg-[#333333] text-white whitespace-nowrap transition'
+          : 'tab-pill rounded-full text-[12px] font-medium text-slate-800 hover:bg-slate-100 whitespace-nowrap transition';
+      });
+      const target = document.getElementById('sec-' + tabId);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // সার্চ
+    function toggleSearchBar() {
+      const box = document.getElementById('search-box');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) document.getElementById('search-input').focus();
+      else clearSearch();
+    }
+
+    function handleSearch(query) {
+      const q = query.trim().toLowerCase();
+      document.querySelectorAll('.other-item').forEach(card => {
+        card.style.display = !q || card.textContent.toLowerCase().includes(q) ? 'flex' : 'none';
+      });
+      document.querySelectorAll('.comment-card').forEach(card => {
+        card.style.display = !q || (card.dataset.search || '').includes(q) ? 'block' : 'none';
+      });
+    }
+
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      handleSearch('');
+    }
+
+    // Other গ্রিড: Family Settings/Status/Problem/Rules = আসল অ্যাপ-স্ক্রিন; A.i ও Education ডেমো
+    const familyModuleContent = {
+      'Family A.i': {
+        desc: 'Family A.i is coming soon. This is a preview.',
+        options: ['Generate Bengali Post Caption', 'Auto-Reply to Common Comments', 'Content Growth Suggestions']
+      },
+      'Family Education': {
+        desc: 'Family Education is coming soon. This is a preview.',
+        options: ['Short Video Growth Guide', 'Audience Retention Tips', 'Community Guidelines Handbook']
+      }
+    };
+
+    const familyNative = {
+      'Family Settings': 'settings',   // Settings & Privacy
+      'Family Status': 'status',       // Profile status
+      'Family Problem': 'problem',     // Report a problem
+      'Family Rules': 'rules'          // Terms & Conditions
+    };
+
+    function openFamilySheet(title) {
+      if (familyNative[title]) {
+        if (window.FBDash && FBDash.open) FBDash.open(familyNative[title]);
+        else showToast('Open the dashboard inside the Familybook app');
+        return;
+      }
+      const data = familyModuleContent[title];
+      if (!data) return;
+      document.getElementById('sheet-title').textContent = title;
+      document.getElementById('sheet-content').innerHTML =
+        '<p class="text-[12px] text-slate-600 mb-2.5">' + data.desc + '</p>' +
+        '<div class="space-y-1.5">' + data.options.map(opt =>
+          '<button onclick="showToast(\'Coming soon\'); closeSheet();" class="w-full text-left px-3 py-2 rounded-[8px] border border-slate-200 hover:bg-slate-50 flex items-center justify-between text-[12px] font-medium text-slate-800">' +
+          '<span>' + opt + '</span><span class="text-slate-400">›</span></button>').join('') +
+        '</div>';
+      document.getElementById('sheet-backdrop').classList.remove('hidden');
+    }
+
+    function openSheetBox(title, html) {
+      document.getElementById('sheet-title').textContent = title;
+      document.getElementById('sheet-content').innerHTML = html;
+      document.getElementById('sheet-backdrop').classList.remove('hidden');
+    }
+
+    function openPostModal() {
+      const p = D && D.latest;
+      if (!p) return;
+      openSheetBox('Latest Post Insights',
+        '<div class="p-2.5 rounded-[10px] border border-slate-200 bg-slate-50 space-y-1.5 text-[12px]">' +
+          '<p class="font-semibold text-slate-900 break-words">' + (p.text ? escapeHtml(p.text) : '(photo / video post)') + '</p>' +
+          (p.tags ? '<p class="text-[#1A73E8] text-[11px] break-words">' + escapeHtml(p.tags) + '</p>' : '') +
+          '<p class="text-[11px] text-slate-500">Published ' + escapeHtml(whenText(p.t)) + ' · ' + privacyLabel(p.privacy) + '</p>' +
+          '<div class="pt-2 border-t border-slate-200 grid grid-cols-2 gap-2 text-[11.5px]">' +
+            '<div>Views: <strong class="text-slate-900">' + compact(p.views) + '</strong></div>' +
+            '<div>Earnings: <strong class="text-slate-900">$0.00</strong></div>' +
+            '<div>Reactions: <strong class="text-slate-900">' + compact(p.reactions) + '</strong></div>' +
+            '<div>Comments: <strong class="text-slate-900">' + compact(p.comments) + '</strong></div>' +
+            '<div>Shares: <strong class="text-slate-900">' + compact(p.shares) + '</strong></div>' +
+          '</div></div>');
+    }
+
+    // Monetize (এখনো ডেমো; শুধু গত ৭ দিনের আসল রিঅ্যাকশন সংখ্যা দেখায়)
+    function openMonetizeModal() {
+      const cur = D ? weeklyReactions() : 0;
+      const ok = cur >= 100;
+      openSheetBox('Monetization Overview',
+        '<div class="p-3 rounded-[10px] border border-slate-200 bg-slate-50 space-y-2 text-[12px]">' +
+          '<div class="flex justify-between"><span class="text-slate-500">Estimated Earnings</span><span class="font-bold text-slate-950">$0.00</span></div>' +
+          '<div class="flex justify-between"><span class="text-slate-500">Weekly Post Reactions Goal</span>' +
+            '<span class="font-semibold ' + (ok ? 'text-[#188038]' : 'text-[#1A73E8]') + '">' + cur + ' / 100</span></div>' +
+          '<div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden"><div style="width: ' + Math.min(100, cur) + '%;" class="h-full bg-[#81C995] transition-all"></div></div>' +
+          '<p class="text-[11px] text-slate-500">' + (ok ? 'Weekly monetization target reached.' : 'Reach at least 100 post reactions per week to unlock monetization.') + '</p>' +
+          '<p class="text-[11px] text-slate-400">Monetization is coming soon.</p>' +
+        '</div>');
+    }
+
+    function openProfileModal() {
+      if (!D) return;
+      const f = (D.followers || []).length;
+      openSheetBox('Creator Profile',
+        '<div class="flex items-center gap-2.5 p-2.5 rounded-[10px] border border-slate-200 bg-slate-50">' +
+          '<div id="modal-avatar" class="w-10 h-10 rounded-full overflow-hidden bg-slate-200 flex items-center justify-center text-[13px] font-bold text-slate-600 shrink-0"></div>' +
+          '<div class="min-w-0"><p class="text-[13px] font-bold text-slate-950 truncate">' + escapeHtml(D.name || 'Your profile') + '</p>' +
+          '<p class="text-[11px] text-slate-500 truncate">' + (D.username ? '@' + escapeHtml(D.username) + ' · ' : '') + compact(f) + (f === 1 ? ' follower' : ' followers') + '</p></div></div>');
+      setAvatar(document.getElementById('modal-avatar'), D.name, D.avatar);
+    }
+
+    function closeSheet() {
+      document.getElementById('sheet-backdrop').classList.add('hidden');
+    }
+
+    let toastTimer;
+    // Back: অ্যাপের ভেতরে Dashboard স্ক্রিন বন্ধ; ব্রাউজারে এক ধাপ পিছনে
+    function dashBack() {
+      if (window.FBDash && FBDash.close) FBDash.close(); else history.back();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = msg;
+      toast.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 1800);
+    }
+
+    document.addEventListener('DOMContentLoaded', loadDash);
+    // অন্য স্ক্রিন (Settings, Status…) থেকে ফিরলে নতুন ডাটা
+    let lastLoad = Date.now();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && Date.now() - lastLoad > 4000) { lastLoad = Date.now(); loadDash(); }
+    });
+  </script>
+</body>
+</html>

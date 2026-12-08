@@ -616,8 +616,6 @@ public class MemoryEditActivity extends BaseActivity {
         final android.content.Context app = getApplicationContext();
         if (mUrl.startsWith(MusicApi.PREFIX)) {
             MusicApi.fetchAudio(app, mUrl.substring(MusicApi.PREFIX.length()), (file, err) -> main.post(() -> cb.on(file)));
-        } else if (mUrl.startsWith(DeezerApi.PREFIX)) {
-            DeezerApi.resolvePreview(mUrl.substring(DeezerApi.PREFIX.length()), preview -> download(preview, cb));
         } else {
             download(mUrl, cb);
         }

@@ -84,8 +84,7 @@ public class MusicPlayer {
     private static int gen = 0;    // পুরোনো (বাতিল) লোড চিনতে
 
     /** lenMs <= 0 হলে পুরো গান চলে; নইলে startMs থেকে lenMs পর্যন্ত বারবার (loop)।
-     *  url "fs:{id}" হলে Family Song থেকে ফাইল নামিয়ে (ক্যাশসহ) চালায়।
-     *  url "dz:{id}" হলে Deezer থেকে নতুন preview লিংক এনে চালায়। */
+     *  url "fs:{id}" হলে Family Song থেকে ফাইল নামিয়ে (ক্যাশসহ) চালায়। */
     public static void play(Context c, String key, String url, int startMs, int lenMs) {
         hook(c);
         stop();
@@ -114,17 +113,6 @@ public class MusicPlayer {
                     return;
                 }
                 startPlayer(app, file.getAbsolutePath(), my);
-            });
-        } else if (url.startsWith(DeezerApi.PREFIX)) {
-            String id = url.substring(DeezerApi.PREFIX.length());
-            DeezerApi.resolvePreview(id, preview -> {
-                if (my != gen) return;            // এর মধ্যে বন্ধ/বদলে গেছে
-                if (preview == null) {
-                    Toast.makeText(app, "Could not load the song", Toast.LENGTH_SHORT).show();
-                    stop();
-                    return;
-                }
-                startPlayer(app, preview, my);
             });
         } else {
             startPlayer(app, url, my);

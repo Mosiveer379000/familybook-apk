@@ -6,6 +6,8 @@
     <string name="st_no_results">No results found</string>
     <string name="st_account">Edit Profile info</string>
     <string name="st_account_status">Account status</string>
+    <string name="st_dashboard">Dashboard</string>
+    <string name="st_dashboard_sub">Analytics, content, community and monetization updates.</string>
     <string name="st_account_status_sub">See your account and profile standing, warnings and the things you manage.</string>
     <string name="st_account_sub">Edit All of your profile information here. After your successful registration, the information is saved here through our server.</string>
     <string name="st_password">Password &amp; Security</string>

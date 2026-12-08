@@ -25,7 +25,7 @@ import java.util.List;
 /**
  * গান বাছাইয়ের স্ক্রিন: Search + For you / Trending।
  * For you = Family Song অ্যাপের ডাটাবেস (স্ক্রিন খুললে ও টেনে নামালে নতুন তালিকা আনে)।
- * Trending = Deezer-এর গ্লোবাল চার্ট (ফ্রি API, ৩০ সেকেন্ডের preview)।
+ * Trending = ডেমো (খালি)।
  * গানে চাপলে বাছা হয়, ▶ চাপলে প্রিভিউ।
  */
 public class MusicPickerActivity extends AppCompatActivity {
@@ -35,7 +35,6 @@ public class MusicPickerActivity extends AppCompatActivity {
     public static final String EXTRA_COVER = "music_cover";
     public static final String EXTRA_URL = "music_url";
 
-    private static final int TRENDING_LIMIT = 50;
 
     private EditText etSearch;
     private TextView tabForYou, tabTrending, tvEmpty;
@@ -44,7 +43,7 @@ public class MusicPickerActivity extends AppCompatActivity {
     private PullRefreshLayout swipe;
 
     private final List<MusicApi.Track> all = new ArrayList<>();        // Family Song, নতুন আগে (For you)
-    private final List<MusicApi.Track> trendingList = new ArrayList<>(); // Deezer চার্ট
+    private final List<MusicApi.Track> trendingList = new ArrayList<>(); // বাইরের API চার্ট
     private final List<MusicApi.Track> items = new ArrayList<>();      // এখন যা দেখাচ্ছে
     private boolean trendingTab = false;
     private boolean loadFailed = false;        // For you লোড ব্যর্থ
@@ -109,8 +108,6 @@ public class MusicPickerActivity extends AppCompatActivity {
         trendingTab = trending;
         styleTab(tabForYou, !trending);
         styleTab(tabTrending, trending);
-        // Trending প্রথমবার (বা আগে ব্যর্থ হলে) খুললে Deezer থেকে আনে
-        if (trending && !trendingLoaded && !dzSpin) loadTrending(true);
         updateProgress();
         applyFilter();
     }
@@ -153,32 +150,11 @@ public class MusicPickerActivity extends AppCompatActivity {
         });
     }
 
-    /** Trending: Deezer-এর গ্লোবাল চার্ট আনে */
+    /** Trending এখন ডেমো (খালি) */
     private void loadTrending(boolean firstLoad) {
-        if (!Net.check(this)) {
-            swipe.setRefreshing(false);
-            dzSpin = false;
-            updateProgress();
-            trendingFailed = true;
-            applyFilter();
-            return;
-        }
-        final int my = ++dzToken;
-        dzSpin = firstLoad;
+        swipe.setRefreshing(false);
         updateProgress();
-        DeezerApi.trending(TRENDING_LIMIT, (list, failed) -> {
-            if (my != dzToken || isFinishing() || isDestroyed()) return;
-            dzSpin = false;
-            updateProgress();
-            swipe.setRefreshing(false);
-            trendingFailed = failed;
-            if (!(failed && !trendingList.isEmpty())) {   // ব্যর্থ হলে আগের তালিকাই থাকুক
-                trendingList.clear();
-                trendingList.addAll(list);
-                trendingLoaded = !failed;
-            }
-            applyFilter();
-        });
+        applyFilter();
     }
 
     private void applyFilter() {
@@ -196,7 +172,7 @@ public class MusicPickerActivity extends AppCompatActivity {
             } else if (!q.isEmpty()) {
                 msg = "No songs found";
             } else if (trendingTab) {
-                msg = "No songs yet. Pull down to refresh";
+                msg = "Demo — coming soon";
             } else {
                 msg = "No songs yet. Upload songs in the Family Song app, then pull down to refresh";
             }
@@ -247,26 +223,10 @@ public class MusicPickerActivity extends AppCompatActivity {
             h.title.setText(t.title);
             h.cover.setClipToOutline(true);
 
-            final boolean dz = t.url != null && t.url.startsWith(DeezerApi.PREFIX);
-            Bitmap cv = dz ? DeezerApi.cachedCover(t.cover) : MusicApi.cover(t.id);
-            if (cv != null) {                       // Family Song / Deezer-এর ছোট ছবি
-                h.cover.setTag(null);
-                if (dz) MusicApi.putCover(t.url, cv);
-                setBitmap(h.cover, cv);
-            } else {                                // ছবি নেই → গানের নোট আইকন
-                setPlaceholder(h.cover);
-                if (dz && t.cover != null && !t.cover.isEmpty()) {
-                    final String u = t.cover;
-                    h.cover.setTag(u);
-                    DeezerApi.loadCover(u, bm -> {
-                        if (bm == null || !u.equals(h.cover.getTag())) return;   // রিসাইকেল হয়ে গেছে
-                        MusicApi.putCover(t.url, bm);
-                        setBitmap(h.cover, bm);
-                    });
-                } else {
-                    h.cover.setTag(null);
-                }
-            }
+            Bitmap cv = MusicApi.cover(t.id);
+            h.cover.setTag(null);
+            if (cv != null) setBitmap(h.cover, cv);
+            else setPlaceholder(h.cover);
 
             h.artist.setText(t.subtitle());
             h.artist.setVisibility(t.subtitle().isEmpty() ? View.GONE : View.VISIBLE);

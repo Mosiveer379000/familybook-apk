@@ -34,7 +34,7 @@ import java.util.concurrent.Executors;
  *   /songs/{id}  → নাম, অ্যালবাম, আর্টিস্ট, জনরা, সময়
  *   /audio/{id}  → গানের ফাইল (Base64)
  * Family Song অ্যাপে নতুন গান আপলোড হলে এখানে রিফ্রেশ দিলেই দেখা যাবে।
- * পোস্টে গানের url হিসেবে "fs:{id}" সেভ হয়। (Trending ট্যাবের Deezer গানের জন্য "dz:{id}" — DeezerApi দেখুন)
+ * পোস্টে গানের url হিসেবে "fs:{id}" সেভ হয়।
  */
 public class MusicApi {
 
@@ -71,7 +71,7 @@ public class MusicApi {
         void done(File file, String error);
     }
 
-    // গানের ছোট ছবি (Family Song-এ যোগ করা / Deezer-এর কভার), গানের id দিয়ে ক্যাশ
+    // গানের ছোট ছবি (Family Song-এ যোগ করা), গানের id দিয়ে ক্যাশ
     private static final Map<String, Bitmap> COVERS = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** ছবি না থাকলে null */
@@ -79,16 +79,14 @@ public class MusicApi {
         return id == null ? null : COVERS.get(id);
     }
 
-    /** Deezer গানের কভার ক্যাশে রাখতে (key = "dz:123") */
     public static void putCover(String key, Bitmap bm) {
         if (key != null && bm != null) COVERS.put(key, bm);
     }
 
-    /** "fs:123" → "123"; Deezer-এর "dz:123" → "dz:123" (কভার ক্যাশের key হিসেবে) */
+    /** "fs:123" → "123" */
     public static String idOf(String url) {
         if (url == null) return null;
         if (url.startsWith(PREFIX)) return url.substring(PREFIX.length());
-        if (url.startsWith(DeezerApi.PREFIX)) return url;
         return null;
     }
 
@@ -185,7 +183,7 @@ public class MusicApi {
         });
     }
 
-    /** (এখন Trending ট্যাবে ব্যবহার হয় না — Deezer চার্ট দেখানো হয়) ফ্যামিলি বুকের পোস্টে ব্যবহারের হিসেবে সাজানো */
+    /** (এখন Trending ট্যাবে ব্যবহার হয় না — বাইরের API চার্ট দেখানো হয়) ফ্যামিলি বুকের পোস্টে ব্যবহারের হিসেবে সাজানো */
     public static void trending(final List<Track> all, final Result cb) {
         SupabaseRest.call("GET", "/rest/v1/posts?music_url=like.fs:*&select=music_url&limit=1000",
                 null, null, true, r -> {

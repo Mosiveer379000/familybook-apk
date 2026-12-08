@@ -79,6 +79,8 @@ public final class BottomNav {
             ImageView avatar = a.findViewById(R.id.bnAvatar);
             String uid = SupabaseRest.uid();
             if (avatar != null && uid != null) AvatarLoader.load(avatar, uid);
+            ImageView tab = a.findViewById(R.id.imgTabAvatar);
+            if (tab != null && uid != null) AvatarLoader.load(tab, uid);
         } catch (Exception ignored) { }
     }
 }

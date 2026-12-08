@@ -199,6 +199,7 @@ public class HomeActivity extends BaseActivity implements PostOps.Refreshable {
                 startActivity(new Intent(this, TreedotActivity.class)));
         ImageView navAvatar = findViewById(R.id.imgNavAvatar);
         AvatarLoader.load(navAvatar, myUid);
+        AvatarLoader.load((ImageView) findViewById(R.id.imgTabAvatar), myUid);
 
         // হেডার: + / সার্চ / মেসেঞ্জার  (LogOut এখন Profile আইকন > Menu > LogOut)
         findViewById(R.id.btnAddPost).setOnClickListener(v -> showPlusMenu(v));
@@ -474,33 +475,19 @@ public class HomeActivity extends BaseActivity implements PostOps.Refreshable {
 
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
-        // চওড়া: লেখার মাপ অনুযায়ী, অতিরিক্ত ফাঁকা নয় (কমপক্ষে ১৫৫dp)
-        col.setMinimumWidth(dp(155));
         col.setPadding(0, dp(6), 0, dp(6));
 
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
         bg.setColor(bgc);
         bg.setCornerRadius(dp(22));
 
-        // উচ্চতা: মেনুর নিচটা ঠিক প্রথম Short/Memory কার্ডের অর্ধেকে (মাঝ বরাবর) গিয়ে পড়ে।
-        // কার্ড স্ক্রিনে না থাকলে (স্ক্রল করা) আগের মাপ (৬২dp সারি)।
-        int rowH = dp(62);
-        try {
-            int[] ap = new int[2];
-            anchor.getLocationOnScreen(ap);
-            int anchorBottom = ap[1] + anchor.getHeight();
-            View card = findViewById(R.id.cardCreateMemory);
-            if (card != null && card.getHeight() > 0 && card.isShown()) {
-                int[] cp = new int[2];
-                card.getLocationOnScreen(cp);
-                int target = cp[1] + card.getHeight() / 2;
-                int avail = target - anchorBottom - dp(2) - dp(12) - 3 * Math.max(1, dp(1) / 2);
-                if (avail > 0) rowH = Math.max(dp(52), Math.min(dp(90), avail / 4));
-            }
-        } catch (Exception ignored) { }
+        // মাপ স্ক্রিন অনুযায়ী: চওড়া ৪৬%, ডান পাশে ৯% ফাঁকা
+        int screenW = getResources().getDisplayMetrics().widthPixels;
+        int menuW = Math.round(screenW * 0.46f);
+        int rowH = dp(48);
 
         final android.widget.PopupWindow pw = new android.widget.PopupWindow(col,
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, true);
+                menuW, ViewGroup.LayoutParams.WRAP_CONTENT, true);
         pw.setBackgroundDrawable(bg);
         pw.setElevation(dp(8));
 
@@ -526,10 +513,10 @@ public class HomeActivity extends BaseActivity implements PostOps.Refreshable {
                     .putExtra("openGif", true));
         }));
 
-        // + বাটনের ঠিক নিচে, বাটনের মাঝ বরাবর (মেনুর মাঝ = বাটনের মাঝ)
-        col.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
-                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
-        int xoff = (anchor.getWidth() - col.getMeasuredWidth()) / 2;
+        // + বাটনের নিচে
+        int[] at = new int[2];
+        anchor.getLocationOnScreen(at);
+        int xoff = Math.round(screenW * 0.91f) - menuW - at[0];
         pw.showAsDropDown(anchor, xoff, dp(2));
     }
 
@@ -544,21 +531,21 @@ public class HomeActivity extends BaseActivity implements PostOps.Refreshable {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(20), 0, dp(22), 0);
+        row.setPadding(dp(16), 0, dp(12), 0);
 
         ImageView ic = new ImageView(this);
         ic.setImageResource(iconRes);
         ic.setColorFilter(txt);   // লাইটে কালো, ডার্কে সাদা
         ic.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        row.addView(ic, new LinearLayout.LayoutParams(dp(28), dp(28)));
+        row.addView(ic, new LinearLayout.LayoutParams(dp(22), dp(22)));
 
         TextView t = new TextView(this);
         t.setText(label);
         t.setTextColor(txt);
-        t.setTextSize(19);
+        t.setTextSize(16);
         t.setIncludeFontPadding(false);
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-2, -2);
-        tp.setMarginStart(dp(18));
+        tp.setMarginStart(dp(14));
         row.addView(t, tp);
 
         row.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, rowH));
