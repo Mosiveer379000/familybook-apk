@@ -381,6 +381,12 @@
       </section>
 
       <section class="px-4 pt-5">
+        <h2 class="mb-2"><span class="sec-chip">This Month</span></h2>
+        <div id="thismonth-list" class="space-y-3"></div>
+        <p id="thismonth-empty" class="hidden px-1 py-2 text-[14.5px] text-[var(--text-sub)]">No past birthdays in this month yet.</p>
+      </section>
+
+      <section class="px-4 pt-5">
         <h2 class="mb-2"><span class="sec-chip">Upcoming</span></h2>
         <div id="upcoming-list" class="space-y-3"></div>
         <p id="upcoming-empty" class="hidden px-1 py-2 text-[14.5px] text-[var(--text-sub)]">No upcoming birthdays yet.</p>
@@ -888,20 +894,77 @@
     window.fbMeLoaded = function (json) { try { me = JSON.parse(json); renderMe(); } catch (e) {} };
 
     const upCards = {};
+    const monthCards = {};
     let wishRows = [];
     const avatars = {};
     function setAv(node, uid) {
       if (avatars[uid]) node.innerHTML = '<img alt="" class="w-full h-full object-cover" src="' + avatars[uid] + '">';
     }
 
-    window.fbUpcomingLoaded = function (json) {
+    function renderThisMonthList(list) {
+      const box = el('thismonth-list');
+      const empty = el('thismonth-empty');
+      if (!box || !empty) return;
+      box.innerHTML = '';
+      // সবচেয়ে সাম্প্রতিক গত হওয়া দিন আগে দেখাবে (descending by day)
+      list.sort((x, y) => (y.dayNum || 0) - (x.dayNum || 0));
+      empty.classList.toggle('hidden', list.length > 0);
+      list.forEach(function (p) {
+        const dm = p.subLabel || '';
+        const wrap = buildInteractiveBdayRow(p, dm, monthCards);
+        if (wrap) box.appendChild(wrap);
+      });
+    }
+
+    window.fbBirthdayThisMonthLoaded = function (json) {
       let list = [];
       try { list = JSON.parse(json) || []; } catch (e) {}
-      list = list.map(p => Object.assign(p, { pr: bdayProgress(p.dob) }))
-        .filter(p => p.pr && p.pr.left > 0).sort((x, y) => x.pr.left - y.pr.left);
-      el('upcoming-empty').classList.toggle('hidden', list.length > 0);
+      const now = new Date();
+      const curM = now.getMonth() + 1;
+      const curD = now.getDate();
+      const filtered = [];
+      list.forEach(function (p) {
+        const pr = bdayProgress(p.dob);
+        const m = pr ? pr.month : p.month;
+        const d = pr ? pr.day : p.day;
+        if (m === curM && d < curD) {
+          const dm = new Date(now.getFullYear(), m - 1, d).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+          const daysAgo = curD - d;
+          const agoText = daysAgo === 1 ? 'Yesterday' : (daysAgo + ' days ago');
+          filtered.push(Object.assign({}, p, { dayNum: d, subLabel: dm + ' (' + agoText + ')' }));
+        }
+      });
+      renderThisMonthList(filtered);
+    };
+
+    window.fbUpcomingLoaded = function (json) {
+      let rawList = [];
+      try { rawList = JSON.parse(json) || []; } catch (e) {}
+      const now = new Date();
+      const curM = now.getMonth() + 1;
+      const curD = now.getDate();
+
+      const parsed = rawList.map(p => Object.assign({}, p, { pr: bdayProgress(p.dob) })).filter(p => p.pr);
+
+      // 1) This Month: শুধুমাত্র চলতি মাসের গত হওয়া দিনগুলো (day < today)
+      const pastThisMonth = parsed
+        .filter(p => p.pr.month === curM && p.pr.day < curD)
+        .map(p => {
+          const dm = new Date(now.getFullYear(), p.pr.month - 1, p.pr.day).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+          const daysAgo = curD - p.pr.day;
+          const agoText = daysAgo === 1 ? 'Yesterday' : (daysAgo + ' days ago');
+          return Object.assign({}, p, { dayNum: p.pr.day, subLabel: dm + ' (' + agoText + ')' });
+        });
+      renderThisMonthList(pastThisMonth);
+
+      // 2) Upcoming: শুধুমাত্র ভবিষ্যতের দিনগুলো (চলতি মাসের গত হওয়া দিন বাদে left > 0)
+      const upcomingList = parsed
+        .filter(p => p.pr.left > 0 && !(p.pr.month === curM && p.pr.day < curD))
+        .sort((x, y) => x.pr.left - y.pr.left);
+
+      el('upcoming-empty').classList.toggle('hidden', upcomingList.length > 0);
       el('upcoming-list').innerHTML = '';
-      list.forEach(p => {
+      upcomingList.forEach(p => {
         const name = p.name || 'Friend', w = document.createElement('div');
         const dm = new Date(2000, p.pr.month - 1, p.pr.day).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
         w.innerHTML = '<div class="flex items-center px-1 cursor-pointer open-profile">' +
@@ -1004,16 +1067,7 @@
       const wb = wrap.querySelector('.wish-box');
       wb.innerHTML = ''; wb.style.display = 'none';
     }
-    window.fbBirthdayTodayLoaded = function (json) {
-      let list = [];
-      try { list = JSON.parse(json) || []; } catch (e) {}
-      const box = document.getElementById('today-list');
-      const empty = document.getElementById('today-empty');
-      box.innerHTML = '';
-      empty.classList.toggle('hidden', list.length > 0);
-      const d = new Date();
-      const label = 'Today, ' + d.toLocaleString('en-US', { month: 'long' }) + ' ' + d.getDate();
-      list.forEach(function (p) {
+    function buildInteractiveBdayRow(p, label, storeMap) {
        try {
         const name = p.name || 'Friend';
         const first = name.split(' ')[0];
@@ -1028,7 +1082,11 @@
           '</div>' +
           '<div class="mt-2 wish-box" style="display:none"></div>';
         wrap.dataset.first = first;
-        todayCards[p.uid] = wrap;
+        if (storeMap) storeMap[p.uid] = wrap;
+        if (avatars[p.uid]) {
+          const av = wrap.querySelector('.av');
+          av.innerHTML = '<img alt="" class="w-full h-full object-cover" src="' + avatars[p.uid] + '">';
+        }
         wrap.querySelectorAll('.open-profile').forEach(function (n) {
           n.addEventListener('click', function () {
             try { if (window.FBBirthday) FBBirthday.openProfile(p.uid, name); } catch (e) {}
@@ -1039,6 +1097,7 @@
           // তার "Wishes from followers" বন্ধ (বা আমি ফলোয়ার নই): টাইমলাইনে লেখা যায় না, সরাসরি মেসেজ
           actSlot.appendChild(messengerBtn(p.uid, name));
         } else if (p.wished) {
+          // শুভেচ্ছা জানানো হয়ে গেলে Greeting Sent দেখাবে এবং Say what's good বক্স লুকানো থাকবে
           setSentLine(wrap);
         } else {
           // "Say what's good" বক্স: চাপলে অটো Birthday কার্ড খোলে (লেখা যায়); ক্রস দিলে সাধারণ বক্স;
@@ -1175,8 +1234,22 @@
           };
           actSlot.appendChild(gb);
         }
-        box.appendChild(wrap);
-       } catch (e) { try { console.error('birthday card', e); } catch (_) {} }
+        return wrap;
+       } catch (e) { try { console.error('birthday card', e); } catch (_) {} return null; }
+    }
+
+    window.fbBirthdayTodayLoaded = function (json) {
+      let list = [];
+      try { list = JSON.parse(json) || []; } catch (e) {}
+      const box = document.getElementById('today-list');
+      const empty = document.getElementById('today-empty');
+      box.innerHTML = '';
+      empty.classList.toggle('hidden', list.length > 0);
+      const d = new Date();
+      const label = 'Today, ' + d.toLocaleString('en-US', { month: 'long' }) + ' ' + d.getDate();
+      list.forEach(function (p) {
+        const wrap = buildInteractiveBdayRow(p, label, todayCards);
+        if (wrap) box.appendChild(wrap);
       });
     };
     window.fbBirthdayAvatar = function (uid, uri) {
@@ -1184,20 +1257,22 @@
       avatars[uid] = uri;
       wishRows.forEach(r => { if (r.uid === uid) setAv(r.node.querySelector('.av'), uid); });
       if (me && uid === me.uid) el('my-avatar').innerHTML = img;
-      [todayCards[uid], upCards[uid]].forEach(w => { if (w) { const av = w.querySelector('.av'); av.classList.remove('noimg'); av.innerHTML = img; } });
+      [todayCards[uid], monthCards[uid], upCards[uid]].forEach(w => { if (w) { const av = w.querySelector('.av'); av.classList.remove('noimg'); av.innerHTML = img; } });
     };
     window.fbWishResult = function (uid, code, mode, err) {
-      const w = todayCards[uid];
-      if (!w) return;
-      const first = w.dataset.first || 'friend';
+      const targets = [todayCards[uid], monthCards[uid]].filter(Boolean);
+      if (!targets.length) return;
+      const first = targets[0].dataset.first || 'friend';
       if (code === 'ok') {
-        setSentLine(w);
+        targets.forEach(w => setSentLine(w));
         showToast('Birthday wish posted on ' + first + '\u2019s timeline!');
       } else if (code === 'already') {
-        setSentLine(w);
+        targets.forEach(w => setSentLine(w));
         showToast('You already wished ' + first + ' this year.');
       } else {
-        w.querySelectorAll('.wish-box textarea,.wish-box button,.act button').forEach(x => { x.disabled = false; x.style.opacity = ''; });
+        targets.forEach(w => {
+          w.querySelectorAll('.wish-box textarea,.wish-box button,.act button').forEach(x => { x.disabled = false; x.style.opacity = ''; });
+        });
         showToast(err || 'Could not send. Try again.');
       }
     };

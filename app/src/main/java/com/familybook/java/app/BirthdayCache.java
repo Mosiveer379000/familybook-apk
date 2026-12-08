@@ -122,10 +122,48 @@ final class BirthdayCache {
         });
     }
 
+    private static String monthKey() {
+        Calendar c = Calendar.getInstance();
+        return c.get(Calendar.YEAR) + "-" + (c.get(Calendar.MONTH) + 1);
+    }
+
+    /** চলতি মাসে কাকে শুভেচ্ছা জানানো হয়ে গেছে তা অফলাইনেও মনে রাখে (মাস বদলালে অটো রিসেট) */
+    static void markWishedInMonth(String uid) {
+        if (app == null || SupabaseRest.uid() == null || uid == null || uid.isEmpty()) return;
+        String mk = monthKey();
+        Set<String> set = new HashSet<>();
+        if (mk.equals(get("wishedMonthKey"))) {
+            String raw = get("wishedMonthUids");
+            if (raw != null && !raw.isEmpty()) {
+                for (String s : raw.split(",")) if (!s.isEmpty()) set.add(s);
+            }
+        }
+        set.add(uid);
+        StringBuilder sb = new StringBuilder();
+        for (String s : set) sb.append(sb.length() > 0 ? "," : "").append(s);
+        put("wishedMonthKey", mk);
+        put("wishedMonthUids", sb.toString());
+    }
+
+    static boolean isWishedInMonth(String uid) {
+        if (app == null || SupabaseRest.uid() == null || uid == null || uid.isEmpty()) return false;
+        if (!monthKey().equals(get("wishedMonthKey"))) return false;
+        String raw = get("wishedMonthUids");
+        if (raw == null || raw.isEmpty()) return false;
+        for (String s : raw.split(",")) if (uid.equals(s)) return true;
+        return false;
+    }
+
     /** অনলাইনে তৈরি "Today" তালিকা জমায় (কাকে শুভেচ্ছা দেওয়া হয়েছে মনে রাখতে) */
     static void saveToday(JSONArray a) {
         put("today", a.toString());
         put("todayDay", BirthdayToday.dayKey());
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject o = a.optJSONObject(i);
+            if (o != null && o.optBoolean("wished", false)) {
+                markWishedInMonth(o.optString("uid"));
+            }
+        }
     }
 
     /** অফলাইনে "Today": জমানো তালিকা থেকে আজকের দিন-মাস মেলানো মানুষ */

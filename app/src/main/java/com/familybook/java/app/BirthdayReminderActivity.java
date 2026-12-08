@@ -205,11 +205,11 @@ public class BirthdayReminderActivity extends AppCompatActivity {
             }, true));
         }
 
-        /** Follower + Following সবার জন্মতারিখ (অফলাইনে জমানো তালিকা) */
+        /** Follower + Following সবার জন্মতারিখ (অফলাইনে জমানো তালিকা + চলতি মাসের গত হওয়া জন্মদিনের wished ও privacy স্ট্যাটাসসহ) */
         @JavascriptInterface public void upcoming() {
             h.post(() -> BirthdayCache.fetchUpcoming(body -> {
                 if (web == null || body == null) return;
-                web.evaluateJavascript("window.fbUpcomingLoaded&&fbUpcomingLoaded(" + JSONObject.quote(body) + ")", null);
+                pushUpcomingEnriched(body);
                 try {
                     JSONArray a = new JSONArray(body);
                     for (int i = 0; i < a.length(); i++) {
@@ -221,6 +221,103 @@ public class BirthdayReminderActivity extends AppCompatActivity {
                     }
                 } catch (Exception ignored) { }
             }, true));
+        }
+
+        private void pushUpcomingEnriched(final String body) {
+            if (web == null || body == null) return;
+            try {
+                final JSONArray a = new JSONArray(body);
+                java.util.Calendar cal = java.util.Calendar.getInstance();
+                int curMonth = cal.get(java.util.Calendar.MONTH) + 1;
+                int curDay = cal.get(java.util.Calendar.DAY_OF_MONTH);
+                int curYear = cal.get(java.util.Calendar.YEAR);
+
+                final java.util.List<String> pastMonthUids = new java.util.ArrayList<>();
+                for (int i = 0; i < a.length(); i++) {
+                    JSONObject o = a.optJSONObject(i);
+                    if (o == null) continue;
+                    String uid = o.optString("uid", "");
+                    if (uid.isEmpty()) continue;
+                    // ক্যাশ থেকে আগেই wished স্টেট বসানো
+                    if (BirthdayCache.isWishedInMonth(uid)) o.put("wished", true);
+                    String[] p = o.optString("dob", "").trim().split("/");
+                    if (p.length == 3) {
+                        try {
+                            int d = Integer.parseInt(p[0]);
+                            int m = Integer.parseInt(p[1]);
+                            if (m == curMonth && d < curDay) {
+                                pastMonthUids.add(uid);
+                            }
+                        } catch (Exception ignored) { }
+                    }
+                }
+
+                // সাথে সাথে রেন্ডার করে দেখানো
+                web.evaluateJavascript("window.fbUpcomingLoaded&&fbUpcomingLoaded(" + JSONObject.quote(a.toString()) + ")", null);
+
+                // অনলাইনে থাকলে চলতি মাসের গত হওয়া জন্মদিনগুলোর wished ও birthday_settings যাচাই
+                final String me = SupabaseRest.uid();
+                if (!Net.isOnline() || pastMonthUids.isEmpty() || me == null) return;
+
+                StringBuilder in = new StringBuilder();
+                for (String u : pastMonthUids) in.append(in.length() > 0 ? "," : "").append(u);
+                final String inStr = in.toString();
+                String since = curYear + "-01-01T00:00:00Z";
+
+                SupabaseRest.call("GET", "/rest/v1/posts?user_id=eq." + me + "&birthday_for=in.(" + inStr
+                        + ")&status=neq.trashed&created_at=gte." + since + "&select=id,birthday_for", null, null, true, r -> {
+                    if (r.ok()) {
+                        try {
+                            JSONArray posts = new JSONArray(r.body);
+                            java.util.Set<String> wishedSet = new java.util.HashSet<>();
+                            for (int k = 0; k < posts.length(); k++) {
+                                JSONObject po = posts.optJSONObject(k);
+                                if (po == null) continue;
+                                BirthdayPosts.addWish(po.optString("id"));
+                                String to = po.optString("birthday_for", "");
+                                if (!to.isEmpty()) {
+                                    wishedSet.add(to);
+                                    BirthdayCache.markWishedInMonth(to);
+                                }
+                            }
+                            for (int i = 0; i < a.length(); i++) {
+                                JSONObject o = a.optJSONObject(i);
+                                if (o != null && wishedSet.contains(o.optString("uid"))) {
+                                    o.put("wished", true);
+                                }
+                            }
+                        } catch (Exception ignored) { }
+                    }
+
+                    // প্রাইভেসি সেটিং (followersWishes বন্ধ থাকলে mode = "message")
+                    SupabaseRest.call("GET", "/rest/v1/birthday_settings?user_id=in.(" + inStr + ")&select=user_id,prefs",
+                            null, null, true, r2 -> {
+                        if (r2.ok()) {
+                            try {
+                                JSONArray sa = new JSONArray(r2.body);
+                                for (int k = 0; k < sa.length(); k++) {
+                                    JSONObject so = sa.optJSONObject(k);
+                                    if (so == null) continue;
+                                    JSONObject pr = so.optJSONObject("prefs");
+                                    if (pr == null || pr.optBoolean("followersWishes", true)) continue;
+                                    String targetUid = so.optString("user_id");
+                                    for (int i = 0; i < a.length(); i++) {
+                                        JSONObject o = a.optJSONObject(i);
+                                        if (o != null && targetUid.equals(o.optString("uid"))) {
+                                            o.put("mode", "message");
+                                        }
+                                    }
+                                }
+                            } catch (Exception ignored) { }
+                        }
+                        if (web != null) {
+                            web.evaluateJavascript("window.fbUpcomingLoaded&&fbUpcomingLoaded(" + JSONObject.quote(a.toString()) + ")", null);
+                        }
+                    });
+                });
+            } catch (Exception ignored) {
+                web.evaluateJavascript("window.fbUpcomingLoaded&&fbUpcomingLoaded(" + JSONObject.quote(body) + ")", null);
+            }
         }
 
         /** দেখানোর আগে প্রত্যেকের সর্বশেষ সেটিং যাচাই: "Wishes from followers" অফ হলে message */
@@ -306,6 +403,7 @@ public class BirthdayReminderActivity extends AppCompatActivity {
                     if (web == null) return;
                     if (!PostQueue.isBusy()) {                    // জব শেষ = পোস্ট হয়েছে
                         BirthdayToday.markWished(uid);
+                        BirthdayCache.markWishedInMonth(uid);
                         wishResult(uid, "ok", "");
                         return;
                     }
