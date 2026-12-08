@@ -247,6 +247,7 @@ public class NewPostActivity extends AppCompatActivity {
             }
         }
         // হোমের ছবির বাটন থেকে এলে সরাসরি গ্যালারি খোলে
+        if (editId == null) refreshQuota();   // সাপ্তাহিক কোটা আগেভাগে জেনে রাখি
         if (editId != null) {
             startEditMode();
         } else if (savedInstanceState == null && getIntent().getBooleanExtra("pickPhoto", false)) {
@@ -669,7 +670,55 @@ public class NewPostActivity extends AppCompatActivity {
             return;
         }
 
-        startPostJob(text, uid);
+        // সাপ্তাহিক কোটা: সর্বশেষ অবস্থা দেখে তবেই এগোই (জানা না গেলে সার্ভার আটকাবে)
+        btnPost.setEnabled(false);
+        UploadQuota.load(q -> {
+            if (isFinishing() || isDestroyed()) return;
+            btnPost.setEnabled(true);
+            quota = q;
+            String why = quotaProblem(q);
+            if (why != null) {
+                Toast.makeText(this, why, Toast.LENGTH_LONG).show();
+                return;
+            }
+            startPostJob(text, uid);
+        });
+    }
+
+    // ---------------------------------------------------------
+    // সাপ্তাহিক কোটা: Text 20 | Photo+Memory 25 (৩ ছবি = ১) | GIF 10
+    // ---------------------------------------------------------
+    private UploadQuota.State quota;
+
+    private void refreshQuota() {
+        UploadQuota.load(q -> quota = q);
+    }
+
+    private boolean hasGif() {
+        for (PostPhoto p : photos) {
+            if (p.comp != null && "image/gif".equals(p.comp.mime)) return true;
+        }
+        return false;
+    }
+
+    /** এই পোস্ট দেওয়া যাবে না হলে কারণ, নইলে null */
+    private String quotaProblem(UploadQuota.State q) {
+        if (q == null || !q.known) return null;
+        if (photos.isEmpty()) return q.textFull() ? UploadQuota.LIMIT_MSG : null;
+        if (hasGif()) return q.gifFull() ? UploadQuota.LIMIT_MSG : null;
+        int max = q.maxPhotosPerPost();
+        if (max <= 0) return UploadQuota.LIMIT_MSG;
+        if (photos.size() > max) {
+            return "This week you can add only " + max + " more photo" + (max == 1 ? "" : "s")
+                    + ". Remove " + (photos.size() - max) + " to post.";
+        }
+        return null;
+    }
+
+    /** এই পোস্টে সর্বোচ্চ কয়টা ছবি (এডিটে বা কোটা অজানা থাকলে ১০) */
+    private int maxPhotos() {
+        if (editId != null || quota == null) return MAX_PHOTOS;
+        return quota.maxPhotosPerPost();
     }
 
     // ---------------------------------------------------------
@@ -940,13 +989,20 @@ public class NewPostActivity extends AppCompatActivity {
     }
 
     private void addPhotos(java.util.List<Uri> uris) {
-        int room = MAX_PHOTOS - photos.size();
+        final int max = maxPhotos();
+        if (max <= 0) {
+            Toast.makeText(this, UploadQuota.LIMIT_MSG, Toast.LENGTH_LONG).show();
+            return;
+        }
+        int room = max - photos.size();
         if (room <= 0) {
-            Toast.makeText(this, "You can add up to " + MAX_PHOTOS + " photos", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, max < MAX_PHOTOS
+                    ? "This week you can add only " + max + " photo" + (max == 1 ? "" : "s")
+                    : "You can add up to " + MAX_PHOTOS + " photos", Toast.LENGTH_SHORT).show();
             return;
         }
         if (uris.size() > room) {
-            Toast.makeText(this, "Up to " + MAX_PHOTOS + " photos; added the first " + room,
+            Toast.makeText(this, "Up to " + max + " photos; added the first " + room,
                     Toast.LENGTH_SHORT).show();
             uris = uris.subList(0, room);
         }

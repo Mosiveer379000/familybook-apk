@@ -549,7 +549,7 @@ final class ShortUploader {
                 String body = r.body == null ? "" : r.body;
                 if (body.contains("weekly_limit")) {
                     // সার্ভারের সীমা: আর রিট্রাই অর্থহীন — কাজ বন্ধ
-                    toast("You've uploaded 8 Shorts this week");
+                    toast(UploadQuota.LIMIT_MSG);
                     reset();
                     changed();
                     return;
@@ -704,6 +704,14 @@ final class ShortUploader {
 
     /** শেষ ৭ দিনে আমার কয়টি Short; জানা না গেলে -1 (সার্ভার তখনও সীমা মানায়) */
     static void weeklyCount(final IntCb cb) {
+        // নতুন কোটা খাতা (ডিলিটে ফেরতের নিয়মসহ); SQL চালানো না থাকলে পুরনো গণনা
+        UploadQuota.load(q -> {
+            if (q.known) cb.on(q.shortUsed);
+            else legacyWeeklyCount(cb);
+        });
+    }
+
+    private static void legacyWeeklyCount(final IntCb cb) {
         String me = SupabaseRest.uid();
         if (me == null) { cb.on(-1); return; }
         SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US);
@@ -724,8 +732,7 @@ final class ShortUploader {
         }
         weeklyCount(c -> {
             if (c >= WEEKLY_LIMIT) {
-                Toast.makeText(a, "You've uploaded 8 Shorts this week. Delete one to upload again.",
-                        Toast.LENGTH_LONG).show();
+                Toast.makeText(a, UploadQuota.LIMIT_MSG, Toast.LENGTH_LONG).show();
             } else {
                 a.startActivity(new android.content.Intent(a, ShortCreateActivity.class));
             }

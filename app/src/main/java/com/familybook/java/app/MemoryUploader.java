@@ -87,6 +87,19 @@ final class MemoryUploader {
         if (me == null) { toast(app, "Not logged in"); return; }
         if (busy) { toast(app, "Previous Memory is still uploading"); return; }
         busy = true;
+        // সাপ্তাহিক কোটা (Photo+Memory ২৫): ভিডিও আপলোডের আগেই দেখে নিই
+        UploadQuota.load(q -> {
+            if (q.memoryFull()) {
+                busy = false;
+                notifyState();
+                toast(app, UploadQuota.LIMIT_MSG);
+                return;
+            }
+            start(app, me, video, meta);
+        });
+    }
+
+    private static void start(final Context app, final String me, final Uri video, final JSONObject meta) {
         progress = 0;
         notifyState();
         toast(app, "Sharing your Memory…");

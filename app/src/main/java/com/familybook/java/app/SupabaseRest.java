@@ -158,6 +158,9 @@ public final class SupabaseRest {
 
     /** Community Standards ব্লক: সার্ভারের "POSTING_BLOCKED_UNTIL:<সময়>" এরর ইউজারের বোঝার মতো বার্তায় */
     private static String friendly(String msg) {
+        // সাপ্তাহিক কোটা (sql/upload_quota.sql): weekly_limit:<kind>
+        if (msg.contains("weekly_limit:photo_per_post")) return "You can add up to 10 photos per post";
+        if (msg.contains("weekly_limit")) return UploadQuota.LIMIT_MSG;
         int i = msg.indexOf("POSTING_BLOCKED_UNTIL:");
         if (i < 0) return msg;
         String ts = msg.substring(i + "POSTING_BLOCKED_UNTIL:".length()).trim().split("\\s+(?=\\d{4}-)")[0];
