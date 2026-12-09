@@ -947,6 +947,15 @@ public class DashboardActivity extends AppCompatActivity {
      *  (Earnings এখনো ডেমো: $0.00 / Coming soon)
      *  quota      : সাপ্তাহিক আপলোড সীমা
      */
+    // আমার কনটেন্টে দেখা/রিঅ্যাক্ট/কমেন্ট করা মানুষ: [সময়, ফলোয়ার?(1/0), uid] — Viewer type কার্ড তারিখ-ফিল্টার অনুযায়ী গোনে
+    private JSONArray statsPeopleA;
+    private Set<String> statsFollowers;
+
+    private void addPerson(long t, String uid) {
+        if (statsPeopleA == null || uid == null || uid.isEmpty()) return;
+        statsPeopleA.put(new JSONArray().put(t).put(statsFollowers != null && statsFollowers.contains(uid) ? 1 : 0).put(uid));
+    }
+
     private void loadStats(final boolean force) {
         final String me = Me.uid();
         if (me == null) return;
@@ -969,11 +978,16 @@ public class DashboardActivity extends AppCompatActivity {
         final String[] names = {"", ""};
         final int[] pending = {7};
         final boolean[] bad = {false};   // মূল পোস্ট-ডাটাই আনা যায়নি (নেট নেই)
+        final JSONArray peopleA = new JSONArray();
+        statsPeopleA = peopleA;
+        statsFollowers = followerIds;
+        final Map<String, Long> postT = new HashMap<>();   // পোস্ট আইডি → প্রকাশের সময়
+        final JSONArray watchA = new JSONArray();   // [সময়, w3, w60] — Views type কার্ড
 
         final Runnable stageB = () -> {
             final JSONArray reactions = new JSONArray();
             final JSONObject memViews = new JSONObject();
-            final int[] left = {2};
+            final int[] left = {3};
             final Runnable fin = () -> {
                 if (--left[0] > 0) return;
                 try {
@@ -989,6 +1003,8 @@ public class DashboardActivity extends AppCompatActivity {
                     }
                     out.put("memories", mems);
                     out.put("reactions", reactions);
+                    out.put("watch", watchA);
+                    out.put("people", peopleA);
                     out.put("followers", followersA);
                     out.put("followersDated", flags[0]);
                     out.put("warnings", warnA);
@@ -1018,19 +1034,31 @@ public class DashboardActivity extends AppCompatActivity {
 
             // ১) অন্যদের রিঅ্যাকশন (আমার পোস্টে), ১০০টা করে পোস্ট-আইডি
             final List<String> pids = new ArrayList<>();
-            for (int i = 0; i < cards.length(); i++) pids.add(cards.optJSONObject(i).optString("id"));
+            for (int i = 0; i < cards.length(); i++) {
+                pids.add(cards.optJSONObject(i).optString("id"));
+                postT.put(cards.optJSONObject(i).optString("id"), ts(cards.optJSONObject(i), "created_at"));
+            }
             fetchReactions(me, pids, 0, true, followerIds, reactions, ok -> {
                 try { out.put("reactionsDated", ok); } catch (Exception ignored) { }
                 fin.run();
             });
 
+            // ১খ) পোস্ট ভিউয়ার + কমেন্টার + Short দেখার সময়
+            loadPeopleAndWatch(me, pids, postT, watchA, fin);
+
             // ২) Memory ভিউ
             final List<String> mids = new ArrayList<>();
-            for (int i = 0; i < memsA.length(); i++) mids.add(memsA.optJSONObject(i).optString("id"));
+            final JSONObject memT = new JSONObject();
+            for (int i = 0; i < memsA.length(); i++) {
+                mids.add(memsA.optJSONObject(i).optString("id"));
+                try { memT.put(memsA.optJSONObject(i).optString("id"), ts(memsA.optJSONObject(i), "created_at")); } catch (Exception ignored) { }
+            }
             if (mids.isEmpty()) { fin.run(); return; }
-            get("/rest/v1/memory_views?memory_id=in.(" + ids(mids, 100) + ")&select=memory_id&limit=20000", (ok, rows) -> {
+            get("/rest/v1/memory_views?memory_id=in.(" + ids(mids, 100) + ")&select=memory_id,viewer_id&limit=20000", (ok, rows) -> {
                 for (int i = 0; i < rows.length(); i++) {
+                    String vu = rows.optJSONObject(i).optString("viewer_id");
                     String id = rows.optJSONObject(i).optString("memory_id");
+                    if (!vu.isEmpty() && !vu.equals(me)) addPerson(memT.optLong(id, 0), vu);
                     try { memViews.put(id, memViews.optInt(id, 0) + 1); } catch (Exception ignored) { }
                 }
                 fin.run();
@@ -1121,6 +1149,41 @@ public class DashboardActivity extends AppCompatActivity {
     private interface BoolCb { void on(boolean ok); }
 
     /** post_reactions: ১০০টা করে পোস্ট। created_at না থাকলে (পুরনো স্কিমা) তারিখ ছাড়া গোনে */
+    /** পোস্ট ভিউয়ার (post_views, সময় = পোস্টের প্রকাশ) + কমেন্টার (comments) + Short দেখা (short_watch) → statsPeopleA / watchA। */
+    private void loadPeopleAndWatch(final String me, final List<String> pids, final Map<String, Long> postT,
+                                    final JSONArray watchA, final Runnable done) {
+        final List<String> cap = pids.size() > 500 ? new ArrayList<>(pids.subList(0, 500)) : pids;
+        collectPeople(me, "post_views", cap, 0, postT, () ->
+            collectPeople(me, "comments", cap, 0, postT, () ->
+                get("/rest/v1/short_watch?owner_id=eq." + me + "&select=viewer_id,w3,w60,created_at&limit=20000", (ok, rows) -> {
+                    if (ok) for (int i = 0; i < rows.length(); i++) {
+                        JSONObject o = rows.optJSONObject(i);
+                        if (o == null) continue;
+                        long t = ts(o, "created_at");
+                        String v = o.optString("viewer_id");
+                        if (!v.isEmpty() && !v.equals(me)) addPerson(t, v);
+                        watchA.put(new JSONArray().put(t).put(o.optBoolean("w3") ? 1 : 0).put(o.optBoolean("w60") ? 1 : 0));
+                    }
+                    done.run();
+                })));
+    }
+
+    private void collectPeople(final String me, final String table, final List<String> pids, final int from,
+                               final Map<String, Long> postT, final Runnable next) {
+        if (from >= pids.size()) { next.run(); return; }
+        final boolean cm = "comments".equals(table);
+        final List<String> chunk = pids.subList(from, Math.min(from + 100, pids.size()));
+        get("/rest/v1/" + table + "?post_id=in.(" + ids(chunk, 100) + ")&user_id=neq." + me
+                + "&select=post_id,user_id" + (cm ? ",created_at" : "") + "&limit=20000", (ok, rows) -> {
+            if (ok) for (int i = 0; i < rows.length(); i++) {
+                JSONObject o = rows.optJSONObject(i);
+                long t = cm ? ts(o, "created_at") : (postT.containsKey(o.optString("post_id")) ? postT.get(o.optString("post_id")) : 0L);
+                addPerson(t, o.optString("user_id"));
+            }
+            collectPeople(me, table, pids, from + 100, postT, next);
+        });
+    }
+
     private void fetchReactions(final String me, final List<String> pids, final int from, final boolean dated,
                                 final Set<String> followerIds, final JSONArray out, final BoolCb done) {
         if (from >= pids.size()) { done.on(dated); return; }
@@ -1130,6 +1193,7 @@ public class DashboardActivity extends AppCompatActivity {
             if (!ok && dated) { fetchReactions(me, pids, from, false, followerIds, out, done); return; }
             for (int i = 0; i < rows.length(); i++) {
                 JSONObject o = rows.optJSONObject(i);
+                addPerson(dated ? ts(o, "created_at") : 0L, o.optString("user_id"));
                 String r = str(o, "reaction");
                 out.put(new JSONArray().put(dated ? ts(o, "created_at") : 0L)
                         .put(r == null || r.isEmpty() ? "like" : ReactionKit.normalize(r))
@@ -1374,7 +1438,29 @@ public class DashboardActivity extends AppCompatActivity {
 
         /** নতুন পোস্ট (What's on your mind) */
         @JavascriptInterface public void compose() {
-            h.post(() -> startActivity(new Intent(DashboardActivity.this, WhatsOnMindActivity.class)));
+            h.post(() -> startActivity(new Intent(DashboardActivity.this, NewPostActivity.class)));
+        }
+
+        /** Create a post শিটের ছবির আইকন: সরাসরি গ্যালারি */
+        @JavascriptInterface public void composePhoto() {
+            h.post(() -> startActivity(new Intent(DashboardActivity.this, NewPostActivity.class).putExtra("pickPhoto", true)));
+        }
+
+        /** GIF: GIPHY + FamilyBook GIF লাইব্রেরি (আপলোড বাটন শুধু অ্যাডমিনের) */
+        @JavascriptInterface public void composeGif() {
+            h.post(() -> startActivity(new Intent(DashboardActivity.this, NewPostActivity.class).putExtra("openGif", true)));
+        }
+
+        /** নিজের প্রোফাইল ছবি → JS: window.fbMyAvatar(dataUrl) */
+        @JavascriptInterface public void myAvatar() {
+            final String me = Me.uid();
+            if (me == null) return;
+            h.post(() -> get("/rest/v1/profiles?id=eq." + me + "&select=avatar_key&limit=1", (ok, rows) -> {
+                JSONObject p = rows.optJSONObject(0);
+                imageData(p == null ? null : str(p, "avatar_key"), 160, av -> {
+                    if (av != null && !av.isEmpty()) js("window.fbMyAvatar&&fbMyAvatar(" + JSONObject.quote(av) + ")");
+                });
+            }));
         }
 
         /** Shorts প্লেলিস্ট */

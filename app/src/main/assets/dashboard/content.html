@@ -234,10 +234,10 @@
           </div>
 
           <!-- Card 2: Most engaged -->
-          <div id="openMostEngagedBtn" role="button" tabindex="0" onclick="openSubPage('engaged')"
+          <div id="openMostEngagedBtn" role="button" tabindex="0" onclick="openSubPage('reacted')"
                class="w-[116px] flex flex-col items-center cursor-pointer group active:opacity-85">
             <div id="meTile" class="w-[116px] h-[116px] rounded-[14px] overflow-hidden border border-gray-200 shadow-[0_1px_3px_rgba(0,0,0,0.06)] bg-white relative"></div>
-            <span class="mt-2 text-[13.5px] font-semibold text-[#050505] leading-tight">Most engaged</span>
+            <span class="mt-2 text-[13.5px] font-semibold text-[#050505] leading-tight">Most reacted</span>
             <span class="mt-0.5 text-[12px] text-[#65676B] leading-tight">Last 28 days</span>
           </div>
         </section>
@@ -595,7 +595,7 @@
       <div onclick="handleCreateAction('post')"
            class="bg-white rounded-[14px] p-3.5 mb-2.5 flex items-center justify-between cursor-pointer active:bg-gray-50 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
         <div class="flex items-center gap-3">
-          <div class="w-[52px] h-[52px] rounded-full overflow-hidden border border-gray-200 flex-shrink-0 bg-gradient-to-b from-[#BCE6E6] to-[#E6F4F1] relative">
+          <div id="createAvatar" class="w-[52px] h-[52px] rounded-full overflow-hidden border border-gray-200 flex-shrink-0 bg-gradient-to-b from-[#BCE6E6] to-[#E6F4F1] relative">
             <svg viewBox="0 0 60 60" class="w-full h-full">
               <defs>
                 <radialGradient id="skyGlow" cx="50%" cy="35%" r="60%">
@@ -616,11 +616,11 @@
           </div>
           <div>
             <div class="text-[17px] font-bold text-[#050505] leading-snug">Create a post</div>
-            <div class="text-[14px] text-[#65676B]">What's on your mind?</div>
+            <div class="text-[14px] text-[#65676B]">Say what good /or Silence!</div>
           </div>
         </div>
 
-        <div class="w-9 h-9 flex items-center justify-center text-[#2E8B3E]">
+        <div onclick="event.stopPropagation();handleCreateAction('photo')" class="w-9 h-9 flex items-center justify-center text-[#2E8B3E]" aria-label="Add photo">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2E8B3E" stroke-width="2">
             <rect x="3" y="4" width="18" height="16" rx="3"/>
             <circle cx="8.5" cy="9.5" r="1.5" fill="#2E8B3E"/>
@@ -658,16 +658,12 @@
           <span class="text-[15px] font-semibold text-[#050505]">Short</span>
         </button>
 
-        <button type="button" onclick="handleCreateAction('live')"
+        <button type="button" onclick="handleCreateAction('gif')"
                 class="bg-white rounded-[14px] py-4 px-2 flex flex-col items-center justify-center gap-2.5 active:bg-gray-50 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-          <div class="w-[46px] h-[46px] rounded-full bg-[#E4262E] flex items-center justify-center text-white">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="#FFFFFF">
-              <rect x="4" y="7" width="11" height="10" rx="2.5"/>
-              <polygon points="16,10 20.5,7.5 20.5,16.5 16,14"/>
-              <circle cx="9.5" cy="12" r="1.6" fill="#E4262E"/>
-            </svg>
+          <div class="w-[46px] h-[46px] rounded-full flex items-center justify-center text-white" style="background:#7B3FE4">
+            <span style="font-size:14px;font-weight:800;letter-spacing:.5px;color:#fff">GIF</span>
           </div>
-          <span class="text-[15px] font-semibold text-[#050505]">Live voice</span>
+          <span class="text-[15px] font-semibold text-[#050505]">GIF</span>
         </button>
       </div>
     </div>
@@ -972,7 +968,7 @@
       return LIB.filter(it => it.t >= s && it.kind !== 'memory');
     }
     function topBy(mode) {
-      const f = mode === 'engaged' ? engaged : (it => it.v || 0);
+      const f = mode === 'reacted' ? (it => it.l || 0) : (it => it.v || 0);   // reacted = সবচেয়ে বেশি রিঅ্যাকশন
       return last28().filter(it => f(it) > 0).sort((a, b) => f(b) - f(a));
     }
     function highlightTile(it, valueText, fallbackIcon) {
@@ -984,20 +980,20 @@
     }
     function renderHighlights() {
       if (!D) return;
-      const mv = topBy('viewed')[0], me = topBy('engaged')[0];
+      const mv = topBy('viewed')[0], me = topBy('reacted')[0];
       const eye = '<svg width="26" height="26" viewBox="0 0 24 24" fill="#8A8D91"><path d="M12 5C6.5 5 2 9.5 1 12c1 2.5 5.5 7 11 7s10-4.5 11-7c-1-2.5-5.5-7-11-7zm0 11.5c-2.5 0-4.5-2-4.5-4.5s2-4.5 4.5-4.5 4.5 2 4.5 4.5-2 4.5-4.5 4.5z"/></svg>';
       const heart = '<svg width="26" height="26" viewBox="0 0 24 24" fill="#8A8D91"><path d="M12 21s-7-4.6-9.5-9C0.8 8.6 2.6 5 6 5c2.1 0 3.4 1.2 4 2.2.6-1 1.9-2.2 4-2.2 3.4 0 5.2 3.6 3.5 7C19 16.4 12 21 12 21z"/></svg>';
       document.getElementById('mvTile').innerHTML = highlightTile(mv, mv ? compact(mv.v) + ' views' : '', eye);
-      document.getElementById('meTile').innerHTML = highlightTile(me, me ? compact(engaged(me)) + ' engaged' : '', heart);
+      document.getElementById('meTile').innerHTML = highlightTile(me, me ? compact(me.l) + (me.l === 1 ? ' reaction' : ' reactions') : '', heart);
       askThumbs([mv, me].filter(Boolean));
     }
 
     function renderSubPage(mode) {
       state.subPageMode = mode || state.subPageMode;
       const listContainer = document.getElementById('subPageListContainer');
-      document.getElementById('subPageTitle').textContent = state.subPageMode === 'engaged' ? 'Most engaged' : 'Most viewed';
+      document.getElementById('subPageTitle').textContent = state.subPageMode === 'reacted' ? 'Most reacted' : 'Most viewed';
       const items = topBy(state.subPageMode).slice(0, 20);
-      const count = it => compact(state.subPageMode === 'engaged' ? engaged(it) : (it.v || 0));
+      const count = it => compact(state.subPageMode === 'reacted' ? (it.l || 0) : (it.v || 0));
       if (!items.length) {
         listContainer.innerHTML = '<p style="text-align:center;color:#65676B;font-size:14px;padding:60px 20px">Nothing in the last 28 days yet.</p>';
         return;
@@ -1005,14 +1001,14 @@
       askThumbs(items);
       if (state.subPageGrid) {
         listContainer.innerHTML = '<div class="grid grid-cols-3 gap-[2px] bg-white pt-1">' + items.map(it =>
-          '<div onclick="openItem(\'' + it.id + '\')" class="aspect-square relative overflow-hidden bg-gray-100 cursor-pointer">' +
+          '<div onclick="openFull(\'' + it.id + '\')" class="aspect-square relative overflow-hidden bg-gray-100 cursor-pointer">' +
           '<div data-thumb="' + escapeHtml(it.id) + '" style="width:100%;height:100%">' + thumbOf(it) + '</div>' +
           '<div class="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded-[5px] bg-black/60 text-white text-[11px] font-semibold">' + count(it) + '</div></div>').join('') + '</div>';
         return;
       }
       listContainer.innerHTML = items.map(it => {
         const type = TYPE_LABEL[it.kind] || 'Text';
-        return '<div onclick="openItem(\'' + it.id + '\')" class="px-3.5 py-2.5 flex items-center justify-between gap-3 active:bg-gray-50 cursor-pointer">' +
+        return '<div onclick="openFull(\'' + it.id + '\')" class="px-3.5 py-2.5 flex items-center justify-between gap-3 active:bg-gray-50 cursor-pointer">' +
           '<div data-thumb="' + escapeHtml(it.id) + '" class="w-[50px] h-[50px] rounded-[10px] overflow-hidden flex-shrink-0 border border-gray-100">' + thumbOf(it) + '</div>' +
           '<div class="flex-1 min-w-0"><div class="text-[14.5px] font-medium text-[#050505] leading-[1.3] line-clamp-1-custom">' + escapeHtml(it.tx || type) + '</div>' +
           '<div class="mt-1 flex items-center gap-1 text-[12px] text-[#65676B] whitespace-nowrap">' + getMetaTypeIcon(type) + '<span>' + type + '</span><span>·</span>' + getPrivacyIcon(it) +
@@ -1044,6 +1040,15 @@
       if (it.kind === 'memory') { showToast(compact(it.v || 0) + ' views · Memories disappear after 24 hours'); return; }
       if (it.pid && FBDash.openStats) FBDash.openStats(it.pid, it.l || 0, it.c || 0, it.s || 0, 0);
       else if (it.kind === 'short' && FBDash.openShort) FBDash.openShort(it.id);
+    }
+
+    // Most viewed / Most reacted থেকে: পুরো পোস্ট (লেখা/ছবি + কমেন্ট) খোলে
+    function openFull(id) {
+      const it = LIB.find(x => x.id === id);
+      if (!it) return;
+      if (!(window.FBDash)) { showToast('Open the dashboard inside the Family Book app'); return; }
+      if (it.pid && FBDash.openPost) FBDash.openPost(it.pid);
+      else openItem(id);
     }
 
     // ---------- ট্যাব ----------
@@ -1230,12 +1235,21 @@
     // ---------- তৈরি করা (আসল অ্যাপ-স্ক্রিন) ----------
     function handleCreateAction(what) {
       closeModal('createPostBackdrop');
-      if (what === 'live') { showToast('Live voice is coming soon'); return; }
       if (!window.FBDash) { showToast('Open the dashboard inside the Family Book app'); return; }
       if (what === 'post' && FBDash.compose) FBDash.compose();
+      else if (what === 'photo' && FBDash.composePhoto) FBDash.composePhoto();   // সরাসরি ছবি আপলোড
+      else if (what === 'gif' && FBDash.composeGif) FBDash.composeGif();         // GIPHY + FamilyBook GIF লাইব্রেরি
       else if (what === 'memory' && FBDash.createMemory) FBDash.createMemory();
       else if (what === 'short' && FBDash.createShort) FBDash.createShort();
     }
+
+    // নিজের প্রোফাইল ছবি (Create a post কার্ডে)
+    window.fbMyAvatar = function (src) {
+      if (!src) return;
+      const a = document.getElementById('createAvatar');
+      if (a) a.innerHTML = '<img src="' + src + '" alt="" style="width:100%;height:100%;object-fit:cover">';
+    };
+    if (window.FBDash && FBDash.myAvatar) FBDash.myAvatar();
 
     let toastTimer = null;
     function showToast(msg) {

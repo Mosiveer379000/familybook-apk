@@ -779,6 +779,7 @@ public class ShortViewerActivity extends AppCompatActivity implements PostOps.Re
             @Override public void run() {
                 if (info != null && itemView.isAttachedToWindow()) {
                     updateProgress();
+                    trackWatch();
                     if (ctrlOn) updateStrip();
                 }
                 seek.postDelayed(this, 250);
@@ -1373,6 +1374,21 @@ public class ShortViewerActivity extends AppCompatActivity implements PostOps.Re
         void restartHide() {
             seek.removeCallbacks(autoHide);
             seek.postDelayed(autoHide, 5500);
+        }
+
+        // দেখার সময় গোনা (Analytics: 3-second / 1-minute views)
+        long watchMs;
+        String watchId;
+        boolean w0, w3, w60;
+
+        void trackWatch() {
+            if (info == null || info.id == null) return;
+            if (!info.id.equals(watchId)) { watchId = info.id; watchMs = 0; w0 = w3 = w60 = false; }
+            if (!player.isWanted()) return;
+            watchMs += 250;
+            if (!w0) { w0 = true; ShortWatch.record(info, 0); }
+            if (!w3 && watchMs >= 3000) { w3 = true; ShortWatch.record(info, 3); }
+            if (!w60 && watchMs >= 60000) { w60 = true; ShortWatch.record(info, 60); }
         }
 
         void updateProgress() {

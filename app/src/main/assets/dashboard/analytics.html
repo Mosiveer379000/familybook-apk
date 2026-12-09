@@ -763,6 +763,12 @@
         const shortsV = cur.filter(i => i.k === 'short').reduce((a, i) => a + (i.v || 0), 0);
         const postsV = cur.filter(i => i.k !== 'short').reduce((a, i) => a + (i.v || 0), 0);
         const memV = mems.reduce((a, m) => a + (m.v || 0), 0);
+        // Views type: সব ভিডিও (Shorts) — মোট ভিউ, ৩ সেকেন্ড দেখা, ১ মিনিট দেখা
+        const wl = (D.watch || []).filter(w => w[0] >= R.cs && w[0] <= R.ce);
+        const w3 = wl.filter(w => w[1] === 1).length, w60 = wl.filter(w => w[2] === 1).length;
+        cards.push(cardWrap('Views type',
+          bars([['Views', shortsV], ['3-second views', w3], ['1-minute views', w60]]),
+          'All your videos (Shorts). 3-second and 1-minute counts are people who watched that long.'));
         cards.push(cardWrap('Views by content',
           bars([['Posts', postsV], ['Shorts', shortsV], ['Memories', memV]]),
           'Views are counted by the date the content was published.'));
@@ -781,6 +787,15 @@
         });
         cards.push(cardWrap('Views by audience setting',
           bars(Object.keys(aud).map(k => [k, aud[k]]))));
+
+        // Viewer type (সবার শেষে): যারা দেখে/রিঅ্যাক্ট/কমেন্ট করে — ফলোয়ার বনাম নন-ফলোয়ার
+        // তারিখ-ফিল্টার অনুযায়ী: ওই সময়ের ভিতরে যারা দেখেছে/রিঅ্যাক্ট/কমেন্ট করেছে (প্রত্যেক মানুষ একবার)
+        const seen = {};
+        (D.people || []).forEach(p => { if (!p[0] || (p[0] >= R.cs && p[0] <= R.ce)) seen[p[2]] = p[1]; });
+        const vt = [0, 0];
+        Object.keys(seen).forEach(u => { if (seen[u] === 1) vt[0]++; else vt[1]++; });
+        cards.push(cardWrap('Viewer type', donut('Followers', vt[0], 'Non-followers', vt[1]),
+          'People who viewed, reacted to or commented on your content in this period.'));
       } else if (currentTab === 'earnings') {
         cards.push(cardWrap('Earnings',
           bars([['Total', 0, EARN], ['Shorts', 0, EARN], ['Posts', 0, EARN], ['Memories', 0, EARN]]),
