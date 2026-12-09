@@ -681,22 +681,22 @@ public class HomeActivity extends BaseActivity implements PostOps.Refreshable {
         postBanner.setOrientation(LinearLayout.HORIZONTAL);
         postBanner.setGravity(Gravity.CENTER_VERTICAL);
         postBanner.setBackgroundColor(themeColor(R.color.h_banner_bg));
-        int pad = Math.round(14 * d);
-        postBanner.setPadding(pad, Math.round(10 * d), pad, Math.round(10 * d));
+        int pad = Math.round(12 * d);
+        postBanner.setPadding(pad, Math.round(6 * d), pad, Math.round(6 * d));
         postBanner.setVisibility(View.GONE);
 
         pbThumb = new ImageView(this);
         pbThumb.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        postBanner.addView(pbThumb, new LinearLayout.LayoutParams(Math.round(52 * d), Math.round(52 * d)));
+        postBanner.addView(pbThumb, new LinearLayout.LayoutParams(Math.round(38 * d), Math.round(38 * d)));
 
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        cp.leftMargin = Math.round(14 * d);
+        cp.leftMargin = Math.round(10 * d);
         postBanner.addView(col, cp);
         pbTitle = new TextView(this);
         pbTitle.setTextColor(themeColor(R.color.h_text));
-        pbTitle.setTextSize(19);
+        pbTitle.setTextSize(14);
         pbTitle.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         LinearLayout titleRow = new LinearLayout(this);
         titleRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -704,38 +704,47 @@ public class HomeActivity extends BaseActivity implements PostOps.Refreshable {
         titleRow.addView(pbTitle);
         pbWait = new TextView(this);
         pbWait.setTextColor(themeColor(R.color.h_banner_sub));
-        pbWait.setTextSize(12);
-        pbWait.setPadding(dp(8), dp(3), 0, 0);
+        pbWait.setTextSize(11);
+        pbWait.setPadding(dp(6), dp(2), 0, 0);
         pbWait.setVisibility(View.GONE);
         titleRow.addView(pbWait);
         col.addView(titleRow);
         pbSub = new TextView(this);
         pbSub.setTextColor(themeColor(R.color.h_banner_sub));
-        pbSub.setTextSize(16);
+        pbSub.setTextSize(12);
         col.addView(pbSub);
 
         pbSpin = new RingProgressView(this);   // গোল, নীল, ছোট — ১–১০০%
-        postBanner.addView(pbSpin, new LinearLayout.LayoutParams(Math.round(34 * d), Math.round(34 * d)));
+        pbSpin.setSizing(2.5f, 7f);
+        postBanner.addView(pbSpin, new LinearLayout.LayoutParams(Math.round(28 * d), Math.round(28 * d)));
 
         pbClose = new TextView(this);
         pbClose.setText("\u2715");
-        pbClose.setTextSize(22);
+        pbClose.setTextSize(18);
         pbClose.setTextColor(themeColor(R.color.h_banner_sub));
         pbClose.setGravity(Gravity.CENTER);
         pbClose.setVisibility(View.GONE);
         pbClose.setOnClickListener(v -> PostQueue.dismiss());
-        postBanner.addView(pbClose, new LinearLayout.LayoutParams(Math.round(40 * d), Math.round(40 * d)));
+        postBanner.addView(pbClose, new LinearLayout.LayoutParams(Math.round(32 * d), Math.round(32 * d)));
 
         // ব্যর্থ হলে বারে চাপলে আবার চেষ্টা
         postBanner.setOnClickListener(v -> { if (PostQueue.isFailed()) PostQueue.retry(); });
 
-        ViewGroup parent = (ViewGroup) swipe.getParent();
-        if (parent instanceof LinearLayout) {
-            parent.addView(postBanner, parent.indexOfChild(swipe), new LinearLayout.LayoutParams(
+        // Add Memory সারির নিচে, ধূসর দাগ ও প্রথম পোস্টের আগে (homeTopSection-এর ভেতরে)
+        ViewGroup top = findViewById(R.id.homeTopSection);
+        View div = findViewById(R.id.divPostFeed);
+        if (top instanceof LinearLayout && div != null && div.getParent() == top) {
+            top.addView(postBanner, top.indexOfChild(div), new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         } else {
-            addContentView(postBanner, new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP));
+            ViewGroup parent = (ViewGroup) swipe.getParent();
+            if (parent instanceof LinearLayout) {
+                parent.addView(postBanner, parent.indexOfChild(swipe), new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            } else {
+                addContentView(postBanner, new FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP));
+            }
         }
     }
 

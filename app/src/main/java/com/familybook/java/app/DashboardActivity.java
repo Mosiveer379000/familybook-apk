@@ -40,6 +40,9 @@ import java.util.Set;
  *   open(what)                      — settings | status | problem | rules (আসল অ্যাপ-স্ক্রিন)
  *   load()                          — আসল ডাটা আনে (Supabase) → JS: window.fbDashData(obj)
  *   activity()                      — Community > Members Activity → JS: window.fbActivity(obj)
+ *   comments() / likeComment(id,on) — Community > Comments → JS: window.fbComments(obj), fbCommentLiked(id,ok,msg,on)
+ *   openBirthdays()                 — Birthday reminder > Others Birthday > This Month
+ *   openChat(uid,name)              — Top commenters > Messenger বাটন → Family Chat
  *   reply(parentId, postId, toUid, text) — কমেন্টে আসল রিপ্লাই → JS: window.fbDashReplied(parentId, ok, msg)
  *   stats(force)                    — Analytics / Content / Monitize-এর আসল ডাটা → JS: window.fbStats(obj)
  *   collabs() / trending()          — Collaborations / Inspiration hub → JS: fbCollabs / fbTrending
@@ -416,6 +419,330 @@ public class DashboardActivity extends AppCompatActivity {
     }
 
 
+    // ================================================================== Community > Comments
+
+    private boolean commentsLoading = false;
+
+    private static final java.util.regex.Pattern BN_QUESTION = java.util.regex.Pattern.compile(
+            "(?<![\\p{L}\\p{M}])(কি|কী|কেন|কিভাবে|কীভাবে|কোথায়|কবে|কে|কত|কোন|কোনটা)(?![\\p{L}\\p{M}])");
+
+    private static boolean isQuestion(String t) {
+        return t.indexOf('?') >= 0 || t.indexOf('\u061F') >= 0 || t.indexOf('\uFF1F') >= 0
+                || BN_QUESTION.matcher(t).find();
+    }
+
+    /**
+     * Comments পেজ: আমার পোস্টে অন্যের টপ-লেভেল কমেন্ট (নতুন → পুরনো, সর্বোচ্চ ৮০) + পোস্টের ছবি/শিরোনাম
+     * + কমেন্টারের ছোট অ্যাভাটার + ক্যাটাগরি ফ্ল্যাগ।
+     * → JS: window.fbComments({posts:[{id,title,t,img}],
+     *        comments:[{id,postId,uid,name,img,text,t,liked,replied,follower,important,q,mention,tag}], ok})
+     */
+    private void loadComments() {
+        final String me = Me.uid();
+        if (me == null || commentsLoading) return;
+        commentsLoading = true;
+        final Set<String> followers = new HashSet<>();
+        final String[] mine = {"", ""};
+        final int[] pending = {2};
+        final Runnable next = () -> { if (--pending[0] == 0) loadCommentRows(me, followers, mine); };
+        get("/rest/v1/profiles?id=eq." + me + "&select=name,username&limit=1", (ok, rows) -> {
+            JSONObject p = rows.optJSONObject(0);
+            if (p != null) {
+                String n = str(p, "name"), u = str(p, "username");
+                mine[0] = n == null ? "" : n.trim();
+                mine[1] = u == null ? "" : u.trim();
+            }
+            next.run();
+        });
+        get("/rest/v1/follows?followee_id=eq." + me + "&select=follower_id&limit=100000", (ok, rows) -> {
+            for (int i = 0; i < rows.length(); i++) {
+                JSONObject o = rows.optJSONObject(i);
+                if (o != null) followers.add(o.optString("follower_id"));
+            }
+            next.run();
+        });
+    }
+
+    private void sendComments(JSONArray posts, JSONArray comments, boolean ok) {
+        commentsLoading = false;
+        try {
+            JSONObject out = new JSONObject();
+            out.put("posts", posts);
+            out.put("comments", comments);
+            out.put("ok", ok);
+            js("window.fbComments&&fbComments(" + out.toString().replace("\u2028", " ").replace("\u2029", " ") + ")");
+        } catch (Exception ignored) { }
+    }
+
+    private void loadCommentRows(final String me, final Set<String> followers, final String[] mine) {
+        get("/rest/v1/post_cards_g?user_id=eq." + me + "&status=neq.trashed&order=created_at.desc&limit=150"
+                + "&select=id,text,created_at", (ok, prow) -> {
+            if (!ok || prow.length() == 0) { sendComments(new JSONArray(), new JSONArray(), ok); return; }
+            final Map<String, JSONObject> postMap = new HashMap<>();
+            final List<String> pids = new ArrayList<>();
+            for (int i = 0; i < prow.length(); i++) {
+                JSONObject o = prow.optJSONObject(i);
+                if (o == null) continue;
+                pids.add(o.optString("id"));
+                postMap.put(o.optString("id"), o);
+            }
+            final Set<String> tagPosts = new HashSet<>();
+            final Set<String> completePosts = new HashSet<>();
+            loadPostFlags(me, pids, postMap, tagPosts, completePosts, () ->
+            get("/rest/v1/comments?post_id=in.(" + ids(pids, 150) + ")&user_id=neq." + me
+                    + "&parent_id=is.null&order=created_at.desc&limit=120"
+                    + "&select=id,post_id,user_id,author_name,text,created_at", (ok2, crow) -> {
+                if (!ok2 || crow.length() == 0) { sendComments(new JSONArray(), new JSONArray(), ok2); return; }
+                final List<String> cids = new ArrayList<>();
+                final List<String> uids = new ArrayList<>();
+                for (int i = 0; i < crow.length(); i++) {
+                    JSONObject c = crow.optJSONObject(i);
+                    if (c == null) continue;
+                    cids.add(c.optString("id"));
+                    String u = c.optString("user_id");
+                    if (!uids.contains(u)) uids.add(u);
+                }
+                final Set<String> answered = new HashSet<>();
+                final Set<String> likedByMe = new HashSet<>();
+                final Map<String, String[]> prof = new HashMap<>();
+                final int[] left = {3};
+                final Runnable stage = () -> {
+                    if (--left[0] > 0) return;
+                    buildCommentJson(me, followers, mine, postMap, crow, answered, likedByMe, prof, tagPosts, completePosts);
+                };
+                get("/rest/v1/comments?parent_id=in.(" + ids(cids, 80) + ")&user_id=eq." + me + "&select=parent_id", (ok3, r1) -> {
+                    for (int i = 0; i < r1.length(); i++) {
+                        JSONObject o = r1.optJSONObject(i);
+                        if (o != null) answered.add(o.optString("parent_id"));
+                    }
+                    stage.run();
+                });
+                get("/rest/v1/comment_reactions?comment_id=in.(" + ids(cids, 80) + ")&user_id=eq." + me + "&select=comment_id", (ok4, r2) -> {
+                    for (int i = 0; i < r2.length(); i++) {
+                        JSONObject o = r2.optJSONObject(i);
+                        if (o != null) likedByMe.add(o.optString("comment_id"));
+                    }
+                    stage.run();
+                });
+                get("/rest/v1/profiles?id=in.(" + ids(uids, 80) + ")&select=id,name,avatar_key", (ok5, r3) -> {
+                    for (int i = 0; i < r3.length(); i++) {
+                        JSONObject o = r3.optJSONObject(i);
+                        if (o == null) continue;
+                        String n = str(o, "name"), k = str(o, "avatar_key");
+                        prof.put(o.optString("id"), new String[]{n == null ? "" : n, k == null ? "" : k});
+                    }
+                    stage.run();
+                });
+            }));
+        });
+    }
+
+    /**
+     * পোস্ট-লেভেল ফ্ল্যাগ:
+     *  completePosts : আমার যে পোস্টে location + music + hashtag তিনটাই দেওয়া (Important ট্যাবের জন্য)
+     *  tagPosts      : (ক) আমার পোস্ট যেখানে কাউকে ট্যাগ করেছি, (খ) যে পোস্টে collab রিকোয়েস্ট আমি accept করেছি
+     *                  (খ)-এর পোস্ট pids/postMap-এও যোগ হয়, যাতে ওই পোস্টের কমেন্টও লোড হয়।
+     * কোনো কুয়েরি ব্যর্থ হলে ওই ফ্ল্যাগ খালি থাকে; বাকি সব চলে।
+     */
+    private void loadPostFlags(final String me, final List<String> pids, final Map<String, JSONObject> postMap,
+                               final Set<String> tagPosts, final Set<String> completePosts, final Runnable done) {
+        final List<String> mine = new ArrayList<>(pids);
+        final int[] left = {3};
+        final Runnable step = () -> { if (--left[0] == 0) done.run(); };
+
+        // (ক) আমার পোস্টে ট্যাগ করা মানুষ  [ধরে নেওয়া টেবিল: post_tags(post_id, tagged_user_id)]
+        get("/rest/v1/post_tags?post_id=in.(" + ids(mine, 150) + ")&select=post_id&limit=1000", (ok, rows) -> {
+            if (ok) for (int i = 0; i < rows.length(); i++) {
+                JSONObject o = rows.optJSONObject(i);
+                if (o != null) tagPosts.add(o.optString("post_id"));
+            }
+            step.run();
+        });
+
+        // Important: location + music + hashtags  [ধরে নেওয়া কলাম: posts.location, posts.music_id]
+        get("/rest/v1/posts?id=in.(" + ids(mine, 150) + ")&select=id,location,music_id", (ok, rows) -> {
+            if (ok) for (int i = 0; i < rows.length(); i++) {
+                JSONObject o = rows.optJSONObject(i);
+                if (o == null) continue;
+                String id = o.optString("id");
+                JSONObject pr = postMap.get(id);
+                String tags = pr == null ? null : str(pr, "hashtags");
+                if (str(o, "location") != null && !str(o, "location").trim().isEmpty()
+                        && str(o, "music_id") != null && !str(o, "music_id").trim().isEmpty()
+                        && tags != null && !tags.trim().isEmpty()) completePosts.add(id);
+            }
+            step.run();
+        });
+
+        // (খ) আমি accept করা collaboration পোস্ট
+        get("/rest/v1/post_collaborators?collaborator_id=eq." + me + "&status=eq.accepted&select=post_id&limit=50", (ok, rows) -> {
+            final List<String> cp = new ArrayList<>();
+            if (ok) for (int i = 0; i < rows.length(); i++) {
+                JSONObject o = rows.optJSONObject(i);
+                if (o != null && !postMap.containsKey(o.optString("post_id"))) cp.add(o.optString("post_id"));
+            }
+            if (cp.isEmpty()) { step.run(); return; }
+            get("/rest/v1/post_cards_g?id=in.(" + ids(cp, 50) + ")&status=neq.trashed&select=id,text,created_at", (ok2, pr) -> {
+                if (ok2) for (int i = 0; i < pr.length(); i++) {
+                    JSONObject p = pr.optJSONObject(i);
+                    if (p == null) continue;
+                    String id = p.optString("id");
+                    postMap.put(id, p);
+                    pids.add(id);
+                    tagPosts.add(id);
+                }
+                step.run();
+            });
+        });
+    }
+
+    private void buildCommentJson(String me, Set<String> followers, String[] mine, Map<String, JSONObject> postMap,
+                                  JSONArray crow, Set<String> answered, Set<String> likedByMe, Map<String, String[]> prof,
+                                  Set<String> tagPosts, Set<String> completePosts) {
+        final Map<String, Integer> perUser = new HashMap<>();
+        for (int i = 0; i < crow.length(); i++) {
+            JSONObject c = crow.optJSONObject(i);
+            if (c == null) continue;
+            String u = c.optString("user_id");
+            Integer n = perUser.get(u);
+            perUser.put(u, n == null ? 1 : n + 1);
+        }
+        final String myName = mine[0].toLowerCase(java.util.Locale.ROOT);
+        final String myUser = mine[1].toLowerCase(java.util.Locale.ROOT);
+        final JSONArray comments = new JSONArray();
+        final JSONArray posts = new JSONArray();
+        final List<String> shownPosts = new ArrayList<>();
+        final List<Object[]> jobs = new ArrayList<>();   // {imageKey, px, JSONObject target, field}
+        final Set<String> avatarDone = new HashSet<>();
+        final Map<String, JSONObject> avatarTarget = new HashMap<>();
+
+        for (int i = 0; i < crow.length(); i++) {
+            JSONObject c = crow.optJSONObject(i);
+            if (c == null) continue;
+            try {
+                String id = c.optString("id"), pid = c.optString("post_id"), uid = c.optString("user_id");
+                String text = str(c, "text") == null ? "" : str(c, "text");
+                String low = text.toLowerCase(java.util.Locale.ROOT);
+                String[] pf = prof.get(uid);
+                String name = pf != null && !pf[0].isEmpty() ? pf[0] : str(c, "author_name");
+                boolean follower = followers.contains(uid);
+                boolean mention = (!myName.isEmpty() && (low.contains("@" + myName) || low.contains("#" + myName.replace(" ", ""))))
+                        || (!myUser.isEmpty() && (low.contains("@" + myUser) || low.contains("#" + myUser)));
+                boolean tag = tagPosts.contains(pid);
+                // Important: সব ক্রাইটেরিয়াসহ আমার পোস্টে এসেছে কিন্তু এখনো রিপ্লাই করিনি
+                boolean important = completePosts.contains(pid) && !answered.contains(id);
+                JSONObject o = new JSONObject()
+                        .put("id", id).put("postId", pid).put("uid", uid)
+                        .put("name", name == null ? "" : name)
+                        .put("img", "")
+                        .put("text", text)
+                        .put("t", ts(c, "created_at"))
+                        .put("liked", likedByMe.contains(id))
+                        .put("replied", answered.contains(id))
+                        .put("follower", follower)
+                        .put("important", important)
+                        .put("q", isQuestion(text))
+                        .put("mention", mention)
+                        .put("tag", tag);
+                comments.put(o);
+                if (pf != null && !pf[1].isEmpty() && avatarDone.size() < 40) {
+                    // একই মানুষের সব কমেন্টে একই ছবি; প্রথমটায় আনি, বাকিগুলোয় পরে বসাই
+                    if (avatarDone.add(uid)) { avatarTarget.put(uid, o); jobs.add(new Object[]{pf[1], 72, o, "img"}); }
+                }
+                if (!shownPosts.contains(pid)) shownPosts.add(pid);
+            } catch (Exception ignored) { }
+        }
+
+        final List<String> pidList = new ArrayList<>();
+        for (String pid : shownPosts) {
+            JSONObject po = postMap.get(pid);
+            if (po == null) continue;
+            String t = str(po, "text");
+            String title = "";
+            if (t != null) {
+                for (String line : t.split("\\n")) {
+                    if (!line.trim().isEmpty()) { title = line.trim(); break; }
+                }
+            }
+            if (title.length() > 90) title = title.substring(0, 90) + "\u2026";
+            if (title.isEmpty()) title = "Photo post";
+            try {
+                posts.put(new JSONObject().put("id", pid).put("title", title).put("t", ts(po, "created_at")).put("img", ""));
+                pidList.add(pid);
+            } catch (Exception ignored) { }
+        }
+
+        final Runnable run = () -> {
+            // একই অ্যাভাটার বাকি কমেন্টেও বসাই
+            for (int i = 0; i < comments.length(); i++) {
+                JSONObject o = comments.optJSONObject(i);
+                if (o == null || !o.optString("img").isEmpty()) continue;
+                JSONObject src = avatarTarget.get(o.optString("uid"));
+                try { if (src != null) o.put("img", src.optString("img")); } catch (Exception ignored) { }
+            }
+            sendComments(posts, comments, true);
+        };
+        final Runnable startJobs = () -> {
+            if (jobs.isEmpty()) { run.run(); return; }
+            final int[] left = {jobs.size()};
+            for (final Object[] j : jobs) {
+                imageData((String) j[0], (Integer) j[1], d -> {
+                    try { ((JSONObject) j[2]).put((String) j[3], d == null ? "" : d); } catch (Exception ignored) { }
+                    if (--left[0] == 0) run.run();
+                });
+            }
+        };
+
+        if (pidList.isEmpty()) { startJobs.run(); return; }
+        get("/rest/v1/posts?id=in.(" + ids(pidList, 40) + ")&select=id,image_key", (ok, rows) -> {
+            Map<String, String> keys = new HashMap<>();
+            for (int i = 0; i < rows.length(); i++) {
+                JSONObject o = rows.optJSONObject(i);
+                if (o != null && str(o, "image_key") != null) keys.put(o.optString("id"), str(o, "image_key"));
+            }
+            int n = 0;
+            for (int i = 0; i < posts.length() && n < 15; i++) {
+                JSONObject po = posts.optJSONObject(i);
+                String k = po == null ? null : keys.get(po.optString("id"));
+                if (k != null && !k.isEmpty()) { jobs.add(new Object[]{k, 160, po, "img"}); n++; }
+            }
+            startJobs.run();
+        });
+    }
+
+    private void likeResult(String id, boolean ok, String msg, boolean on) {
+        js("window.fbCommentLiked&&fbCommentLiked(" + lit(id) + "," + ok + "," + lit(msg) + "," + on + ")");
+    }
+
+    /** কমেন্টে লাইক দেওয়া / তোলা (comment_reactions; লাইক দিলে আগের Unlike সরে যায়) */
+    private void setCommentLike(final String id, final boolean on) {
+        final String me = Me.uid();
+        if (me == null || id == null || !id.matches("[0-9a-zA-Z-]{1,64}")) {
+            likeResult(id, false, "Could not update like", on);
+            return;
+        }
+        if (!on) {
+            SupabaseRest.call("DELETE", "/rest/v1/comment_reactions?comment_id=eq." + id + "&user_id=eq." + me,
+                    null, "return=minimal", true,
+                    r -> likeResult(id, r.ok(), r.ok() ? "" : SupabaseRest.errorText(r), false));
+            return;
+        }
+        try {
+            JSONObject row = new JSONObject().put("comment_id", id).put("user_id", me).put("reaction", "like");
+            SupabaseRest.call("POST", "/rest/v1/comment_reactions?on_conflict=comment_id,user_id", row.toString(),
+                    "resolution=merge-duplicates,return=minimal", true, r -> {
+                if (r.ok()) {
+                    SupabaseRest.call("DELETE", "/rest/v1/comment_dislikes?comment_id=eq." + id + "&user_id=eq." + me,
+                            null, "return=minimal", true, x -> { });
+                }
+                likeResult(id, r.ok(), r.ok() ? "" : SupabaseRest.errorText(r), true);
+            });
+        } catch (Exception e) {
+            likeResult(id, false, "Could not update like", true);
+        }
+    }
+
+
     // ================================================================== Community > Members Activity
 
     private boolean activityLoading = false;
@@ -447,7 +774,7 @@ public class DashboardActivity extends AppCompatActivity {
             // প্রতিটা তালিকার প্রথম ৩ জনের অ্যাভাটার আনি
             final List<JSONObject> need = new ArrayList<>();
             for (List<JSONObject> l : java.util.Arrays.asList(commenters, newFollowers, birthdays))
-                for (int i = 0; i < l.size() && i < 3; i++) need.add(l.get(i));
+                for (int i = 0; i < l.size() && i < (l == commenters || l == newFollowers ? 30 : 3); i++) need.add(l.get(i));
             final int[] left = {need.size()};
             final Runnable send = () -> {
                 try {
@@ -472,6 +799,8 @@ public class DashboardActivity extends AppCompatActivity {
             }
         };
 
+        final Set<String> followerSet = new HashSet<>();   // commenter ফলোয়ার কি না (Top commenters ফিল্টার)
+
         // ধাপ ২: নাম/অ্যাভাটার/জন্মদিনের জন্য প্রোফাইল
         final java.util.function.Consumer<Set<String>> fillProfiles = idSet -> {
             if (idSet.isEmpty()) { publish.run(); return; }
@@ -483,6 +812,7 @@ public class DashboardActivity extends AppCompatActivity {
                 // নাম/অ্যাভাটার বসাই
                 for (List<JSONObject> l : java.util.Arrays.asList(commenters, newFollowers)) {
                     for (JSONObject o : l) {
+                        if (l == commenters) { try { o.put("f", followerSet.contains(o.optString("id"))); } catch (Exception ignored) { } }
                         JSONObject p = byId.get(o.optString("id"));
                         if (p == null) continue;
                         try {
@@ -531,7 +861,7 @@ public class DashboardActivity extends AppCompatActivity {
                 }
                 List<Map.Entry<String, Integer>> es = new ArrayList<>(cnt.entrySet());
                 java.util.Collections.sort(es, (a, b2) -> b2.getValue() - a.getValue());
-                for (int i = 0; i < es.size() && i < 6; i++) {
+                for (int i = 0; i < es.size() && i < 50; i++) {   // Top commenters পেজের পুরো লিস্ট
                     try {
                         commenters.add(person(es.get(i).getKey(), "", null).put("n", es.get(i).getValue()));
                         allIds.add(es.get(i).getKey());
@@ -547,8 +877,11 @@ public class DashboardActivity extends AppCompatActivity {
                 JSONObject o = rows.optJSONObject(i);
                 String u = o.optString("follower_id");
                 allIds.add(u);                                   // জন্মদিনের জন্য সব ফলোয়ার
-                if (ts(o, "created_at") >= weekAgo && newFollowers.size() < 50) {
-                    try { newFollowers.add(person(u, "", null)); } catch (Exception ignored) { }
+                followerSet.add(u);
+                long when = ts(o, "created_at");
+                // New followers পেজের ফিল্টার (৭/১৪/৩০/৯০ দিন) এর জন্য ৯০ দিনের ফলোয়ার, সময়সহ; কার্ড গোনে শুধু ৭ দিন (JS-এ)
+                if (when >= weekAgo - 83L * 24 * 3600 * 1000 && newFollowers.size() < 200) {
+                    try { newFollowers.add(person(u, "", null).put("t", when)); } catch (Exception ignored) { }
                 }
             }
             stage1.run();
@@ -1004,6 +1337,26 @@ public class DashboardActivity extends AppCompatActivity {
                     MemoryRow.openCreate(DashboardActivity.this);
                 }
             }));
+        }
+
+        /** Community > Comments: আমার পোস্টে কমেন্ট লোড → JS: window.fbComments(obj) */
+        @JavascriptInterface public void comments() { h.post(DashboardActivity.this::loadComments); }
+
+        /** কমেন্টে লাইক দেওয়া/তোলা → JS: window.fbCommentLiked(id, ok, msg, on) */
+        @JavascriptInterface public void likeComment(final String id, final boolean on) {
+            h.post(() -> setCommentLike(id, on));
+        }
+
+        /** Members Activity > Birthdays: Birthday reminder > Others Birthday > This Month খোলে */
+        @JavascriptInterface public void openBirthdays() {
+            h.post(() -> startActivity(new Intent(DashboardActivity.this, BirthdayReminderActivity.class)
+                    .putExtra(BirthdayReminderActivity.EXTRA_TARGET, "others_month")));
+        }
+
+        /** Top commenters > Messenger বাটন: ওই মানুষের সাথে Family Chat খোলে */
+        @JavascriptInterface public void openChat(final String uid, final String name) {
+            if (uid == null || !uid.matches("[0-9a-fA-F-]{36}")) return;
+            h.post(() -> FamilyChatOpen.open(DashboardActivity.this, uid, name));
         }
 
         /** পোস্ট খোলা */

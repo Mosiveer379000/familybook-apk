@@ -380,7 +380,7 @@
         </p>
       </section>
 
-      <section class="px-4 pt-5">
+      <section id="sec-thismonth" class="px-4 pt-5" style="scroll-margin-top:64px">
         <h2 class="mb-2"><span class="sec-chip">This Month</span></h2>
         <div id="thismonth-list" class="space-y-3"></div>
         <p id="thismonth-empty" class="hidden px-1 py-2 text-[14.5px] text-[var(--text-sub)]">No past birthdays in this month yet.</p>
@@ -1307,6 +1307,19 @@
     window.addEventListener('DOMContentLoaded', () => {
       try { if (window.FBBirthday && FBBirthday.load) FBBirthday.load(); } catch (e) {}
       try { if (window.FBBirthday && FBBirthday.today) FBBirthday.today(); } catch (e) {}
+      // Dashboard > Members Activity > Birthdays থেকে এলে: Others Birthday ট্যাবে This Month অংশে নামে
+      try {
+        if (window.FBBirthday && FBBirthday.target && FBBirthday.target() === 'others_month') {
+          showBdayTab('others');
+          let moved = false;
+          window.addEventListener('touchstart', () => { moved = true; }, { once: true });
+          const goMonth = () => {
+            const sec = document.getElementById('sec-thismonth');
+            if (sec && !moved) sec.scrollIntoView();
+          };
+          [300, 900, 1800].forEach(ms => setTimeout(goMonth, ms));
+        }
+      } catch (e) {}
       try { if (window.FBBirthday && FBBirthday.me) { FBBirthday.me(); FBBirthday.upcoming(); } } catch (e) {}
       fitPreview();
     });

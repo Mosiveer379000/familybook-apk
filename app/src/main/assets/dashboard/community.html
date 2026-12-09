@@ -489,6 +489,34 @@
     display: block;
   }
 
+
+  /* ================= TOP COMMENTERS PAGE ================= */
+  #commenters-page { position: fixed; inset: 0; background: #fff; z-index: 300; display: none; flex-direction: column; }
+  #commenters-page.open { display: flex; }
+  .tc-header { display: flex; align-items: center; height: 48px; border-bottom: 1px solid #E4E6EB; padding: 0 6px; flex-shrink: 0; }
+  .tc-back { width: 40px; height: 40px; border: 0; background: none; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .tc-title { flex: 1; text-align: center; font-size: 16px; font-weight: 700; margin-right: 40px; }
+  .tc-body { flex: 1; overflow-y: auto; padding: 8px 12px 24px; }
+  .tc-filter-btn { display: inline-flex; align-items: center; gap: 6px; background: #E4E6EB; border: 0; border-radius: 8px; padding: 7px 12px; font-size: 14px; font-weight: 600; color: #050505; cursor: pointer; }
+  .tc-filter-btn .dot { background: #1877F2; color: #fff; border-radius: 9px; font-size: 11px; min-width: 18px; height: 18px; line-height: 18px; text-align: center; display: none; }
+  .tc-filter-btn.active .dot { display: inline-block; }
+  .tc-count { font-size: 15px; font-weight: 700; margin: 10px 0 4px; }
+  .tc-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; }
+  .tc-rank { width: 16px; text-align: center; font-size: 13px; font-weight: 700; color: #1877F2; flex-shrink: 0; }
+  .tc-rank.none { visibility: hidden; }
+  .tc-av { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 14px; font-weight: 700; }
+  .tc-info { flex: 1; min-width: 0; }
+  .tc-name { font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tc-sub { font-size: 12.5px; color: #65676B; }
+  .tc-msg { width: 32px; height: 32px; border: 0; background: none; padding: 0; flex-shrink: 0; cursor: pointer; }
+  .tc-sheet-opt { display: flex; align-items: center; gap: 12px; padding: 14px 12px; font-size: 16px; font-weight: 600; }
+  .tc-sheet-opt span { flex: 1; }
+  .tc-sheet-opt input { width: 24px; height: 24px; accent-color: #1877F2; }
+  .tc-hl { background: #EAF3FF; border-radius: 10px; padding-left: 6px; padding-right: 6px; margin: 0 -6px; }
+  .tc-hl .tc-name { font-weight: 700; }
+  .tc-apply { width: calc(100% - 24px); margin: 12px; padding: 13px; border: 0; border-radius: 8px; font-size: 16px; font-weight: 700; background: #E4E6EB; color: #BCC0C4; }
+  .tc-apply.ready { background: #1877F2; color: #fff; cursor: pointer; }
+
   /* ================= TAB 3: INVITE ================= */
   .people-slider {
     display: flex;
@@ -1131,6 +1159,61 @@
     </div>
   </section>
 
+
+  <!-- ==================== TOP COMMENTERS PAGE ==================== -->
+  <div id="commenters-page">
+    <div class="tc-header">
+      <button class="tc-back" onclick="closeCommenters()" aria-label="Back">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#050505" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <div class="tc-title">Top commenters</div>
+    </div>
+    <div class="tc-body">
+      <button class="tc-filter-btn" id="tc-filter-btn" onclick="openCmFilter()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="18" x2="20" y2="18"></line><circle cx="9" cy="6" r="2.4" fill="currentColor"></circle><circle cx="15" cy="18" r="2.4" fill="currentColor"></circle></svg>
+        Filter <span class="dot" id="tc-dot"></span>
+      </button>
+      <div class="tc-count" id="tc-count"></div>
+      <div id="tc-list"></div>
+    </div>
+  </div>
+
+  <!-- ==================== NEW FOLLOWERS PAGE ==================== -->
+  <div id="followers-page" style="position:fixed;inset:0;background:#fff;z-index:300;display:none;flex-direction:column;">
+    <div class="tc-header">
+      <button class="tc-back" onclick="closeFollowers()" aria-label="Back">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#050505" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <div class="tc-title">New followers</div>
+    </div>
+    <div class="tc-body">
+      <button class="tc-filter-btn" onclick="el('nf-range-sheet').classList.add('open')">
+        <span id="nf-range-label">Last 7 days</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M4 8l8 9 8-9z"/></svg>
+      </button>
+      <div class="tc-count" id="nf-count"></div>
+      <div id="nf-list"></div>
+    </div>
+  </div>
+
+  <div id="nf-range-sheet" class="sheet-backdrop" style="z-index:320;" onclick="this.classList.remove('open')">
+    <div class="bottom-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">Time range</div>
+      <div id="nf-range-opts"></div>
+    </div>
+  </div>
+
+  <div id="tc-filter-sheet" class="sheet-backdrop" style="z-index:320;" onclick="closeCmFilter()">
+    <div class="bottom-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">Filter</div>
+      <label class="tc-sheet-opt"><span>Followers</span><input type="checkbox" id="tc-f" onchange="cmFilterChanged()"></label>
+      <label class="tc-sheet-opt"><span>Non-followers</span><input type="checkbox" id="tc-nf" onchange="cmFilterChanged()"></label>
+      <button class="tc-apply" id="tc-apply" onclick="applyCmFilter()">Apply</button>
+    </div>
+  </div>
+
   <!-- ==================== 3. INVITE PAGE ==================== -->
   <section id="invite-page" class="page-view">
     <h2 class="section-heading">Connect with people you may know</h2>
@@ -1298,6 +1381,10 @@
       <div class="sheet-handle"></div>
       <div class="sheet-title">Categories</div>
 
+      <div class="category-option" onclick="selectCategory(this, 'All')">
+        <span>All</span>
+        <div class="radio-circle"></div>
+      </div>
       <div class="category-option selected" onclick="selectCategory(this, 'Important')">
         <span>Important</span>
         <div class="radio-circle"></div>
@@ -1386,16 +1473,206 @@ const el = i => document.getElementById(i);
 el('comments-feed').innerHTML = 'Loading…';
 el('invite-page').innerHTML = '<h2>Invite people who reacted</h2><div id="reacted">Loading…</div>';
 el('rules-page').insertAdjacentHTML('afterbegin', '<p><b>Demo — coming soon</b></p>');
-document.querySelector('[onclick="openCategorySheet()"]').style.display = 'none';
 document.querySelector('[aria-label="Create"]').style.visibility = 'hidden';
 const row = (a, b) => '<div style="display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #eee"><div>' + a + '</div>' + b + '</div>';
 const btn = (fn, id, t) => '<button style="color:#1877F2;font-weight:600" onclick="' + fn + '(\'' + escapeHtml(id) + '\',this)">' + t + '</button>';
-let list = [];
-window.fbDashData = d => {
-  list = d.comments || [];
-  el('comments-feed').innerHTML = list.map(c => row('<b>' + escapeHtml(c.name || 'Someone') + '</b><br>' + escapeHtml(c.text), btn('answer', c.id, 'Reply')) +
-    '<div id="r-' + escapeHtml(c.id) + '" style="display:none"><input placeholder="Write a reply..." style="width:75%;border:1px solid #ccc;border-radius:16px;padding:6px 10px"> ' + btn('send', c.id, 'Send') + '</div>').join('') || 'No unanswered comments';
+// ---- Comments (আসল ডাটা; ডিজাইন: ফিল্টার বাটন + পোস্ট কার্ড + কমেন্ট) ----
+let ALL = [], POSTS = {}, CAT = 'Important', loadedC = false;
+const T_COLORS = ['#3B5998', '#C07A5B', '#2E7D6B', '#7B5EA7', '#D9534F', '#5C768D'];
+const LIKE_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="FILL" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>';
+const CHEVRON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#65676B" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+function timeAgo(t) {
+  if (!t) return '';
+  const s = Math.max(0, (Date.now() - t) / 1000);
+  if (s < 60) return 'now';
+  if (s < 3600) return Math.floor(s / 60) + 'm';
+  if (s < 86400) return Math.floor(s / 3600) + 'h';
+  if (s < 7 * 86400) return Math.floor(s / 86400) + 'd';
+  if (s < 30 * 86400) return Math.floor(s / (7 * 86400)) + 'w';
+  return new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric' });
+}
+function initialsOf(n) {
+  return (n || '?').trim().split(/\s+/).slice(0, 2).map(w => w.charAt(0)).join('').toUpperCase() || '?';
+}
+function inCat(c) {
+  if (CAT === 'Important') return c.important;                      // সব ক্রাইটেরিয়াসহ আমার পোস্ট + রিপ্লাই বাকি
+  if (CAT === 'Questions') return false;                            // ফিচার চালু হয়নি (ডেমো)
+  if (CAT === 'Non-followers') return !c.follower;                  // আমাকে ফলো করে না এমন কমেন্টার
+  if (CAT === 'Recent') return Date.now() - c.t < 7 * 86400000;     // গত ৭ দিনের সব কমেন্ট
+  if (CAT === 'Mentions') return c.mention;                         // কেউ আমাকে মেনশন করেছে
+  if (CAT === 'All') return !c.replied;                             // রিপ্লাই না করা সব কমেন্ট
+  if (CAT === 'Tags') return c.tag;                                 // ট্যাগ করা / accepted collab পোস্টের কমেন্ট
+  return true;
+}
+function commentHtml(c) {
+  let h = 0;
+  for (let i = 0; i < c.uid.length; i++) h += c.uid.charCodeAt(i);
+  const av = c.img
+    ? '<img class="avatar" src="' + c.img + '" alt="">'
+    : '<div class="avatar" style="background:' + T_COLORS[h % T_COLORS.length] + ';">' + escapeHtml(initialsOf(c.name)) + '</div>';
+  const act = c.replied
+    ? '<span class="post-time" style="margin:0;">Replied</span>'
+    : '<button class="reply-btn" onclick="toggleReplyBox(this)">Reply</button>';
+  return '<div class="comment-row" data-cid="' + escapeHtml(c.id) + '">' + av +
+    '<div class="comment-body">' +
+      '<div class="comment-author">' + escapeHtml(c.name || 'Someone') + ' <span>· ' + escapeHtml(timeAgo(c.t)) + '</span></div>' +
+      '<div class="comment-text">' + escapeHtml(c.text) + '</div>' +
+      '<div class="comment-actions">' + act + '</div>' +
+      '<div class="inline-reply-box"><input type="text" placeholder="Write a reply..."><button onclick="sendInlineReply(this)">Send</button></div>' +
+    '</div>' +
+    '<button class="like-btn' + (c.liked ? ' liked' : '') + '" onclick="likeTap(this)" aria-label="Like">' +
+      LIKE_SVG.replace('FILL', c.liked ? '#1877F2' : 'none') + '</button>' +
+  '</div>';
+}
+function renderComments() {
+  const feed = el('comments-feed');
+  if (!loadedC) { feed.textContent = 'Loading…'; return; }
+  const items = ALL.filter(inCat);
+  if (CAT === 'Questions') {
+    feed.innerHTML = '<div style="padding:28px 8px;text-align:center;color:#65676B;font-size:14px;"><b>Questions (Demo)</b><br>Poll-style questions with voting options are coming soon.</div>';
+    return;
+  }
+  if (!items.length) {
+    feed.innerHTML = '<div style="padding:28px 8px;text-align:center;color:#65676B;font-size:14px;">Nothing in “' + escapeHtml(CAT) + '” yet.</div>';
+    return;
+  }
+  const groups = [], idx = {};
+  items.forEach(c => {
+    if (!(c.postId in idx)) { idx[c.postId] = groups.length; groups.push({ id: c.postId, list: [] }); }
+    groups[idx[c.postId]].list.push(c);
+  });
+  feed.innerHTML = groups.map(g => {
+    const p = POSTS[g.id] || {};
+    const thumb = p.img ? '<img class="post-thumb" src="' + p.img + '" alt="">' : '<div class="post-thumb">Post</div>';
+    return '<div class="comment-thread">' +
+      '<div class="post-preview-card" data-pid="' + escapeHtml(g.id) + '" onclick="openPostCard(this)">' + thumb +
+        '<div class="post-info"><div class="post-title">' + escapeHtml(p.title || 'Post') + '</div>' +
+        '<div class="post-time">' + escapeHtml(timeAgo(p.t)) + '</div></div>' + CHEVRON + '</div>' +
+      g.list.map(commentHtml).join('') + '</div>';
+  }).join('');
+}
+window.fbComments = d => {
+  POSTS = {};
+  (d.posts || []).forEach(p => { POSTS[p.id] = p; });
+  ALL = d.comments || [];
+  loadedC = true;
+  renderComments();
+  if (d.ok === false) showToast('Some comments could not be loaded');
 };
+function rowOf(id) {
+  return Array.from(document.querySelectorAll('[data-cid]')).find(e => e.dataset.cid === id);
+}
+function openPostCard(card) { if (window.FBDash) FBDash.openPost(card.dataset.pid); }
+function likeTap(btn) {
+  const r = btn.closest('[data-cid]'), id = r.dataset.cid, c = ALL.find(x => x.id === id);
+  if (!c || !window.FBDash) return;
+  c.liked = !c.liked;
+  btn.classList.toggle('liked', c.liked);
+  btn.querySelector('svg').setAttribute('fill', c.liked ? '#1877F2' : 'none');
+  FBDash.likeComment(id, c.liked);
+}
+window.fbCommentLiked = (id, ok, msg, on) => {
+  if (ok) return;
+  const c = ALL.find(x => x.id === id), r = rowOf(id);
+  if (c) c.liked = !on;
+  if (r) {
+    const b = r.querySelector('.like-btn');
+    b.classList.toggle('liked', !on);
+    b.querySelector('svg').setAttribute('fill', !on ? '#1877F2' : 'none');
+  }
+  showToast(msg || 'Could not update like');
+};
+function sendInlineReply(btn) {
+  const r = btn.closest('[data-cid]'), id = r.dataset.cid, c = ALL.find(x => x.id === id);
+  const input = r.querySelector('.inline-reply-box input'), v = input.value.trim();
+  if (!c || !v) return;
+  if (isBlockedWord(v)) { showToast('Blocked keyword detected by Community Rules'); return; }
+  if (window.FBDash) { btn.disabled = true; FBDash.reply(id, c.postId, c.uid, v); }
+}
+
+// ---- Top commenters পেজ (ফিল্টার: Followers / Non-followers; প্রতিটা ফিল্টারে ওপরের ৩ জনই Top 3) ----
+let CM = [], CM_F = { f: false, nf: false };
+function cmVisible() {
+  const { f, nf } = CM_F;
+  if (f === nf) return CM;                       // কিছু না বা দুটোই = সবাই
+  return CM.filter(u => f ? u.f : !u.f);
+}
+function renderCommenters() {
+  const list = cmVisible();
+  el('tc-count').textContent = list.length + (list.length === 1 ? ' person' : ' people');
+  el('tc-list').innerHTML = list.length ? list.map((u, i) => {
+    const top = i < 3;
+    let h = 0; for (let k = 0; k < u.id.length; k++) h += u.id.charCodeAt(k);
+    const av = u.img ? '<img class="tc-av" src="' + u.img + '" alt="">'
+      : '<div class="tc-av" style="background:' + AV_COLORS[h % AV_COLORS.length] + ';">' + escapeHtml(initialsOf(u.name)) + '</div>';
+    return '<div class="tc-row"><div class="tc-rank' + (top ? '' : ' none') + '">' + (i + 1) + '</div>' + av +
+      '<div class="tc-info"><div class="tc-name">' + escapeHtml(u.name || 'Someone') + '</div>' +
+      '<div class="tc-sub">' + (top ? 'Top commenter' : 'Commenter') + ' · ' + u.n + (u.n === 1 ? ' comment' : ' comments') + '</div></div>' +
+      '<button class="tc-msg" aria-label="Message" onclick="cmMessage(\'' + escapeHtml(u.id) + '\')">' + MSG_SVG + '</button></div>';
+  }).join('') : '<div style="padding:28px 8px;text-align:center;color:#65676B;font-size:14px;">No people here yet.</div>';
+  const n = (CM_F.f ? 1 : 0) + (CM_F.nf ? 1 : 0);
+  el('tc-filter-btn').classList.toggle('active', n === 1);
+  el('tc-dot').textContent = n === 1 ? '1' : '';
+}
+const MSG_SVG = '<svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#1C1E21"/><path d="M16 7C10.9 7 7 10.8 7 15.7c0 2.6 1.1 4.8 2.9 6.3v3l2.8-1.5c1 .3 2.2.5 3.3.5 5.1 0 9-3.8 9-8.3S21.1 7 16 7zm1 10.8l-2.3-2.4-4.4 2.4 4.9-5.2 2.3 2.4 4.4-2.4-4.9 5.2z" fill="#fff"/></svg>';
+function openCommenters() { el('commenters-page').classList.add('open'); renderCommenters(); }
+function closeCommenters() { el('commenters-page').classList.remove('open'); }
+function openCmFilter() {
+  el('tc-f').checked = CM_F.f; el('tc-nf').checked = CM_F.nf;
+  cmFilterChanged();
+  el('tc-filter-sheet').classList.add('open');
+}
+function closeCmFilter() { el('tc-filter-sheet').classList.remove('open'); }
+function cmFilterChanged() {
+  // কিছু সিলেক্ট করলে (বা আগের ফিল্টার সরাতে চাইলে) Apply নীল হয়
+  const f = el('tc-f').checked, nf = el('tc-nf').checked;
+  const changed = f !== CM_F.f || nf !== CM_F.nf;
+  el('tc-apply').classList.toggle('ready', changed);
+}
+function applyCmFilter() {
+  if (!el('tc-apply').classList.contains('ready')) return;
+  CM_F = { f: el('tc-f').checked, nf: el('tc-nf').checked };
+  closeCmFilter();
+  renderCommenters();
+}
+function cmMessage(id) {
+  const u = CM.find(x => x.id === id);
+  if (window.FBDash && FBDash.openChat) FBDash.openChat(id, u ? u.name || '' : '');
+}
+
+// ---- New followers পেজ (সময়ের ফিল্টার; সবচেয়ে নতুন ২ জন হাইলাইট) ----
+const NF_RANGES = [[7, 'Last 7 days'], [14, 'Last 14 days'], [30, 'Last 1 month'], [90, 'Last 3 months']];
+let NF = [], NF_DAYS = 7;
+function followedSince(t) {
+  const s = Math.max(0, (Date.now() - t) / 1000);
+  if (s < 3600) return Math.max(1, Math.floor(s / 60)) + ' min ago';
+  if (s < 86400) { const n = Math.floor(s / 3600); return n + (n === 1 ? ' hr ago' : ' hrs ago'); }
+  if (s < 7 * 86400) return 'on ' + new Date(t).toLocaleString('en-US', { weekday: 'short' });
+  return 'on ' + new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric' });
+}
+function renderFollowers() {
+  const since = Date.now() - NF_DAYS * 86400000;
+  const list = NF.filter(u => u.t >= since).sort((a, b) => b.t - a.t);
+  el('nf-count').textContent = list.length + (list.length === 1 ? ' person' : ' people');
+  el('nf-range-label').textContent = (NF_RANGES.find(r => r[0] === NF_DAYS) || NF_RANGES[0])[1];
+  el('nf-list').innerHTML = list.length ? list.map((u, i) => {
+    let h = 0; for (let k = 0; k < u.id.length; k++) h += u.id.charCodeAt(k);
+    const av = u.img ? '<img class="tc-av" src="' + u.img + '" alt="">'
+      : '<div class="tc-av" style="background:' + AV_COLORS[h % AV_COLORS.length] + ';">' + escapeHtml(initialsOf(u.name)) + '</div>';
+    return '<div class="tc-row' + (i < 2 ? ' tc-hl' : '') + '">' + av +
+      '<div class="tc-info"><div class="tc-name">' + escapeHtml(u.name || 'Someone') + '</div>' +
+      '<div class="tc-sub">Following since ' + escapeHtml(followedSince(u.t)) + '</div></div>' +
+      '<button class="tc-msg" aria-label="Message" onclick="nfMessage(\'' + escapeHtml(u.id) + '\')">' + MSG_SVG + '</button></div>';
+  }).join('') : '<div style="padding:28px 8px;text-align:center;color:#65676B;font-size:14px;">No new followers in this period.</div>';
+}
+function openFollowers() { NF_DAYS = 7; el('followers-page').style.display = 'flex'; renderFollowers(); }
+function closeFollowers() { el('followers-page').style.display = 'none'; }
+function nfMessage(id) {
+  const u = NF.find(x => x.id === id);
+  if (window.FBDash && FBDash.openChat) FBDash.openChat(id, u ? u.name || '' : '');
+}
+el('nf-range-opts').innerHTML = NF_RANGES.map(r =>
+  '<div class="category-option" onclick="NF_DAYS=' + r[0] + ';el(\'nf-range-sheet\').classList.remove(\'open\');renderFollowers();"><span>' + r[1] + '</span></div>').join('');
 
 // ---- Members Activity (আসল ডাটা; ডিজাইন: Fans and followers কার্ড) ----
 const AV_COLORS = ['#5C768D', '#C07A5B', '#8D99AE', '#D9534F', '#E91E63', '#2E7D6B', '#7B5EA7'];
@@ -1404,7 +1681,7 @@ function avatarHtml(u, i) {
   const ini = (u.name || '?').trim().split(/\s+/).slice(0, 2).map(w => w.charAt(0)).join('').toUpperCase() || '?';
   return '<div class="stack-item" style="background:' + AV_COLORS[i % AV_COLORS.length] + ';">' + escapeHtml(ini) + '</div>';
 }
-function activityCard(list, label, sub, title, fullWidth, detail, showDots) {
+function activityCard(list, label, sub, title, fullWidth, detail, showDots, onTap) {
   const n = list.length;
   const stack = list.slice(0, showDots ? 2 : 3).map(avatarHtml).join('') +
     (showDots && n > 2 ? '<div class="stack-item" style="background:#1C1E21;">•••</div>' : '');
@@ -1412,32 +1689,48 @@ function activityCard(list, label, sub, title, fullWidth, detail, showDots) {
   el2.className = 'activity-card' + (fullWidth ? ' full-width' : '') + (n ? '' : ' empty');
   el2.innerHTML = (n ? '<div class="avatar-stack">' + stack + '</div>' : '') +
     '<div class="activity-stat">' + n + ' ' + label + '</div><div class="activity-sub">' + sub + '</div>';
-  el2.onclick = () => showActivityDetail(title + ' (' + n + ')', n ? detail : 'Nothing to show yet.');
+  el2.onclick = onTap || (() => showActivityDetail(title + ' (' + n + ')', n ? detail : 'Nothing to show yet.'));
   return el2;
+}
+// Birthdays কার্ড: Birthday reminder > Others Birthday > This Month
+function openBirthdays() {
+  if (window.FBDash && FBDash.openBirthdays) FBDash.openBirthdays();
 }
 window.fbActivity = d => {
   const grid = el('activity-grid');
   grid.innerHTML = '';
   const cm = d.commenters || [], nf = d.newFollowers || [], bd = d.birthdays || [];
   const mon = new Date().toLocaleString('en-US', { month: 'short' });
-  grid.appendChild(activityCard(cm, cm.length === 1 ? 'top commenter' : 'top commenters', 'Most frequent', 'Top Commenters', false,
-    cm.map(u => (u.name || 'Someone') + ' · ' + u.n + (u.n === 1 ? ' comment' : ' comments')).join('\n'), true));
-  grid.appendChild(activityCard(nf, nf.length === 1 ? 'new follower' : 'new followers', 'Since last week', 'New Followers', false,
-    nf.map(u => u.name || 'Someone').join(', ') + ' joined since last week.', false));
+  CM = cm;
+  const top3 = cm.slice(0, 3);
+  grid.appendChild(activityCard(top3, top3.length === 1 ? 'top commenter' : 'top commenters', 'Most frequent', 'Top Commenters', false,
+    '', true, openCommenters));
+  NF = nf;
+  const nf7 = nf.filter(u => u.t >= Date.now() - 7 * 86400000);
+  grid.appendChild(activityCard(nf7, nf7.length === 1 ? 'new follower' : 'new followers', 'Since last week', 'New Followers', false,
+    '', false, openFollowers));
   grid.appendChild(activityCard(bd, bd.length === 1 ? 'birthday' : 'birthdays', 'This month', 'Birthdays This Month', true,
-    bd.map(u => '🎂 ' + (u.name || 'Someone') + ' (' + mon + ' ' + u.day + ')').join(' • '), false));
+    bd.map(u => '🎂 ' + (u.name || 'Someone') + ' (' + mon + ' ' + u.day + ')').join(' • '), false, openBirthdays));
   if (d.ok === false) showToast('Some activity could not be loaded');
 };
-function answer(id) { el('r-' + id).style.display = 'block'; }
-function send(id) {
-  const c = list.find(x => x.id === id), v = el('r-' + id).querySelector('input').value.trim();
-  if (c && v && window.FBDash) FBDash.reply(id, c.postId, c.uid, v);
-}
-window.fbDashReplied = (id, ok, msg) => { showToast(ok ? 'Reply sent' : msg); if (ok) el('r-' + id).style.display = 'none'; };
+window.fbDashReplied = (id, ok, msg) => {
+  const r = rowOf(id), c = ALL.find(x => x.id === id);
+  if (r) {
+    const btn = r.querySelector('.inline-reply-box button');
+    if (btn) btn.disabled = false;
+    if (ok) {
+      r.querySelector('.inline-reply-box input').value = '';
+      r.querySelector('.inline-reply-box').classList.remove('open');
+      r.querySelector('.comment-actions').innerHTML = '<span class="post-time" style="margin:0;">Replied</span>';
+    }
+  }
+  if (ok && c) c.replied = true;
+  showToast(ok ? 'Reply sent' : (msg || 'Reply could not be sent'));
+};
 window.fbPeople = p => el('reacted').innerHTML = p.map(u => row(escapeHtml(u.name || 'Someone'), btn('follow', u.id, 'Follow'))).join('') || 'No people to invite yet';
 function follow(id, b) { b.disabled = true; FBDash.follow(id); }
 window.fbFollowed = (id, ok) => showToast(ok ? 'Following' : 'Could not follow');
-if (window.FBDash) { FBDash.load(); FBDash.people(); FBDash.activity(); }
+if (window.FBDash) { FBDash.comments(); FBDash.people(); FBDash.activity(); }
 
   // Tab Navigation
   function switchTab(btn) {
@@ -1465,7 +1758,8 @@ if (window.FBDash) { FBDash.load(); FBDash.people(); FBDash.activity(); }
     el.classList.add('selected');
     document.getElementById('selected-category-label').textContent = name;
     document.getElementById('category-sheet').classList.remove('open');
-    showToast('Filtered by: ' + name);
+    CAT = name;
+    renderComments();
   }
 
   // Comment Reply & Like
