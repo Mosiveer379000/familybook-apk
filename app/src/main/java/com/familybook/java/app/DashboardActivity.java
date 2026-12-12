@@ -64,7 +64,7 @@ public class DashboardActivity extends AppCompatActivity {
 
     public static void open(Context c) { open(c, "overview"); }
 
-    /** page: overview | analytics | content | community | monitize */
+    /** page: overview | analytics | content | community | monitize | activity_status_updates */
     public static void open(Context c, String page) {
         c.startActivity(new Intent(c, DashboardActivity.class).putExtra(EXTRA_PAGE, page));
     }
@@ -97,7 +97,7 @@ public class DashboardActivity extends AppCompatActivity {
         web.addJavascriptInterface(new Bridge(), "FBDash");
 
         String page = getIntent().getStringExtra(EXTRA_PAGE);
-        if (page == null || !page.matches("overview|analytics|content|community|monitize")) page = "overview";
+        if (page == null || !page.matches("overview|analytics|content|community|monitize|activity_status_updates")) page = "overview";
         web.loadUrl(BASE + page + ".html");
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -372,10 +372,18 @@ public class DashboardActivity extends AppCompatActivity {
         // পোস্ট (কার্ড ভিউ থেকে গণনাসহ)
         get("/rest/v1/post_cards_g?user_id=eq." + me + "&status=neq.trashed&order=created_at.desc&limit=1000"
                 + "&select=id,text,hashtags,privacy,created_at,like_count,view_count,comment_count,share_count", (ok, rows) -> {
+            int topViews = -1;
             for (int i = 0; i < rows.length(); i++) {
                 JSONObject o = rows.optJSONObject(i);
                 postIds.add(o.optString("id"));
                 try {
+                    // সবচেয়ে বেশি ভিউয়ের পোস্ট (Updates > "Share your top performing post")
+                    String ttx = str(o, "text") == null ? "" : str(o, "text").trim();
+                    if (o.optInt("view_count", 0) > topViews && !ttx.isEmpty()) {
+                        topViews = o.optInt("view_count", 0);
+                        out.put("top", new JSONObject().put("id", o.optString("id"))
+                                .put("text", clip(ttx, 60)).put("views", topViews));
+                    }
                     posts.put(new JSONObject()
                             .put("t", ts(o, "created_at"))
                             .put("views", o.optInt("view_count", 0)));
@@ -1321,7 +1329,45 @@ public class DashboardActivity extends AppCompatActivity {
         });
     }
 
+    /** Activity & Status পেজ: ব্লু ব্যাজ + ওয়ার্নিং (SettingsCache মারফত, তাই অফলাইনে সর্বশেষ কপি) → JS: window.fbDashStatus(obj) */
+    private void loadStatus() {
+        final String me = Me.uid();
+        if (me == null) return;
+        final JSONObject out = new JSONObject();
+        final int[] left = {2};
+        final boolean[] okFlag = {false};
+        final Runnable done = () -> {
+            if (--left[0] > 0) return;
+            try { out.put("ok", okFlag[0]); } catch (Exception ignored) { }
+            final String data = out.toString().replace("\u2028", " ").replace("\u2029", " ");
+            js("window.fbDashStatus&&fbDashStatus(" + data + ")");
+        };
+        try { out.put("badge", false).put("warnings", new JSONArray()); } catch (Exception ignored) { }
+
+        SettingsCache.get(SettingsCache.statusProfilePath(me), r -> {
+            if (r.ok()) {
+                try {
+                    JSONArray a = new JSONArray(r.body);
+                    if (a.length() > 0) out.put("badge", a.getJSONObject(0).optBoolean("verified_badge", false));
+                    okFlag[0] = true;
+                } catch (Exception ignored) { }
+            } else if (r.code == 400 || r.code == 404) {
+                okFlag[0] = true;   // কলাম নেই: ব্যাজ "Not active" ধরে
+            }
+            done.run();
+        });
+        SettingsCache.get(SettingsCache.warningsPath(me), r -> {
+            if (r.ok()) {
+                try { out.put("warnings", new JSONArray(r.body)); } catch (Exception ignored) { }
+            }
+            done.run();
+        });
+    }
+
     private final class Bridge {
+        /** Activity & Status: ব্লু ব্যাজ ও ওয়ার্নিং → JS: window.fbDashStatus({badge, warnings, ok}) */
+        @JavascriptInterface public void status() { h.post(DashboardActivity.this::loadStatus); }
+
         /** Community > Members Activity → JS: window.fbActivity({commenters, newFollowers, birthdays, ok}) */
         @JavascriptInterface public void activity() { h.post(DashboardActivity.this::loadActivity); }
 
@@ -1482,7 +1528,7 @@ public class DashboardActivity extends AppCompatActivity {
             h.post(() -> sendReply(parentId, postId, toUid, text));
         }
 
-        /** "Other" গ্রিড: settings | status | problem | rules */
+        /** settings | status | problem | rules | blue_badge | inbox */
         @JavascriptInterface public void open(final String what) {
             h.post(() -> {
                 Context c = DashboardActivity.this;
@@ -1495,6 +1541,11 @@ public class DashboardActivity extends AppCompatActivity {
                     SettingsGate.open(c, new Intent(c, ReportProblemActivity.class));
                 } else if ("rules".equals(what)) {         // Family Rules = Terms & Conditions
                     c.startActivity(new Intent(c, TermsActivity.class).putExtra(TermsActivity.EXTRA_PAGE, "terms"));
+                } else if ("blue_badge".equals(what)) {    // Activity & Status > Blue Badge
+                    SettingsGate.open(c, new Intent(c, BlueBadgeActivity.class));
+                } else if ("inbox".equals(what)) {         // Activity & Status > Updates: Report a Problem > Inbox
+                    SettingsGate.open(c, new Intent(c, ReportProblemActivity.class)
+                            .putExtra(ReportProblemActivity.EXTRA_START, "inbox"));
                 }
             });
         }

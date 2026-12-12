@@ -185,9 +185,12 @@
               </svg>
             </span>
           </div>
-          <div>
-            <h2 id="pf-name" class="ui-title font-bold text-slate-950">&nbsp;</h2>
-            <p id="pf-followers" class="ui-sub text-slate-500 font-normal mt-0.5">&nbsp;</p>
+          <div style="min-width:0;">
+            <a id="pf-link" href="activity_status_updates.html" aria-label="Activity &amp; Status" style="display:flex;align-items:center;gap:4px;text-decoration:none;color:inherit;">
+              <h2 id="pf-name" class="ui-title font-bold text-slate-950" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">&nbsp;</h2>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#65676B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px;"><polyline points="9 5 16 12 9 19"></polyline></svg>
+            </a>
+            <p id="pf-followers" style="font-size:12.5px;line-height:1.3;color:#65676B;font-weight:400;margin-top:2px;">&nbsp;</p>
           </div>
         </div>
 
@@ -333,6 +336,28 @@
         <div id="latest-wrap" class="mt-2">
           <div style="padding: 12px; border: 1px solid #E2E8F0; border-radius: 10px;" class="bg-white text-[12px] text-slate-500">Loading…</div>
         </div>
+      </section>
+
+      <!-- 5b. What's working for you (আসল ডাটা: গত ৭ দিনের সেরা ফরম্যাট) -->
+      <section id="sec-working" class="dash-section scroll-mt-24">
+        <a href="whats_working.html" class="inline-flex items-center gap-1 ui-section font-bold text-slate-950 hover:opacity-80">
+          <span>What's working for you</span>
+          <svg class="ui-icon text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+          </svg>
+        </a>
+        <p class="ui-sub text-slate-500">Last 7 days</p>
+        <a href="whats_working.html" id="working-card" style="display:block;margin-top:8px;padding:12px;border:1px solid #E2E8F0;border-radius:10px;text-decoration:none;color:inherit;" class="bg-white active:scale-[0.99] transition">
+          <div style="display:flex;align-items:flex-start;gap:10px;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#050505" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M15 4V2"></path><path d="M15 16v-2"></path><path d="M8 9h2"></path><path d="M20 9h2"></path><path d="M17.8 11.8L19 13"></path><path d="M17.8 6.2L19 5"></path><path d="M3 21l9-9"></path><path d="M12.2 6.2L11 5"></path></svg>
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:14px;font-weight:700;">Best format</div>
+              <div id="working-line" style="font-size:13px;line-height:1.35;margin-top:2px;color:#65676B;">Loading…</div>
+            </div>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;align-self:center"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+          <svg id="working-spark" viewBox="0 0 300 44" style="width:100%;height:44px;margin-top:8px;display:none"></svg>
+        </a>
       </section>
 
       <!-- 6. Community Section (আসল ডাটা: উত্তর-না-দেওয়া কমেন্ট) -->
@@ -728,8 +753,18 @@
       showToast('Reply sent');
     };
 
+    const CACHE_KEY = 'fbdash_overview_v1';
+    function cacheSave(data) {
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (e) { /* জায়গা না থাকলে বাদ */ }
+    }
+    function cacheLoad() {
+      try { const t = localStorage.getItem(CACHE_KEY); return t ? JSON.parse(t) : null; } catch (e) { return null; }
+    }
+
     window.fbDashData = function (data) {
+      if (!data) return;
       D = data;
+      cacheSave(data);
       renderProfile();
       renderRings();
       setAnalyticsRange(curRange);
@@ -737,8 +772,74 @@
       renderComments();
     };
 
+
+    // ---------- What's working for you (FBDash.stats → fbStats) ----------
+    const STATS_KEY = 'fbdash_overview_stats_v1';
+    const WFORMATS = { short: 'Shorts', photo: 'Photos', profile: 'Profile photos', text: 'Text', shared: 'Shared', birthday: 'Birthday wishes' };
+    let STATS = null;
+    function renderWorkingCard() {
+      const line = document.getElementById('working-line');
+      const spark = document.getElementById('working-spark');
+      if (!line) return;
+      if (!STATS) { line.textContent = (window.FBDash ? 'Loading…' : 'Open inside the Familybook app'); return; }
+      const t0 = new Date(); t0.setHours(0, 0, 0, 0);
+      const cs = t0.getTime() - 6 * DAY, ce = Date.now();
+      const g = {}, days = [0, 0, 0, 0, 0, 0, 0];
+      (STATS.items || []).forEach(it => {
+        if (!(it.t > 0 && it.t >= cs && it.t <= ce)) return;
+        const k = WFORMATS[it.k] ? it.k : 'text';
+        const x = g[k] = g[k] || { name: WFORMATS[k], n: 0, v: 0 };
+        x.n++; x.v += it.v || 0;
+      });
+      const mems = (STATS.memories || []).filter(m => m.t > 0 && m.t >= cs && m.t <= ce);
+      if (mems.length) g.memory = { name: 'Memories', n: mems.length, v: mems.reduce((a, m) => a + (m.v || 0), 0) };
+      const keys = Object.keys(g);
+      let totN = 0, totV = 0;
+      keys.forEach(k => { totN += g[k].n; totV += g[k].v; });
+      let best = null;
+      if (keys.length >= 2) keys.forEach(k => {
+        const on = totN - g[k].n, ov = totV - g[k].v, avgK = g[k].v / g[k].n;
+        if (on <= 0 || avgK <= 0) return;
+        const avgO = ov / on, pct = avgO > 0 ? Math.round((avgK - avgO) / avgO * 100) : null;
+        const score = pct === null ? 1e9 : pct;
+        if (score > 0 && (!best || score > best.score)) best = { name: g[k].name, pct, score };
+      });
+      if (!keys.length) { line.textContent = 'Nothing published in the last 7 days.'; spark.style.display = 'none'; return; }
+      if (!best) { line.textContent = 'Not enough data yet. Publish in more than one format to compare.'; }
+      else {
+        line.innerHTML = '<span style="color:#050505;font-weight:600">' + escapeHtml(best.name) + '</span> ' +
+          (best.pct === null ? '<span style="color:#188038;font-weight:600">New</span>' : '<span style="color:#188038;font-weight:600">+' + best.pct + '%</span>') +
+          '<div style="color:#65676B">Versus other formats</div>';
+      }
+      // ছোট গ্রাফ: গত ৭ দিনের মোট ভিউ (প্রকাশের দিন ধরে)
+      (STATS.items || []).forEach(it => { if (it.t >= cs && it.t <= ce) days[Math.min(6, Math.floor((it.t - cs) / DAY))] += it.v || 0; });
+      mems.forEach(m => { days[Math.min(6, Math.floor((m.t - cs) / DAY))] += m.v || 0; });
+      const max = Math.max(1, ...days);
+      spark.innerHTML = days.map((v, i) => {
+        const h = Math.max(2, 40 * v / max), x = 6 + i * 43;
+        return '<rect x="' + x + '" y="' + (42 - h) + '" width="30" height="' + h + '" rx="4" fill="' + (best ? '#8AB4F8' : '#CED0D4') + '"></rect>';
+      }).join('');
+      spark.style.display = 'block';
+    }
+    window.fbStats = function (d) {
+      if (!d) return;
+      if (d.ok === false && STATS) return;
+      STATS = d;
+      try { localStorage.setItem(STATS_KEY, JSON.stringify(d)); } catch (e) { }
+      renderWorkingCard();
+    };
+
     function loadDash() {
+      // অফলাইনে/ধীর নেটে সর্বশেষ সেভ করা ডাটা সঙ্গে সঙ্গে দেখায়; নতুন ডাটা এলে বদলে যায়
+      const old = cacheLoad();
+      if (old && !D) {
+        D = old;
+        try { renderProfile(); renderRings(); setAnalyticsRange(curRange); renderLatest(); renderComments(); } catch (e) { }
+      }
+      try { const st = localStorage.getItem(STATS_KEY); if (st && !STATS) STATS = JSON.parse(st); } catch (e) { }
+      renderWorkingCard();
       if (window.FBDash && FBDash.load) FBDash.load();
+      if (window.FBDash && FBDash.stats) FBDash.stats(false);
     }
 
     // পেজ ট্যাব

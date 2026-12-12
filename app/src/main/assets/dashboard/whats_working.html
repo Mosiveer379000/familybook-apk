@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>What's working for you</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", Helvetica, Arial, sans-serif; background: #fff; color: #050505; max-width: 480px; margin: 0 auto; min-height: 100vh; overflow-x: hidden; line-height: 1.4; }
+    .header { display: flex; align-items: center; padding: 12px 14px; border-bottom: 1px solid #eee; position: sticky; top: 0; background: #fff; z-index: 10; }
+    .back { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; background: none; border: 0; color: #050505; cursor: pointer; }
+    .title { flex: 1; text-align: center; font-size: 19px; font-weight: 700; margin-right: 34px; }
+    .offline { display: none; background: #fff4e5; color: #8a5a00; font-size: 12.5px; font-weight: 600; text-align: center; padding: 6px 12px; }
+    .offline.show { display: block; }
+    .wrap { padding: 16px 16px 40px; }
+    .sub { font-size: 13px; color: #65676B; margin-bottom: 14px; }
+    .hero { border: 1.5px solid #DADDE1; border-radius: 14px; padding: 14px; display: flex; gap: 12px; align-items: flex-start; margin-bottom: 20px; }
+    .hero svg { flex-shrink: 0; }
+    .hero-t { font-size: 15.5px; font-weight: 700; }
+    .hero-s { font-size: 13.5px; color: #65676B; margin-top: 3px; }
+    .green { color: #31A24C; font-weight: 700; }
+    h2 { font-size: 16px; font-weight: 700; margin: 6px 0 2px; }
+    .note { font-size: 12.5px; color: #65676B; margin-bottom: 10px; }
+    .card { border: 1.5px solid #DADDE1; border-radius: 14px; padding: 12px 10px 8px; margin-bottom: 22px; }
+    .legend { display: flex; gap: 14px; font-size: 12px; color: #65676B; padding: 0 4px 6px; }
+    .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+    svg.chart { width: 100%; height: auto; display: block; }
+    .row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #f0f0f0; cursor: pointer; }
+    .row:first-child { border-top: 0; }
+    .rank { width: 26px; height: 26px; border-radius: 50%; background: #E7F3FF; color: #0866FF; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .row-main { flex: 1; min-width: 0; }
+    .row-t { font-size: 14px; font-weight: 600; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .row-s { font-size: 12.5px; color: #65676B; }
+    .row-v { font-size: 13px; font-weight: 700; flex-shrink: 0; }
+    .empty { text-align: center; color: #65676B; font-size: 14px; padding: 40px 10px; }
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: rgba(20,20,20,.92); color: #fff; padding: 10px 18px; border-radius: 24px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 50; white-space: nowrap; }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <button class="back" aria-label="Back" onclick="goBack()">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+    </button>
+    <h1 class="title">What's working for you</h1>
+  </header>
+  <div id="offline" class="offline">Offline — showing your last saved data</div>
+
+  <main class="wrap">
+    <p class="sub">Last 7 days · views on content you published</p>
+    <div id="body"><div class="empty">Loading…</div></div>
+  </main>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // আসল ডাটা: FBDash.stats(false) → fbStats({items, memories, ...}); অফলাইনে সর্বশেষ কপি (localStorage)
+    var DAY = 86400000, KEY = 'fbstatus_stats_v1';
+    var FORMATS = { short: 'Shorts', photo: 'Photos', profile: 'Profile photos', text: 'Text', shared: 'Shared', birthday: 'Birthday wishes' };
+    var COLORS = { short: '#D7AEFB', photo: '#8AB4F8', profile: '#78C9E8', text: '#81C995', shared: '#F6B26B', birthday: '#F28BA8', memory: '#F4C95D' };
+    var APP = (window.FBDash && typeof FBDash.stats === 'function') ? window.FBDash : null;
+    var ST = null, TOPS = [];
+
+    function $(id) { return document.getElementById(id); }
+    function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function compact(n) { n = Number(n) || 0; if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M'; if (n >= 1e3) return (n / 1e3).toFixed(n >= 1e4 ? 0 : 1).replace(/\.0$/, '') + 'K'; return String(Math.round(n * 10) / 10); }
+    function save(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { } }
+    function read() { try { var t = localStorage.getItem(KEY); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
+    var tt;
+    function toast(m) { var t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(function () { t.classList.remove('show'); }, 2000); }
+    function goBack() { if (history.length > 1) history.back(); else location.href = 'overview.html'; }
+
+    function calc() {
+      var d = new Date(), t0 = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+      var cs = t0 - 6 * DAY, ce = Date.now();
+      var g = {}, days = [];
+      for (var i = 0; i < 7; i++) days.push({ t: cs + i * DAY, byK: {} });
+      (ST.items || []).forEach(function (it) {
+        if (!(it.t > 0 && it.t >= cs && it.t <= ce)) return;
+        var k = FORMATS[it.k] ? it.k : 'text';
+        var x = g[k] = g[k] || { k: k, name: FORMATS[k], n: 0, v: 0, list: [] };
+        x.n++; x.v += it.v || 0; x.list.push(it);
+        var di = Math.min(6, Math.floor((it.t - cs) / DAY));
+        days[di].byK[k] = (days[di].byK[k] || 0) + (it.v || 0);
+      });
+      var mems = (ST.memories || []).filter(function (m) { return m.t > 0 && m.t >= cs && m.t <= ce; });
+      if (mems.length) {
+        g.memory = { k: 'memory', name: 'Memories', n: mems.length, v: 0, list: [] };
+        mems.forEach(function (m) { g.memory.v += m.v || 0; var di = Math.min(6, Math.floor((m.t - cs) / DAY)); days[di].byK.memory = (days[di].byK.memory || 0) + (m.v || 0); });
+      }
+      var keys = Object.keys(g), totN = 0, totV = 0;
+      keys.forEach(function (k) { totN += g[k].n; totV += g[k].v; g[k].avg = g[k].v / g[k].n; });
+      var best = null;
+      if (keys.length >= 2) keys.forEach(function (k) {
+        var on = totN - g[k].n, ov = totV - g[k].v;
+        if (on <= 0 || g[k].avg <= 0) return;
+        var avgO = ov / on, pct = avgO > 0 ? Math.round((g[k].avg - avgO) / avgO * 100) : null;
+        var score = pct === null ? 1e9 : pct;
+        if (score > 0 && (!best || score > best.score)) best = { k: k, pct: pct, score: score };
+      });
+      return { g: g, keys: keys, days: days, best: best, cs: cs };
+    }
+
+    function dayLabel(t) { return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(t).getDay()]; }
+
+    // আনুভূমিক বার: প্রতি পোস্টে গড় ভিউ
+    function avgChart(C) {
+      var arr = C.keys.map(function (k) { return C.g[k]; }).sort(function (a, b) { return b.avg - a.avg; });
+      var max = Math.max.apply(null, arr.map(function (x) { return x.avg; }).concat([1]));
+      var rowH = 34, W = 340, H = arr.length * rowH + 6, lx = 92;
+      var s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '">';
+      arr.forEach(function (x, i) {
+        var y = i * rowH + 4, w = Math.max(3, (W - lx - 52) * x.avg / max);
+        s += '<text x="0" y="' + (y + 17) + '" font-size="12" fill="#050505">' + esc(x.name) + '</text>' +
+          '<rect x="' + lx + '" y="' + y + '" width="' + w + '" height="22" rx="5" fill="' + (COLORS[x.k] || '#8AB4F8') + '"></rect>' +
+          '<text x="' + (lx + w + 6) + '" y="' + (y + 16) + '" font-size="12" font-weight="700" fill="#050505">' + compact(x.avg) + '</text>';
+      });
+      return s + '</svg>';
+    }
+
+    // দৈনিক ভিউ: সেরা ফরম্যাট বনাম বাকি সব (কলামে)
+    function dailyChart(C, bk) {
+      var W = 340, H = 170, pl = 30, pb = 24, pt = 8, n = 7;
+      var a = [], b = [];
+      C.days.forEach(function (d) {
+        var va = d.byK[bk] || 0, vb = 0;
+        Object.keys(d.byK).forEach(function (k) { if (k !== bk) vb += d.byK[k]; });
+        a.push(va); b.push(vb);
+      });
+      var max = Math.max.apply(null, a.concat(b).concat([1]));
+      var ph = H - pt - pb, gw = (W - pl) / n, bw = Math.min(16, gw / 2 - 3);
+      var s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '">';
+      for (var i = 0; i <= 2; i++) {
+        var gy = pt + ph - ph * i / 2;
+        s += '<line x1="' + pl + '" y1="' + gy + '" x2="' + W + '" y2="' + gy + '" stroke="#E4E6EB"></line>' +
+          '<text x="' + (pl - 5) + '" y="' + (gy + 4) + '" font-size="10" fill="#65676B" text-anchor="end">' + compact(max * i / 2) + '</text>';
+      }
+      C.days.forEach(function (d, i) {
+        var cx = pl + gw * i + gw / 2, ha = ph * a[i] / max, hb = ph * b[i] / max;
+        s += '<rect x="' + (cx - bw - 1) + '" y="' + (pt + ph - ha) + '" width="' + bw + '" height="' + ha + '" rx="3" fill="' + (COLORS[bk] || '#0866FF') + '"></rect>' +
+          '<rect x="' + (cx + 1) + '" y="' + (pt + ph - hb) + '" width="' + bw + '" height="' + hb + '" rx="3" fill="#CED0D4"></rect>' +
+          '<text x="' + cx + '" y="' + (H - 7) + '" font-size="10.5" fill="#65676B" text-anchor="middle">' + dayLabel(d.t) + '</text>';
+      });
+      return s + '</svg>';
+    }
+
+    function render() {
+      var el = $('body');
+      if (!ST) { el.innerHTML = '<div class="empty">' + (APP ? 'Loading…' : 'Open this page inside the Familybook app to see your data.') + '</div>'; return; }
+      var C = calc();
+      if (!C.keys.length) { el.innerHTML = '<div class="empty">You have not published anything in the last 7 days.<br>Post something to see what works for you.</div>'; return; }
+      var h = '', bk = C.best ? C.best.k : C.keys.slice().sort(function (a, b) { return C.g[b].v - C.g[a].v; })[0];
+      var bn = C.g[bk].name;
+      if (C.best) {
+        h += '<div class="hero"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#050505" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4V2"></path><path d="M15 16v-2"></path><path d="M8 9h2"></path><path d="M20 9h2"></path><path d="M17.8 11.8L19 13"></path><path d="M17.8 6.2L19 5"></path><path d="M3 21l9-9"></path><path d="M12.2 6.2L11 5"></path></svg><div><div class="hero-t">' + esc(bn) + ' are working best for you</div><div class="hero-s">' +
+          (C.best.pct === null ? 'Only your ' + esc(bn.toLowerCase()) + ' got views in the last 7 days.' : 'Each post gets <span class="green">+' + C.best.pct + '%</span> more views than your other formats.') + '</div></div></div>';
+      } else {
+        h += '<div class="hero"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#050505" stroke-width="1.9" stroke-linecap="round"><line x1="6" y1="20" x2="6" y2="11"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="18" y1="20" x2="18" y2="14"></line></svg><div><div class="hero-t">Not enough data yet</div><div class="hero-s">Publish in more than one format to compare what works.</div></div></div>';
+      }
+      h += '<h2>Average views per post</h2><p class="note">By format, last 7 days</p><div class="card">' + avgChart(C) + '</div>';
+      h += '<h2>Views each day</h2><p class="note">By the day the content was published</p><div class="card"><div class="legend"><span><i style="background:' + (COLORS[bk] || '#0866FF') + '"></i>' + esc(bn) + '</span><span><i style="background:#CED0D4"></i>Other formats</span></div>' + dailyChart(C, bk) + '</div>';
+
+      TOPS = C.g[bk].list.slice().sort(function (a, b) { return (b.v || 0) - (a.v || 0); }).slice(0, 5);
+      if (TOPS.length) {
+        h += '<h2>Top ' + esc(bn.toLowerCase()) + '</h2><p class="note">Your best content in this format</p><div class="card" style="padding:4px 12px">';
+        TOPS.forEach(function (it, i) {
+          h += '<div class="row" onclick="openTop(' + i + ')"><div class="rank">' + (i + 1) + '</div><div class="row-main"><div class="row-t">' + esc(it.tx || bn) + '</div><div class="row-s">' + (it.l || 0) + ' reactions · ' + (it.c || 0) + ' comments</div></div><div class="row-v">' + compact(it.v) + ' views</div></div>';
+        });
+        h += '</div>';
+      }
+      el.innerHTML = h;
+    }
+    function openTop(i) {
+      var it = TOPS[i]; if (!it) return;
+      if (!APP) { toast('Open this page inside the Familybook app'); return; }
+      if (it.pid && FBDash.openPost) FBDash.openPost(it.pid);
+      else if (it.k === 'short' && it.id && FBDash.openShort) FBDash.openShort(it.id);
+    }
+
+    window.fbStats = function (d) {
+      if (!d) return;
+      if (d.ok === false && ST) return;
+      ST = d; save(d); render();
+    };
+    function sync() { $('offline').classList.toggle('show', !navigator.onLine); }
+    function load() { if (APP) { try { FBDash.stats(false); } catch (e) { } } }
+    window.addEventListener('offline', sync);
+    window.addEventListener('online', function () { sync(); load(); });
+    ST = read(); render(); sync(); load();
+  </script>
+</body>
+</html>
