@@ -665,7 +665,7 @@
       </section>
 
       <!-- Weekly Progress Box -->
-      <button type="button" class="weekly-card" onclick="openWeekly()">
+      <button type="button" class="weekly-card" onclick="location.href='weekly_challenges.html'">
         <svg class="flag-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
           <line x1="4" y1="22" x2="4" y2="15"></line>
@@ -683,7 +683,7 @@
 
       <!-- More Section -->
       <h3 class="more-heading">More</h3>
-      <button type="button" class="achievement-row" onclick="openAchievements()">
+      <button type="button" class="achievement-row" onclick="location.href='weekly_challenges.html#achievements'">
         <svg class="trophy-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
           <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
@@ -945,6 +945,8 @@
       setRing('reactions', L.r, L.rm);
 
       var pct = Math.round(((Math.min(L.p / L.pm, 1) || 0) + (Math.min(L.s / L.sm, 1) || 0) + (Math.min(L.r / L.rm, 1) || 0)) / 3 * 100);
+      var CH = read('fbchal_v1');
+      if (CH && typeof CH.pct === 'number') pct = CH.pct;
       $('weekly-fill').style.width = pct + '%';
 
       var line = 'Check your weekly challenges here.<br />';

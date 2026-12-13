@@ -46,6 +46,7 @@ import java.util.Set;
  *   reply(parentId, postId, toUid, text) — কমেন্টে আসল রিপ্লাই → JS: window.fbDashReplied(parentId, ok, msg)
  *   stats(force)                    — Analytics / Content / Monitize-এর আসল ডাটা → JS: window.fbStats(obj)
  *   collabs() / trending()          — Collaborations / Inspiration hub → JS: fbCollabs / fbTrending
+ *   challengesLoad() / challengeSave(level, started, completed, manual) — Weekly challenges (challenge_progress টেবিল)
  *   thumb(id, key)                  — থাম্বনেইল → JS: fbThumb(id, dataUrl)
  *   openPost / openStats / openShort / compose / createShort / createMemory / playlists / payout — আসল অ্যাপ-স্ক্রিন
  *   (createShort / createMemory সাপ্তাহিক আপলোড কোটা মেনে চলে — UploadQuota)
@@ -64,7 +65,7 @@ public class DashboardActivity extends AppCompatActivity {
 
     public static void open(Context c) { open(c, "overview"); }
 
-    /** page: overview | analytics | content | community | monitize | activity_status_updates */
+    /** page: overview | analytics | content | community | monitize | activity_status_updates | weekly_challenges */
     public static void open(Context c, String page) {
         c.startActivity(new Intent(c, DashboardActivity.class).putExtra(EXTRA_PAGE, page));
     }
@@ -97,7 +98,7 @@ public class DashboardActivity extends AppCompatActivity {
         web.addJavascriptInterface(new Bridge(), "FBDash");
 
         String page = getIntent().getStringExtra(EXTRA_PAGE);
-        if (page == null || !page.matches("overview|analytics|content|community|monitize|activity_status_updates")) page = "overview";
+        if (page == null || !page.matches("overview|analytics|content|community|monitize|activity_status_updates|weekly_challenges")) page = "overview";
         web.loadUrl(BASE + page + ".html");
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -1364,7 +1365,67 @@ public class DashboardActivity extends AppCompatActivity {
         });
     }
 
+    // ================================================================== Weekly challenges (ডাটাবেজে সেভ)
+
+    private static String isoUtc(long ms) {
+        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", java.util.Locale.US);
+        f.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+        return f.format(new java.util.Date(ms));
+    }
+
+    /** challenge_progress থেকে আমার সব লেভেলের সারি → JS: window.fbChallenges({ok, rows:[{level,s,c,m}]}) */
+    private void loadChallenges() {
+        final String me = Me.uid();
+        if (me == null) return;
+        get("/rest/v1/challenge_progress?user_id=eq." + me + "&select=level,started_at,completed_at,manual_at&order=level.asc&limit=50", (ok, rows) -> {
+            JSONArray a = new JSONArray();
+            for (int i = 0; i < rows.length(); i++) {
+                JSONObject o = rows.optJSONObject(i);
+                if (o == null) continue;
+                try {
+                    a.put(new JSONObject().put("level", o.optInt("level"))
+                            .put("s", ts(o, "started_at")).put("c", ts(o, "completed_at")).put("m", ts(o, "manual_at")));
+                } catch (Exception ignored) { }
+            }
+            try {
+                JSONObject out = new JSONObject().put("ok", ok).put("rows", a);
+                js("window.fbChallenges&&fbChallenges(" + out.toString().replace("\u2028", " ").replace("\u2029", " ") + ")");
+            } catch (Exception ignored) { }
+        });
+    }
+
+    /** একটা লেভেলের শুরু/শেষ/ম্যানুয়াল সময় সেভ (০ = নেই) → JS: window.fbChallengeSaved(level, ok) */
+    private void saveChallenge(final int level, long started, long completed, long manual) {
+        final String me = Me.uid();
+        if (me == null || level < 1 || level > 99) return;
+        try {
+            JSONObject row = new JSONObject().put("user_id", me).put("level", level);
+            row.put("started_at", started > 0 ? isoUtc(started) : JSONObject.NULL);
+            row.put("completed_at", completed > 0 ? isoUtc(completed) : JSONObject.NULL);
+            row.put("manual_at", manual > 0 ? isoUtc(manual) : JSONObject.NULL);
+            SupabaseRest.call("POST", "/rest/v1/challenge_progress?on_conflict=user_id,level", row.toString(),
+                    "resolution=merge-duplicates,return=minimal", true,
+                    r -> js("window.fbChallengeSaved&&fbChallengeSaved(" + level + "," + r.ok() + ")"));
+        } catch (Exception e) {
+            js("window.fbChallengeSaved&&fbChallengeSaved(" + level + ",false)");
+        }
+    }
+
     private final class Bridge {
+        /** Weekly challenges: ডাটাবেজ থেকে লেভেল-প্রগ্রেস → JS: window.fbChallenges({ok, rows}) */
+        @JavascriptInterface public void challengesLoad() { h.post(DashboardActivity.this::loadChallenges); }
+
+        /** Weekly challenges: লেভেল সেভ (সময় millis; ০ = নেই) → JS: window.fbChallengeSaved(level, ok) */
+        @JavascriptInterface public void challengeSave(final int level, final String started, final String completed, final String manual) {
+            h.post(() -> {
+                long a = 0, b = 0, c = 0;
+                try { a = (long) Double.parseDouble(started); } catch (Exception ignored) { }
+                try { b = (long) Double.parseDouble(completed); } catch (Exception ignored) { }
+                try { c = (long) Double.parseDouble(manual); } catch (Exception ignored) { }
+                saveChallenge(level, a, b, c);
+            });
+        }
+
         /** Activity & Status: ব্লু ব্যাজ ও ওয়ার্নিং → JS: window.fbDashStatus({badge, warnings, ok}) */
         @JavascriptInterface public void status() { h.post(DashboardActivity.this::loadStatus); }
 

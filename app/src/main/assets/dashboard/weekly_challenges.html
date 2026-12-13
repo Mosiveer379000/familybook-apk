@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#ffffff" />
+<title>Creator Dashboard · Your progress</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #fff; color: #050505; max-width: 480px; margin: 0 auto; min-height: 100vh; overflow-x: hidden; user-select: none; }
+  .header { display: flex; align-items: center; gap: 6px; padding: 7px 12px; border-bottom: 1px solid #eceef1; position: sticky; top: 0; background: #fff; z-index: 10; }
+  .back { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; background: none; border: 0; color: #050505; cursor: pointer; }
+  .h-title { font-size: 15px; font-weight: 600; line-height: 1.2; }
+  .h-sub { font-size: 11px; color: #6b6f76; line-height: 1.2; }
+  .offline { display: none; background: #fff4e5; color: #8a5a00; font-size: 11px; font-weight: 600; text-align: center; padding: 4px 12px; }
+  .offline.show { display: block; }
+  .tabs { display: flex; gap: 6px; padding: 10px 14px 6px; }
+  .tab { border: 0; background: none; font: inherit; font-size: 12px; font-weight: 500; padding: 5px 12px; border-radius: 999px; color: #1e293b; cursor: pointer; white-space: nowrap; }
+  .tab.active { background: #333; color: #fff; }
+  .panel { display: none; padding: 0 14px 28px; }
+  .panel.active { display: block; }
+  h2 { font-size: 13.5px; font-weight: 700; margin: 10px 0 8px; }
+  .none { text-align: center; color: #8a8d91; font-size: 12px; padding: 22px 0 26px; }
+  .done-row { display: flex; flex-wrap: wrap; gap: 10px 14px; padding: 2px 2px 14px; }
+  .done-item { text-align: center; width: 54px; }
+  .done-item svg { width: 48px; height: 48px; display: block; margin: 0 auto 3px; }
+  .done-item span { font-size: 11px; }
+  .prog { display: flex; justify-content: space-between; align-items: baseline; margin: 4px 0 6px; font-size: 12px; color: #444; }
+  .prog b { color: #0866ff; font-size: 12.5px; }
+  .bar { height: 7px; border: 1px solid #c9ccd1; border-radius: 99px; overflow: hidden; background: #fff; }
+  .bar > div { height: 100%; background: #3dae3d; border-radius: 99px; transition: width .3s; }
+  .task { display: flex; align-items: center; gap: 10px; padding: 9px 2px; border-bottom: 1px solid #dcdfe3; cursor: pointer; }
+  .task:first-of-type { margin-top: 8px; }
+  .t-ico { flex-shrink: 0; width: 20px; height: 20px; color: #111; }
+  .t-main { flex: 1; min-width: 0; }
+  .t-title { font-size: 12px; font-weight: 600; line-height: 1.3; word-break: break-word; }
+  .t-count { font-size: 11px; font-weight: 700; color: #1e9a1e; margin-top: 2px; }
+  .t-chev { flex-shrink: 0; width: 16px; height: 16px; color: #777; }
+  .task.finished .t-title { color: #6b6f76; }
+  .next-row { display: flex; gap: 14px; padding: 2px 2px 6px; }
+  .next-item { text-align: center; }
+  .next-item svg { width: 56px; height: 56px; display: block; }
+  .next-item span { display: block; color: #050505; font-weight: 500; font-size: 11px; margin-top: 3px; }
+  .sub { font-size: 12px; color: #65676b; line-height: 1.35; margin-bottom: 8px; }
+  .earned-card { display: inline-block; width: 74px; border: 1px solid #dcdfe3; border-radius: 12px; padding: 8px 4px 6px; text-align: center; margin: 0 8px 8px 0; }
+  .earned-card svg { width: 44px; height: 44px; display: block; margin: 0 auto 3px; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px); background: rgba(20,20,20,.92); color: #fff; padding: 8px 14px; border-radius: 24px; font-size: 12px; opacity: 0; pointer-events: none; transition: all .25s; z-index: 100; max-width: 90%; text-align: center; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .next-item { width: 92px; border: 1px solid #dcdfe3; border-radius: 12px; padding: 8px 4px 8px; cursor: pointer; }
+  .earned-card { cursor: pointer; }
+  .sh-back { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: none; align-items: flex-end; justify-content: center; z-index: 200; }
+  .sh-back.show { display: flex; }
+  .sh { width: 100%; max-width: 480px; background: #f2f4f8; border-radius: 18px 18px 0 0; padding: 8px 14px 16px; animation: shUp .25s ease; }
+  @keyframes shUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .sh-grip { width: 36px; height: 4px; border-radius: 4px; background: #8b8f94; margin: 0 auto 12px; }
+  .sh-title { text-align: center; font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+  .sh-sub { font-size: 12px; color: #65676b; line-height: 1.35; margin-bottom: 10px; }
+  .sh-card { background: #fff; border-radius: 12px; padding: 4px 12px; }
+  .sh-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; }
+  .sh-row .ic { width: 20px; height: 20px; flex-shrink: 0; }
+  .sh-row .tt { font-size: 12.5px; font-weight: 600; line-height: 1.3; }
+  .sh-row .st { font-size: 11px; color: #65676b; margin-top: 1px; }
+  .sh-bar { height: 6px; border-radius: 99px; background: #c4c7cc; overflow: hidden; margin: 12px 0; }
+  .sh-bar > div { height: 100%; background: #0866ff; border-radius: 99px; }
+  .sh-btn { display: block; width: 100%; border: 0; border-radius: 10px; background: #0866ff; color: #fff; font: inherit; font-size: 13px; font-weight: 600; padding: 10px 0; cursor: pointer; }
+</style>
+</head>
+<body>
+<header class="header">
+  <button type="button" class="back" aria-label="Back" onclick="goBack()">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+  </button>
+  <div><div class="h-title">Creator Dashboard</div><div class="h-sub">Your progress</div></div>
+</header>
+<div id="offline" class="offline">Offline — showing your last saved data</div>
+
+<nav class="tabs">
+  <button type="button" class="tab active" data-tab="challenges">Your challenges</button>
+  <button type="button" class="tab" data-tab="achievements">Achievements</button>
+</nav>
+
+<section id="p-challenges" class="panel active">
+  <h2>Completed</h2>
+  <div id="done-wrap"></div>
+  <h2>Tasks</h2>
+  <div class="prog"><span id="prog-text"></span><b id="prog-lv"></b></div>
+  <div class="bar"><div id="prog-bar" style="width:0%"></div></div>
+  <div id="tasks"></div>
+</section>
+
+<section id="p-achievements" class="panel">
+  <h2>Next achievements</h2>
+  <p class="sub">Level up by taking key steps to help you achieve your goals on Family Book. Completion is optional.</p>
+  <div id="next-wrap" class="next-row"></div>
+  <h2 style="margin-top:16px">Earned achievements</h2>
+  <p id="earned-sub" style="font-size:12px;font-weight:600;margin-bottom:8px"></p>
+  <div id="earned-wrap"></div>
+</section>
+
+<div id="sh-back" class="sh-back" onclick="if(event.target===this)closeSheet()">
+  <div class="sh"><div class="sh-grip" onclick="closeSheet()"></div><div id="sh-body"></div></div>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+var DAY = 86400000;
+var KEY_D = 'fbstatus_dash_v1', KEY_ST = 'fbstatus_stats_v1', KEY_C = 'fbchal_v1';
+var APP = (window.FBDash && typeof FBDash.load === 'function') ? window.FBDash : null;
+var D = null, ST = null, C = null;
+
+// ---------- লেভেল ও টাস্ক ----------
+// followers: ফলোয়ার সংখ্যা | post: পোস্ট (text/photo) | short: ভিডিও/শর্ট | memory: মেমোরি | manual: নিজে নিশ্চিত করার টাস্ক
+var LEVELS = [
+  { n: 1, tasks: [
+    { t: 'followers', goal: 5, title: 'Add your 05 Family members by Following them.' },
+    { t: 'post', title: 'Create 1 status at the morning "Alhamdulillah".', from: 4, to: 12 },
+    { t: 'short', title: '1 Short video about important of "Salatul Fajr"' },
+    { t: 'memory', title: 'Create a memory at night "Astagfirullah" with Photo.', from: 18, to: 24 } ] },
+  { n: 2, tasks: [
+    { t: 'followers', goal: 30, title: 'Add your 30 Family members by Following them.' },
+    { t: 'post', title: 'Post at the morning "Subahan Allah" "Alhamdulillah" "Allahu Akbar"', from: 4, to: 12 },
+    { t: 'short', title: 'Short about important of "Miswak" & Avoiding Tooth brush' },
+    { t: 'memory', title: 'Read Sura Mulk Before Sleep & Post a memory "i read Sura Mulk Alhamdulillah " within 8-9 pm', from: 20, to: 21 } ] },
+  { n: 3, tasks: [
+    { t: 'followers', goal: 100, title: 'Add your 100 Family members by Following them.' },
+    { t: 'post', title: 'Post About Fasting On Monday in islam with photo.', photo: true, day: 1 },
+    { t: 'short', title: 'Fast on Monday and upload an 2-3 minutes iftar video.', day: 1 },
+    { t: 'memory', title: 'Read Astagfar 100 times post it in memory. (Last post Before sleep)', from: 20, to: 24 } ] },
+  { n: 4, tasks: [
+    { t: 'followers', goal: 100, title: 'Add your 100 Family members by Following them.' },
+    { t: 'post', title: 'Explain "Sura Al Asor" in your Language. Don\u2019t Copy others' },
+    { t: 'short', title: 'Recite Sura Al Asor then read meaning of this in your language.' },
+    { t: 'memory', title: 'Post A Photo-memory of Sura Al-asor meanings, in your Language.' } ] },
+  { n: 5, tasks: [
+    { t: 'followers', goal: 200, title: 'Add your 200 Family members by Following them.' },
+    { t: 'post', title: 'Warn about cutting nails on Wednesday.', day: 3 },
+    { t: 'short', title: 'Teach Followers how to cut nails in islam & Warn about Forbidden days.' },
+    { t: 'memory', title: 'Read "La ilaha illallah" 200 times After isha, Post it in memory before Sleep.', from: 20, to: 24 } ] },
+  { n: 6, tasks: [
+    { t: 'followers', goal: 600, title: 'Add your 600 Family members by Following them.' },
+    { t: 'post', title: 'Explain why reciting Darood is important on Thursday Jumah night?', day: 4 },
+    { t: 'short', title: 'Recite Darood-e ibrahim with meaning in your language' },
+    { t: 'memory', title: 'Read "La ilaha illallah" 200 times After isha, Post it in memory before Sleep.', from: 20, to: 24 } ] },
+  { n: 7, tasks: [
+    { t: 'followers', goal: 1000, title: 'Reach 1000 followers for monetization.' },
+    { t: 'post', title: 'Post About The story of "Ashab-e Kahaf" in your language.' },
+    { t: 'short', title: 'Recite "Sura Kahaf" first 10 verses in Long video.' },
+    { t: 'manual', title: 'Don\'t use familybook 11am to 2pm', after: 14 } ] }
+];
+
+var ICO = {
+  followers: '<svg class="t-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3.2"/><circle cx="17.5" cy="6" r="2.2"/><path d="M3 20v-1.5A4.5 4.5 0 0 1 7.5 14h3A4.5 4.5 0 0 1 15 18.5V20"/><path d="M16 13.5h1.5a3.5 3.5 0 0 1 3.5 3.5V20"/></svg>',
+  post: '<svg class="t-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+  short: '<svg class="t-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><line x1="3" y1="8.5" x2="21" y2="8.5"/><polygon points="10.5 12 15.5 14.8 10.5 17.6 10.5 12" fill="currentColor"/></svg>'
+};
+ICO.memory = ICO.post; ICO.manual = ICO.post;
+var CHEV = '<svg class="t-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+
+function $(id) { return document.getElementById(id); }
+function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+function read(k) { try { var t = localStorage.getItem(k); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
+var toastTimer;
+function toast(m) { var t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2300); }
+function needApp() { toast('Open this page inside the Familybook app'); }
+
+// ---------- ব্যাজ (SVG) ----------
+var gid = 0;
+function badge(n, gray) {
+  var id = 'g' + (gid++);
+  if (gray) return '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#bdbdbd" stroke="#dcdcdc" stroke-width="4"/><circle cx="50" cy="50" r="40" fill="#bdbdbd" stroke="#fff" stroke-width="2"/><text x="50" y="68" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="54" fill="#fff">' + n + '</text></svg>';
+  return '<svg viewBox="0 0 100 100"><defs><linearGradient id="' + id + 'n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset=".6" stop-color="#f4a640"/><stop offset="1" stop-color="#d9534f"/></linearGradient><linearGradient id="' + id + 'r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd84a"/><stop offset="1" stop-color="#e8a600"/></linearGradient></defs><circle cx="50" cy="50" r="48" fill="url(#' + id + 'r)"/><circle cx="50" cy="50" r="42" fill="#0d3b9e"/><circle cx="50" cy="50" r="42" fill="none" stroke="#1d4fc4" stroke-width="2"/><text x="50" y="69" text-anchor="middle" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="56" fill="url(#' + id + 'n)" stroke="#8a3a1a" stroke-width="1">' + n + '</text></svg>';
+}
+
+// ---------- হিসাব ----------
+function followerCount() { return D ? (D.followers || []).length : 0; }
+function hourOf(t) { return new Date(t).getHours(); }
+function inWin(t, a) {
+  if (a.from != null) { var h = hourOf(t); if (!(h >= a.from && h < a.to)) return false; }
+  if (a.day != null && new Date(t).getDay() !== a.day) return false;
+  return true;
+}
+function countTask(a, since) {
+  if (a.t === 'followers') return Math.min(followerCount(), a.goal);
+  if (a.t === 'manual') { var m = C.manual && C.manual[a.lv]; return m && m >= since ? 1 : 0; }
+  var n = 0;
+  if (a.t === 'memory') {
+    ((ST && ST.memories) || []).forEach(function (m) { if (m.t >= since && inWin(m.t, a)) n++; });
+  } else {
+    ((ST && ST.items) || []).forEach(function (i) {
+      if (!(i.t >= since)) return;
+      if (a.t === 'short' && i.k !== 'short') return;
+      if (a.t === 'post') {
+        if (i.k !== 'text' && i.k !== 'photo') return;
+        if (a.photo && i.k !== 'photo') return;
+      }
+      if (inWin(i.t, a)) n++;
+    });
+  }
+  return Math.min(n, 1);
+}
+function goalOf(a) { return a.t === 'followers' ? a.goal : 1; }
+function evalLevel(L) {
+  var since = C.start[L.n] || Date.now();
+  var res = L.tasks.map(function (a) { a.lv = L.n; var c = countTask(a, since); return { a: a, c: c, g: goalOf(a), ok: c >= goalOf(a) }; });
+  var okN = res.filter(function (r) { return r.ok; }).length;
+  return { res: res, okN: okN, all: okN === res.length };
+}
+function advance() {
+  // সম্পূর্ণ হওয়া লেভেল সেভ করে পরেরটা খোলে (ডাটা না থাকলে কিছুই বদলায় না)
+  var changed = false;
+  for (var i = 0; i < LEVELS.length; i++) {
+    var L = LEVELS[i];
+    if (C.done[L.n]) continue;
+    if (!C.start[L.n]) { C.start[L.n] = Date.now(); changed = true; }
+    if (!D && !ST) break;
+    var e = evalLevel(L);
+    if (e.all) { C.done[L.n] = Date.now(); if (LEVELS[i + 1]) C.start[LEVELS[i + 1].n] = Date.now(); changed = true; }
+    else break;
+  }
+  if (changed) save(KEY_C, C);
+}
+function currentLevel() {
+  for (var i = 0; i < LEVELS.length; i++) if (!C.done[LEVELS[i].n]) return LEVELS[i];
+  return null;
+}
+
+// ---------- রেন্ডার ----------
+function render() {
+  advance();
+  syncUp();
+  var cur = currentLevel();
+  var doneList = LEVELS.filter(function (L) { return C.done[L.n]; });
+
+  // Completed
+  $('done-wrap').innerHTML = doneList.length
+    ? '<div class="done-row">' + doneList.map(function (L) { return '<div class="done-item">' + badge(L.n) + '<span>Level ' + L.n + '</span></div>'; }).join('') + '</div>'
+    : '<div class="none">no level were completed!</div>';
+
+  // Tasks
+  if (!cur) {
+    $('prog-text').textContent = 'Alhamdulillah you\u2019ve completed all levels!';
+    $('prog-lv').textContent = '';
+    $('prog-bar').style.width = '100%';
+    $('tasks').innerHTML = '';
+    C.pct = 100; C.level = 7; save(KEY_C, C);
+  } else {
+    var e = evalLevel(cur);
+    var pct = Math.round(e.res.reduce(function (s, r) { return s + Math.min(r.c / r.g, 1); }, 0) / e.res.length * 100);
+    $('prog-text').textContent = 'Alhamdulillah you\u2019ve completed ' + pct + '%';
+    $('prog-lv').textContent = 'Lv-0' + cur.n;
+    $('prog-bar').style.width = pct + '%';
+    C.pct = pct; C.level = cur.n; save(KEY_C, C);
+    $('tasks').innerHTML = e.res.map(function (r, i) {
+      var a = r.a, label;
+      if (a.t === 'followers') label = r.c + '/' + r.g + ' followers' + (cur.n === 1 ? '' : '.');
+      else label = r.c + '/' + r.g + ' Completed';
+      return '<div class="task' + (r.ok ? ' finished' : '') + '" onclick="doTask(' + i + ')">' + ICO[a.t] +
+        '<div class="t-main"><div class="t-title">' + esc(a.title) + '</div><div class="t-count">' + label + '</div></div>' +
+        (a.t === 'followers' ? '' : CHEV) + '</div>';
+    }).join('');
+  }
+
+  // Achievements
+  var next = LEVELS.filter(function (L) { return !C.done[L.n]; }).slice(0, 3);
+  $('next-wrap').innerHTML = next.length
+    ? next.map(function (L) { return '<div class="next-item" onclick="openLevel(' + L.n + ')">' + badge(L.n, true) + '<span>Level ' + L.n + '</span></div>'; }).join('')
+    : '<div class="none" style="width:100%;padding:10px 0">All levels completed</div>';
+  $('earned-sub').textContent = doneList.length ? 'You have completed level-' + doneList[doneList.length - 1].n : 'No level completed yet';
+  $('earned-wrap').innerHTML = doneList.map(function (L) { return '<div class="earned-card" onclick="openLevel(' + L.n + ')">' + badge(L.n) + '<div style="font-size:11px">Level ' + L.n + '</div></div>'; }).join('');
+}
+
+// ---------- টাস্কে ট্যাপ ----------
+function doTask(i) {
+  var cur = currentLevel(); if (!cur) return;
+  var a = cur.tasks[i];
+  if (a.t === 'followers') return;
+  if (a.t === 'manual') {
+    var h = new Date().getHours();
+    if (h < a.after) { toast('Stay away from Family Book until 2 pm, then tap here to confirm'); return; }
+    C.manual = C.manual || {}; C.manual[cur.n] = Date.now(); save(KEY_C, C); render(); toast('Done, Alhamdulillah'); return;
+  }
+  if (!APP) { needApp(); return; }
+  if (a.t === 'post' && APP.compose) APP.compose();
+  else if (a.t === 'short' && APP.createShort) APP.createShort();
+  else if (a.t === 'memory' && APP.createMemory) APP.createMemory();
+}
+
+
+// ---------- ব্যাজে ট্যাপ → নিচ থেকে শিট ----------
+var SH_ICO = {
+  followers: '<svg class="ic" viewBox="0 0 24 24" fill="#0866ff"><circle cx="9" cy="8" r="3.3"/><circle cx="17" cy="7" r="2.3"/><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1z"/><path d="M15.5 14h1.5a4 4 0 0 1 4 4v2h-4v-1c0-1.9-.5-3.6-1.5-5z"/></svg>',
+  post: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#0866ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+  short: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#0866ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><polygon points="10.5 8.5 16 12 10.5 15.5" fill="#0866ff"/></svg>'
+};
+SH_ICO.memory = SH_ICO.post; SH_ICO.manual = SH_ICO.post;
+function fmtLong(t) { return new Date(t).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' }); }
+function openLevel(n) {
+  var L = LEVELS.filter(function (x) { return x.n === n; })[0]; if (!L) return;
+  var doneAt = C.done[n], e = evalLevel(L), html;
+  var rows = e.res.map(function (r) {
+    var st = doneAt ? 'Completed' : (r.a.t === 'followers' ? r.c + '/' + r.g + ' followers' : r.c + '/' + r.g + (r.ok ? ' Completed' : ''));
+    return '<div class="sh-row">' + SH_ICO[r.a.t] + '<div><div class="tt">' + esc(r.a.title) + '</div><div class="st">' + st + '</div></div></div>';
+  }).join('');
+  if (doneAt) {
+    html = '<div class="sh-title">Level ' + n + '</div><p class="sh-sub">You\u2019re on fire! You completed level ' + n + ' on ' + fmtLong(doneAt) + '.</p><div class="sh-card">' + rows + '</div>';
+  } else {
+    var pct = Math.round(e.res.reduce(function (s, r) { return s + Math.min(r.c / r.g, 1); }, 0) / e.res.length * 100);
+    html = '<div class="sh-title">Level ' + n + '</div><p class="sh-sub">Complete your weekly progress to help you reach your goals and level up.</p><div class="sh-card">' + rows + '</div>' +
+      '<div class="sh-bar"><div style="width:' + pct + '%"></div></div><button type="button" class="sh-btn" onclick="goWeekly()">Go to weekly progress</button>';
+  }
+  $('sh-body').innerHTML = html;
+  $('sh-back').classList.add('show');
+}
+function closeSheet() { $('sh-back').classList.remove('show'); }
+function goWeekly() { closeSheet(); document.querySelector('.tab[data-tab="challenges"]').click(); window.scrollTo(0, 0); }
+
+
+// ---------- ডাটাবেজ সিঙ্ক (challenge_progress) ----------
+var DB = null;   // ডাটাবেজের সারি: { level: {s,c,m} } — লোড না হওয়া পর্যন্ত null
+window.fbChallenges = function (d) {
+  if (!d || d.ok === false) return;
+  DB = {};
+  (d.rows || []).forEach(function (r) {
+    DB[r.level] = { s: r.s || 0, c: r.c || 0, m: r.m || 0 };
+    if (r.s) C.start[r.level] = r.s;
+    if (r.c) C.done[r.level] = r.c;
+    if (r.m) C.manual[r.level] = r.m;
+  });
+  save(KEY_C, C);
+  render();
+  syncUp();
+};
+window.fbChallengeSaved = function (level, ok) {
+  if (ok && DB) DB[level] = { s: C.start[level] || 0, c: C.done[level] || 0, m: C.manual[level] || 0 };
+};
+function syncUp() {
+  if (!APP || !APP.challengeSave || DB === null) return;
+  Object.keys(C.start).concat(Object.keys(C.done), Object.keys(C.manual)).filter(function (v, i, a) { return a.indexOf(v) === i; }).forEach(function (k) {
+    var lv = Number(k), cur = DB[lv] || { s: 0, c: 0, m: 0 };
+    var s = C.start[lv] || 0, c = C.done[lv] || 0, m = C.manual[lv] || 0;
+    if (s !== cur.s || c !== cur.c || m !== cur.m) {
+      try { APP.challengeSave(lv, String(s), String(c), String(m)); } catch (e) { }
+    }
+  });
+}
+
+// ---------- ডাটা (Android FBDash) ----------
+window.fbDashData = function (d) { if (!d) return; D = d; save(KEY_D, d); render(); };
+window.fbStats = function (d) { if (!d) return; if (d.ok === false && ST) return; ST = d; save(KEY_ST, d); render(); };
+function requestData() {
+  if (!APP) return;
+  try { APP.load(); } catch (e) { }
+  try { if (APP.challengesLoad) APP.challengesLoad(); } catch (e) { }
+  try { if (APP.stats) APP.stats(true); } catch (e) { }
+}
+
+function goBack() {
+  if (history.length > 1) history.back();
+  else if (APP && APP.close) APP.close();
+  else location.href = 'activity_status_updates.html';
+}
+function syncOffline() { $('offline').classList.toggle('show', !navigator.onLine); }
+window.addEventListener('offline', syncOffline);
+window.addEventListener('online', function () { syncOffline(); requestData(); });
+
+document.querySelectorAll('.tab').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var t = b.dataset.tab;
+    document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('active', x === b); });
+    $('p-challenges').classList.toggle('active', t === 'challenges');
+    $('p-achievements').classList.toggle('active', t === 'achievements');
+  });
+});
+if (location.hash === '#achievements') document.querySelector('.tab[data-tab="achievements"]').click();
+
+// ---------- শুরু ----------
+D = read(KEY_D); ST = read(KEY_ST);
+C = read(KEY_C) || { start: {}, done: {}, manual: {}, pct: 0, level: 1 };
+C.start = C.start || {}; C.done = C.done || {}; C.manual = C.manual || {};
+render(); syncOffline(); requestData();
+var lastLoad = Date.now();
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'visible' && Date.now() - lastLoad > 4000) { lastLoad = Date.now(); requestData(); }
+});
+</script>
+</body>
+</html>
