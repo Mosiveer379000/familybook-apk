@@ -206,6 +206,14 @@ function countTask(a, since) {
   }
   return Math.min(n, 1);
 }
+// যে টাস্কের সময়/দিন বাঁধা, সেটা নিচে লিখে দেখাই
+function hr12(h) { h = h % 24; return (h % 12 || 12) + (h < 12 ? ' AM' : ' PM'); }
+function whenText(a) {
+  var p = [];
+  if (a.day != null) p.push(['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][a.day]);
+  if (a.from != null) p.push(hr12(a.from) + ' - ' + hr12(a.to));
+  return p.length ? ' \u00b7 Counts only: ' + p.join(', ') : '';
+}
 function goalOf(a) { return a.t === 'followers' ? a.goal : 1; }
 function evalLevel(L) {
   var since = C.start[L.n] || Date.now();
@@ -261,7 +269,7 @@ function render() {
     $('tasks').innerHTML = e.res.map(function (r, i) {
       var a = r.a, label;
       if (a.t === 'followers') label = r.c + '/' + r.g + ' followers' + (cur.n === 1 ? '' : '.');
-      else label = r.c + '/' + r.g + ' Completed';
+      else label = r.c + '/' + r.g + ' Completed' + (r.ok ? '' : whenText(a));
       return '<div class="task' + (r.ok ? ' finished' : '') + '" onclick="doTask(' + i + ')">' + ICO[a.t] +
         '<div class="t-main"><div class="t-title">' + esc(a.title) + '</div><div class="t-count">' + label + '</div></div>' +
         (a.t === 'followers' ? '' : CHEV) + '</div>';
@@ -389,6 +397,13 @@ C = read(KEY_C) || { start: {}, done: {}, manual: {}, pct: 0, level: 1 };
 C.start = C.start || {}; C.done = C.done || {}; C.manual = C.manual || {};
 render(); syncOffline(); requestData();
 var lastLoad = Date.now();
+// অ্যাপে ফিরে এলে আবার লোড; পোস্ট ব্যাকগ্রাউন্ডে আপলোড হয় বলে পরে আরও দু'বার
+var later = [];
+window.fbResume = function () {
+  later.forEach(clearTimeout);
+  requestData();
+  later = [setTimeout(requestData, 8000), setTimeout(requestData, 25000)];
+};
 document.addEventListener('visibilitychange', function () {
   if (document.visibilityState === 'visible' && Date.now() - lastLoad > 4000) { lastLoad = Date.now(); requestData(); }
 });

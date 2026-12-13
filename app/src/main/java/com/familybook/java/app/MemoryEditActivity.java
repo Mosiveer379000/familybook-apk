@@ -1342,7 +1342,7 @@ public class MemoryEditActivity extends BaseActivity {
                     else resolveMusic(mf -> startTransform(png, out, mf));
                 });
             } catch (Throwable t) {
-                main.post(() -> fail());
+                main.post(() -> fail(t));
             }
         }).start();
     }
@@ -1384,20 +1384,22 @@ public class MemoryEditActivity extends BaseActivity {
                                     .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
                             finish();
                         }
-                        @Override public void onError(Composition c, ExportResult r, ExportException e) { fail(); }
+                        @Override public void onError(Composition c, ExportResult r, ExportException e) { fail(e); }
                     }).build();
             Composition.Builder cb = new Composition.Builder(seqs);
             if (music != null) cb.experimentalSetForceAudioTrack(true);
             transformer.start(cb.build(), out.getAbsolutePath());
         } catch (Throwable t) {
-            fail();
+            fail(t);
         }
     }
 
-    private void fail() {
+    private void fail(Throwable why) {
         busy = false;
         tvBusy.setVisibility(View.GONE);
-        TopToast.show(this, "Couldn't prepare the Memory");
+        android.util.Log.e("MemoryEdit", "export failed", why);
+        android.widget.Toast.makeText(this, "Couldn't prepare the Memory: " + why.getMessage(),
+                android.widget.Toast.LENGTH_LONG).show();
     }
 
     @Override public void onBackPressed() {

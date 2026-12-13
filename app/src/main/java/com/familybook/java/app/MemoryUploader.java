@@ -154,7 +154,7 @@ final class MemoryUploader {
                                     final long dur, final JSONObject meta) {
         String name = System.currentTimeMillis() + "_" + (1000 + new java.util.Random().nextInt(9000)) + ".mp4";
         Media.uploadFile(vf, "video", name, "video/mp4", (vkey, err) -> {
-            if (err != null || vkey == null) { finish(app, vf, err == null ? "Upload failed" : err); return; }
+            if (err != null || vkey == null) { finish(app, vf, "Memory upload failed: " + (err == null ? "no file key" : err)); return; }
             setProgress(92);
             if (thumb == null) { insert(app, me, vf, vkey, null, dur, meta); return; }
             String tn = System.currentTimeMillis() + "_mem.jpg";
@@ -181,7 +181,7 @@ final class MemoryUploader {
             if (tkey != null) row.put("thumb_key", tkey);
             SupabaseRest.call("POST", "/rest/v1/memories", row.toString(), "return=minimal", true, r -> {
                 if (r.ok()) finish(app, vf, null);
-                else finish(app, vf, SupabaseRest.errorText(r));
+                else finish(app, vf, "Memory save failed: " + SupabaseRest.errorText(r));
             });
         } catch (Exception e) {
             finish(app, vf, "Couldn't share the Memory");
@@ -194,7 +194,8 @@ final class MemoryUploader {
             progress = 0;
             notifyState();
             try { if (tmp != null) tmp.delete(); } catch (Exception ignored) { }
-            toast(app, error == null ? "Memory uploaded" : error);
+            if (error == null) toast(app, "Memory uploaded");
+            else Toast.makeText(app, error, Toast.LENGTH_LONG).show();
         });
     }
 

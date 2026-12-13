@@ -65,6 +65,11 @@ public class DashboardActivity extends AppCompatActivity {
 
     public static void open(Context c) { open(c, "overview"); }
 
+    @Override protected void onResume() {
+        super.onResume();
+        if (web != null) web.evaluateJavascript("window.fbResume&&fbResume()", null);
+    }
+
     /** page: overview | analytics | content | community | monitize | activity_status_updates | weekly_challenges */
     public static void open(Context c, String page) {
         c.startActivity(new Intent(c, DashboardActivity.class).putExtra(EXTRA_PAGE, page));
