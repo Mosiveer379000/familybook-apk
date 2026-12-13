@@ -31,7 +31,7 @@
   .bar > div { height: 100%; background: #3dae3d; border-radius: 99px; transition: width .3s; }
   .task { display: flex; align-items: center; gap: 10px; padding: 9px 2px; border-bottom: 1px solid #dcdfe3; cursor: pointer; }
   .task:first-of-type { margin-top: 8px; }
-  .t-ico { flex-shrink: 0; width: 20px; height: 20px; color: #111; }
+  .t-ico { flex-shrink: 0; width: 20px; height: 20px; color: #111; object-fit: contain; }
   .t-main { flex: 1; min-width: 0; }
   .t-title { font-size: 12px; font-weight: 600; line-height: 1.3; word-break: break-word; }
   .t-count { font-size: 11px; font-weight: 700; color: #1e9a1e; margin-top: 2px; }
@@ -110,7 +110,7 @@ var APP = (window.FBDash && typeof FBDash.load === 'function') ? window.FBDash :
 var D = null, ST = null, C = null;
 
 // ---------- লেভেল ও টাস্ক ----------
-// followers: ফলোয়ার সংখ্যা | post: পোস্ট (text/photo) | short: ভিডিও/শর্ট | memory: মেমোরি | manual: নিজে নিশ্চিত করার টাস্ক
+// followers: ফলোয়ার সংখ্যা | post: পোস্ট (text/photo) | short: Short (ক্যামেরা/গ্যালারি, ১:২০) | video: লং ভিডিও (পোস্টের গ্যালারি থেকে) | memory: মেমোরি | manual: নিজে নিশ্চিত করার টাস্ক
 var LEVELS = [
   { n: 1, tasks: [
     { t: 'followers', goal: 5, title: 'Add your 05 Family members by Following them.' },
@@ -125,7 +125,7 @@ var LEVELS = [
   { n: 3, tasks: [
     { t: 'followers', goal: 100, title: 'Add your 100 Family members by Following them.' },
     { t: 'post', title: 'Post About Fasting On Monday in islam with photo.', photo: true, day: 1 },
-    { t: 'short', title: 'Fast on Monday and upload an 2-3 minutes iftar video.', day: 1 },
+    { t: 'video', title: 'Fast on Monday and upload an 2-3 minutes iftar video.', day: 1 },
     { t: 'memory', title: 'Read Astagfar 100 times post it in memory. (Last post Before sleep)', from: 20, to: 24 } ] },
   { n: 4, tasks: [
     { t: 'followers', goal: 100, title: 'Add your 100 Family members by Following them.' },
@@ -135,24 +135,29 @@ var LEVELS = [
   { n: 5, tasks: [
     { t: 'followers', goal: 200, title: 'Add your 200 Family members by Following them.' },
     { t: 'post', title: 'Warn about cutting nails on Wednesday.', day: 3 },
-    { t: 'short', title: 'Teach Followers how to cut nails in islam & Warn about Forbidden days.' },
+    { t: 'video', title: 'Teach Followers how to cut nails in islam & Warn about Forbidden days.' },
     { t: 'memory', title: 'Read "La ilaha illallah" 200 times After isha, Post it in memory before Sleep.', from: 20, to: 24 } ] },
   { n: 6, tasks: [
     { t: 'followers', goal: 600, title: 'Add your 600 Family members by Following them.' },
     { t: 'post', title: 'Explain why reciting Darood is important on Thursday Jumah night?', day: 4 },
-    { t: 'short', title: 'Recite Darood-e ibrahim with meaning in your language' },
+    { t: 'video', title: 'Recite Darood-e ibrahim with meaning in your language' },
     { t: 'memory', title: 'Read "La ilaha illallah" 200 times After isha, Post it in memory before Sleep.', from: 20, to: 24 } ] },
   { n: 7, tasks: [
     { t: 'followers', goal: 1000, title: 'Reach 1000 followers for monetization.' },
     { t: 'post', title: 'Post About The story of "Ashab-e Kahaf" in your language.' },
-    { t: 'short', title: 'Recite "Sura Kahaf" first 10 verses in Long video.' },
+    { t: 'video', title: 'Recite "Sura Kahaf" first 10 verses in Long video.' },
     { t: 'manual', title: 'Don\'t use familybook 11am to 2pm', after: 14 } ] }
 ];
 
 var ICO = {
-  followers: '<svg class="t-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3.2"/><circle cx="17.5" cy="6" r="2.2"/><path d="M3 20v-1.5A4.5 4.5 0 0 1 7.5 14h3A4.5 4.5 0 0 1 15 18.5V20"/><path d="M16 13.5h1.5a3.5 3.5 0 0 1 3.5 3.5V20"/></svg>',
-  post: '<svg class="t-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
-  short: '<svg class="t-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><line x1="3" y1="8.5" x2="21" y2="8.5"/><polygon points="10.5 12 15.5 14.8 10.5 17.6 10.5 12" fill="currentColor"/></svg>'
+  // ic_people.xml
+  followers: '<svg class="t-ico" viewBox="0 0 24 24" fill="#111"><path d="M16,11c1.66,0 2.99,-1.34 2.99,-3S17.66,5 16,5c-1.66,0 -3,1.34 -3,3s1.34,3 3,3zM8,11c1.66,0 2.99,-1.34 2.99,-3S9.66,5 8,5C6.34,5 5,6.34 5,8s1.34,3 3,3zM8,13c-2.33,0 -7,1.17 -7,3.5V19h14v-2.5c0,-2.33 -4.67,-3.5 -7,-3.5zM16,13c-0.29,0 -0.62,0.02 -0.97,0.05 1.16,0.84 1.97,1.97 1.97,3.45V19h6v-2.5c0,-2.33 -4.67,-3.5 -7,-3.5z"/></svg>',
+  // ic_edit_square.xml
+  post: '<svg class="t-ico" viewBox="0 0 24 24"><path d="M10,4 H7 A3,3 0 0 0 4,7 V17 A3,3 0 0 0 7,20 H17 A3,3 0 0 0 20,17 V14" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.6,2.6 L21.4,5.4 L12.6,14.2 L9.3,14.7 L9.8,11.4 Z" fill="#111"/></svg>',
+  // ic_shorts_logo.png
+  short: '<img class="t-ico" src="icons/ic_shorts_logo.png" alt="" />',
+  // ic_gp_video.xml (লং ভিডিও)
+  video: '<svg class="t-ico" viewBox="0 0 24 24" fill="#111"><path d="M17,10.5V7c0,-0.55 -0.45,-1 -1,-1H4c-0.55,0 -1,0.45 -1,1v10c0,0.55 0.45,1 1,1h12c0.55,0 1,-0.45 1,-1v-3.5l4,4v-11l-4,4z"/></svg>'
 };
 ICO.memory = ICO.post; ICO.manual = ICO.post;
 var CHEV = '<svg class="t-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>';
@@ -191,6 +196,7 @@ function countTask(a, since) {
     ((ST && ST.items) || []).forEach(function (i) {
       if (!(i.t >= since)) return;
       if (a.t === 'short' && i.k !== 'short') return;
+      if (a.t === 'video' && i.k !== 'video') return;
       if (a.t === 'post') {
         if (i.k !== 'text' && i.k !== 'photo') return;
         if (a.photo && i.k !== 'photo') return;
@@ -284,15 +290,17 @@ function doTask(i) {
   if (!APP) { needApp(); return; }
   if (a.t === 'post' && APP.compose) APP.compose();
   else if (a.t === 'short' && APP.createShort) APP.createShort();
+  else if (a.t === 'video' && APP.composeVideo) APP.composeVideo();   // লং ভিডিও: ক্যামেরা নয়, পোস্টের গ্যালারি
   else if (a.t === 'memory' && APP.createMemory) APP.createMemory();
 }
 
 
 // ---------- ব্যাজে ট্যাপ → নিচ থেকে শিট ----------
 var SH_ICO = {
-  followers: '<svg class="ic" viewBox="0 0 24 24" fill="#0866ff"><circle cx="9" cy="8" r="3.3"/><circle cx="17" cy="7" r="2.3"/><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1z"/><path d="M15.5 14h1.5a4 4 0 0 1 4 4v2h-4v-1c0-1.9-.5-3.6-1.5-5z"/></svg>',
-  post: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#0866ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
-  short: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#0866ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><polygon points="10.5 8.5 16 12 10.5 15.5" fill="#0866ff"/></svg>'
+  followers: ICO.followers.replace('class="t-ico"', 'class="ic"').replace('#111', '#0866ff'),
+  post: ICO.post.replace('class="t-ico"', 'class="ic"').replace(/#111/g, '#0866ff'),
+  short: ICO.short.replace('class="t-ico"', 'class="ic"'),
+  video: ICO.video.replace('class="t-ico"', 'class="ic"').replace('#111', '#0866ff')
 };
 SH_ICO.memory = SH_ICO.post; SH_ICO.manual = SH_ICO.post;
 function fmtLong(t) { return new Date(t).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' }); }

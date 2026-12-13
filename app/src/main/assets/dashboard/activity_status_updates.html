@@ -1003,7 +1003,7 @@
     var PHOTO = '<svg class="upd-ico" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>';
     var PLAY = '<svg class="upd-ico" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"></rect><polygon points="10 9 15 12 10 15 10 9" fill="currentColor"></polygon></svg>';
     var TXT = '<svg class="upd-ico" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="14" y2="18"></line></svg>';
-    var ICONS = { short: PLAY, photo: PHOTO, profile: PHOTO, text: TXT };
+    var ICONS = { short: PLAY, video: PLAY, photo: PHOTO, profile: PHOTO, text: TXT };
     var KEY_H = 'fbstatus_hidden_v1';
     function hiddenSet() { return read(KEY_H) || {}; }
     function hideUpdate(key) {
@@ -1068,7 +1068,7 @@
     }
 
     // গত ৭ দিন (আজকের দিন সহ) — Analytics পেজের "What's working for you"-এর একই হিসাব
-    var FORMATS = { short: 'Shorts', photo: 'Photos', profile: 'Profile photos', text: 'Text', shared: 'Shared', birthday: 'Birthday wishes' };
+    var FORMATS = { short: 'Shorts', video: 'Videos', photo: 'Photos', profile: 'Profile photos', text: 'Text', shared: 'Shared', birthday: 'Birthday wishes' };
     function formatPerf() {
       var res = { best: null, list: [] };
       if (!ST) return res;

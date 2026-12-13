@@ -959,6 +959,7 @@ public class DashboardActivity extends AppCompatActivity {
     // আমার কনটেন্টে দেখা/রিঅ্যাক্ট/কমেন্ট করা মানুষ: [সময়, ফলোয়ার?(1/0), uid] — Viewer type কার্ড তারিখ-ফিল্টার অনুযায়ী গোনে
     private JSONArray statsPeopleA;
     private Set<String> statsFollowers;
+    private final Set<String> statsVideoPosts = new HashSet<>();   // posts.video_key থাকা পোস্ট (লং ভিডিও)
 
     private void addPerson(long t, String uid) {
         if (statsPeopleA == null || uid == null || uid.isEmpty()) return;
@@ -985,8 +986,9 @@ public class DashboardActivity extends AppCompatActivity {
         final JSONArray warnA = new JSONArray();
         final boolean[] flags = {true, true};   // followersDated, warnOk
         final String[] names = {"", ""};
-        final int[] pending = {7};
+        final int[] pending = {8};
         final boolean[] bad = {false};   // মূল পোস্ট-ডাটাই আনা যায়নি (নেট নেই)
+        statsVideoPosts.clear();
         final JSONArray peopleA = new JSONArray();
         statsPeopleA = peopleA;
         statsFollowers = followerIds;
@@ -1142,6 +1144,12 @@ public class DashboardActivity extends AppCompatActivity {
             }
         });
 
+        // লং ভিডিও পোস্ট (posts.video_key); কলাম না থাকলে কুয়েরি ব্যর্থ হবে, তখন কিছুই বদলায় না
+        get("/rest/v1/posts?user_id=eq." + me + "&video_key=not.is.null&select=id&limit=1000", (ok, rows) -> {
+            if (ok) for (int i = 0; i < rows.length(); i++) statsVideoPosts.add(rows.optJSONObject(i).optString("id"));
+            stageA.run();
+        });
+
         get("/rest/v1/user_warnings?user_id=eq." + me + "&select=strike_number,created_at,lifted,cycle_closed&order=created_at.desc&limit=50", (ok, rows) -> {
             flags[1] = ok;
             for (int i = 0; i < rows.length(); i++) {
@@ -1212,7 +1220,7 @@ public class DashboardActivity extends AppCompatActivity {
         });
     }
 
-    /** পোস্টের ধরন: short | profile | shared | birthday | photo | text (Short-এর ফিড-পোস্ট Short-এর সাথে এক) */
+    /** পোস্টের ধরন: short | video | profile | shared | birthday | photo | text (Short-এর ফিড-পোস্ট Short-এর সাথে এক) */
     private JSONArray buildItems(JSONArray cards, Map<String, JSONObject> meta, JSONArray shorts) {
         final JSONArray items = new JSONArray();
         final Map<String, JSONObject> byThumb = new HashMap<>();
@@ -1234,6 +1242,7 @@ public class DashboardActivity extends AppCompatActivity {
             else if (act != null && act.startsWith(ProfilePhotoPost.MARK)) kind = "profile";
             else if (shared != null && !shared.isEmpty()) kind = "shared";
             else if (bday != null && !bday.isEmpty()) kind = "birthday";
+            else if (statsVideoPosts.contains(c.optString("id"))) kind = "video";
             else if (img != null && !img.isEmpty()) kind = "photo";
             else kind = "text";
 
@@ -1495,6 +1504,11 @@ public class DashboardActivity extends AppCompatActivity {
                     startActivity(new Intent(DashboardActivity.this, ShortCreateActivity.class));
                 }
             }));
+        }
+
+        /** লং ভিডিও (২-৩ মিনিট): ক্যামেরা নয়, পোস্টের গ্যালারি থেকে সরাসরি ভিডিও বাছাই */
+        @JavascriptInterface public void composeVideo() {
+            h.post(() -> startActivity(new Intent(DashboardActivity.this, NewPostActivity.class).putExtra("pickVideo", true)));
         }
 
         /** নতুন Memory (২৪ ঘণ্টা) — সাপ্তাহিক ছবি/Memory কোটা মেনে */
