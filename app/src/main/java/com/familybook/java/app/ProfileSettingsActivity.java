@@ -139,6 +139,10 @@ public class ProfileSettingsActivity extends Activity {
             row(R.drawable.get_verified, "Get verified", v -> soon());
         }
         row(R.drawable.publish_profile, "Publish profile", v -> soon());
+        if (!isMe && uid != null) {
+            row(R.drawable.ic_blocked_user, "Block", v ->
+                    BlockManager.confirmAndBlock(this, uid, name, null, this::finish));
+        }
 
         View gap = new View(this);
         gap.setBackgroundColor(Color.parseColor("#F0F2F5"));

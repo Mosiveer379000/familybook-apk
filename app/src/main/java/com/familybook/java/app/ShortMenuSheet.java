@@ -161,6 +161,12 @@ final class ShortMenuSheet {
         // সবার শেষে: Report (পোস্টের Report-এর মতোই আইকন সহ)
         row(R.drawable.ic_menu_report, "Report", "Tell us what is wrong with this reel", true,
                 () -> ReportPostSheet.showShort(a, p));
+        // Block: প্রোফাইলে না গিয়ে সরাসরি
+        if (p.uid != null && !p.uid.isEmpty() && !p.isMine(uid)) {
+            row(R.drawable.ic_blocked_user, "Block " + (p.name == null || p.name.isEmpty() ? "this user" : p.name),
+                    "You won't see each other's posts or profiles", true,
+                    () -> BlockManager.confirmAndBlock(a, p.uid, p.name, null, null));
+        }
     }
 
     // ------------------------------------------------------------ কাজ

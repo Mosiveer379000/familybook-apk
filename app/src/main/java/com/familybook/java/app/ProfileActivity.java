@@ -896,6 +896,8 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
     @Override
     protected void onResume() {
         super.onResume();
+        // প্রোফাইলের ৩-ডট (Profile Settings) থেকে ব্লক করে ফিরলে এই পেজও বন্ধ
+        if (!this.isMe && this.uid != null && BlockManager.sessionBlocked.contains(this.uid)) { finish(); return; }
         if (resumedOnce && this.uid != null && this.imgAvatar != null) {
             loadData();
         }
@@ -1513,38 +1515,7 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
     }
 
     private void confirmBlockUser() {
-        String nm = this.pName != null && !this.pName.isEmpty() ? this.pName : "this user";
-        new AlertDialog.Builder(this)
-                .setTitle("Block " + nm + "?")
-                .setMessage("They won't be able to find you in search or follow you. You will no longer follow each other.")
-                .setPositiveButton("Block", (d, w) -> blockThisUser())
-                .setNegativeButton("Cancel", null)
-                .show();
-    }
-
-    private void blockThisUser() {
-        if (!Net.check(this)) return;
-        final String my = Me.uid();
-        final String target = this.uid;
-        try {
-            String body = new JSONObject().put("blocker_id", my).put("blocked_id", target)
-                    .put("blocked_name", (this.pName != null && !this.pName.isEmpty()) ? this.pName : "Family Member")
-                    .toString();
-            SupabaseRest.call("POST", "/rest/v1/blocked_users?on_conflict=blocker_id,blocked_id", body,
-                    "resolution=ignore-duplicates,return=minimal", true, r -> {
-                if (!r.ok()) { toast(SupabaseRest.errorText(r)); return; }
-                String both = "or=(and(follower_id.eq." + my + ",followee_id.eq." + target + "),"
-                        + "and(follower_id.eq." + target + ",followee_id.eq." + my + "))";
-                SupabaseRest.call("DELETE", "/rest/v1/follows?" + both, null, "return=minimal", true, x -> { });
-                SupabaseRest.call("DELETE", "/rest/v1/notifications?user_id=eq." + target
-                        + "&actor_id=eq." + my + "&type=eq.follow", null, null, true, x -> { });
-                FollowState.remove(target);
-                toast("Blocked");
-                finish();
-            });
-        } catch (Exception e) {
-            toast("Could not block");
-        }
+        BlockManager.confirmAndBlock(this, this.uid, this.pName, null, this::finish);
     }
 
     private void toggleFollow() {

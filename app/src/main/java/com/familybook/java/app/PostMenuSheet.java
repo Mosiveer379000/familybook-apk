@@ -127,6 +127,15 @@ final class PostMenuSheet {
             row(R.drawable.ic_menu_report, "Report", "Tell us what is wrong with this post", true,
                     () -> ReportPostSheet.show(a, p));
         }
+        blockRow();
+    }
+
+    /** অন্যের পোস্টের ৩-ডটেই Block — প্রোফাইলে না গিয়ে সরাসরি ব্লক */
+    private void blockRow() {
+        if (p.uid == null || p.uid.isEmpty() || p.isMine(uid)) return;
+        row(R.drawable.ic_blocked_user, "Block " + (p.name == null || p.name.isEmpty() ? "this user" : p.name),
+                "You won't see each other's posts or profiles", true,
+                () -> BlockManager.confirmAndBlock(a, p.uid, p.name, null, null));
     }
 
     /** অন্যের পাবলিক পোস্ট (গ্রুপ পোস্ট হলে গ্রুপ পাবলিক) — Profile, Group ও Feed তিন জায়গায় এই একই মেনু */

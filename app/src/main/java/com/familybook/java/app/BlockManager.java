@@ -108,6 +108,54 @@ public class BlockManager {
                 null, null, true, r -> done(r, cb));
     }
 
+
+    // ---------- সব ৩-ডট মেনু থেকে ব্লক: একই কনফার্ম + একই কাজ ----------
+
+    /** এই সেশনে ব্লক করা uid — নিচে খোলা প্রোফাইল পেজ ফিরে এসে নিজে বন্ধ হয় */
+    public static final java.util.Set<String> sessionBlocked =
+            java.util.Collections.synchronizedSet(new java.util.HashSet<String>());
+
+    /**
+     * কনফার্ম ডায়ালগ → blocked_users-এ সেভ → দুই দিকের follow ও follow-নোটিফিকেশন মোছা → ফিড রিফ্রেশ।
+     * পোস্ট/রিল/প্রোফাইল — সব ৩-ডট মেনু এখান দিয়েই ব্লক করে। onDone মেইন থ্রেডে ডাকে।
+     */
+    public static void confirmAndBlock(final android.app.Activity a, final String targetUid,
+                                       final String name, final String photoUrl, final Runnable onDone) {
+        if (a == null || a.isFinishing() || targetUid == null || targetUid.isEmpty()) return;
+        final String my = Me.uid();
+        if (my == null || my.equals(targetUid)) return;
+        final String nm = (name != null && !name.isEmpty()) ? name : "this user";
+        new android.app.AlertDialog.Builder(a)
+                .setTitle("Block " + nm + "?")
+                .setMessage("They won't be able to find you in search or follow you. You will no longer follow each other.")
+                .setPositiveButton("Block", (d, w) -> doBlock(a, my, targetUid, nm, photoUrl, onDone))
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    private static void doBlock(final android.app.Activity a, final String my, final String target,
+                                final String name, final String photoUrl, final Runnable onDone) {
+        if (!Net.check(a)) return;
+        block(target, "this user".equals(name) ? "Family Member" : name, photoUrl, new Result<Void>() {
+            @Override public void onSuccess(Void v) {
+                String both = "or=(and(follower_id.eq." + my + ",followee_id.eq." + target + "),"
+                        + "and(follower_id.eq." + target + ",followee_id.eq." + my + "))";
+                SupabaseRest.call("DELETE", "/rest/v1/follows?" + both, null, "return=minimal", true, x -> { });
+                SupabaseRest.call("DELETE", "/rest/v1/notifications?user_id=eq." + target
+                        + "&actor_id=eq." + my + "&type=eq.follow", null, null, true, x -> { });
+                FollowState.remove(target);
+                sessionBlocked.add(target);
+                if (a.isFinishing()) return;
+                TopToast.show(a, "Blocked");
+                PostOps.changed(a);          // Home/Profile ফিড নতুন করে লোড — ব্লক করা ইউজারের পোস্ট সরে যায়
+                if (onDone != null) onDone.run();
+            }
+            @Override public void onError(String message) {
+                if (!a.isFinishing()) TopToast.show(a, message == null ? "Could not block" : message);
+            }
+        });
+    }
+
     private static void done(SupabaseRest.Resp r, Result<Void> cb) {
         if (r.ok()) cb.onSuccess(null);
         else cb.onError(SupabaseRest.errorText(r));
