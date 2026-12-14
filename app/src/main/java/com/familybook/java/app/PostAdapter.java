@@ -462,32 +462,42 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.VH> {
         RecyclerView rv = rvRef;
         if (rv == null) return;
         boolean auto = MediaPrefs.canAutoplay(rv.getContext());
-        ShortPlayerView best = null;
+        View best = null;
         float bestFrac = 0.55f;
         for (int i = 0; i < rv.getChildCount(); i++) {
             RecyclerView.ViewHolder vh = rv.getChildViewHolder(rv.getChildAt(i));
             if (!(vh instanceof VH)) continue;
-            ShortPlayerView sv = ((VH) vh).shortView;
-            if (sv == null || sv.getVisibility() != View.VISIBLE || sv.getHeight() <= 0) continue;
-            Rect r = new Rect();
-            float frac = sv.getGlobalVisibleRect(r) ? r.height() / (float) sv.getHeight() : 0f;
-            if (frac > bestFrac) {
-                best = sv;
-                bestFrac = frac;
+            for (View sv : new View[]{((VH) vh).shortView, ((VH) vh).sharedShort, ((VH) vh).sharedLong}) {
+                if (sv == null || sv.getVisibility() != View.VISIBLE || sv.getHeight() <= 0) continue;
+                Rect r = new Rect();
+                float frac = sv.getGlobalVisibleRect(r) ? r.height() / (float) sv.getHeight() : 0f;
+                if (frac > bestFrac) {
+                    best = sv;
+                    bestFrac = frac;
+                }
             }
         }
         for (int i = 0; i < rv.getChildCount(); i++) {
             RecyclerView.ViewHolder vh = rv.getChildViewHolder(rv.getChildAt(i));
             if (!(vh instanceof VH)) continue;
-            ShortPlayerView sv = ((VH) vh).shortView;
-            if (sv != null && sv != best && sv.isWanted()) sv.stop();
+            for (View sv : new View[]{((VH) vh).shortView, ((VH) vh).sharedShort, ((VH) vh).sharedLong}) {
+                if (sv == null || sv == best) continue;
+                if (sv instanceof ShortPlayerView && ((ShortPlayerView) sv).isWanted()) ((ShortPlayerView) sv).stop();
+                else if (sv instanceof InlineVideoView && ((InlineVideoView) sv).isWanted()) ((InlineVideoView) sv).stop();
+            }
         }
-        if (best != null && auto && !best.isWanted()) best.play();
+        // Settings > Media > Autoplay (Never / Wi-Fi only / Mobile data & Wi-Fi) অনুযায়ী; বন্ধ থাকলে কিছু নিজে চলে না
+        if (best != null && auto) {
+            if (best instanceof ShortPlayerView && !((ShortPlayerView) best).isWanted()) ((ShortPlayerView) best).play();
+            else if (best instanceof InlineVideoView && !((InlineVideoView) best).isWanted()) ((InlineVideoView) best).play();
+        }
     }
 
     @Override
     public void onViewRecycled(VH h) {
         if (h.shortView != null) h.shortView.stop();
+        if (h.sharedShort != null) h.sharedShort.stop();
+        if (h.sharedLong != null) h.sharedLong.stop();
         super.onViewRecycled(h);
     }
 
@@ -650,8 +660,11 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.VH> {
                 h.sharedBox.setVisibility(View.VISIBLE);
                 h.sharedBox.setOnClickListener(v ->
                         ProfileActivity.open(v.getContext(), p.sharedUid, p.sharedName));
+                bindSharedVideo(h, p);
             } else {
                 h.sharedBox.setVisibility(View.GONE);
+                if (h.sharedShort != null) { h.sharedShort.stop(); h.sharedShort.setVisibility(View.GONE); }
+                if (h.sharedLong != null) { h.sharedLong.stop(); h.sharedLong.setVisibility(View.GONE); }
             }
         }
         styleBody(h, p, hid, homeStyle ? col(h.text, R.color.h_text) : 0xFF4A4A4F);
@@ -846,6 +859,8 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.VH> {
         }
         h.hiddenActive = true;
         if (h.shortView != null) h.shortView.stop();
+        if (h.sharedShort != null) h.sharedShort.stop();
+        if (h.sharedLong != null) h.sharedLong.stop();
         int bg = homeStyle ? col(h.itemView, R.color.h_bg) : 0xFFFFFFFF;
         int tx = homeStyle ? col(h.itemView, R.color.h_text) : 0xFF050505;
         int sub = homeStyle ? col(h.itemView, R.color.h_text_sub) : 0xFF65676B;
@@ -940,8 +955,11 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.VH> {
         if (hid) {
             h.photo.setVisibility(View.GONE);
             if (h.shortView != null) { h.shortView.stop(); h.shortView.setVisibility(View.GONE); }
+            if (h.sharedShort != null) { h.sharedShort.stop(); h.sharedShort.setVisibility(View.GONE); }
+            if (h.sharedLong != null) { h.sharedLong.stop(); h.sharedLong.setVisibility(View.GONE); }
             return;
         }
+        if (p.sharedPostId != null) bindSharedVideo(h, p);   // শেয়ার করা Short-এর ভিডিও তথ্য পরে এলেও আঁকে
         PostImage.bind(h.photo, p);
         // লং ভিডিও: থাম্বনেইলের উপর প্লে আইকন, ট্যাপে চালায় (রিসাইকেল হওয়া কার্ডে আইকন মুছি)
         if (android.os.Build.VERSION.SDK_INT >= 23) h.photo.setForeground(null);
@@ -989,6 +1007,56 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.VH> {
             } else {
                 h.text.setTextSize(2, sizeFor(noText ? 0 : p.text.length()));
             }
+        }
+    }
+
+    /** শেয়ার করা পোস্টটা যদি Short ভিডিও হয়: বক্সের ভেতরেই ভিডিও প্লে হয় (ফেসবুকের শেয়ার করা ভিডিওর মতো) */
+    private void bindSharedVideo(VH h, Post p) {
+        if (h.sharedShort == null) return;
+        final String origId = p.sharedPostId;
+        ShortStore.Info si = null;
+        String key = PostImage.get(origId);
+        if (key == null && !PostImage.known(origId)) {
+            // আসল পোস্টের ছবি/থাম্বের খবর এখনো আসেনি — এনে আবার আঁকি
+            Post stub = new Post();
+            stub.id = origId;
+            PostImage.prefetch(java.util.Collections.singletonList(stub), () -> {
+                if (!items.isEmpty()) notifyItemRangeChanged(0, items.size(), "photo");
+            });
+        }
+        if (key != null && PostExtras.isShort(origId)) {
+            si = ShortStore.byThumb(key);
+            if (si == null) {
+                ShortStore.request(key, () -> {
+                    if (!items.isEmpty()) notifyItemRangeChanged(0, items.size(), "photo");
+                });
+            }
+        }
+        // লং ভিডিও: থাম্বনেইল কার্ড + প্লে আইকন, ট্যাপে চলে (ফিডের লং ভিডিওর মতোই)
+        if (h.sharedLong != null) {
+            if (si == null && key != null && PostExtras.isVideo(origId)) {
+                h.sharedLong.bind(origId);
+                h.sharedLong.setVisibility(View.VISIBLE);
+                scheduleAutoplay();
+            } else {
+                h.sharedLong.stop();
+                h.sharedLong.setVisibility(View.GONE);
+            }
+        }
+        if (si != null) {
+            final ShortStore.Info fsi = si;
+            h.sharedShort.setVisibility(View.VISIBLE);
+            h.sharedShort.bind(fsi);
+            h.sharedShort.setOnClickListener(v -> {
+                ShortPlayerView.stopAll();
+                ArrayList<String> one = new ArrayList<>();
+                one.add(fsi.id);
+                ShortViewerActivity.open(v.getContext(), one, 0);
+            });
+            scheduleAutoplay();
+        } else {
+            h.sharedShort.stop();
+            h.sharedShort.setVisibility(View.GONE);
         }
     }
 
@@ -1234,6 +1302,8 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.VH> {
         ImageView aiBadge;     // ৩-ডটের বামে ছোট A.i আইকন (AI label দেওয়া পোস্টে)
         TextView strikeBadge;  // ৩-ডটের বামে লাল "Strike" ব্যাজ (Community Standards strike পড়া পোস্টে)
         ShortPlayerView shortView;   // "uploaded a short" পোস্টের ভিডিও কার্ড
+        InlineVideoView sharedLong;  // শেয়ার করা লং ভিডিও (Autoplay সেটিং অনুযায়ী চলে)
+        ShortPlayerView sharedShort; // শেয়ার করা বক্সের ভেতরের ভিডিও (শেয়ার করা Short সরাসরি চলে)
         TextView views;
         TextView name;
         Typeface nameTf;
@@ -1314,6 +1384,23 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.VH> {
                 slp.topMargin = Math.round(8 * d2);
                 col.addView(sv, col.indexOfChild(pi) + 1, slp);
                 this.shortView = sv;
+            }
+            if (this.sharedBox instanceof android.widget.LinearLayout) {
+                float d3 = v.getResources().getDisplayMetrics().density;
+                ShortPlayerView ss = new ShortPlayerView(v.getContext(), false);   // শেয়ার করা ভিডিও, ফেসবুকের মতো বক্সের ভেতরেই
+                ss.setVisibility(View.GONE);
+                android.widget.LinearLayout.LayoutParams sslp =
+                        new android.widget.LinearLayout.LayoutParams(-1, -2);
+                sslp.topMargin = Math.round(8 * d3);
+                ((android.widget.LinearLayout) this.sharedBox).addView(ss, sslp);
+                this.sharedShort = ss;
+                InlineVideoView vt = new InlineVideoView(v.getContext());
+                vt.setVisibility(View.GONE);
+                android.widget.LinearLayout.LayoutParams vlp =
+                        new android.widget.LinearLayout.LayoutParams(-1, Math.round(220 * d3));
+                vlp.topMargin = Math.round(8 * d3);
+                ((android.widget.LinearLayout) this.sharedBox).addView(vt, vlp);
+                this.sharedLong = vt;
             }
             this.hide = opt(v, "btnHide");
             this.menu = opt(v, "btnMenu");

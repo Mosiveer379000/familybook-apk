@@ -98,6 +98,8 @@ public class CommentsActivity extends AppCompatActivity {
     private CommentPanels panels;
     private View galleryView, stickerView;
     private boolean uploadingImage = false;
+    private boolean sending = false;            // কমেন্ট পাঠানো চলছে → আর Send চলবে না
+    private android.widget.ProgressBar sendSpinner;
     private boolean wantFocus = false, wantAt = false, firstAllow = true;
     private final Map<String, String> mentions = new LinkedHashMap<>();   // "@নাম" -> uid  ("*" = সব ফলোয়ার)
     private int tokStart = -1;
@@ -452,12 +454,15 @@ public class CommentsActivity extends AppCompatActivity {
         boolean any = !input.getText().toString().trim().isEmpty() || pendingGif != null;
         sendBtn.setVisibility(any ? View.VISIBLE : View.INVISIBLE);
         sendBtn.setAlpha(uploadingImage ? 0.4f : 1f);
+        if (sending) sendBtn.setVisibility(View.INVISIBLE);
+        if (sendSpinner != null) sendSpinner.setVisibility(sending ? View.VISIBLE : View.GONE);
         updateToolRow();
     }
 
     private void sendComment() {
         final String t = input.getText().toString().trim();
         final String gif = pendingGif;
+        if (sending) return;                       // আগের কমেন্ট এখনো যাচ্ছে — আবার পাঠানো যাবে না
         if ((t.isEmpty() && gif == null) || !canComment || uploadingImage) return;
         if (editId != null) { doEdit(t); return; }
         final String parent = replyCid;
@@ -472,8 +477,12 @@ public class CommentsActivity extends AppCompatActivity {
             if (parent != null) row.put("parent_id", parent);
             if (gif != null) row.put("image_key", gif);
             if (parent == null) { scrollToEnd = true; sortMode = SORT_NEWEST; updateSortLabel(); }
+            sending = true;
+            updateSendVisibility();                // Send লুকিয়ে লোডিং ঘুরবে, পোস্ট না হওয়া পর্যন্ত
             SupabaseRest.call("POST", "/rest/v1/comments", row.toString(), "return=minimal", true, r -> {
+                sending = false;
                 if (isFinishing()) return;
+                updateSendVisibility();
                 if (!r.ok()) {
                     Toast.makeText(this, SupabaseRest.errorText(r), Toast.LENGTH_SHORT).show();
                     return;
@@ -488,6 +497,8 @@ public class CommentsActivity extends AppCompatActivity {
                 loadComments();
             });
         } catch (Exception e) {
+            sending = false;
+            updateSendVisibility();
             Toast.makeText(this, "Comment could not be sent", Toast.LENGTH_SHORT).show();
         }
     }
@@ -577,10 +588,10 @@ public class CommentsActivity extends AppCompatActivity {
             ImageView iv = new ImageView(this);
             iv.setImageResource(R.drawable.ic_like);
             iv.setColorFilter(cc(R.color.c_text_sub));
-            postHeaderLeft.addView(iv, new LinearLayout.LayoutParams(dp(15), dp(15)));
+            postHeaderLeft.addView(iv, new LinearLayout.LayoutParams(dp(20), dp(20)));
             TextView z = new TextView(this);
             z.setText("0");
-            z.setTextSize(12.0f);
+            z.setTextSize(14.0f);
             z.setTextColor(cc(R.color.c_text_sub));
             z.setPadding(dp(6), 0, 0, 0);
             postHeaderLeft.addView(z);
@@ -601,13 +612,13 @@ public class CommentsActivity extends AppCompatActivity {
             for (int i = 0; i < keys.size() && i < 3; i++) {
                 ImageView iv = new ImageView(this);
                 setSummaryIcon(iv, keys.get(i));
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(15), dp(15));
-                if (i > 0) lp.leftMargin = -dp(4);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(20), dp(20));
+                if (i > 0) lp.leftMargin = -dp(5);
                 postHeaderLeft.addView(iv, lp);
             }
             TextView count = new TextView(this);
             count.setText(String.valueOf(likes));
-            count.setTextSize(12.0f);
+            count.setTextSize(14.0f);
             count.setTextColor(cc(R.color.c_text_sub));
             count.setPadding(dp(6), 0, 0, 0);
             postHeaderLeft.addView(count);
@@ -657,9 +668,9 @@ public class CommentsActivity extends AppCompatActivity {
         LinearLayout sortRow = new LinearLayout(this);
         sortRow.setOrientation(LinearLayout.HORIZONTAL);
         sortRow.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        sortRow.setPadding(dp(14), dp(8), dp(14), dp(2));
+        sortRow.setPadding(dp(14), dp(10), dp(14), dp(4));
         sortTv = new TextView(this);
-        sortTv.setTextSize(15.0f);
+        sortTv.setTextSize(17.0f);
         sortTv.setTextColor(cc(R.color.c_text));
         sortTv.setTypeface(null, android.graphics.Typeface.BOLD);
         sortTv.setOnClickListener(v -> showSortMenu());
@@ -676,7 +687,7 @@ public class CommentsActivity extends AppCompatActivity {
         postHeaderLeft.setOnClickListener(v -> PostStatsSheet.show(CommentsActivity.this, postId, postReactionKeys.size(), 0, postShareCount, PostStatsSheet.TAB_REACTIONS));
         postHeader.addView(postHeaderLeft, new LinearLayout.LayoutParams(-2, -2));
         postHeaderShares = new TextView(this);
-        postHeaderShares.setTextSize(12.0f);
+        postHeaderShares.setTextSize(14.0f);
         postHeaderShares.setTextColor(cc(R.color.c_text_sub));
         postHeaderShares.setPadding(dp(6), dp(3), 0, dp(3));
         postHeaderShares.setOnClickListener(v -> PostStatsSheet.show(CommentsActivity.this, postId, postReactionKeys.size(), 0, postShareCount, PostStatsSheet.TAB_SHARES));
@@ -737,9 +748,10 @@ public class CommentsActivity extends AppCompatActivity {
         for (final String em : quick) {
             TextView t = new TextView(this);
             t.setText(em);
-            t.setTextSize(19f);
+            t.setTextSize(26f);
             t.setGravity(android.view.Gravity.CENTER);
-            t.setPadding(0, dp(2), 0, dp(4));
+            t.setIncludeFontPadding(false);
+            t.setPadding(0, dp(4), 0, dp(6));
             t.setOnClickListener(v -> {
                 if (input == null) return;
                 int at = Math.max(0, input.getSelectionStart());
@@ -771,9 +783,9 @@ public class CommentsActivity extends AppCompatActivity {
         input.setHint(commentHint());
         input.setHintTextColor(cc(R.color.c_text_sub));
         input.setTextColor(cc(R.color.c_text));
-        input.setTextSize(14.0f);
+        input.setTextSize(16.0f);
         input.setMaxLines(4);
-        input.setMinHeight(dp(38));
+        input.setMinHeight(dp(44));
         input.setPadding(0, dp(5), 0, dp(5));
         pill.addView(input, new LinearLayout.LayoutParams(0, -2, 1.0f));
         input.setOnClickListener(v -> { if (panelMode != PANEL_NONE) closePanel(true); });
@@ -801,24 +813,33 @@ public class CommentsActivity extends AppCompatActivity {
         toolRow.setVisibility(View.GONE);
         camBtn = new ImageView(this);
         camBtn.setImageResource(R.drawable.ic_cm_camera);
-        camBtn.setPadding(dp(4), dp(4), dp(4), dp(4));
+        camBtn.setPadding(dp(5), dp(5), dp(5), dp(5));
         camBtn.setOnClickListener(v -> togglePanel(PANEL_GALLERY));
-        toolRow.addView(camBtn, new LinearLayout.LayoutParams(dp(30), dp(30)));
+        toolRow.addView(camBtn, new LinearLayout.LayoutParams(dp(38), dp(38)));
         plusBtn = new ImageView(this);
         plusBtn.setImageResource(R.drawable.ic_cm_plus_circle);
-        plusBtn.setPadding(dp(4), dp(4), dp(4), dp(4));
+        plusBtn.setPadding(dp(5), dp(5), dp(5), dp(5));
         plusBtn.setOnClickListener(v -> togglePanel(PANEL_STICKER));
-        LinearLayout.LayoutParams pbp = new LinearLayout.LayoutParams(dp(30), dp(30));
+        LinearLayout.LayoutParams pbp = new LinearLayout.LayoutParams(dp(38), dp(38));
         pbp.setMarginStart(dp(8));
         toolRow.addView(plusBtn, pbp);
         toolRow.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
         sendBtn = new ImageView(this);
         sendBtn.setImageResource(R.drawable.ic_cm_send);
         sendBtn.setColorFilter(FB_BLUE);
-        sendBtn.setPadding(dp(5), dp(5), dp(5), dp(5));
+        sendBtn.setPadding(dp(6), dp(6), dp(6), dp(6));
         sendBtn.setVisibility(View.INVISIBLE);
         sendBtn.setOnClickListener(v -> sendComment());
-        toolRow.addView(sendBtn, new LinearLayout.LayoutParams(dp(32), dp(32)));
+        FrameLayout sendHost = new FrameLayout(this);
+        sendHost.addView(sendBtn, new FrameLayout.LayoutParams(dp(40), dp(40)));
+        sendSpinner = new android.widget.ProgressBar(this);
+        sendSpinner.setIndeterminate(true);
+        sendSpinner.setVisibility(View.GONE);
+        sendSpinner.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(FB_BLUE));
+        FrameLayout.LayoutParams spl = new FrameLayout.LayoutParams(dp(26), dp(26));
+        spl.gravity = android.view.Gravity.CENTER;
+        sendHost.addView(sendSpinner, spl);
+        toolRow.addView(sendHost, new LinearLayout.LayoutParams(dp(40), dp(40)));
         inputRow.addView(toolRow, new LinearLayout.LayoutParams(-1, -2));
         styleToolIcons();
 
@@ -966,11 +987,11 @@ public class CommentsActivity extends AppCompatActivity {
             if (shown++ >= 3) break;
             ImageView iv = new ImageView(this);
             setSummaryIcon(iv, k);
-            row.addView(iv, new LinearLayout.LayoutParams(dp(14), dp(14)));
+            row.addView(iv, new LinearLayout.LayoutParams(dp(18), dp(18)));
         }
         TextView t = new TextView(this);
         t.setText(String.valueOf(likeCount + dislikeCount));
-        t.setTextSize(12.0f);
+        t.setTextSize(14.0f);
         t.setTextColor(cc(R.color.c_text_sub));
         t.setPadding(dp(6), 0, 0, 0);
         row.addView(t);
@@ -1069,11 +1090,11 @@ public class CommentsActivity extends AppCompatActivity {
         ImageView iv = new ImageView(this);
         iv.setImageResource(iconRes);
         if (tint != 0) iv.setColorFilter(tint);
-        b.addView(iv, new LinearLayout.LayoutParams(dp(15), dp(15)));
+        b.addView(iv, new LinearLayout.LayoutParams(dp(19), dp(19)));
         if (count != null) {
             TextView t = new TextView(this);
             t.setText(count);
-            t.setTextSize(12.0f);
+            t.setTextSize(14.0f);
             t.setTextColor(tint == 0 ? cc(R.color.c_text_sub) : tint);
             t.setPadding(dp(4), 0, 0, 0);
             b.addView(t);
@@ -1085,10 +1106,10 @@ public class CommentsActivity extends AppCompatActivity {
     private TextView textButton(String label, View.OnClickListener l) {
         TextView t = new TextView(this);
         t.setText(label);
-        t.setTextSize(12.0f);
+        t.setTextSize(14.0f);
         t.setTypeface(null, android.graphics.Typeface.BOLD);
         t.setTextColor(cc(R.color.c_text_sub));
-        t.setPadding(dp(6), dp(4), dp(6), dp(4));
+        t.setPadding(dp(6), dp(6), dp(6), dp(6));
         t.setOnClickListener(l);
         return t;
     }
@@ -1181,9 +1202,9 @@ public class CommentsActivity extends AppCompatActivity {
                             final Row parent, final boolean iOwn) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setPadding(0, dp(5), 0, dp(5));
+        row.setPadding(0, dp(8), 0, dp(12));
 
-        int av = isReply ? 24 : 32;
+        int av = isReply ? 30 : 40;
         ImageView avatar = new ImageView(this);
         avatar.setScaleType(ImageView.ScaleType.CENTER_CROP);
         AvatarLoader.load(avatar, r.uid);
@@ -1239,7 +1260,7 @@ public class CommentsActivity extends AppCompatActivity {
         }
         TextView headTv = new TextView(this);
         headTv.setText(head);
-        headTv.setTextSize(12.0f);
+        headTv.setTextSize(14.0f);
         headTv.setMovementMethod(LinkMovementMethod.getInstance());
         headTv.setHighlightColor(0);
         col.addView(headTv, new LinearLayout.LayoutParams(-1, -2));
@@ -1247,8 +1268,8 @@ public class CommentsActivity extends AppCompatActivity {
         TextView body = new TextView(this);
         body.setText(isReply ? mention(r.text, parent, r) : styleMentions(r.text));
         body.setTextColor(cc(R.color.c_text));
-        body.setTextSize(14.0f);
-        body.setPadding(0, dp(1), 0, 0);
+        body.setTextSize(16.0f);
+        body.setPadding(0, dp(2), 0, 0);
         body.setOnLongClickListener(v -> { showCommentMenu(v, r, iOwn); return true; });
         if (r.imageKey != null && !r.imageKey.isEmpty() && (r.text == null || r.text.trim().isEmpty())) {
             body.setVisibility(View.GONE);
@@ -1277,10 +1298,10 @@ public class CommentsActivity extends AppCompatActivity {
         if (!r.hidden) {
             TextView reply = new TextView(this);
             reply.setText("Reply");
-            reply.setTextSize(11.0f);
+            reply.setTextSize(13.5f);
             reply.setTypeface(null, android.graphics.Typeface.BOLD);
             reply.setTextColor(cc(R.color.c_text_sub));
-            reply.setPadding(0, dp(3), dp(10), dp(3));
+            reply.setPadding(0, dp(5), dp(14), dp(5));
             reply.setOnClickListener(v -> startReply(replyTarget, r.name));
             actions.addView(reply);
         }
@@ -1306,15 +1327,15 @@ public class CommentsActivity extends AppCompatActivity {
             likeBtn.clearColorFilter();
         }
         attachLike(likeBtn, r, liked);
-        actions.addView(likeBtn, new LinearLayout.LayoutParams(dp(20), dp(20)));
+        actions.addView(likeBtn, new LinearLayout.LayoutParams(dp(28), dp(28)));
 
         ImageView dislikeBtn = new ImageView(this);
         dislikeBtn.setPadding(dp(3), dp(3), dp(3), dp(3));
         dislikeBtn.setImageResource(R.drawable.ic_unlike);
         dislikeBtn.setColorFilter(disliked ? FB_RED : cc(R.color.c_text_sub));
         dislikeBtn.setOnClickListener(v -> setDislike(r.id, !disliked, liked));
-        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(dp(20), dp(20));
-        dlp.setMarginStart(dp(8));
+        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(dp(28), dp(28));
+        dlp.setMarginStart(dp(12));
         dlp.setMarginEnd(dp(2));
         actions.addView(dislikeBtn, dlp);
         col.addView(actions, new LinearLayout.LayoutParams(-1, -2));
@@ -1396,12 +1417,16 @@ public class CommentsActivity extends AppCompatActivity {
     }
 
     private void doEdit(String t) {
-        if (t.isEmpty() || editId == null) return;
+        if (t.isEmpty() || editId == null || sending) return;
         final String id = editId;
+        sending = true;
+        updateSendVisibility();
         try {
             String body = new JSONObject().put("text", t).toString();
             SupabaseRest.call("PATCH", "/rest/v1/comments?id=eq." + id, body, "return=minimal", true, r -> {
+                sending = false;
                 if (isFinishing()) return;
+                updateSendVisibility();
                 if (!r.ok()) {
                     Toast.makeText(this, SupabaseRest.errorText(r), Toast.LENGTH_SHORT).show();
                     return;
@@ -1414,6 +1439,8 @@ public class CommentsActivity extends AppCompatActivity {
                 loadComments();
             });
         } catch (Exception e) {
+            sending = false;
+            updateSendVisibility();
             Toast.makeText(this, "Could not edit", Toast.LENGTH_SHORT).show();
         }
     }
@@ -1476,7 +1503,7 @@ public class CommentsActivity extends AppCompatActivity {
             if (c.hidden) continue;
             for (Row rep : c.replies) {
                 LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-1, -2);
-                rlp.leftMargin = dp(60);
+                rlp.leftMargin = dp(52);
                 list.addView(commentRow(rep, c.id, true, c, iOwn), rlp);
             }
         }

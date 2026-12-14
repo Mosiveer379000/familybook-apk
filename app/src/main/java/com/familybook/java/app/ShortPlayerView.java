@@ -28,8 +28,22 @@ import android.widget.TextView;
 final class ShortPlayerView extends FrameLayout implements TextureView.SurfaceTextureListener {
 
     private static ShortPlayerView active;
-    static boolean feedMuted = true;       // ফিডে ডিফল্ট মিউট (অটো-প্লে)
-    static boolean viewerMuted = false;    // ফুল-স্ক্রিনে সাউন্ড চালু
+    /** ফিড কার্ড, শেয়ার করা ভিডিও ও ফুল-স্ক্রিন — সবখানে একটাই সাউন্ড অবস্থা (একজায়গায় মিউট/আনমিউট করলে সবখানে একই) */
+    static boolean muted = true;
+    private static boolean soundInit = false;
+
+    /** শুরুর অবস্থা Settings > Media > "Start Shorts with sound" থেকে: বন্ধ থাকলে মিউট, চালু থাকলে সাউন্ডসহ */
+    static void initSound(Context c) {
+        if (soundInit) return;
+        soundInit = true;
+        muted = !MediaPrefs.shortsSound(c);
+    }
+
+    /** Settings-এ অপশনটা বদলালে সাথে সাথে প্রয়োগ */
+    static void setSoundSetting(boolean withSound) {
+        soundInit = true;
+        muted = !withSound;
+    }
     static boolean autoNext = false;       // রিল শেষ হলে পরেরটায় যাও (MediaPrefs.autoNext)
     Runnable onEnded;                      // ফুল-স্ক্রিন ভিউয়ার বসায়: শেষ হলে পরের রিলে স্ক্রল
     static float speed = 1f;               // প্লেব্যাক স্পিড (মেনু → Playback speed)
@@ -113,6 +127,7 @@ final class ShortPlayerView extends FrameLayout implements TextureView.SurfaceTe
     ShortPlayerView(Context c, boolean full) {
         super(c);
         this.full = full;
+        initSound(c);
         float d = c.getResources().getDisplayMetrics().density;
         setBackgroundColor(full ? Color.BLACK : 0xFF1C1E21);
         setClipChildren(true);
@@ -149,6 +164,7 @@ final class ShortPlayerView extends FrameLayout implements TextureView.SurfaceTe
         mp2.setMargins(0, 0, Math.round(10 * d), Math.round(10 * d));
         addView(muteBtn, mp2);
         muteBtn.setOnClickListener(v -> setMuted(!muted()));
+        if (full) muteBtn.setVisibility(GONE);   // ফুল-স্ক্রিনে ভিউয়ারের নিজের সাউন্ড বাটনই একমাত্র — দ্বিতীয় মিউট বাটন নয়
         refreshIcons();
     }
 
@@ -297,17 +313,23 @@ final class ShortPlayerView extends FrameLayout implements TextureView.SurfaceTe
     }
 
     void setControlsVisible(boolean show) {
-        muteBtn.setVisibility(show ? VISIBLE : GONE);
+        muteBtn.setVisibility(show && !full ? VISIBLE : GONE);
     }
 
-    private boolean muted() { return full ? viewerMuted : feedMuted; }
+    private boolean muted() { return muted; }
 
     boolean isMuted() { return muted(); }
 
     void setMuted(boolean m) {
-        if (full) viewerMuted = m; else feedMuted = m;
+        muted = m;
         applyVolume();
         refreshIcons();
+        syncAll();
+    }
+
+    /** একটা কার্ডে মিউট বদলালে ফিডের অন্য চলমান কার্ডের আইকন/ভলিউমও মেলে */
+    private static void syncAll() {
+        if (active != null) { active.applyVolume(); active.refreshIcons(); }
     }
 
     private void applyVolume() {

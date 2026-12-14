@@ -112,7 +112,7 @@ public class ShortViewerActivity extends AppCompatActivity implements PostOps.Re
         w.setStatusBarColor(Color.BLACK);
         w.setNavigationBarColor(Color.BLACK);
         myUid = SupabaseRest.uid();
-        ShortPlayerView.viewerMuted = !MediaPrefs.shortsSound(this);   // Settings > Media: Start Shorts with sound
+        ShortPlayerView.initSound(this);   // সাউন্ড অবস্থা ফিডের সাথে এক; শুরুতে Settings > Media: Start Shorts with sound
         ShortPlayerView.autoNext = MediaPrefs.autoNext(this);
 
         feed = getIntent().getBooleanExtra("feed", false);
@@ -183,7 +183,7 @@ public class ShortViewerActivity extends AppCompatActivity implements PostOps.Re
             }
             return;
         }
-        if (fromSound) ShortPlayerView.viewerMuted = false;
+        if (fromSound) ShortPlayerView.muted = false;
         if (rv != null) rv.post(this::playCurrent);
     }
 

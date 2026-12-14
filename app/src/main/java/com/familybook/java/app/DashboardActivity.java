@@ -132,7 +132,10 @@ public class DashboardActivity extends AppCompatActivity {
 
     private static String lit(String s) { return JSONObject.quote(s == null ? "" : s); }
 
+    private final java.util.Set<String> replyBusy = new java.util.HashSet<>();   // এই কমেন্টে রিপ্লাই যাচ্ছে
+
     private void sendReply(final String parentId, final String postId, final String toUid, String text) {
+        if (parentId != null && replyBusy.contains(parentId)) return;
         final String me = Me.uid();
         final String t = text == null ? "" : text.trim();
         if (me == null || parentId == null || postId == null || t.isEmpty()) {
@@ -146,7 +149,9 @@ public class DashboardActivity extends AppCompatActivity {
                     .put("author_name", myName)
                     .put("text", t)
                     .put("parent_id", parentId);
+            replyBusy.add(parentId);
             SupabaseRest.call("POST", "/rest/v1/comments", row.toString(), "return=minimal", true, r -> {
+                replyBusy.remove(parentId);
                 if (web == null) return;
                 if (r.ok()) {
                     if (toUid != null && !toUid.isEmpty()) NotificationHelper.send(toUid, "comment", postId);
@@ -156,6 +161,7 @@ public class DashboardActivity extends AppCompatActivity {
                 }
             });
         } catch (Exception e) {
+            replyBusy.remove(parentId);
             js("window.fbDashReplied&&fbDashReplied(" + lit(parentId) + ",false," + lit("Reply could not be sent") + ")");
         }
     }

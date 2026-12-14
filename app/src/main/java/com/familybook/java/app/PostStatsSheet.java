@@ -406,10 +406,10 @@ final class PostStatsSheet {
         final String[] labels = {"Most relevant", "Newest", "All comments"};
         TextView sort = new TextView(act);
         sort.setText(labels[commentSort] + " \u25BE");
-        sort.setTextSize(14);
+        sort.setTextSize(17);
         sort.setTextColor(cc(R.color.c_text));
         sort.setTypeface(null, android.graphics.Typeface.BOLD);
-        sort.setPadding(0, dp(6), 0, dp(6));
+        sort.setPadding(0, dp(8), 0, dp(8));
         sort.setOnClickListener(v -> {
             android.widget.PopupMenu pm = new android.widget.PopupMenu(act, v);
             for (int i = 0; i < labels.length; i++) pm.getMenu().add(0, i, i, labels[i]);
@@ -450,8 +450,8 @@ final class PostStatsSheet {
     private View commentRow(final CRow c, final boolean reply, final CRow top) {
         LinearLayout line = new LinearLayout(act);
         line.setOrientation(LinearLayout.HORIZONTAL);
-        line.setPadding(reply ? dp(38) : 0, dp(4), 0, dp(2));
-        int sz = reply ? 24 : 32;
+        line.setPadding(reply ? dp(46) : 0, dp(8), 0, dp(12));
+        int sz = reply ? 30 : 40;
         ImageView photo = new ImageView(act);
         photo.setScaleType(ImageView.ScaleType.CENTER_CROP);
         AvatarLoader.load(photo, c.uid);
@@ -479,14 +479,14 @@ final class PostStatsSheet {
         }
         TextView head = new TextView(act);
         head.setText(sb);
-        head.setTextSize(12);
+        head.setTextSize(14);
         col.addView(head);
 
         TextView tx = new TextView(act);
         tx.setText(c.text == null || c.text.isEmpty() ? "GIF" : c.text);
-        tx.setTextSize(14);
+        tx.setTextSize(16);
         tx.setTextColor(cc(R.color.c_text));
-        tx.setPadding(0, dp(1), 0, 0);
+        tx.setPadding(0, dp(2), 0, 0);
         col.addView(tx);
 
         LinearLayout actions = new LinearLayout(act);
@@ -494,20 +494,20 @@ final class PostStatsSheet {
         actions.setGravity(Gravity.CENTER_VERTICAL);
         TextView rp = new TextView(act);
         rp.setText("Reply");
-        rp.setTextSize(11);
+        rp.setTextSize(13.5f);
         rp.setTypeface(null, android.graphics.Typeface.BOLD);
         rp.setTextColor(cc(R.color.c_text_sub));
-        rp.setPadding(0, dp(3), dp(10), dp(3));
+        rp.setPadding(0, dp(5), dp(14), dp(5));
         rp.setOnClickListener(v -> startReply(top, c.name.isEmpty() && n != null ? n : c.name));
         actions.addView(rp);
 
         if (!c.likes.isEmpty()) {
             ImageView ci = new ImageView(act);
             ci.setImageResource(R.drawable.ic_like_circle);
-            actions.addView(ci, new LinearLayout.LayoutParams(dp(15), dp(15)));
+            actions.addView(ci, new LinearLayout.LayoutParams(dp(19), dp(19)));
             TextView cnt = new TextView(act);
             cnt.setText(String.valueOf(c.likes.size()));
-            cnt.setTextSize(11);
+            cnt.setTextSize(14);
             cnt.setTypeface(null, android.graphics.Typeface.BOLD);
             cnt.setTextColor(cc(R.color.c_text_sub));
             cnt.setPadding(dp(5), 0, 0, 0);
@@ -522,15 +522,15 @@ final class PostStatsSheet {
         if (liked) { like.setImageResource(R.drawable.ic_like_circle); like.setPadding(0, 0, 0, 0); }
         else { like.setImageResource(R.drawable.ic_like); like.setColorFilter(cc(R.color.c_text_sub)); }
         like.setOnClickListener(v -> toggleLike(c, liked));
-        actions.addView(like, new LinearLayout.LayoutParams(dp(20), dp(20)));
+        actions.addView(like, new LinearLayout.LayoutParams(dp(28), dp(28)));
 
         ImageView unlike = new ImageView(act);
         unlike.setPadding(dp(3), dp(3), dp(3), dp(3));
         unlike.setImageResource(R.drawable.ic_unlike);
         unlike.setColorFilter(disliked ? FB_RED : cc(R.color.c_text_sub));
         unlike.setOnClickListener(v -> toggleDislike(c, disliked, liked));
-        LinearLayout.LayoutParams ulp = new LinearLayout.LayoutParams(dp(20), dp(20));
-        ulp.setMarginStart(dp(8));
+        LinearLayout.LayoutParams ulp = new LinearLayout.LayoutParams(dp(28), dp(28));
+        ulp.setMarginStart(dp(12));
         ulp.setMarginEnd(dp(2));
         actions.addView(unlike, ulp);
         col.addView(actions, new LinearLayout.LayoutParams(-1, -2));
@@ -693,9 +693,9 @@ final class PostStatsSheet {
         input.setHint("Comment as " + myName);
         input.setHintTextColor(cc(R.color.c_text_sub));
         input.setTextColor(cc(R.color.c_text));
-        input.setTextSize(14);
+        input.setTextSize(16);
         input.setMaxLines(4);
-        input.setMinHeight(dp(38));
+        input.setMinHeight(dp(44));
         pill.addView(input, new LinearLayout.LayoutParams(0, -2, 1f));
 
         sendBtn = new ImageView(act);
@@ -746,9 +746,11 @@ final class PostStatsSheet {
         input.setHint("Comment as " + myName);
     }
 
+    private boolean sendingComment = false;      // পাঠানো চলছে → আবার Send চাপলে নতুন কমেন্ট হবে না
+
     private void sendComment() {
         final String t = input.getText().toString().trim();
-        if (t.isEmpty() || !canComment || myUid == null) return;
+        if (sendingComment || t.isEmpty() || !canComment || myUid == null) return;
         final String parent = replyCid;
         if (parent != null && replyPrefill != null && t.equals(replyPrefill.trim())) return;
         try {
@@ -759,8 +761,12 @@ final class PostStatsSheet {
                     .put("text", t);
             if (parent != null) row.put("parent_id", parent);
             else commentSort = 1;                       // নতুন কমেন্ট সবার উপরে
+            sendingComment = true;
+            input.setEnabled(false);                    // লোডিং চলাকালীন লেখা/Send বন্ধ
             SupabaseRest.call("POST", "/rest/v1/comments", row.toString(), "return=minimal", true, r -> {
+                sendingComment = false;
                 if (act.isFinishing()) return;
+                input.setEnabled(true);
                 if (!r.ok()) {
                     android.widget.Toast.makeText(act, SupabaseRest.errorText(r), android.widget.Toast.LENGTH_SHORT).show();
                     return;
@@ -771,7 +777,7 @@ final class PostStatsSheet {
                 lastTab = -1;                           // তালিকা উপরে ফিরবে
                 loadComments();
             });
-        } catch (Exception ignored) { }
+        } catch (Exception ignored) { sendingComment = false; input.setEnabled(true); }
     }
 
     private View tab(String label, List<String> icons, boolean on, final Runnable click) {

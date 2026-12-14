@@ -162,6 +162,7 @@ final class MediaPrefs {
                                     .putBoolean(k("external_browser"), ext)
                                     .apply();
                             ShortPlayerView.setAutoNext(next);
+                            ShortPlayerView.setSoundSetting(sound);
                         }
                         if (done != null) done.on(r.ok());
                     });
