@@ -465,8 +465,8 @@ public class HomeActivity extends BaseActivity implements PostOps.Refreshable {
 
     /**
      * + বাটনের মেনু (Facebook-এর মত): সাদা গোল-কোণা কার্ড, বাম দিকে আইকন, ডানে লেখা, সারির মাঝে হালকা দাগ।
-     * অপশন: Post / Photo / Short / GIF — + বাটনের ঠিক নিচে, মাঝ বরাবর।
-     * আইকন সরাসরি res/drawable থেকে: ic_edit_square, cam_gallery, ic_shorts_logo, ic_plus_gif (GIF-এর আর কোনো আইকন ড্রয়েবলে নেই)
+     * অপশন: Post / Photo / Short / Video — + বাটনের ঠিক নিচে, মাঝ বরাবর।
+     * আইকন সরাসরি res/drawable থেকে: ic_edit_square, cam_gallery, ic_shorts_logo, ic_video_outline
      */
     private void showPlusMenu(View anchor) {
         int bgc = androidx.core.content.ContextCompat.getColor(this, R.color.h_bg);
@@ -506,11 +506,9 @@ public class HomeActivity extends BaseActivity implements PostOps.Refreshable {
             ShortUploader.openCreate(HomeActivity.this);
         }));
         col.addView(plusLine(line));
-        col.addView(plusRow(R.drawable.ic_plus_gif, "GIF", txt, rowH, () -> {
+        col.addView(plusRow(R.drawable.ic_video_outline, "Video", txt, rowH, () -> {
             pw.dismiss();
-            startActivity(new Intent(HomeActivity.this, NewPostActivity.class)
-                    .putExtra("name", myName)
-                    .putExtra("openGif", true));
+            startActivity(new Intent(HomeActivity.this, LongVideoActivity.class));
         }));
 
         // + বাটনের নিচে
