@@ -63,6 +63,7 @@
                     android:paddingTop="4dp"
                     android:paddingEnd="8dp"
                     android:paddingBottom="4dp"
+                    android:singleLine="true"
                     android:textSize="15sp"
                     android:visibility="gone" />
             </LinearLayout>
@@ -86,6 +87,7 @@
                     android:layout_height="16dp"
                     android:layout_marginStart="4dp"
                     android:src="@drawable/ic_globe" />
+
             </LinearLayout>
         </LinearLayout>
 
@@ -138,16 +140,16 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textColor="@color/h_text"
-            android:textSize="17sp"
+            android:textSize="15sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tvSharedText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="4dp"
             android:textColor="@color/h_text"
-            android:textSize="18sp" />
+            android:textSize="15sp" />
     </LinearLayout>
 
     <TextView
@@ -166,16 +168,16 @@
          প্রতিটি সংখ্যার ঘর minWidth দেওয়া, তাই সংখ্যা কম (০, ৫) হলেও আইকনগুলোর মাঝের দূরত্ব একই থাকে -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="46dp"
+        android:layout_height="50dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="14dp"
+        android:paddingStart="22dp"
         android:paddingEnd="14dp">
 
         <ImageView
             android:id="@+id/btnLike"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
             android:src="@drawable/ic_like_outline" />
 
         <TextView
@@ -189,9 +191,9 @@
 
         <ImageView
             android:id="@+id/btnComment"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:layout_marginStart="16dp"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:layout_marginStart="24dp"
             android:src="@drawable/ic_comment"
             android:tint="@color/h_action" />
 
@@ -207,9 +209,9 @@
 
         <ImageView
             android:id="@+id/btnShare"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:layout_marginStart="16dp"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:layout_marginStart="24dp"
             android:src="@drawable/ic_share"
             android:tint="@color/h_action" />
 

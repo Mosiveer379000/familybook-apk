@@ -67,7 +67,7 @@ final class CommentPreview {
         highlight.setOrientation(LinearLayout.HORIZONTAL);
         highlight.setVisibility(View.GONE);
         hlAvatar = new ImageView(c);
-        LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(px(20), px(20));
+        LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(px(24), px(24));
         ap.setMarginEnd(px(6));
         highlight.addView(hlAvatar, ap);
 
@@ -79,16 +79,16 @@ final class CommentPreview {
         bb.setColor(androidx.core.content.ContextCompat.getColor(c, R.color.c_input_bg));
         bb.setCornerRadius(px(14));
         bubble.setBackground(bb);
-        bubble.setPadding(px(10), px(5), px(10), px(5));
+        bubble.setPadding(px(12), px(6), px(12), px(6));
         hlName = new TextView(c);
-        hlName.setTextSize(12f);
+        hlName.setTextSize(14f);
         hlName.setTextColor(androidx.core.content.ContextCompat.getColor(c, R.color.c_text));
         hlName.setTypeface(null, Typeface.BOLD);
         hlName.setSingleLine(true);
         hlName.setEllipsize(TextUtils.TruncateAt.END);
         bubble.addView(hlName);
         hlText = new TextView(c);
-        hlText.setTextSize(13f);
+        hlText.setTextSize(15f);
         hlText.setTextColor(androidx.core.content.ContextCompat.getColor(c, R.color.c_text));
         hlText.setMaxLines(3);
         hlText.setEllipsize(TextUtils.TruncateAt.END);
@@ -96,7 +96,7 @@ final class CommentPreview {
         col.addView(bubble, new LinearLayout.LayoutParams(-2, -2));
         hlReply = new TextView(c);
         hlReply.setText("Reply");
-        hlReply.setTextSize(11f);
+        hlReply.setTextSize(13f);
         hlReply.setTextColor(androidx.core.content.ContextCompat.getColor(c, R.color.c_text_sub));
         hlReply.setTypeface(null, Typeface.BOLD);
         hlReply.setPadding(px(10), px(3), px(10), px(2));
@@ -109,7 +109,7 @@ final class CommentPreview {
         box.setOrientation(LinearLayout.HORIZONTAL);
         box.setGravity(Gravity.CENTER_VERTICAL);
         myAvatar = new ImageView(c);
-        LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(px(28), px(28));
+        LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(px(34), px(34));
         mp.setMarginEnd(px(6));
         box.addView(myAvatar, mp);
 
@@ -123,15 +123,15 @@ final class CommentPreview {
         pill.setPadding(px(12), 0, px(8), 0);
         TextView hint = new TextView(c);
         hint.setText("Write a comment\u2026");
-        hint.setTextSize(13f);
+        hint.setTextSize(15f);
         hint.setTextColor(androidx.core.content.ContextCompat.getColor(c, R.color.c_text_sub));
-        hint.setMinHeight(px(32));
+        hint.setMinHeight(px(40));
         hint.setGravity(Gravity.CENTER_VERTICAL);
         pill.addView(hint, new LinearLayout.LayoutParams(0, -2, 1f));
         ImageView plus = new ImageView(c);
         plus.setImageResource(R.drawable.ic_cm_plus_circle);
         plus.setColorFilter(androidx.core.content.ContextCompat.getColor(c, R.color.c_text_sub));
-        pill.addView(plus, new LinearLayout.LayoutParams(px(26), px(26)));
+        pill.addView(plus, new LinearLayout.LayoutParams(px(30), px(30)));
         box.addView(pill, new LinearLayout.LayoutParams(0, -2, 1f));
         root.addView(box, new LinearLayout.LayoutParams(-1, -2));
         // পুরো বক্স/প্লাস/Reply — যেখানেই চাপি একই শিট খুলবে (listener bind()-এ বসে)

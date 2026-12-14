@@ -29,12 +29,13 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.VH> {
     // পোস্ট কার্ডের নামের সাইজ (sp) ও ছবির সাইজ (dp): ছোট/বড় করতে এই দুটো সংখ্যা বদলান
     private static final float NAME_SP = 16.0f;
     private static final float GROUP_SP = 15.0f;   // গ্রুপের নামের সাইজ
+    private static final float SHARE_TEXT_SP = 15.0f; // শেয়ার করা পোস্টের ক্যাপশন (একদম ছোট)
     private static final float PHOTO_TEXT_SP = 15.0f; // ছবিসহ পোস্টের লেখা (ফেসবুকের মতো ছোট)
     private static final int AVATAR_DP = 44;
     // তিন ডট (⋮) মেনুর সাইজ (dp)
     private static final int MENU_DP = 30;
     // নিচের সারি: লাইক/কমেন্ট/শেয়ার আইকন, ভিউজ-চোখ ও রিঅ্যাকশন আইকন — সব একই সাইজ (dp); লেখার সাইজ (sp)
-    private static final int BAR_ICON_DP = 22;
+    private static final int BAR_ICON_DP = 26;
     private static final float BAR_TEXT_SP = 14.0f;
 
     private final Actions actions;
@@ -154,6 +155,7 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.VH> {
         ss.setSpan(new ForegroundColorSpan(col(h.name, R.color.h_link)), 3, ss.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         ss.setSpan(new StyleSpan(Typeface.BOLD), 3, ss.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         h.followBtn.setText(ss);
+        placeFollow(h);
         h.followBtn.setVisibility(View.VISIBLE);
         h.followBtn.setOnClickListener(v -> {
             if (!Net.check(v.getContext())) return;
@@ -170,6 +172,47 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.VH> {
                 }
             });
         });
+    }
+
+    /**
+     * নাম ছোট হলে ". Follow" নামের পরেই (আগের মতো); নাম লম্বা হলে ভেঙে না গিয়ে নিচের সারিতে,
+     * প্রাইভেসি গ্লোবের (Public) ঠিক পরে ছোট করে বসে।
+     */
+    private void placeFollow(final VH h) {
+        if (h.followBtn == null || h.privacy == null || h.name == null) return;
+        if (!(h.name.getParent() instanceof ViewGroup) || !(h.privacy.getParent() instanceof ViewGroup)) return;
+        ViewGroup top = (ViewGroup) h.name.getParent();      // নামের সারি
+        ViewGroup low = (ViewGroup) h.privacy.getParent();   // সময় + গ্লোব সারি
+        float d = h.name.getResources().getDisplayMetrics().density;
+        int screenW = h.name.getResources().getDisplayMetrics().widthPixels;
+        // হেডারের নাম-কলামের জায়গা: স্ক্রিন − (প্যাডিং + অ্যাভাটার + মার্জিন + ৩-ডট/ব্যাজ)
+        float avail = screenW - (10 + 4 + 46 + 10 + 40 + 40) * d;
+        float nameW = h.name.getPaint().measureText(String.valueOf(h.name.getText()));
+        float verW = (h.verified != null && h.verified.getVisibility() == View.VISIBLE) ? 22 * d : 0;
+        float needTop = nameW + verW + 74 * d;   // নাম + ব্যাজ + ". Follow" বাটন
+        boolean below = needTop > avail;
+
+        ViewGroup now = (ViewGroup) h.followBtn.getParent();
+        ViewGroup want = below ? low : top;
+        if (now != want) {
+            if (now != null) now.removeView(h.followBtn);
+            want.addView(h.followBtn);
+        }
+        if (below) {
+            h.followBtn.setTextSize(2, 13f);
+            h.followBtn.setPadding(Math.round(2 * d), Math.round(1 * d), Math.round(6 * d), Math.round(1 * d));
+            h.followBtn.setIncludeFontPadding(false);
+            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) h.followBtn.getLayoutParams();
+            lp.setMarginStart(Math.round(2 * d));
+            h.followBtn.setLayoutParams(lp);
+        } else {
+            h.followBtn.setTextSize(2, 15f);
+            h.followBtn.setPadding(Math.round(4 * d), Math.round(4 * d), Math.round(8 * d), Math.round(4 * d));
+            h.followBtn.setIncludeFontPadding(true);
+            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) h.followBtn.getLayoutParams();
+            lp.setMarginStart(0);
+            h.followBtn.setLayoutParams(lp);
+        }
     }
 
     /** profiles/{uid}/verifiedBadge == true হলে নামের পাশে ব্যাজ (শুধু Home-স্টাইলে) */
@@ -584,6 +627,12 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.VH> {
             String orig = p.sharedName == null ? "someone" : p.sharedName;
             SpannableString ss = new SpannableString(who + " shared " + orig + "'s post");
             ss.setSpan(new StyleSpan(Typeface.NORMAL), who.length(), ss.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            // "shared" ও "'s post" কালো নামের সাথে মিশে না যায়: গাঢ় ধূসর (নাইট মোডে হালকা ধূসর)
+            int shDark = homeStyle ? col(h.name, R.color.h_text_sub) : 0xFF65676B;
+            int shEnd1 = who.length() + " shared ".length();
+            ss.setSpan(new ForegroundColorSpan(shDark), who.length(), shEnd1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            int tail = ss.length() - "'s post".length();
+            ss.setSpan(new ForegroundColorSpan(shDark), tail, ss.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             h.name.setText(ss);
         }
 
@@ -626,7 +675,7 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.VH> {
 
         String body = p.text == null ? "" : p.text;
         h.text.setText(collapsibleBody(h, p, body));
-        h.text.setTextSize(2, sizeFor(body.length()));
+        h.text.setTextSize(2, isShare ? SHARE_TEXT_SP : sizeFor(body.length()));   // শেয়ার করা পোস্টের ক্যাপশন ছোট
         final boolean hideNum = ReactionPrefs.hideCount(p.uid);
         h.likes.setText(hideNum ? "" : String.valueOf(p.likes));
         bindReactIcons(h, p, hideNum);
