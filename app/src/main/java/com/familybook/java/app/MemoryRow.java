@@ -60,7 +60,12 @@ final class MemoryRow {
                 + "&select=id,user_id,thumb_key,created_at&order=created_at.desc&limit=300";
         SupabaseRest.call("GET", path, null, null, true, r -> {
             if (g != gen || a.isFinishing()) return;
-            if (!r.ok()) { ensureDemo(a, row); return; }   // নেট/সার্ভার সমস্যা: ডেমো কার্ডই থাকবে
+            if (!r.ok()) {
+                android.widget.Toast.makeText(a, "Couldn't load Memories: " + SupabaseRest.errorText(r),
+                        android.widget.Toast.LENGTH_LONG).show();   // নেট/সার্ভার সমস্যা: ডেমো কার্ডই থাকবে
+                ensureDemo(a, row);
+                return;
+            }
             LinkedHashMap<String, Entry> map = new LinkedHashMap<>();
             try {
                 JSONArray arr = new JSONArray(r.body);

@@ -943,6 +943,18 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.VH> {
             return;
         }
         PostImage.bind(h.photo, p);
+        // লং ভিডিও: থাম্বনেইলের উপর প্লে আইকন, ট্যাপে চালায় (রিসাইকেল হওয়া কার্ডে আইকন মুছি)
+        if (android.os.Build.VERSION.SDK_INT >= 23) h.photo.setForeground(null);
+        if (PostExtras.isVideo(p.id)) {
+            if (android.os.Build.VERSION.SDK_INT >= 23) {
+                android.graphics.drawable.LayerDrawable play = new android.graphics.drawable.LayerDrawable(
+                        new android.graphics.drawable.Drawable[]{h.photo.getResources().getDrawable(android.R.drawable.ic_media_play)});
+                play.setLayerGravity(0, android.view.Gravity.CENTER);
+                h.photo.setForeground(play);
+            }
+            h.photo.setOnTouchListener(null);
+            h.photo.setOnClickListener(v -> VideoPlayActivity.open(v.getContext(), p.id));
+        }
         boolean has = PostImage.get(p.id) != null;
         // "uploaded a short" পোস্ট: ছবির জায়গায় অটো-প্লে ভিডিও কার্ড (ট্যাপে ফুল-স্ক্রিন, ডানে-নিচে মিউট)
         if (h.shortView != null) {

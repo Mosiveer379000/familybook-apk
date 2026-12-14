@@ -121,6 +121,11 @@ public final class PostExtras {
     }
 
     /** এই পোস্টটা "X uploaded a short" ফিড-পোস্ট কি না */
+    public static boolean isVideo(String postId) {
+        String a = postId == null ? null : ACTIVITIES.get(postId);
+        return a != null && a.equals(ProfilePhotoPost.MARK + LongVideoActivity.PHRASE);
+    }
+
     public static boolean isShort(String postId) {
         String a = postId == null ? null : ACTIVITIES.get(postId);
         return a != null && a.equals(ProfilePhotoPost.MARK + ShortUploader.SHORT_PHRASE);
@@ -129,7 +134,7 @@ public final class PostExtras {
     /** "X updated his profile picture / cover photo" পোস্ট কি না (Short পোস্ট নয়) */
     public static boolean isProfilePhoto(String postId) {
         String a = postId == null ? null : ACTIVITIES.get(postId);
-        return a != null && a.startsWith(ProfilePhotoPost.MARK) && !isShort(postId);
+        return a != null && a.startsWith(ProfilePhotoPost.MARK) && !isShort(postId) && !isVideo(postId);
     }
 
     /** সাধারণ লেখা (স্টাইল ছাড়া): " — 😊 feeling happy with X at Y." / কিছু না থাকলে null */

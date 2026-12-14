@@ -1243,7 +1243,8 @@ public class DashboardActivity extends AppCompatActivity {
             String bday = m == null ? null : str(m, "birthday_for");
             String shared = str(c, "shared_post_id");
             String kind;
-            if (act != null && act.contains(ShortUploader.SHORT_PHRASE)) kind = "short";
+            if (statsVideoPosts.contains(c.optString("id"))) kind = "video";
+            else if (act != null && act.contains(ShortUploader.SHORT_PHRASE)) kind = "short";
             else if (act != null && act.startsWith(ProfilePhotoPost.MARK)) kind = "profile";
             else if (shared != null && !shared.isEmpty()) kind = "shared";
             else if (bday != null && !bday.isEmpty()) kind = "birthday";
@@ -1513,7 +1514,7 @@ public class DashboardActivity extends AppCompatActivity {
 
         /** লং ভিডিও (২-৩ মিনিট): ক্যামেরা নয়, পোস্টের গ্যালারি থেকে সরাসরি ভিডিও বাছাই */
         @JavascriptInterface public void composeVideo() {
-            h.post(() -> startActivity(new Intent(DashboardActivity.this, NewPostActivity.class).putExtra("pickVideo", true)));
+            h.post(() -> startActivity(new Intent(DashboardActivity.this, LongVideoActivity.class)));
         }
 
         /** নতুন Memory (২৪ ঘণ্টা) — সাপ্তাহিক ছবি/Memory কোটা মেনে */

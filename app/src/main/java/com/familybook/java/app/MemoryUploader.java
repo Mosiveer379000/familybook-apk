@@ -175,6 +175,10 @@ final class MemoryUploader {
                .put("tag_ids", meta.optJSONArray("tag_ids") == null ? new JSONArray() : meta.optJSONArray("tag_ids"))
                .put("tag_names", meta.optJSONArray("tag_names") == null ? new JSONArray() : meta.optJSONArray("tag_names"))
                .put("privacy", meta.optString("privacy", "public"));
+            // মেয়াদ অ্যাপ থেকেই দিই: ডাটাবেসে ডিফল্ট না থাকলে expires_at ফাঁকা থেকে Memory সারিতে আসে না
+            java.text.SimpleDateFormat iso = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.US);
+            iso.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+            row.put("expires_at", iso.format(new java.util.Date(System.currentTimeMillis() + 24L * 60 * 60 * 1000)));
             // নতুন কলাম: শুধু মান থাকলে পাঠাই (SQL চালানোর আগেও পুরনো আপলোড ভাঙে না)
             if (meta.optBoolean("ai_level", false)) row.put("ai_level", true);
             if (!meta.optString("music_title", "").isEmpty()) row.put("music_title", meta.optString("music_title"));
