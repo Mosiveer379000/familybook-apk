@@ -1,0 +1,2775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FamilyBook - Video Settings</title>
+  <style>
+    /* ==========================================================================
+       1. CSS Reset & Design Tokens (Self-Contained Light Mode)
+       ========================================================================== */
+    :root {
+      --bg-page: #f3f4f6;
+      --bg-app: #ffffff;
+      --bg-surface: #f9fafb;
+      --bg-hover: #f3f4f6;
+      --bg-chip: #eff6ff;
+      --text-primary: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #9ca3af;
+      --border-strong: #374151;
+      --border-input: #6b7280;
+      --border-subtle: #e5e7eb;
+      --fb-blue: #1877f2;
+      --fb-blue-dark: #1464d0;
+      --fb-blue-soft: rgba(24, 119, 242, 0.12);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.12);
+      --success: #16a34a;
+      --shadow-sheet: 0 -10px 30px rgba(0, 0, 0, 0.22);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.35;
+      overflow-x: hidden;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    /* ==========================================================================
+       2. Compact App Shell Layout
+       ========================================================================== */
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.06);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Top Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 12px 5px;
+      background-color: var(--bg-app);
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .icon-btn:active {
+      background-color: var(--bg-hover);
+      transform: scale(0.94);
+    }
+
+    .header-spacer {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+    }
+
+    .header-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .header-title {
+      font-size: 17.5px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       3. Strict 16:9 Thumbnail Preview Card (Compact Centered Box)
+       ========================================================================== */
+    .preview-section {
+      padding: 2px 14px 8px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .preview-frame {
+      border: 1.5px solid var(--border-strong);
+      border-radius: 13px;
+      padding: 2.5px;
+      background-color: var(--bg-app);
+      width: 100%;
+      max-width: 244px;
+    }
+
+    .preview-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 9.5px;
+      overflow: hidden;
+      background: radial-gradient(circle at 52% 76%, rgba(255, 252, 224, 0.92) 0%, rgba(190, 205, 195, 0.45) 14%, rgba(45, 58, 56, 0.65) 36%, rgba(8, 12, 15, 0.98) 72%);
+      user-select: none;
+    }
+
+    .preview-stage svg.highway-art,
+    .preview-stage img.custom-thumb {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .preview-stage img.custom-thumb {
+      z-index: 2;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .selected-video-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 260px;
+      padding: 2px 9px;
+      border-radius: 9999px;
+      background-color: var(--bg-chip);
+      border: 1px solid rgba(24, 119, 242, 0.25);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--fb-blue);
+    }
+
+    .selected-video-pill-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .overlay-captions {
+      position: relative;
+      z-index: 3;
+      padding: 6px 8px 0;
+      text-align: center;
+      pointer-events: none;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+    }
+
+    .overlay-bn {
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .overlay-en {
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+
+    .overlay-bang {
+      color: #dc2626;
+      font-weight: 800;
+    }
+
+    .thumbnail-btn {
+      position: absolute;
+      right: 6px;
+      bottom: 6px;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background-color: rgba(63, 63, 70, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .thumbnail-btn:active {
+      transform: scale(0.95);
+      background-color: rgba(39, 39, 42, 0.95);
+    }
+
+    /* ==========================================================================
+       4. Compact Caption & Auto-Chip Hashtag Inputs
+       ========================================================================== */
+    .inputs-section {
+      padding: 0 14px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .input-row-top {
+      align-items: flex-start;
+    }
+
+    .input-label {
+      width: 74px;
+      flex-shrink: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .input-label-top {
+      padding-top: 5px;
+    }
+
+    .pill-input {
+      flex: 1;
+      min-width: 0;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 9999px;
+      border: 1.5px solid var(--border-input);
+      background-color: transparent;
+      font-size: 13px;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .pill-input:focus {
+      border-color: var(--fb-blue);
+    }
+
+    .pill-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .hashtag-pill-wrap {
+      flex: 1;
+      min-width: 0;
+      min-height: 30px;
+      padding: 3px 10px;
+      border-radius: 15px;
+      border: 1.5px solid var(--border-input);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      cursor: text;
+      transition: border-color 0.15s ease;
+    }
+
+    .hashtag-pill-wrap:focus-within {
+      border-color: var(--fb-blue);
+    }
+
+    .hashtag-chips-slot {
+      display: contents;
+    }
+
+    .hashtag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      max-width: 100%;
+      padding: 1px 7px;
+      border-radius: 9999px;
+      background-color: var(--bg-chip);
+      border: 1px solid rgba(24, 119, 242, 0.28);
+      color: var(--fb-blue);
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .hashtag-chip-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .hashtag-chip-remove {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--fb-blue);
+      flex-shrink: 0;
+    }
+
+    .hashtag-active-entry {
+      display: inline-flex;
+      align-items: center;
+      flex: 1;
+      min-width: 72px;
+    }
+
+    .fixed-hash-symbol {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-primary);
+      user-select: none;
+      margin-right: 2px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .hashtag-inner-input {
+      flex: 1;
+      width: 100%;
+      min-width: 50px;
+      height: 20px;
+      border: none;
+      background: transparent;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .hashtag-inner-input::placeholder {
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       5. Compact Settings List Rows
+       ========================================================================== */
+    .settings-list {
+      padding: 0 14px;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .setting-row {
+      width: 100%;
+      min-height: 33px;
+      padding: 4px 4px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      text-align: left;
+      transition: background-color 0.15s ease;
+    }
+
+    .setting-row:active {
+      background-color: var(--bg-hover);
+    }
+
+    .setting-row-static {
+      width: 100%;
+      min-height: 33px;
+      padding: 4px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .setting-row-playlists {
+      align-items: flex-start;
+    }
+
+    .row-label {
+      width: 118px;
+      flex-shrink: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .row-label.muted {
+      color: var(--text-muted);
+    }
+
+    .row-label-top {
+      padding-top: 3px;
+    }
+
+    .row-value {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .row-value-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .text-blue {
+      color: var(--fb-blue);
+      font-weight: 600;
+    }
+
+    .text-muted-inline {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .chevron-icon {
+      width: 15px;
+      height: 15px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    /* Monetization Switch */
+    .monetization-wrap {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mono-switch {
+      position: relative;
+      width: 34px;
+      height: 15px;
+      border-radius: 4px;
+      background-color: #71717a;
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease;
+      padding: 0;
+    }
+
+    .mono-switch.active {
+      background-color: var(--fb-blue);
+    }
+
+    .mono-thumb {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background-color: #d4d4d8;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      transform: translateX(0);
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .mono-switch.active .mono-thumb {
+      transform: translateX(17px);
+      background-color: #ffffff;
+    }
+
+    .mono-status {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--success);
+    }
+
+    /* Playlists Area */
+    .playlists-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .create-playlist-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: 6px;
+      background-color: var(--fb-blue-soft);
+      border: 1px solid rgba(24, 119, 242, 0.28);
+      color: var(--fb-blue);
+      font-size: 12.5px;
+      font-weight: 700;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .create-playlist-btn:active {
+      transform: scale(0.95);
+    }
+
+    .saved-playlists-list {
+      width: 100%;
+      margin-top: 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .saved-playlists-list:empty {
+      display: none;
+    }
+
+    .playlist-card {
+      width: 100%;
+      min-width: 0;
+      padding: 4px 7px;
+      border-radius: 7px;
+      border: 1.5px solid var(--border-subtle);
+      background-color: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .playlist-card.selected {
+      border-color: var(--fb-blue);
+      background-color: var(--bg-chip);
+    }
+
+    .playlist-card-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .playlist-icon-badge {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      background-color: var(--border-subtle);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .playlist-card.selected .playlist-icon-badge {
+      background-color: var(--fb-blue);
+      color: #ffffff;
+    }
+
+    .playlist-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .playlist-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .playlist-sub {
+      font-size: 10px;
+      color: var(--text-secondary);
+    }
+
+    .playlist-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .playlist-check-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background-color: var(--fb-blue-soft);
+      color: var(--fb-blue);
+      white-space: nowrap;
+    }
+
+    .playlist-delete-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .playlist-delete-btn:active {
+      color: var(--danger);
+      background-color: var(--danger-soft);
+    }
+
+    /* Topic Selector Box with Blue Square on Right */
+    .topic-slot {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .topic-box-btn {
+      min-width: 112px;
+      max-width: 100%;
+      height: 26px;
+      padding: 0 6px 0 8px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border-input);
+      background-color: var(--bg-app);
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 0.15s ease;
+    }
+
+    .topic-box-btn:active,
+    .topic-box-btn:focus {
+      border-color: var(--fb-blue);
+    }
+
+    .topic-box-text {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .topic-blue-square {
+      width: 13px;
+      height: 13px;
+      border-radius: 2.5px;
+      background-color: var(--fb-blue);
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       6. Compact Footer Share Button
+       ========================================================================== */
+    .app-footer {
+      padding: 12px 16px 14px;
+      display: flex;
+      justify-content: flex-end;
+      width: 100%;
+    }
+
+    .share-btn {
+      padding: 7px 28px;
+      border-radius: 9999px;
+      background-color: var(--fb-blue);
+      color: #ffffff;
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      box-shadow: 0 3px 10px rgba(24, 119, 242, 0.3);
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .share-btn:active {
+      transform: scale(0.95);
+      background-color: var(--fb-blue-dark);
+    }
+
+    /* ==========================================================================
+       7. Modal Bottom Sheet Overlay
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background-color: rgba(0, 0, 0, 0.52);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    @media (min-width: 520px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      background-color: var(--bg-app);
+      border-radius: 20px 20px 0 0;
+      box-shadow: var(--shadow-sheet);
+      border-top: 1px solid var(--border-subtle);
+      overflow: hidden;
+      animation: sheetSlideUp 0.2s ease-out forwards;
+    }
+
+    @media (min-width: 520px) {
+      .modal-sheet {
+        border-radius: 20px;
+        border: 1px solid var(--border-subtle);
+      }
+    }
+
+    @keyframes sheetSlideUp {
+      from {
+        transform: translateY(32px);
+        opacity: 0.5;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .sheet-handle-bar {
+      display: flex;
+      justify-content: center;
+      padding-top: 9px;
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 9999px;
+      background-color: var(--border-subtle);
+    }
+
+    .sheet-header {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sheet-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .sheet-body {
+      padding: 14px 16px;
+      max-height: 68vh;
+      overflow-y: auto;
+    }
+
+    /* Modal Form & Search Controls */
+    .search-box-wrap {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .search-box-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-box-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 34px 0 36px;
+      border-radius: 9999px;
+      border: 1.5px solid var(--border-subtle);
+      background-color: var(--bg-surface);
+      font-size: 13.5px;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .search-box-input:focus {
+      border-color: var(--fb-blue);
+      background-color: var(--bg-app);
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .chips-wrap:empty {
+      display: none;
+    }
+
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      background-color: var(--bg-chip);
+      border: 1px solid rgba(24, 119, 242, 0.25);
+      color: var(--fb-blue);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .tag-chip-remove {
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--fb-blue);
+    }
+
+    .option-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .option-item-btn {
+      width: 100%;
+      min-width: 0;
+      padding: 10px 12px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      background-color: var(--bg-app);
+      border: 1px solid transparent;
+      transition: background-color 0.12s ease;
+    }
+
+    .option-item-btn:active {
+      background-color: var(--bg-hover);
+    }
+
+    .option-item-btn.active {
+      background-color: var(--bg-chip);
+      border-color: rgba(24, 119, 242, 0.3);
+      color: var(--fb-blue);
+    }
+
+    /* Previously Saved Playlist Items in Modal */
+    .saved-modal-divider {
+      margin-top: 14px;
+      margin-bottom: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .saved-modal-card {
+      width: 100%;
+      min-width: 0;
+      padding: 9px 11px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border-subtle);
+      background-color: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .saved-modal-card.active {
+      border-color: var(--fb-blue);
+      background-color: var(--bg-chip);
+    }
+
+    .saved-modal-select {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .saved-modal-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background-color: var(--border-subtle);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .saved-modal-card.active .saved-modal-icon {
+      background-color: var(--fb-blue);
+      color: #ffffff;
+    }
+
+    .saved-modal-trash {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .saved-modal-trash:active {
+      background-color: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .person-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .person-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .person-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .person-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .person-name.blue {
+      color: var(--fb-blue);
+    }
+
+    .person-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .check-square {
+      width: 19px;
+      height: 19px;
+      border-radius: 5px;
+      border: 1.5px solid var(--border-input);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: transparent;
+      flex-shrink: 0;
+    }
+
+    .check-square.checked {
+      background-color: var(--fb-blue);
+      border-color: var(--fb-blue);
+      color: #ffffff;
+    }
+
+    .primary-modal-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 10px 16px;
+      border-radius: 9999px;
+      background-color: var(--fb-blue);
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 700;
+      text-align: center;
+      box-shadow: 0 3px 10px rgba(24, 119, 242, 0.25);
+    }
+
+    .primary-modal-btn:active {
+      background-color: var(--fb-blue-dark);
+    }
+
+    .secondary-modal-btn {
+      flex: 1;
+      padding: 10px 16px;
+      border-radius: 9999px;
+      border: 1.5px solid var(--border-subtle);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-size: 14.5px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .field-control {
+      width: 100%;
+      height: 40px;
+      padding: 0 13px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border-subtle);
+      background-color: var(--bg-surface);
+      font-size: 13.5px;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .field-control:focus {
+      border-color: var(--fb-blue);
+      background-color: var(--bg-app);
+    }
+
+    .quick-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .quick-pill {
+      padding: 5px 11px;
+      border-radius: 9999px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-surface);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .quick-pill.active {
+      border-color: var(--fb-blue);
+      background-color: var(--bg-chip);
+      color: var(--fb-blue);
+    }
+
+    .feeling-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+
+    .summary-card {
+      padding: 12px;
+      border-radius: 12px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 13px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .summary-key {
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .summary-val {
+      font-weight: 600;
+      color: var(--text-primary);
+      text-align: right;
+      word-break: break-word;
+      min-width: 0;
+    }
+
+    .summary-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 200;
+      padding: 9px 16px;
+      border-radius: 9999px;
+      background-color: #18181b;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div>
+      <!-- 1. Top Header -->
+      <header class="app-header">
+        <button type="button" id="backBtn" class="icon-btn" aria-label="Back to Video Picker">
+          <svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+
+        <div class="header-title-wrap">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <rect x="2.5" y="5.5" width="13.5" height="13" rx="2.5" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 10l5.2-3.2a.8.8 0 011.3.68v9.04a.8.8 0 01-1.3.68L16 14" />
+          </svg>
+          <h1 class="header-title">Video Settings</h1>
+        </div>
+
+        <div class="header-spacer" aria-hidden="true"></div>
+      </header>
+
+      <!-- 2. Strict 16:9 Thumbnail Preview Card -->
+      <section class="preview-section">
+        <div class="preview-frame">
+          <div class="preview-stage">
+            <img id="customThumbImg" class="custom-thumb hidden" src="" alt="Custom 16:9 Thumbnail" />
+
+            <!-- Default Foggy Night Highway Illustration -->
+            <svg id="defaultHighwaySvg" class="highway-art" viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <radialGradient id="beamGlow" cx="54%" cy="78%" r="48%">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+                  <stop offset="18%" stop-color="#fef9c3" stop-opacity="0.65" />
+                  <stop offset="45%" stop-color="#94a3b8" stop-opacity="0.22" />
+                  <stop offset="100%" stop-color="#050709" stop-opacity="0" />
+                </radialGradient>
+                <radialGradient id="sideGlow" cx="40%" cy="80%" r="22%">
+                  <stop offset="0%" stop-color="#fde047" stop-opacity="0.85" />
+                  <stop offset="100%" stop-color="#fde047" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="asphaltGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#1e293b" stop-opacity="0.45" />
+                  <stop offset="100%" stop-color="#cbd5e1" stop-opacity="0.88" />
+                </linearGradient>
+              </defs>
+              <rect width="400" height="225" fill="#06090c" />
+              <path d="M0,176 Q35,98 85,112 Q125,115 145,162 L145,202 L0,202 Z" fill="#0d1317" />
+              <circle cx="95" cy="142" r="36" fill="#131c21" opacity="0.8" />
+              <rect width="400" height="225" fill="url(#beamGlow)" />
+              <rect width="400" height="225" fill="url(#sideGlow)" />
+              <polygon points="165,176 235,176 325,225 95,225" fill="url(#asphaltGrad)" />
+              <g fill="#cbd5e1" opacity="0.85">
+                <rect x="6" y="184" width="5" height="36" />
+                <rect x="18" y="186" width="4.5" height="33" />
+                <rect x="30" y="188" width="4" height="30" />
+                <rect x="42" y="190" width="3.5" height="27" />
+                <rect x="54" y="191" width="3" height="24" />
+                <rect x="66" y="192" width="2.5" height="21" />
+                <rect x="78" y="193" width="2" height="18" />
+                <rect x="90" y="194" width="2" height="15" />
+                <polygon points="0,190 115,198 115,202 0,197" fill="#e2e8f0" />
+              </g>
+              <circle cx="158" cy="193" r="3" fill="#fef08a" />
+              <circle cx="165" cy="193" r="2.5" fill="#fef08a" />
+              <ellipse cx="215" cy="191" rx="7" ry="4.5" fill="#ffffff" />
+              <ellipse cx="215" cy="191" rx="18" ry="10" fill="#ffffff" opacity="0.45" />
+            </svg>
+
+            <div id="overlayCaptions" class="overlay-captions">
+              <div class="overlay-bn">দুপুর ২:৫০</div>
+              <div class="overlay-en">Narshingdi <span class="overlay-bang">!!</span></div>
+            </div>
+
+            <input type="file" id="thumbFileInput" accept="image/*" class="hidden" />
+
+            <button type="button" id="thumbPickerBtn" class="thumbnail-btn">
+              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
+              </svg>
+              <span>Thumbnail</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Indicator showing selected video info from Video Picker -->
+        <div id="selectedVideoBadge" class="selected-video-pill hidden">
+          <span>🎬</span>
+          <span id="selectedVideoNameText" class="selected-video-pill-name"></span>
+          <span id="selectedVideoDurText"></span>
+        </div>
+      </section>
+
+      <!-- 3. Caption & Auto-Chip Hashtag Inputs -->
+      <section class="inputs-section">
+        <div class="input-row">
+          <label for="captionInput" class="input-label">Caption</label>
+          <input
+            type="text"
+            id="captionInput"
+            class="pill-input"
+            placeholder="Write a caption..."
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="input-row input-row-top">
+          <label for="hashtagInput" class="input-label input-label-top">Hashtag</label>
+          <div id="hashtagPillBox" class="hashtag-pill-wrap">
+            <div id="hashtagChipsSlot" class="hashtag-chips-slot"></div>
+            <div class="hashtag-active-entry">
+              <span class="fixed-hash-symbol">#</span>
+              <input
+                type="text"
+                id="hashtagInput"
+                class="hashtag-inner-input"
+                placeholder="Narshingdi"
+                autocomplete="off"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Settings List Rows -->
+      <section class="settings-list" id="settingsList">
+        <!-- Privacy -->
+        <button type="button" class="setting-row" data-action="privacy">
+          <span class="row-label">Privacy</span>
+          <span class="row-value">
+            <span id="privacyIconSlot">
+              <svg width="14" height="14" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM4.332 8.027a6.012 6.012 0 011.912-2.706C6.512 5.73 6.974 6 7.5 6A1.5 1.5 0 019 7.5V8a2 2 0 004 0 2 2 0 011.523-1.943A5.977 5.977 0 0116 10c0 .34-.028.675-.083 1H15a2 2 0 00-2 2v2.197A5.973 5.973 0 0110 16v-2a2 2 0 00-2-2 2 2 0 01-2-2 2 2 0 00-1.668-1.973z" clip-rule="evenodd" />
+              </svg>
+            </span>
+            <span id="privacyValueText" class="row-value-text">Public</span>
+          </span>
+          <svg class="chevron-icon" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+
+        <!-- Location -->
+        <button type="button" class="setting-row" data-action="location">
+          <span class="row-label">Location</span>
+          <span class="row-value">
+            <span id="locationValueText" class="row-value-text">Chittagong</span>
+          </span>
+          <svg class="chevron-icon" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+
+        <!-- Music -->
+        <button type="button" class="setting-row" data-action="music">
+          <span class="row-label muted">Music</span>
+          <span class="row-value">
+            <span id="musicValueText" class="row-value-text">Video already has sound.</span>
+          </span>
+          <svg class="chevron-icon" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+
+        <!-- Tag -->
+        <button type="button" class="setting-row" data-action="tag">
+          <span class="row-label">Tag</span>
+          <span class="row-value" id="tagValueSlot">
+            <span class="text-blue">Hafiz, Khadiza, &amp;</span>
+            <span class="text-muted-inline">3 Othera.</span>
+          </span>
+          <svg class="chevron-icon" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+
+        <!-- Colleboration -->
+        <button type="button" class="setting-row" data-action="collaboration">
+          <span class="row-label">Colleboration</span>
+          <span class="row-value">
+            <span id="collabValueText" class="row-value-text text-blue">Mohammad Masud</span>
+          </span>
+          <svg class="chevron-icon" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+
+        <!-- Feeling-activity -->
+        <button type="button" class="setting-row" data-action="feeling">
+          <span class="row-label">Feeling-activity</span>
+          <span class="row-value" id="feelingValueSlot">
+            <span class="text-muted-inline">feeling</span>
+            <span>❤️</span>
+            <span class="text-muted-inline">Loved</span>
+          </span>
+          <svg class="chevron-icon" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+
+        <!-- Monitization -->
+        <div class="setting-row-static">
+          <span class="row-label">Monitization</span>
+          <div class="monetization-wrap">
+            <button
+              type="button"
+              id="monetizationBtn"
+              class="mono-switch"
+              role="switch"
+              aria-checked="false"
+              aria-label="Toggle Monitization"
+            >
+              <span class="mono-thumb"></span>
+            </button>
+            <span id="monetizationLabel" class="mono-status hidden">Enabled</span>
+          </div>
+        </div>
+
+        <!-- Playlists -->
+        <div class="setting-row-static setting-row-playlists">
+          <span class="row-label row-label-top">Playlists</span>
+          <div class="playlists-col">
+            <button type="button" id="openCreatePlaylistBtn" class="create-playlist-btn">
+              <span>Create+</span>
+            </button>
+            <div id="savedPlaylistsList" class="saved-playlists-list"></div>
+          </div>
+        </div>
+
+        <!-- Topic -->
+        <div class="setting-row-static">
+          <span class="row-label">Topic</span>
+          <div class="topic-slot">
+            <button type="button" id="openTopicBtn" class="topic-box-btn" aria-label="Select Topic">
+              <span id="topicSelectedText" class="topic-box-text"></span>
+              <span class="topic-blue-square"></span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 5. Footer Share Button -->
+    <footer class="app-footer">
+      <button type="button" id="shareBtn" class="share-btn">Share</button>
+    </footer>
+  </div>
+
+  <!-- ==========================================================================
+       Bottom Sheet Modal
+       ========================================================================== -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div id="modalSheet" class="modal-sheet">
+      <div class="sheet-handle-bar">
+        <div class="sheet-handle"></div>
+      </div>
+      <div class="sheet-header">
+        <h2 id="modalTitle" class="sheet-title">Select Option</h2>
+        <button type="button" id="modalCloseBtn" class="icon-btn" aria-label="Close">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="modalBody" class="sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="toast">Updated</div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         1. Safe Storage & Directory Data
+         ======================================================================== */
+      var STORAGE_KEY = "familybook_saved_playlists_v1";
+      var SELECTED_VIDEO_KEY = "selectedVideoData";
+      var memoryPlaylists = [];
+
+      function safeReadPlaylists() {
+        try {
+          if (window.localStorage) {
+            var raw = window.localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+              var parsed = JSON.parse(raw);
+              if (Array.isArray(parsed)) {
+                memoryPlaylists = parsed;
+                return parsed.slice();
+              }
+            }
+          }
+        } catch (err) {
+          // Ignore storage access errors in restricted environments
+        }
+        return memoryPlaylists.slice();
+      }
+
+      function safeWritePlaylists(list) {
+        memoryPlaylists = Array.isArray(list) ? list.slice() : [];
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(memoryPlaylists));
+          }
+        } catch (err) {
+          // Ignore quota/sandbox errors in restricted environments
+        }
+      }
+
+      function readSelectedVideoFromPicker() {
+        try {
+          var raw =
+            (window.sessionStorage && window.sessionStorage.getItem(SELECTED_VIDEO_KEY)) ||
+            (window.localStorage && window.localStorage.getItem(SELECTED_VIDEO_KEY));
+          if (raw) {
+            return JSON.parse(raw);
+          }
+        } catch (err) {
+          // Ignore storage errors
+        }
+        return null;
+      }
+
+      function formatDuration(seconds) {
+        var total = Math.floor(Number(seconds) || 0);
+        var mins = Math.floor(total / 60);
+        var secs = total % 60;
+        return String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+      }
+
+      var PRIVACY_OPTIONS = [
+        { id: "Public", desc: "Anyone on or off FamilyBook" },
+        { id: "Friends", desc: "Your FamilyBook friends only" },
+        { id: "Only Me", desc: "Only you can view this video" }
+      ];
+
+      var QUICK_LOCATIONS = [
+        "Chittagong",
+        "Narshingdi",
+        "Dhaka",
+        "Sylhet",
+        "Cox's Bazar",
+        "Rajshahi",
+        "Khulna"
+      ];
+
+      var MUSIC_TRACKS = [
+        "Video already has sound.",
+        "Highway Night Breeze - Instrumental",
+        "Morning Vlog Acoustic - Chill Beat",
+        "Familybook Challenge Upbeat Loop",
+        "Peaceful Reflections Ambient"
+      ];
+
+      var PEOPLE_DIRECTORY = [
+        { name: "Hafiz", username: "@hafiz.fb", role: "Close Friend", color: "#2563eb" },
+        { name: "Khadiza", username: "@khadiza.official", role: "Family", color: "#db2777" },
+        { name: "Mohammad Masud", username: "@masud.creator", role: "Co-Creator", color: "#059669" },
+        { name: "Tanvir Ahmed", username: "@tanvir.vlog", role: "Videographer", color: "#7c3aed" },
+        { name: "Nusrat Jahan", username: "@nusrat.j", role: "Friend", color: "#ea580c" },
+        { name: "Rafiul Karim", username: "@rafiul.k", role: "Editor", color: "#0891b2" },
+        { name: "Sadia Afrin", username: "@sadia.afrin", role: "Friend", color: "#e11d48" },
+        { name: "Mahmudul Hasan", username: "@mahmud.h", role: "Collaborator", color: "#4f46e5" },
+        { name: "Farhana Yasmin", username: "@farhana.y", role: "Friend", color: "#0d9488" },
+        { name: "Ariful Islam", username: "@ariful.islam", role: "Friend", color: "#ca8a04" }
+      ];
+
+      var FEELING_OPTIONS = [
+        { emoji: "❤️", label: "Loved" },
+        { emoji: "😊", label: "Happy" },
+        { emoji: "🤩", label: "Excited" },
+        { emoji: "✨", label: "Blessed" },
+        { emoji: "🚗", label: "Traveling" },
+        { emoji: "🙏", label: "Grateful" },
+        { emoji: "😎", label: "Cool" },
+        { emoji: "🔥", label: "Motivated" }
+      ];
+
+      var TOPIC_OPTIONS = [
+        "Religious Teaching",
+        "Technical",
+        "Mathmstical",
+        "Scientific",
+        "Entertainment",
+        "Familybook Challenge.",
+        "Personal vlog.",
+        "Other."
+      ];
+
+      /* ========================================================================
+         2. Application State
+         ======================================================================== */
+      var initialPlaylists = safeReadPlaylists();
+      var incomingVideo = readSelectedVideoFromPicker();
+
+      var state = {
+        selectedVideo: incomingVideo,
+        thumbnailDataUrl: "",
+        caption: "",
+        hashtagList: [],
+        hashtags: "",
+        privacy: "Public",
+        location: "Chittagong",
+        music: "Video already has sound.",
+        taggedFriends: ["Hafiz", "Khadiza", "Nusrat Jahan", "Tanvir Ahmed", "Rafiul Karim"],
+        collaborator: "Mohammad Masud",
+        feelingEmoji: "❤️",
+        feelingLabel: "Loved",
+        monetization: false,
+        playlists: initialPlaylists,
+        selectedPlaylistId: initialPlaylists.length > 0 ? initialPlaylists[0].id : null,
+        topic: ""
+      };
+
+      /* ========================================================================
+         3. Helpers: HTML Escaping, Initials, Toast & Modal Bottom Sheet
+         ======================================================================== */
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function getInitials(name) {
+        var parts = String(name || "?").trim().split(/\s+/);
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+      }
+
+      function getSelectedPlaylist() {
+        if (!state.selectedPlaylistId) return null;
+        for (var i = 0; i < state.playlists.length; i++) {
+          if (state.playlists[i].id === state.selectedPlaylistId) {
+            return state.playlists[i];
+          }
+        }
+        return null;
+      }
+
+      var toastBox = document.getElementById("toastBox");
+      var toastTimer = null;
+
+      function showToast(msg) {
+        toastBox.textContent = msg;
+        toastBox.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastBox.classList.remove("show");
+        }, 2100);
+      }
+
+      var modalBackdrop = document.getElementById("modalBackdrop");
+      var modalTitle = document.getElementById("modalTitle");
+      var modalBody = document.getElementById("modalBody");
+      var modalCloseBtn = document.getElementById("modalCloseBtn");
+
+      function openModal(title, renderFn) {
+        modalTitle.textContent = title;
+        modalBody.innerHTML = "";
+        if (typeof renderFn === "function") {
+          renderFn(modalBody);
+        }
+        modalBackdrop.classList.remove("hidden");
+        // Ensure keyboard does not pop up automatically on modal open; only when user taps an input
+        if (document.activeElement && typeof document.activeElement.blur === "function") {
+          document.activeElement.blur();
+        }
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.add("hidden");
+        modalBody.innerHTML = "";
+      }
+
+      modalCloseBtn.addEventListener("click", closeModal);
+      modalBackdrop.addEventListener("click", function (e) {
+        if (e.target === modalBackdrop) {
+          closeModal();
+        }
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !modalBackdrop.classList.contains("hidden")) {
+          closeModal();
+        }
+      });
+
+      /* ========================================================================
+         4. Back Button -> Navigate to video_picker.html (Preserving Selection)
+         ======================================================================== */
+      var backBtn = document.getElementById("backBtn");
+      var customThumbImg = document.getElementById("customThumbImg");
+      var defaultHighwaySvg = document.getElementById("defaultHighwaySvg");
+      var overlayCaptions = document.getElementById("overlayCaptions");
+      var selectedVideoBadge = document.getElementById("selectedVideoBadge");
+      var selectedVideoNameText = document.getElementById("selectedVideoNameText");
+      var selectedVideoDurText = document.getElementById("selectedVideoDurText");
+
+      function applySelectedVideoInfo() {
+        if (!state.selectedVideo || !state.selectedVideo.name) {
+          selectedVideoBadge.classList.add("hidden");
+          return;
+        }
+        selectedVideoNameText.textContent = state.selectedVideo.name;
+        var durSec = state.selectedVideo.uploadDuration || state.selectedVideo.originalDuration || 0;
+        selectedVideoDurText.textContent = durSec > 0 ? "• " + formatDuration(durSec) : "";
+        selectedVideoBadge.classList.remove("hidden");
+      }
+
+      applySelectedVideoInfo();
+
+      backBtn.addEventListener("click", function () {
+        try {
+          if (state.selectedVideo) {
+            var serialized = JSON.stringify(state.selectedVideo);
+            if (window.sessionStorage) window.sessionStorage.setItem(SELECTED_VIDEO_KEY, serialized);
+            if (window.localStorage) window.localStorage.setItem(SELECTED_VIDEO_KEY, serialized);
+          }
+        } catch (err) {
+          // Ignore storage write errors
+        }
+
+        try {
+          window.location.href = "video_picker.html";
+          setTimeout(function () {
+            if (window.location.pathname && window.location.pathname.indexOf("video_picker.html") === -1) {
+              showToast("Returning to Video Picker (video_picker.html)");
+            }
+          }, 250);
+        } catch (navErr) {
+          showToast("Returning to Video Picker (video_picker.html)");
+        }
+      });
+
+      /* ========================================================================
+         5. Always 16:9 Thumbnail Upload & Auto-Crop via HTML5 Canvas (1280x720)
+         ======================================================================== */
+      var thumbPickerBtn = document.getElementById("thumbPickerBtn");
+      var thumbFileInput = document.getElementById("thumbFileInput");
+
+      thumbPickerBtn.addEventListener("click", function () {
+        thumbFileInput.click();
+      });
+
+      function cropImageTo16x9DataUrl(imgElement) {
+        var targetW = 1280;
+        var targetH = 720;
+        var targetRatio = targetW / targetH;
+        var srcW = imgElement.naturalWidth || imgElement.width || targetW;
+        var srcH = imgElement.naturalHeight || imgElement.height || targetH;
+        var srcRatio = srcW / srcH;
+
+        var cropW = srcW;
+        var cropH = srcH;
+        var cropX = 0;
+        var cropY = 0;
+
+        if (srcRatio > targetRatio) {
+          cropW = Math.round(srcH * targetRatio);
+          cropX = Math.round((srcW - cropW) / 2);
+        } else if (srcRatio < targetRatio) {
+          cropH = Math.round(srcW / targetRatio);
+          cropY = Math.round((srcH - cropH) / 2);
+        }
+
+        var canvas = document.createElement("canvas");
+        canvas.width = targetW;
+        canvas.height = targetH;
+        var ctx = canvas.getContext("2d");
+        ctx.drawImage(imgElement, cropX, cropY, cropW, cropH, 0, 0, targetW, targetH);
+        return canvas.toDataURL("image/jpeg", 0.9);
+      }
+
+      thumbFileInput.addEventListener("change", function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          var tempImg = new Image();
+          tempImg.onload = function () {
+            try {
+              var cropped16x9 = cropImageTo16x9DataUrl(tempImg);
+              state.thumbnailDataUrl = cropped16x9;
+              customThumbImg.src = cropped16x9;
+            } catch (err) {
+              state.thumbnailDataUrl = ev.target.result;
+              customThumbImg.src = ev.target.result;
+            }
+            customThumbImg.classList.remove("hidden");
+            defaultHighwaySvg.classList.add("hidden");
+            overlayCaptions.classList.add("hidden");
+            showToast("Thumbnail cropped to 16:9 (1280×720)");
+          };
+          tempImg.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+        thumbFileInput.value = "";
+      });
+
+      /* ========================================================================
+         6. Caption & Auto-Creating Hashtag Input (Permanent Bold # on Left)
+         ======================================================================== */
+      var captionInput = document.getElementById("captionInput");
+      var hashtagPillBox = document.getElementById("hashtagPillBox");
+      var hashtagChipsSlot = document.getElementById("hashtagChipsSlot");
+      var hashtagInput = document.getElementById("hashtagInput");
+
+      captionInput.addEventListener("input", function (e) {
+        state.caption = e.target.value;
+      });
+
+      hashtagPillBox.addEventListener("click", function (e) {
+        if (!e.target.closest(".hashtag-chip-remove")) {
+          hashtagInput.focus();
+        }
+      });
+
+      function renderHashtagChips() {
+        hashtagChipsSlot.innerHTML = "";
+        state.hashtagList.forEach(function (tag, idx) {
+          var chip = document.createElement("span");
+          chip.className = "hashtag-chip";
+          chip.innerHTML =
+            '<span class="hashtag-chip-label">#' +
+            escapeHtml(tag) +
+            '</span><button type="button" class="hashtag-chip-remove" aria-label="Remove hashtag">×</button>';
+          chip.querySelector("button").addEventListener("click", function (e) {
+            e.stopPropagation();
+            state.hashtagList.splice(idx, 1);
+            renderHashtagChips();
+            hashtagInput.focus();
+          });
+          hashtagChipsSlot.appendChild(chip);
+        });
+        hashtagInput.placeholder = state.hashtagList.length > 0 ? "Add another..." : "Narshingdi";
+      }
+
+      function commitHashtagToken(rawToken) {
+        var clean = (rawToken || "").replace(/^#+/, "").replace(/[\s,]+/g, "").trim();
+        if (!clean) return false;
+        var exists = state.hashtagList.some(function (t) {
+          return t.toLowerCase() === clean.toLowerCase();
+        });
+        if (!exists) {
+          state.hashtagList.push(clean);
+        }
+        renderHashtagChips();
+        return true;
+      }
+
+      hashtagInput.addEventListener("keydown", function (e) {
+        if (e.key === " " || e.key === "," || e.key === "Enter") {
+          var currentVal = hashtagInput.value.replace(/^#+/, "").trim();
+          if (currentVal.length > 0) {
+            e.preventDefault();
+            commitHashtagToken(currentVal);
+            hashtagInput.value = "";
+            state.hashtags = "";
+          } else if (e.key === " " || e.key === ",") {
+            e.preventDefault();
+          }
+        } else if (e.key === "Backspace" && hashtagInput.value === "" && state.hashtagList.length > 0) {
+          e.preventDefault();
+          var lastTag = state.hashtagList.pop();
+          renderHashtagChips();
+          hashtagInput.value = lastTag;
+          state.hashtags = lastTag;
+        }
+      });
+
+      hashtagInput.addEventListener("input", function (e) {
+        var val = e.target.value;
+        if (val.charAt(0) === "#") {
+          val = val.replace(/^#+/, "");
+        }
+        if (/[\s,]/.test(val)) {
+          var parts = val.split(/[\s,]+/);
+          var trailing = parts.pop() || "";
+          parts.forEach(function (part) {
+            commitHashtagToken(part);
+          });
+          val = trailing.replace(/^#+/, "");
+        }
+        e.target.value = val;
+        state.hashtags = val;
+      });
+
+      hashtagInput.addEventListener("blur", function () {
+        var pending = hashtagInput.value.replace(/^#+/, "").trim();
+        if (pending.length > 0) {
+          commitHashtagToken(pending);
+          hashtagInput.value = "";
+          state.hashtags = "";
+        }
+      });
+
+      /* ========================================================================
+         7. Row Display Updaters
+         ======================================================================== */
+      var privacyIconSlot = document.getElementById("privacyIconSlot");
+      var privacyValueText = document.getElementById("privacyValueText");
+      var locationValueText = document.getElementById("locationValueText");
+      var musicValueText = document.getElementById("musicValueText");
+      var tagValueSlot = document.getElementById("tagValueSlot");
+      var collabValueText = document.getElementById("collabValueText");
+      var feelingValueSlot = document.getElementById("feelingValueSlot");
+      var topicSelectedText = document.getElementById("topicSelectedText");
+
+      function updatePrivacyRow() {
+        privacyValueText.textContent = state.privacy;
+        if (state.privacy === "Public") {
+          privacyIconSlot.innerHTML =
+            '<svg width="14" height="14" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM4.332 8.027a6.012 6.012 0 011.912-2.706C6.512 5.73 6.974 6 7.5 6A1.5 1.5 0 019 7.5V8a2 2 0 004 0 2 2 0 011.523-1.943A5.977 5.977 0 0116 10c0 .34-.028.675-.083 1H15a2 2 0 00-2 2v2.197A5.973 5.973 0 0110 16v-2a2 2 0 00-2-2 2 2 0 01-2-2 2 2 0 00-1.668-1.973z" clip-rule="evenodd" /></svg>';
+        } else if (state.privacy === "Friends") {
+          privacyIconSlot.innerHTML =
+            '<svg width="14" height="14" fill="currentColor" viewBox="0 0 20 20"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" /></svg>';
+        } else {
+          privacyIconSlot.innerHTML =
+            '<svg width="14" height="14" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd" /></svg>';
+        }
+      }
+
+      function updateTagRow() {
+        var list = state.taggedFriends;
+        if (list.length === 0) {
+          tagValueSlot.innerHTML = '<span class="text-muted-inline">Tag friends</span>';
+        } else if (list.length === 1) {
+          tagValueSlot.innerHTML = '<span class="text-blue">' + escapeHtml(list[0]) + "</span>";
+        } else if (list.length === 2) {
+          tagValueSlot.innerHTML =
+            '<span class="text-blue">' + escapeHtml(list[0]) + ", " + escapeHtml(list[1]) + "</span>";
+        } else {
+          var others = list.length - 2;
+          tagValueSlot.innerHTML =
+            '<span class="text-blue">' +
+            escapeHtml(list[0]) +
+            ", " +
+            escapeHtml(list[1]) +
+            ", &amp;</span> " +
+            '<span class="text-muted-inline">' +
+            others +
+            " Othera.</span>";
+        }
+      }
+
+      /* ========================================================================
+         8. Single Active Playlist Renderer (Directly Beneath Create+)
+         ======================================================================== */
+      var savedPlaylistsList = document.getElementById("savedPlaylistsList");
+
+      function renderPlaylists() {
+        savedPlaylistsList.innerHTML = "";
+        var activePl = getSelectedPlaylist();
+        if (!activePl) {
+          state.selectedPlaylistId = null;
+          return;
+        }
+
+        var count = activePl.videoCount || 1;
+        var card = document.createElement("div");
+        card.className = "playlist-card selected";
+
+        card.innerHTML =
+          '<div class="playlist-card-left">' +
+          '  <div class="playlist-icon-badge">' +
+          '    <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">' +
+          '      <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h12M4 18h8m10-4v6m-3-3h6" />' +
+          "    </svg>" +
+          "  </div>" +
+          '  <div class="playlist-meta">' +
+          '    <div class="playlist-title">' +
+          escapeHtml(activePl.name) +
+          "</div>" +
+          '    <div class="playlist-sub">' +
+          count +
+          (count === 1 ? " video" : " videos") +
+          "</div>" +
+          "  </div>" +
+          "</div>" +
+          '<div class="playlist-card-actions">' +
+          '  <span class="playlist-check-pill">✓ Selected</span>' +
+          '  <button type="button" class="playlist-delete-btn" aria-label="Remove playlist from video">✕</button>' +
+          "</div>";
+
+        card.querySelector(".playlist-card-left").addEventListener("click", function () {
+          openCreatePlaylistSheet();
+        });
+
+        card.querySelector(".playlist-delete-btn").addEventListener("click", function (e) {
+          e.stopPropagation();
+          var unselectedName = activePl.name;
+          state.selectedPlaylistId = null;
+          renderPlaylists();
+          showToast('Removed "' + unselectedName + '" from video');
+        });
+
+        savedPlaylistsList.appendChild(card);
+      }
+
+      renderPlaylists();
+
+      /* ========================================================================
+         9. Bottom Sheets for Settings
+         ======================================================================== */
+      function openPrivacySheet() {
+        openModal("Select Privacy", function (body) {
+          var list = document.createElement("div");
+          list.className = "option-list";
+          PRIVACY_OPTIONS.forEach(function (opt) {
+            var active = state.privacy === opt.id;
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "option-item-btn" + (active ? " active" : "");
+            btn.innerHTML =
+              "<div>" +
+              '  <div style="font-weight:700;">' +
+              escapeHtml(opt.id) +
+              "</div>" +
+              '  <div style="font-size:11.5px; opacity:0.75;">' +
+              escapeHtml(opt.desc) +
+              "</div>" +
+              "</div>" +
+              (active ? '<span style="font-weight:800;">✓</span>' : "");
+            btn.addEventListener("click", function () {
+              state.privacy = opt.id;
+              updatePrivacyRow();
+              closeModal();
+            });
+            list.appendChild(btn);
+          });
+          body.appendChild(list);
+        });
+      }
+
+      function openLocationSheet() {
+        openModal("Choose Location", function (body) {
+          body.innerHTML =
+            '<div class="field-group">' +
+            '  <label class="field-label" for="locCustomInput">Search or type city / area</label>' +
+            '  <input type="text" id="locCustomInput" class="field-control" value="' +
+            escapeHtml(state.location) +
+            '" placeholder="e.g., Patenga, Chattogram" />' +
+            "</div>" +
+            '<div class="field-group">' +
+            '  <div class="field-label">Popular Locations</div>' +
+            '  <div id="locQuickPills" class="quick-pills-row"></div>' +
+            "</div>" +
+            '<button type="button" id="saveLocBtn" class="primary-modal-btn">Save Location</button>';
+
+          var inputEl = body.querySelector("#locCustomInput");
+          var pillsEl = body.querySelector("#locQuickPills");
+
+          QUICK_LOCATIONS.forEach(function (city) {
+            var pill = document.createElement("button");
+            pill.type = "button";
+            pill.className = "quick-pill" + (state.location === city ? " active" : "");
+            pill.textContent = city;
+            pill.addEventListener("click", function () {
+              state.location = city;
+              locationValueText.textContent = city;
+              closeModal();
+              showToast("Location: " + city);
+            });
+            pillsEl.appendChild(pill);
+          });
+
+          body.querySelector("#saveLocBtn").addEventListener("click", function () {
+            var val = inputEl.value.trim();
+            if (val) {
+              state.location = val;
+              locationValueText.textContent = val;
+              showToast("Location: " + val);
+            }
+            closeModal();
+          });
+        });
+      }
+
+      function openMusicSheet() {
+        openModal("Audio & Music", function (body) {
+          body.innerHTML =
+            '<div class="search-box-wrap">' +
+            '  <svg class="search-box-icon" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">' +
+            '    <circle cx="11" cy="11" r="7" /><path stroke-linecap="round" d="M20 20l-3.5-3.5" />' +
+            "  </svg>" +
+            '  <input type="text" id="musicSearchInput" class="search-box-input" placeholder="Search audio tracks..." autocomplete="off" />' +
+            "</div>" +
+            '<div id="musicResultsList" class="option-list"></div>';
+
+          var searchInput = body.querySelector("#musicSearchInput");
+          var resultsList = body.querySelector("#musicResultsList");
+
+          function renderTracks(q) {
+            var query = (q || "").trim().toLowerCase();
+            resultsList.innerHTML = "";
+            var filtered = MUSIC_TRACKS.filter(function (t) {
+              return t.toLowerCase().indexOf(query) !== -1;
+            });
+
+            if (filtered.length === 0) {
+              resultsList.innerHTML =
+                '<div style="padding:16px; text-align:center; font-size:12.5px; color:var(--text-muted);">No matching audio tracks found.</div>';
+              return;
+            }
+
+            filtered.forEach(function (track) {
+              var active = state.music === track;
+              var btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "option-item-btn" + (active ? " active" : "");
+              btn.innerHTML =
+                "<span>🎵 " + escapeHtml(track) + "</span>" + (active ? "<span>✓</span>" : "");
+              btn.addEventListener("click", function () {
+                state.music = track;
+                musicValueText.textContent = track;
+                closeModal();
+              });
+              resultsList.appendChild(btn);
+            });
+          }
+
+          searchInput.addEventListener("input", function (e) {
+            renderTracks(e.target.value);
+          });
+
+          renderTracks("");
+        });
+      }
+
+      function openTagSheet() {
+        openModal("Tag Friends", function (body) {
+          body.innerHTML =
+            '<div class="search-box-wrap">' +
+            '  <svg class="search-box-icon" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">' +
+            '    <circle cx="11" cy="11" r="7" /><path stroke-linecap="round" d="M20 20l-3.5-3.5" />' +
+            "  </svg>" +
+            '  <input type="text" id="tagSearchInput" class="search-box-input" placeholder="Tap here to search friends..." autocomplete="off" />' +
+            '  <button type="button" id="tagClearBtn" class="search-clear-btn hidden" aria-label="Clear">✕</button>' +
+            "</div>" +
+            '<div id="tagChipsContainer" class="chips-wrap"></div>' +
+            '<div id="tagPeopleList" class="option-list"></div>' +
+            '<button type="button" id="tagDoneBtn" class="primary-modal-btn">Done (' +
+            state.taggedFriends.length +
+            ")</button>";
+
+          var searchInput = body.querySelector("#tagSearchInput");
+          var clearBtn = body.querySelector("#tagClearBtn");
+          var chipsBox = body.querySelector("#tagChipsContainer");
+          var listBox = body.querySelector("#tagPeopleList");
+          var doneBtn = body.querySelector("#tagDoneBtn");
+
+          function renderChips() {
+            chipsBox.innerHTML = "";
+            state.taggedFriends.forEach(function (name) {
+              var chip = document.createElement("span");
+              chip.className = "tag-chip";
+              chip.innerHTML =
+                "<span>" +
+                escapeHtml(name) +
+                '</span><button type="button" class="tag-chip-remove" aria-label="Remove">×</button>';
+              chip.querySelector("button").addEventListener("click", function () {
+                state.taggedFriends = state.taggedFriends.filter(function (f) {
+                  return f !== name;
+                });
+                updateTagRow();
+                renderChips();
+                renderPeople(searchInput.value);
+                doneBtn.textContent = "Done (" + state.taggedFriends.length + ")";
+              });
+              chipsBox.appendChild(chip);
+            });
+          }
+
+          function renderPeople(q) {
+            var query = (q || "").trim().toLowerCase();
+            clearBtn.classList.toggle("hidden", query.length === 0);
+            listBox.innerHTML = "";
+
+            var filtered = PEOPLE_DIRECTORY.filter(function (p) {
+              return (
+                p.name.toLowerCase().indexOf(query) !== -1 ||
+                p.username.toLowerCase().indexOf(query) !== -1 ||
+                p.role.toLowerCase().indexOf(query) !== -1
+              );
+            });
+
+            if (filtered.length === 0) {
+              listBox.innerHTML =
+                '<div style="padding:18px; text-align:center; font-size:12.5px; color:var(--text-muted);">No friends match "' +
+                escapeHtml(q) +
+                '"</div>';
+              return;
+            }
+
+            filtered.forEach(function (person) {
+              var isTagged = state.taggedFriends.indexOf(person.name) !== -1;
+              var btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "option-item-btn" + (isTagged ? " active" : "");
+              btn.innerHTML =
+                '<div class="person-row">' +
+                '  <div class="person-avatar" style="background-color:' +
+                person.color +
+                ';">' +
+                getInitials(person.name) +
+                "</div>" +
+                '  <div class="person-info">' +
+                '    <div class="person-name">' +
+                escapeHtml(person.name) +
+                "</div>" +
+                '    <div class="person-sub">' +
+                escapeHtml(person.username) +
+                " • " +
+                escapeHtml(person.role) +
+                "</div>" +
+                "  </div>" +
+                "</div>" +
+                '<span class="check-square' +
+                (isTagged ? " checked" : "") +
+                '">✓</span>';
+
+              btn.addEventListener("click", function () {
+                if (isTagged) {
+                  state.taggedFriends = state.taggedFriends.filter(function (f) {
+                    return f !== person.name;
+                  });
+                } else {
+                  state.taggedFriends.push(person.name);
+                }
+                updateTagRow();
+                renderChips();
+                renderPeople(searchInput.value);
+                doneBtn.textContent = "Done (" + state.taggedFriends.length + ")";
+              });
+
+              listBox.appendChild(btn);
+            });
+          }
+
+          searchInput.addEventListener("input", function (e) {
+            renderPeople(e.target.value);
+          });
+
+          clearBtn.addEventListener("click", function () {
+            searchInput.value = "";
+            renderPeople("");
+            searchInput.focus();
+          });
+
+          doneBtn.addEventListener("click", closeModal);
+
+          renderChips();
+          renderPeople("");
+        });
+      }
+
+      function openCollaborationSheet() {
+        openModal("Colleboration", function (body) {
+          body.innerHTML =
+            '<div class="search-box-wrap">' +
+            '  <svg class="search-box-icon" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">' +
+            '    <circle cx="11" cy="11" r="7" /><path stroke-linecap="round" d="M20 20l-3.5-3.5" />' +
+            "  </svg>" +
+            '  <input type="text" id="collabSearchInput" class="search-box-input" placeholder="Tap here to search collaborator..." autocomplete="off" />' +
+            '  <button type="button" id="collabClearBtn" class="search-clear-btn hidden" aria-label="Clear">✕</button>' +
+            "</div>" +
+            '<div style="display:flex; align-items:center; justify-content:space-between; padding:7px 11px; border-radius:9px; background:var(--bg-surface); border:1px solid var(--border-subtle); margin-bottom:10px; font-size:12.5px;">' +
+            '  <span>Selected: <strong style="color:var(--fb-blue);">' +
+            escapeHtml(state.collaborator) +
+            "</strong></span>" +
+            (state.collaborator !== "None"
+              ? '<button type="button" id="removeCollabBtn" style="color:var(--danger); font-weight:700; font-size:12px;">Remove</button>'
+              : "") +
+            "</div>" +
+            '<div id="collabResultsList" class="option-list"></div>';
+
+          var searchInput = body.querySelector("#collabSearchInput");
+          var clearBtn = body.querySelector("#collabClearBtn");
+          var listBox = body.querySelector("#collabResultsList");
+          var removeBtn = body.querySelector("#removeCollabBtn");
+
+          if (removeBtn) {
+            removeBtn.addEventListener("click", function () {
+              state.collaborator = "None";
+              collabValueText.textContent = "None";
+              closeModal();
+              showToast("Collaborator removed");
+            });
+          }
+
+          function renderCollaborators(q) {
+            var raw = (q || "").trim();
+            var query = raw.toLowerCase();
+            clearBtn.classList.toggle("hidden", query.length === 0);
+            listBox.innerHTML = "";
+
+            var filtered = PEOPLE_DIRECTORY.filter(function (p) {
+              return (
+                p.name.toLowerCase().indexOf(query) !== -1 ||
+                p.username.toLowerCase().indexOf(query) !== -1 ||
+                p.role.toLowerCase().indexOf(query) !== -1
+              );
+            });
+
+            filtered.forEach(function (person) {
+              var isSelected = state.collaborator === person.name;
+              var btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "option-item-btn" + (isSelected ? " active" : "");
+              btn.innerHTML =
+                '<div class="person-row">' +
+                '  <div class="person-avatar" style="background-color:' +
+                person.color +
+                ';">' +
+                getInitials(person.name) +
+                "</div>" +
+                '  <div class="person-info">' +
+                '    <div class="person-name blue">' +
+                escapeHtml(person.name) +
+                "</div>" +
+                '    <div class="person-sub">' +
+                escapeHtml(person.username) +
+                " • " +
+                escapeHtml(person.role) +
+                "</div>" +
+                "  </div>" +
+                "</div>" +
+                (isSelected
+                  ? '<span style="color:var(--fb-blue); font-weight:800;">✓</span>'
+                  : '<span style="font-size:11.5px; color:var(--text-muted);">Invite</span>');
+
+              btn.addEventListener("click", function () {
+                state.collaborator = person.name;
+                collabValueText.textContent = person.name;
+                closeModal();
+                showToast("Collaborator: " + person.name);
+              });
+
+              listBox.appendChild(btn);
+            });
+
+            var exactExists = filtered.some(function (p) {
+              return p.name.toLowerCase() === query || p.username.toLowerCase() === query;
+            });
+
+            if (raw.length > 0 && !exactExists) {
+              var customBtn = document.createElement("button");
+              customBtn.type = "button";
+              customBtn.className = "option-item-btn";
+              customBtn.style.border = "1.5px dashed var(--fb-blue)";
+              customBtn.style.backgroundColor = "var(--bg-chip)";
+              customBtn.innerHTML =
+                '<span>Invite "<strong style="color:var(--fb-blue);">' +
+                escapeHtml(raw) +
+                '</strong>" as collaborator</span>' +
+                '<span style="color:var(--fb-blue); font-weight:700; font-size:12px;">+ Add</span>';
+              customBtn.addEventListener("click", function () {
+                state.collaborator = raw;
+                collabValueText.textContent = raw;
+                closeModal();
+                showToast("Collaborator: " + raw);
+              });
+              listBox.appendChild(customBtn);
+            }
+          }
+
+          searchInput.addEventListener("input", function (e) {
+            renderCollaborators(e.target.value);
+          });
+
+          clearBtn.addEventListener("click", function () {
+            searchInput.value = "";
+            renderCollaborators("");
+            searchInput.focus();
+          });
+
+          renderCollaborators("");
+        });
+      }
+
+      function openFeelingSheet() {
+        openModal("How are you feeling?", function (body) {
+          var grid = document.createElement("div");
+          grid.className = "feeling-grid";
+          FEELING_OPTIONS.forEach(function (item) {
+            var active = state.feelingLabel === item.label;
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "option-item-btn" + (active ? " active" : "");
+            btn.style.border = "1px solid var(--border-subtle)";
+            btn.innerHTML =
+              '<span style="display:flex; align-items:center; gap:7px;">' +
+              '  <span style="font-size:16px;">' +
+              item.emoji +
+              "</span>" +
+              "  <span>" +
+              escapeHtml(item.label) +
+              "</span>" +
+              "</span>" +
+              (active ? "<span>✓</span>" : "");
+            btn.addEventListener("click", function () {
+              state.feelingEmoji = item.emoji;
+              state.feelingLabel = item.label;
+              feelingValueSlot.innerHTML =
+                '<span class="text-muted-inline">feeling</span>' +
+                "<span>" +
+                item.emoji +
+                "</span>" +
+                '<span class="text-muted-inline">' +
+                escapeHtml(item.label) +
+                "</span>";
+              closeModal();
+            });
+            grid.appendChild(btn);
+          });
+          body.appendChild(grid);
+        });
+      }
+
+      function openCreatePlaylistSheet() {
+        openModal("Create New Playlist", function (body) {
+          body.innerHTML =
+            '<div class="field-group">' +
+            '  <label class="field-label" for="playlistNameInput">Playlist Name</label>' +
+            '  <input type="text" id="playlistNameInput" class="field-control" placeholder="e.g., Night Drive Vlogs 2026" autocomplete="off" />' +
+            "</div>" +
+            '<button type="button" id="savePlaylistBtn" class="primary-modal-btn">Create &amp; Save Playlist</button>' +
+            '<div id="previouslySavedSection" class="hidden">' +
+            '  <div class="saved-modal-divider">' +
+            '    <span>Previously Saved Playlists</span>' +
+            '    <span id="savedCountLabel" style="color:var(--fb-blue);"></span>' +
+            "  </div>" +
+            '  <div id="previouslySavedList" class="option-list"></div>' +
+            "</div>";
+
+          var nameInput = body.querySelector("#playlistNameInput");
+          var saveBtn = body.querySelector("#savePlaylistBtn");
+          var prevSection = body.querySelector("#previouslySavedSection");
+          var savedCountLabel = body.querySelector("#savedCountLabel");
+          var prevListEl = body.querySelector("#previouslySavedList");
+
+          function renderPreviouslySaved() {
+            if (state.playlists.length === 0) {
+              prevSection.classList.add("hidden");
+              return;
+            }
+            prevSection.classList.remove("hidden");
+            savedCountLabel.textContent = state.playlists.length + " saved";
+            prevListEl.innerHTML = "";
+
+            state.playlists.forEach(function (pl) {
+              var isSelected = state.selectedPlaylistId === pl.id;
+              var count = pl.videoCount || 1;
+              var item = document.createElement("div");
+              item.className = "saved-modal-card" + (isSelected ? " active" : "");
+
+              item.innerHTML =
+                '<div class="saved-modal-select">' +
+                '  <div class="saved-modal-icon">' +
+                '    <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">' +
+                '      <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h12M4 18h8" />' +
+                "    </svg>" +
+                "  </div>" +
+                '  <div class="playlist-meta">' +
+                '    <div class="playlist-title">' +
+                escapeHtml(pl.name) +
+                "</div>" +
+                '    <div class="playlist-sub">' +
+                count +
+                (count === 1 ? " video" : " videos") +
+                "</div>" +
+                "  </div>" +
+                "</div>" +
+                '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">' +
+                (isSelected
+                  ? '<span class="playlist-check-pill">✓ Selected</span>'
+                  : '<span style="font-size:11.5px; font-weight:700; color:var(--fb-blue);">Select</span>') +
+                '  <button type="button" class="saved-modal-trash" aria-label="Delete saved playlist permanently" title="Delete permanently">🗑️</button>' +
+                "</div>";
+
+              item.querySelector(".saved-modal-select").addEventListener("click", function () {
+                state.selectedPlaylistId = pl.id;
+                renderPlaylists();
+                closeModal();
+                showToast('Selected "' + pl.name + '"');
+              });
+
+              item.querySelector(".saved-modal-trash").addEventListener("click", function (e) {
+                e.stopPropagation();
+                state.playlists = state.playlists.filter(function (p) {
+                  return p.id !== pl.id;
+                });
+                if (state.selectedPlaylistId === pl.id) {
+                  state.selectedPlaylistId = null;
+                }
+                safeWritePlaylists(state.playlists);
+                renderPlaylists();
+                renderPreviouslySaved();
+                showToast('Deleted "' + pl.name + '"');
+              });
+
+              prevListEl.appendChild(item);
+            });
+          }
+
+          renderPreviouslySaved();
+
+          function submitPlaylist() {
+            var name = nameInput.value.trim();
+            if (!name) {
+              nameInput.focus();
+              showToast("Please enter a playlist name");
+              return;
+            }
+
+            var existing = null;
+            for (var i = 0; i < state.playlists.length; i++) {
+              if (state.playlists[i].name.toLowerCase() === name.toLowerCase()) {
+                existing = state.playlists[i];
+                break;
+              }
+            }
+
+            if (existing) {
+              state.selectedPlaylistId = existing.id;
+              renderPlaylists();
+              closeModal();
+              showToast('Selected "' + existing.name + '"');
+              return;
+            }
+
+            var newPlaylist = {
+              id: "pl_" + Date.now(),
+              name: name,
+              videoCount: 1
+            };
+            state.playlists.unshift(newPlaylist);
+            state.selectedPlaylistId = newPlaylist.id;
+            safeWritePlaylists(state.playlists);
+            renderPlaylists();
+            closeModal();
+            showToast('Playlist "' + name + '" saved!');
+          }
+
+          saveBtn.addEventListener("click", submitPlaylist);
+          nameInput.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              submitPlaylist();
+            }
+          });
+        });
+      }
+
+      function openTopicSheet() {
+        openModal("Select Video Topic", function (body) {
+          var list = document.createElement("div");
+          list.className = "option-list";
+          TOPIC_OPTIONS.forEach(function (topic) {
+            var active = state.topic === topic;
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "option-item-btn" + (active ? " active" : "");
+            btn.innerHTML =
+              '<span style="display:flex; align-items:center; gap:9px;">' +
+              '  <span style="width:10px; height:10px; border-radius:2px; background:' +
+              (active ? "var(--fb-blue)" : "var(--text-muted)") +
+              '; display:inline-block;"></span>' +
+              "  <span>" +
+              escapeHtml(topic) +
+              "</span>" +
+              "</span>" +
+              (active ? '<span style="font-weight:800;">✓</span>' : "");
+
+            btn.addEventListener("click", function () {
+              state.topic = topic;
+              topicSelectedText.textContent = topic;
+              closeModal();
+              showToast("Topic: " + topic);
+            });
+            list.appendChild(btn);
+          });
+          body.appendChild(list);
+        });
+      }
+
+      /* ========================================================================
+         10. Global Controls & Share Summary
+         ======================================================================== */
+      document.getElementById("settingsList").addEventListener("click", function (e) {
+        var row = e.target.closest(".setting-row");
+        if (!row) return;
+        var action = row.getAttribute("data-action");
+        if (action === "privacy") openPrivacySheet();
+        else if (action === "location") openLocationSheet();
+        else if (action === "music") openMusicSheet();
+        else if (action === "tag") openTagSheet();
+        else if (action === "collaboration") openCollaborationSheet();
+        else if (action === "feeling") openFeelingSheet();
+      });
+
+      var monetizationBtn = document.getElementById("monetizationBtn");
+      var monetizationLabel = document.getElementById("monetizationLabel");
+
+      monetizationBtn.addEventListener("click", function () {
+        state.monetization = !state.monetization;
+        monetizationBtn.classList.toggle("active", state.monetization);
+        monetizationBtn.setAttribute("aria-checked", String(state.monetization));
+        monetizationLabel.classList.toggle("hidden", !state.monetization);
+        showToast(state.monetization ? "Monitization enabled" : "Monitization off");
+      });
+
+      document.getElementById("openCreatePlaylistBtn").addEventListener("click", openCreatePlaylistSheet);
+      document.getElementById("openTopicBtn").addEventListener("click", openTopicSheet);
+
+      document.getElementById("shareBtn").addEventListener("click", function () {
+        var cleanCaption = state.caption.trim() || (window.FBVideo ? "" : "দুপুর ২:৫০ Narshingdi !!");
+        var allTags = state.hashtagList.slice();
+        var pendingTag = (hashtagInput.value || "").replace(/^#+/, "").trim();
+        if (
+          pendingTag &&
+          !allTags.some(function (t) {
+            return t.toLowerCase() === pendingTag.toLowerCase();
+          })
+        ) {
+          allTags.push(pendingTag);
+        }
+        var formattedHashtag =
+          allTags.length > 0
+            ? allTags
+                .map(function (t) {
+                  return "#" + t;
+                })
+                .join(" ")
+            : "# (None)";
+
+        var activePl = getSelectedPlaylist();
+
+        openModal("Ready to Share on FamilyBook", function (body) {
+          body.innerHTML =
+            '<div class="summary-card">' +
+            '  <div class="summary-row"><span class="summary-key">Video:</span><span class="summary-val">' +
+            escapeHtml((state.selectedVideo && state.selectedVideo.name) || "Default Video") +
+            "</span></div>" +
+            '  <div class="summary-row"><span class="summary-key">Thumbnail:</span><span class="summary-val">' +
+            (state.thumbnailDataUrl ? "16:9 Custom (1280×720)" : "Default 16:9") +
+            "</span></div>" +
+            '  <div class="summary-row"><span class="summary-key">Caption:</span><span class="summary-val">' +
+            escapeHtml(cleanCaption) +
+            "</span></div>" +
+            '  <div class="summary-row"><span class="summary-key">Hashtag:</span><span class="summary-val" style="color:var(--fb-blue);">' +
+            escapeHtml(formattedHashtag) +
+            "</span></div>" +
+            '  <div class="summary-row"><span class="summary-key">Privacy:</span><span class="summary-val">' +
+            escapeHtml(state.privacy) +
+            "</span></div>" +
+            '  <div class="summary-row"><span class="summary-key">Location:</span><span class="summary-val">' +
+            escapeHtml(state.location) +
+            "</span></div>" +
+            '  <div class="summary-row"><span class="summary-key">Music:</span><span class="summary-val">' +
+            escapeHtml(state.music) +
+            "</span></div>" +
+            '  <div class="summary-row"><span class="summary-key">Tagged:</span><span class="summary-val" style="color:var(--fb-blue);">' +
+            escapeHtml(state.taggedFriends.join(", ") || "None") +
+            "</span></div>" +
+            '  <div class="summary-row"><span class="summary-key">Colleboration:</span><span class="summary-val" style="color:var(--fb-blue);">' +
+            escapeHtml(state.collaborator) +
+            "</span></div>" +
+            '  <div class="summary-row"><span class="summary-key">Feeling:</span><span class="summary-val">' +
+            escapeHtml(state.feelingEmoji) +
+            " " +
+            escapeHtml(state.feelingLabel) +
+            "</span></div>" +
+            '  <div class="summary-row"><span class="summary-key">Monitization:</span><span class="summary-val">' +
+            (state.monetization ? "Enabled" : "Off") +
+            "</span></div>" +
+            '  <div class="summary-row"><span class="summary-key">Playlist:</span><span class="summary-val" style="color:var(--fb-blue);">' +
+            escapeHtml(activePl ? activePl.name : "None") +
+            "</span></div>" +
+            '  <div class="summary-row"><span class="summary-key">Topic:</span><span class="summary-val" style="color:var(--fb-blue);">' +
+            escapeHtml(state.topic || "Not selected") +
+            "</span></div>" +
+            "</div>" +
+            '<div class="summary-actions">' +
+            '  <button type="button" id="editSummaryBtn" class="secondary-modal-btn">Edit</button>' +
+            '  <button type="button" id="confirmPostBtn" class="primary-modal-btn" style="margin-top:0; flex:1;">Post Now</button>' +
+            "</div>";
+
+          body.querySelector("#editSummaryBtn").addEventListener("click", closeModal);
+          body.querySelector("#confirmPostBtn").addEventListener("click", function () {
+            if (window.FBVideo && state.selectedVideo) {
+              var postBtn = body.querySelector("#confirmPostBtn");
+              var editBtn = body.querySelector("#editSummaryBtn");
+              postBtn.disabled = true;
+              editBtn.disabled = true;
+              postBtn.textContent = "Preparing…";
+              window.fbVideoProgress = function (t) { postBtn.textContent = t; };
+              window.fbVideoDone = function (ok, msg) {
+                if (ok) return;   // native closes the screen after a successful post
+                postBtn.disabled = false;
+                editBtn.disabled = false;
+                postBtn.textContent = "Post Now";
+                showToast(msg || "Couldn't post the video");
+              };
+              var payload = {
+                name: state.selectedVideo.name,
+                caption: state.caption.trim(),
+                hashtags: allTags,
+                privacy: state.privacy,
+                trimStart: state.selectedVideo.trimStart || 0,
+                trimEnd: state.selectedVideo.trimEnd || 0,
+                thumb: state.thumbnailDataUrl || ""
+              };
+              window.FBVideo.publish(JSON.stringify(payload));
+              return;
+            }
+            var currentPl = getSelectedPlaylist();
+            if (currentPl) {
+              currentPl.videoCount = (currentPl.videoCount || 1) + 1;
+              safeWritePlaylists(state.playlists);
+              renderPlaylists();
+            }
+            closeModal();
+            showToast(
+              currentPl
+                ? '🎉 Shared & saved to "' + currentPl.name + '"!'
+                : "🎉 Video shared to FamilyBook!"
+            );
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>New video - Video Picker</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #242120;
+            color: #ffffff;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1a1817;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3e3a38;
+            border-radius: 4px;
+        }
+
+        /* Aspect ratio matching 3-column vertical-ish grid cells */
+        .video-grid-item {
+            aspect-ratio: 3 / 4.1;
+            position: relative;
+            overflow: hidden;
+            background-color: #141212;
+        }
+
+        /* Smooth transition for selection ring */
+        .selection-overlay {
+            transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Top-right duration badge text shadow for readability over bright thumbnails */
+        .duration-shadow {
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85), 0 0 6px rgba(0, 0, 0, 0.5);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col max-w-md mx-auto shadow-2xl bg-[#242120]">
+
+    <!-- 1. TOP WHITE NAVIGATION BAR -->
+    <header class="sticky top-0 z-30 bg-white text-black px-3.5 h-14 flex items-center justify-between border-b border-gray-200 shadow-sm">
+        <!-- Left Close 'X' Button -->
+        <button id="btnCloseTop" type="button" aria-label="Close" class="p-2 -ml-2 rounded-full hover:bg-gray-100 active:bg-gray-200 transition">
+            <svg class="w-6 h-6 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </button>
+
+        <!-- Center Title -->
+        <h1 class="text-[18px] font-bold tracking-tight text-gray-900">New video</h1>
+
+        <!-- Right "Next" Button: Starts muted Gray (disabled), becomes vibrant Blue (#1877F2) on selection -->
+        <button id="btnNext" type="button" disabled
+            class="px-4 py-1.5 rounded-[7px] text-[15px] font-semibold transition-all duration-200 bg-[#E4E6EB] text-[#BCC0C4] cursor-not-allowed">
+            Next
+        </button>
+    </header>
+
+    <!-- 2. DARK GALLERY SUB-HEADER (Segmented Tabs: Videos / Albums) -->
+    <section class="bg-[#242120] pt-3 pb-2 px-3.5 sticky top-14 z-20">
+        <div class="flex items-center justify-between relative">
+            <!-- Left Dark-area 'X' Icon -->
+            <button id="btnClearSelection" type="button" title="Clear Selection" class="p-1.5 -ml-1.5 rounded-full text-gray-300 hover:text-white hover:bg-white/10 transition">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+
+            <!-- Center Pill Tabs -->
+            <div class="flex items-center gap-2.5 mx-auto pr-5">
+                <button id="tabVideos" type="button"
+                    class="px-6 py-2 rounded-2xl text-[15px] font-semibold transition-all duration-200 bg-[#FDE8E8] text-[#2B1E1E] shadow-sm">
+                    Videos
+                </button>
+                <button id="tabAlbums" type="button"
+                    class="px-6 py-2 rounded-2xl text-[15px] font-semibold transition-all duration-200 bg-[#181615] text-[#D1CECD] hover:bg-[#1f1d1c]">
+                    Albums
+                </button>
+            </div>
+        </div>
+
+        <!-- Section Label ("Recent") + Device Gallery Load Button -->
+        <div class="mt-4 mb-1 flex items-center justify-between">
+            <span id="sectionTitle" class="text-[15px] font-medium text-[#C8C4C3]">Recent</span>
+
+            <!-- Load Real Videos from Phone Gallery -->
+            <label for="deviceVideoInput"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/15 active:bg-white/20 text-xs font-medium text-gray-200 cursor-pointer transition">
+                <svg class="w-3.5 h-3.5 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <span>Open Phone Gallery</span>
+            </label>
+            <input id="deviceVideoInput" type="file" accept="video/*" multiple class="hidden">
+        </div>
+    </section>
+
+    <!-- 3. SELECTED VIDEO INFO / 3-MINUTE CAP NOTICE BANNER (Shown when a video is selected) -->
+    <div id="selectionBanner" class="hidden mx-2.5 mb-2 px-3 py-2 rounded-xl bg-[#1877F2]/15 border border-[#1877F2]/40 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+            <svg class="w-4 h-4 text-[#4599FF] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <p id="selectionBannerText" class="text-xs text-blue-100 truncate">
+                Video selected
+            </p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+            <span id="uploadDurationBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#1877F2] text-white">
+                03:00
+            </span>
+            <button id="bannerUnselectBtn" type="button" title="Unselect Video"
+                class="text-[11px] font-semibold px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-blue-200 transition">
+                Unselect
+            </button>
+        </div>
+    </div>
+
+    <!-- Filter Status Toast (When < 1:30 videos are skipped) -->
+    <div id="filterNotice" class="hidden mx-2.5 mb-2 px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-[11px] text-amber-200 flex items-center justify-between">
+        <span id="filterNoticeText">Videos shorter than 1 minute 30 seconds have been filtered out.</span>
+        <button type="button" onclick="document.getElementById('filterNotice').classList.add('hidden')" class="ml-2 text-amber-300 font-bold">✕</button>
+    </div>
+
+    <!-- 4. MAIN GALLERY CONTENT AREA -->
+    <main class="flex-1 bg-[#181615] overflow-y-auto pb-8">
+        <!-- Loading indicator while processing phone videos -->
+        <div id="loadingIndicator" class="hidden py-6 text-center text-xs text-gray-300 flex flex-col items-center gap-2">
+            <div class="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+            <span>Checking videos (minimum 01:30)...</span>
+        </div>
+
+        <!-- 3-Column Videos Grid -->
+        <div id="videosGrid" class="grid grid-cols-3 gap-[2px] bg-[#181615]">
+            <!-- Video items injected dynamically by JS -->
+        </div>
+
+        <!-- Albums View (Hidden by default, shown when "Albums" tab is clicked) -->
+        <div id="albumsView" class="hidden p-3 space-y-2.5">
+            <!-- Album items injected dynamically by JS -->
+        </div>
+
+        <!-- Empty State if no >= 1:30 videos exist -->
+        <div id="emptyState" class="hidden py-16 px-6 text-center">
+            <div class="w-14 h-14 rounded-full bg-white/5 mx-auto flex items-center justify-center mb-3">
+                <svg class="w-7 h-7 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <polygon points="23 7 16 12 23 17 23 7"></polygon>
+                    <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+                </svg>
+            </div>
+            <p class="text-sm font-medium text-gray-200">No videos 1 minute 30 seconds or longer found</p>
+            <p class="text-xs text-gray-400 mt-1">Please select videos from your gallery that are at least 01:30 long.</p>
+        </div>
+    </main>
+
+    <script>
+        /**
+         * Configuration Constants
+         * MIN_DURATION_SEC: 90 seconds (1 minute 30 seconds) minimum required to appear in gallery
+         * MAX_UPLOAD_DURATION_SEC: 180 seconds (3 minutes) maximum upload trim cap
+         */
+        const MIN_DURATION_SEC = 90;
+        const MAX_UPLOAD_DURATION_SEC = 180;
+        const SELECTED_STORAGE_KEY = 'selectedVideoData';
+        const GALLERY_CACHE_KEY = 'familybook_picker_gallery_cache_v1';
+
+        // Helper: Format seconds to MM:SS (e.g. 248 -> "04:08")
+        function formatDuration(seconds) {
+            const totalSec = Math.floor(seconds);
+            const mins = Math.floor(totalSec / 60);
+            const secs = totalSec % 60;
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        // Helper: Generate crisp SVG data-URI thumbnails for initial gallery items
+        function createMockThumbnail(bgTop, bgBottom, label, accentColor) {
+            const svg = `
+            <svg xmlns="http://www.w3.org/2000/svg" width="300" height="410" viewBox="0 0 300 410">
+                <defs>
+                    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="${bgTop}"/>
+                        <stop offset="100%" stop-color="${bgBottom}"/>
+                    </linearGradient>
+                </defs>
+                <rect width="300" height="410" fill="url(#g)"/>
+                <circle cx="150" cy="185" r="54" fill="${accentColor}" opacity="0.22"/>
+                <rect x="24" y="320" width="160" height="10" rx="5" fill="#ffffff" opacity="0.22"/>
+                <rect x="24" y="340" width="110" height="8" rx="4" fill="#ffffff" opacity="0.14"/>
+                <text x="24" y="302" fill="#ffffff" opacity="0.65" font-family="sans-serif" font-size="14" font-weight="600">${label}</text>
+            </svg>`;
+            return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+        }
+
+        // Default Sample Gallery Videos (All >= 1 minute 30 seconds / 90s)
+        const DEFAULT_GALLERY_VIDEOS = [
+            {
+                id: 'vid_1',
+                name: 'Islamic_Lecture_Fajr.mp4',
+                album: 'Downloads',
+                duration: 3472, // 57:52 (will cap at 03:00 on upload)
+                thumbnail: createMockThumbnail('#2b3a4a', '#161b22', 'Importance of Fajr Prayer', '#facc15'),
+                fileUrl: null,
+                isLocalFile: false
+            },
+            {
+                id: 'vid_2',
+                name: 'Speech_Highlight_HD.mp4',
+                album: 'WhatsApp Video',
+                duration: 141, // 02:21 (under 3 mins -> full 02:21 uploads)
+                thumbnail: createMockThumbnail('#1e3a8a', '#0f172a', 'Live Speech Clip', '#60a5fa'),
+                fileUrl: null,
+                isLocalFile: false
+            },
+            {
+                id: 'vid_3',
+                name: 'Dark_Screen_Record.mp4',
+                album: 'Screen Recordings',
+                duration: 115, // 01:55
+                thumbnail: createMockThumbnail('#09090b', '#000000', 'Screen Capture', '#52525b'),
+                fileUrl: null,
+                isLocalFile: false
+            },
+            {
+                id: 'vid_4',
+                name: 'Hill_Road_Vlog_01.mp4',
+                album: 'Camera',
+                duration: 248, // 04:08 (will cap at 03:00 on upload)
+                thumbnail: createMockThumbnail('#57534e', '#292524', 'Camera Vlog 01', '#a8a29e'),
+                fileUrl: null,
+                isLocalFile: false
+            },
+            {
+                id: 'vid_5',
+                name: 'Hill_Road_Vlog_02.mp4',
+                album: 'Camera',
+                duration: 236, // 03:56 (will cap at 03:00 on upload)
+                thumbnail: createMockThumbnail('#44403c', '#1c1917', 'Camera Vlog 02', '#d6d3d1'),
+                fileUrl: null,
+                isLocalFile: false
+            },
+            {
+                id: 'vid_6',
+                name: 'Village_Trail_View.mp4',
+                album: 'Camera',
+                duration: 98, // 01:38 (valid >= 01:30)
+                thumbnail: createMockThumbnail('#3f6212', '#1a2e05', 'Nature Trail', '#84cc16'),
+                fileUrl: null,
+                isLocalFile: false
+            }
+        ];
+
+        // Load saved gallery + previously selected video when returning from video_settings.html
+        function loadInitialState() {
+            let videos = window.FBVideo ? [] : [...DEFAULT_GALLERY_VIDEOS];   // inside the app: no demo videos
+            let restoredSelectedId = null;
+
+            try {
+                const cachedGalleryRaw = sessionStorage.getItem(GALLERY_CACHE_KEY);
+                if (cachedGalleryRaw) {
+                    const cachedList = JSON.parse(cachedGalleryRaw);
+                    if (Array.isArray(cachedList) && cachedList.length > 0) {
+                        videos = cachedList;
+                    }
+                }
+            } catch (e) {
+                console.warn('Could not read gallery cache:', e);
+            }
+
+            try {
+                const rawSelected = sessionStorage.getItem(SELECTED_STORAGE_KEY) || localStorage.getItem(SELECTED_STORAGE_KEY);
+                if (rawSelected) {
+                    const savedObj = JSON.parse(rawSelected);
+                    if (savedObj && savedObj.id) {
+                        restoredSelectedId = savedObj.id;
+                        // If user had uploaded a local video from phone gallery that isn't in default list, ensure it exists in gallery
+                        const existsInGallery = videos.some(v => v.id === savedObj.id);
+                        if (!existsInGallery) {
+                            videos.unshift({
+                                id: savedObj.id,
+                                name: savedObj.name || 'Selected_Video.mp4',
+                                album: 'Phone Gallery',
+                                duration: savedObj.originalDuration || savedObj.uploadDuration || 120,
+                                thumbnail: savedObj.thumbnail || createMockThumbnail('#1f2937', '#111827', (savedObj.name || 'Video').slice(0, 16), '#3b82f6'),
+                                fileUrl: savedObj.fileUrl || null,
+                                isLocalFile: true
+                            });
+                        }
+                    }
+                }
+            } catch (e) {
+                console.warn('Could not restore selected video state:', e);
+            }
+
+            return { videos, restoredSelectedId };
+        }
+
+        // Inside the app each visit starts fresh (no stale selection from a previous visit)
+        if (window.FBVideo && !sessionStorage.getItem('fbv_boot')) {
+            sessionStorage.setItem('fbv_boot', '1');
+            try { localStorage.removeItem(SELECTED_STORAGE_KEY); sessionStorage.removeItem(GALLERY_CACHE_KEY); } catch (e) {}
+        }
+        const initialData = loadInitialState();
+        let galleryVideos = initialData.videos;
+        let selectedVideoId = initialData.restoredSelectedId;
+        let currentTab = 'videos'; // 'videos' | 'albums'
+        let activeAlbumFilter = null; // null means all videos ('Recent')
+
+        // Persist gallery list in sessionStorage so phone-picked items stay available across Back navigation
+        function persistGalleryCache() {
+            try {
+                sessionStorage.setItem(GALLERY_CACHE_KEY, JSON.stringify(galleryVideos));
+            } catch (e) {
+                // Ignore storage quota issues for large thumbnails
+            }
+        }
+
+        // Sync current selection to storage (or remove when unselected)
+        function syncSelectionToStorage() {
+            const selectedVideo = galleryVideos.find(v => v.id === selectedVideoId);
+            try {
+                if (!selectedVideo) {
+                    sessionStorage.removeItem(SELECTED_STORAGE_KEY);
+                    localStorage.removeItem(SELECTED_STORAGE_KEY);
+                    return;
+                }
+
+                const uploadDuration = Math.min(selectedVideo.duration, MAX_UPLOAD_DURATION_SEC);
+                const payload = {
+                    id: selectedVideo.id,
+                    name: selectedVideo.name,
+                    originalDuration: Math.floor(selectedVideo.duration),
+                    uploadDuration: Math.floor(uploadDuration),
+                    trimStart: 0,
+                    trimEnd: Math.floor(uploadDuration),
+                    isTrimmedToMax3Min: selectedVideo.duration > MAX_UPLOAD_DURATION_SEC,
+                    thumbnail: selectedVideo.thumbnail,
+                    fileUrl: selectedVideo.fileUrl || ''
+                };
+
+                sessionStorage.setItem(SELECTED_STORAGE_KEY, JSON.stringify(payload));
+                localStorage.setItem(SELECTED_STORAGE_KEY, JSON.stringify(payload));
+            } catch (err) {
+                // Fallback without heavy base64 thumbnail if storage quota is tight
+                if (selectedVideo) {
+                    const uploadDuration = Math.min(selectedVideo.duration, MAX_UPLOAD_DURATION_SEC);
+                    const lightPayload = {
+                        id: selectedVideo.id,
+                        name: selectedVideo.name,
+                        originalDuration: Math.floor(selectedVideo.duration),
+                        uploadDuration: Math.floor(uploadDuration),
+                        trimStart: 0,
+                        trimEnd: Math.floor(uploadDuration),
+                        isTrimmedToMax3Min: selectedVideo.duration > MAX_UPLOAD_DURATION_SEC,
+                        thumbnail: '',
+                        fileUrl: ''
+                    };
+                    try {
+                        sessionStorage.setItem(SELECTED_STORAGE_KEY, JSON.stringify(lightPayload));
+                        localStorage.setItem(SELECTED_STORAGE_KEY, JSON.stringify(lightPayload));
+                    } catch (e) {}
+                }
+            }
+        }
+
+        // DOM Elements
+        const videosGrid = document.getElementById('videosGrid');
+        const albumsView = document.getElementById('albumsView');
+        const emptyState = document.getElementById('emptyState');
+        const btnNext = document.getElementById('btnNext');
+        const tabVideos = document.getElementById('tabVideos');
+        const tabAlbums = document.getElementById('tabAlbums');
+        const sectionTitle = document.getElementById('sectionTitle');
+        const selectionBanner = document.getElementById('selectionBanner');
+        const selectionBannerText = document.getElementById('selectionBannerText');
+        const uploadDurationBadge = document.getElementById('uploadDurationBadge');
+        const deviceVideoInput = document.getElementById('deviceVideoInput');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const filterNotice = document.getElementById('filterNotice');
+        const filterNoticeText = document.getElementById('filterNoticeText');
+
+        // Render Videos Grid (Strictly >= 90 seconds)
+        function renderVideos() {
+            videosGrid.innerHTML = '';
+
+            // Filter by >= 1:30 (90s) and optional album
+            const filtered = galleryVideos.filter(v => {
+                const meetsDuration = v.duration >= MIN_DURATION_SEC;
+                const meetsAlbum = activeAlbumFilter ? v.album === activeAlbumFilter : true;
+                return meetsDuration && meetsAlbum;
+            });
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            filtered.forEach(video => {
+                const isSelected = video.id === selectedVideoId;
+                const isOverThreeMins = video.duration > MAX_UPLOAD_DURATION_SEC;
+
+                const card = document.createElement('div');
+                card.id = `video-card-${video.id}`;
+                card.className = `video-grid-item cursor-pointer group select-none ${isSelected ? 'ring-2 ring-inset ring-[#1877F2]' : ''}`;
+                card.setAttribute('role', 'button');
+                card.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+
+                card.innerHTML = `
+                    <!-- Thumbnail Image -->
+                    <img src="${video.thumbnail}" alt="${video.name}"
+                        class="w-full h-full object-cover transition-transform duration-200 ${isSelected ? 'scale-[0.96] rounded-sm brightness-90' : 'group-active:scale-95'}"
+                        loading="lazy">
+
+                    <!-- Subtle top gradient for crisp white timestamp visibility -->
+                    <div class="absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-black/55 to-transparent pointer-events-none"></div>
+
+                    <!-- Top-Right Duration + White Circle Play Icon -->
+                    <div class="absolute top-2 right-2 flex items-center gap-1.5 pointer-events-none z-10">
+                        <span class="text-white text-[13px] font-semibold tracking-tight duration-shadow">
+                            ${formatDuration(video.duration)}
+                        </span>
+                        <span class="w-[18px] h-[18px] rounded-full bg-white flex items-center justify-center shadow">
+                            <svg class="w-2.5 h-2.5 text-[#181615] ml-[1px]" viewBox="0 0 24 24" fill="currentColor">
+                                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                            </svg>
+                        </span>
+                    </div>
+
+                    <!-- Bottom-Left indicator if video > 3 mins (will trim to 3:00 on upload) -->
+                    ${isOverThreeMins ? `
+                    <div class="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/65 backdrop-blur-[2px] text-[10px] font-medium text-gray-200 pointer-events-none">
+                        Max 03:00
+                    </div>` : ''}
+
+                    <!-- Single-Selection Overlay & Check Badge (Shown when this video is selected) -->
+                    <div class="selection-overlay absolute inset-0 pointer-events-none ${isSelected ? 'bg-[#1877F2]/25 border-[3px] border-[#1877F2]' : 'border-0 border-transparent'}">
+                        ${isSelected ? `
+                        <div class="absolute top-2 left-2 w-6 h-6 rounded-full bg-[#1877F2] text-white flex items-center justify-center shadow-md">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                        </div>` : ''}
+                    </div>
+                `;
+
+                // Single selection click handler (Tap selected video to unselect, or tap another video to select)
+                card.addEventListener('click', () => toggleVideoSelection(video.id));
+                videosGrid.appendChild(card);
+            });
+        }
+
+        // Render Albums List
+        function renderAlbums() {
+            albumsView.innerHTML = '';
+            const validVideos = galleryVideos.filter(v => v.duration >= MIN_DURATION_SEC);
+
+            // Group by album
+            const albumMap = {};
+            validVideos.forEach(v => {
+                const alb = v.album || 'Gallery';
+                if (!albumMap[alb]) albumMap[alb] = [];
+                albumMap[alb].push(v);
+            });
+
+            // "All Videos (Recent)" option
+            const allRow = document.createElement('div');
+            allRow.className = 'flex items-center gap-3.5 p-2.5 rounded-xl bg-[#242120] hover:bg-[#2d2928] cursor-pointer transition';
+            allRow.innerHTML = `
+                <img src="${validVideos[0]?.thumbnail || ''}" class="w-16 h-16 rounded-lg object-cover bg-black" alt="Recent">
+                <div class="flex-1">
+                    <h3 class="text-[15px] font-semibold text-white">Recent (All Videos)</h3>
+                    <p class="text-xs text-gray-400 mt-0.5">${validVideos.length} videos (≥ 01:30)</p>
+                </div>
+                <svg class="w-5 h-5 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            `;
+            allRow.addEventListener('click', () => {
+                activeAlbumFilter = null;
+                switchTab('videos');
+            });
+            albumsView.appendChild(allRow);
+
+            Object.keys(albumMap).forEach(albumName => {
+                const list = albumMap[albumName];
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-3.5 p-2.5 rounded-xl bg-[#242120] hover:bg-[#2d2928] cursor-pointer transition';
+                row.innerHTML = `
+                    <img src="${list[0].thumbnail}" class="w-16 h-16 rounded-lg object-cover bg-black" alt="${albumName}">
+                    <div class="flex-1">
+                        <h3 class="text-[15px] font-semibold text-white">${albumName}</h3>
+                        <p class="text-xs text-gray-400 mt-0.5">${list.length} videos</p>
+                    </div>
+                    <svg class="w-5 h-5 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                `;
+                row.addEventListener('click', () => {
+                    activeAlbumFilter = albumName;
+                    switchTab('videos');
+                });
+                albumsView.appendChild(row);
+            });
+        }
+
+        // Single Selection Toggle (Tap selected video to unselect, or tap another video to select it)
+        function toggleVideoSelection(videoId) {
+            if (selectedVideoId === videoId) {
+                selectedVideoId = null;
+            } else {
+                selectedVideoId = videoId;
+            }
+            syncSelectionToStorage();
+            updateNextButtonAndBanner();
+            renderVideos();
+        }
+
+        // Update "Next" Button state (Gray disabled <-> Vibrant Blue #1877F2) & selection banner
+        function updateNextButtonAndBanner() {
+            const selectedVideo = galleryVideos.find(v => v.id === selectedVideoId);
+
+            if (selectedVideo) {
+                // Enable Next Button -> Vibrant Blue
+                btnNext.disabled = false;
+                btnNext.className = 'px-4 py-1.5 rounded-[7px] text-[15px] font-semibold transition-all duration-200 bg-[#1877F2] hover:bg-[#166FE5] active:scale-95 text-white shadow-sm cursor-pointer';
+
+                // Calculate upload duration (max 3 minutes = 180s)
+                const effectiveUploadSeconds = Math.min(selectedVideo.duration, MAX_UPLOAD_DURATION_SEC);
+                const isTrimmed = selectedVideo.duration > MAX_UPLOAD_DURATION_SEC;
+
+                selectionBanner.classList.remove('hidden');
+                uploadDurationBadge.textContent = formatDuration(effectiveUploadSeconds);
+
+                if (isTrimmed) {
+                    selectionBannerText.textContent = `Selected (${formatDuration(selectedVideo.duration)}) — max 3m upload`;
+                } else {
+                    selectionBannerText.textContent = `Selected: ${selectedVideo.name}`;
+                }
+            } else {
+                // Disable Next Button -> Muted Gray
+                btnNext.disabled = true;
+                btnNext.className = 'px-4 py-1.5 rounded-[7px] text-[15px] font-semibold transition-all duration-200 bg-[#E4E6EB] text-[#BCC0C4] cursor-not-allowed';
+                selectionBanner.classList.add('hidden');
+            }
+        }
+
+        // Switch between "Videos" and "Albums" tabs
+        function switchTab(tab) {
+            currentTab = tab;
+            if (tab === 'videos') {
+                tabVideos.className = 'px-6 py-2 rounded-2xl text-[15px] font-semibold transition-all duration-200 bg-[#FDE8E8] text-[#2B1E1E] shadow-sm';
+                tabAlbums.className = 'px-6 py-2 rounded-2xl text-[15px] font-semibold transition-all duration-200 bg-[#181615] text-[#D1CECD] hover:bg-[#1f1d1c]';
+                sectionTitle.textContent = activeAlbumFilter ? activeAlbumFilter : 'Recent';
+                albumsView.classList.add('hidden');
+                videosGrid.classList.remove('hidden');
+                renderVideos();
+            } else {
+                tabAlbums.className = 'px-6 py-2 rounded-2xl text-[15px] font-semibold transition-all duration-200 bg-[#FDE8E8] text-[#2B1E1E] shadow-sm';
+                tabVideos.className = 'px-6 py-2 rounded-2xl text-[15px] font-semibold transition-all duration-200 bg-[#181615] text-[#D1CECD] hover:bg-[#1f1d1c]';
+                sectionTitle.textContent = 'Albums';
+                videosGrid.classList.add('hidden');
+                emptyState.classList.add('hidden');
+                albumsView.classList.remove('hidden');
+                renderAlbums();
+            }
+        }
+
+        // Extract duration and thumbnail frame from real user-selected phone video files
+        function processLocalVideoFile(file) {
+            return new Promise((resolve) => {
+                const url = URL.createObjectURL(file);
+                const videoEl = document.createElement('video');
+                videoEl.preload = 'metadata';
+                videoEl.muted = true;
+                videoEl.playsInline = true;
+                videoEl.src = url;
+
+                videoEl.onloadedmetadata = () => {
+                    const duration = videoEl.duration || 0;
+
+                    // Reject immediately if shorter than 1 min 30 sec (90s)
+                    if (duration < MIN_DURATION_SEC) {
+                        URL.revokeObjectURL(url);
+                        resolve({ accepted: false });
+                        return;
+                    }
+
+                    // Seek to 1.5s to capture a clean thumbnail frame
+                    videoEl.currentTime = Math.min(1.5, duration / 4);
+                };
+
+                videoEl.onseeked = () => {
+                    try {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = 300;
+                        canvas.height = 410;
+                        const ctx = canvas.getContext('2d');
+
+                        // Center-crop cover draw
+                        const vw = videoEl.videoWidth || 300;
+                        const vh = videoEl.videoHeight || 410;
+                        const targetRatio = canvas.width / canvas.height;
+                        const videoRatio = vw / vh;
+
+                        let sx = 0, sy = 0, sw = vw, sh = vh;
+                        if (videoRatio > targetRatio) {
+                            sw = vh * targetRatio;
+                            sx = (vw - sw) / 2;
+                        } else {
+                            sh = vw / targetRatio;
+                            sy = (vh - sh) / 2;
+                        }
+
+                        ctx.drawImage(videoEl, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+                        const thumbnail = canvas.toDataURL('image/jpeg', 0.8);
+
+                        resolve({
+                            accepted: true,
+                            video: {
+                                id: 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                                name: file.name,
+                                album: 'Phone Gallery',
+                                duration: videoEl.duration,
+                                thumbnail: thumbnail,
+                                fileUrl: url,
+                                isLocalFile: true
+                            }
+                        });
+                    } catch (err) {
+                        resolve({
+                            accepted: true,
+                            video: {
+                                id: 'local_' + Date.now(),
+                                name: file.name,
+                                album: 'Phone Gallery',
+                                duration: videoEl.duration,
+                                thumbnail: createMockThumbnail('#1f2937', '#111827', file.name.slice(0, 16), '#3b82f6'),
+                                fileUrl: url,
+                                isLocalFile: true
+                            }
+                        });
+                    }
+                };
+
+                videoEl.onerror = () => {
+                    URL.revokeObjectURL(url);
+                    resolve({ accepted: false });
+                };
+            });
+        }
+
+        // Handle phone gallery file input
+        deviceVideoInput.addEventListener('change', async (e) => {
+            const files = Array.from(e.target.files || []);
+            if (!files.length) return;
+
+            loadingIndicator.classList.remove('hidden');
+            let skippedCount = 0;
+            const acceptedVideos = [];
+
+            for (const file of files) {
+                const res = await processLocalVideoFile(file);
+                if (res.accepted && res.video) {
+                    acceptedVideos.push(res.video);
+                } else {
+                    skippedCount++;
+                }
+            }
+
+            loadingIndicator.classList.add('hidden');
+
+            if (acceptedVideos.length > 0) {
+                galleryVideos = [...acceptedVideos, ...galleryVideos];
+                persistGalleryCache();
+                selectedVideoId = acceptedVideos[0].id;
+                syncSelectionToStorage();
+                updateNextButtonAndBanner();
+                activeAlbumFilter = null;
+                switchTab('videos');
+            }
+
+            if (skippedCount > 0) {
+                filterNoticeText.textContent = `${skippedCount} video(s) shorter than 1 minute 30 seconds were skipped.`;
+                filterNotice.classList.remove('hidden');
+            }
+
+            deviceVideoInput.value = '';
+        });
+
+        // Tab Click Events
+        tabVideos.addEventListener('click', () => {
+            activeAlbumFilter = null;
+            switchTab('videos');
+        });
+        tabAlbums.addEventListener('click', () => switchTab('albums'));
+
+        // Clear Selection on 'X' or Banner Unselect click
+        function clearSelection() {
+            selectedVideoId = null;
+            syncSelectionToStorage();
+            updateNextButtonAndBanner();
+            renderVideos();
+        }
+
+        document.getElementById('btnClearSelection').addEventListener('click', clearSelection);
+        document.getElementById('btnCloseTop').addEventListener('click', clearSelection);
+        document.getElementById('bannerUnselectBtn').addEventListener('click', clearSelection);
+
+        // Next Button Click -> Save selected video & navigate to video_settings.html
+        btnNext.addEventListener('click', () => {
+            const selectedVideo = galleryVideos.find(v => v.id === selectedVideoId);
+            if (!selectedVideo) return;
+
+            persistGalleryCache();
+            syncSelectionToStorage();
+
+            // Navigate to video_settings.html
+            window.location.href = 'video_settings.html';
+        });
+
+        // Handle browser back/forward cache (bfcache) restoration so previously selected video always renders accurately
+        window.addEventListener('pageshow', () => {
+            const refreshed = loadInitialState();
+            galleryVideos = refreshed.videos;
+            selectedVideoId = refreshed.restoredSelectedId;
+            updateNextButtonAndBanner();
+            renderVideos();
+        });
+
+        // Initial Render & Restore Previous Selection State
+        updateNextButtonAndBanner();
+        renderVideos();
+
+        // Smoothly scroll previously selected video into view if returning from video_settings.html
+        if (selectedVideoId) {
+            setTimeout(() => {
+                const selectedCard = document.getElementById(`video-card-${selectedVideoId}`);
+                if (selectedCard) {
+                    selectedCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            }, 80);
+        }
+    </script>
+</body>
+</html>
