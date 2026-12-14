@@ -146,6 +146,7 @@ public class CommentsActivity extends AppCompatActivity {
         android.view.Window w = getWindow();
         w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
         w.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+        w.setDimAmount(0f);                      // কোনো ছায়া/শেড নয়: ইমোজি ও কমেন্ট বক্স পরিষ্কার
         w.addFlags(WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH);
         // প্রায় ফুল-স্ক্রিন শিট (উপরে শুধু স্ট্যাটাস বার): কিবোর্ড উঠলেও কমেন্ট তালিকা + বক্স পরিষ্কার দেখা যায়
         w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
@@ -183,6 +184,12 @@ public class CommentsActivity extends AppCompatActivity {
         super.finish();
         CommentPreview.refresh(postId);   // ফিড কার্ডের "সর্বশেষ কমেন্ট" নতুন করে লোড
         overridePendingTransition(0, R.anim.sheet_out);
+    }
+
+    private boolean isNightUi() {
+        return (getResources().getConfiguration().uiMode
+                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
     }
 
     private String commentHint() {
@@ -748,6 +755,9 @@ public class CommentsActivity extends AppCompatActivity {
         for (final String em : quick) {
             TextView t = new TextView(this);
             t.setText(em);
+            t.setAlpha(1f);
+            t.setTextColor(0xFF000000);              // ইমোজি ফেড নয়, পূর্ণ উজ্জ্বল
+            t.setLayerType(View.LAYER_TYPE_NONE, null);
             t.setTextSize(26f);
             t.setGravity(android.view.Gravity.CENTER);
             t.setIncludeFontPadding(false);
@@ -765,7 +775,7 @@ public class CommentsActivity extends AppCompatActivity {
         pill.setOrientation(LinearLayout.HORIZONTAL);
         pill.setGravity(android.view.Gravity.CENTER_VERTICAL);
         GradientDrawable pb = new GradientDrawable();
-        pb.setColor(cc(R.color.c_input_bg));
+        pb.setColor(isNightUi() ? 0xFF3A3B3C : 0xFFE4E6EB);   // আগের চেয়ে স্পষ্ট বক্স
         pb.setCornerRadius(dp(28));
         pill.setBackground(pb);
         pill.setPadding(dp(14), 0, dp(10), 0);
@@ -781,8 +791,9 @@ public class CommentsActivity extends AppCompatActivity {
         input = new EditText(this);
         input.setBackground(null);
         input.setHint(commentHint());
-        input.setHintTextColor(cc(R.color.c_text_sub));
-        input.setTextColor(cc(R.color.c_text));
+        input.setHintTextColor(isNightUi() ? 0xFFCED0D4 : 0xFF4B4D52);   // হিন্ট গাঢ়, পরিষ্কার পড়া যায়
+        input.setTextColor(isNightUi() ? 0xFFFFFFFF : 0xFF000000);
+        input.setAlpha(1f);
         input.setTextSize(16.0f);
         input.setMaxLines(4);
         input.setMinHeight(dp(44));

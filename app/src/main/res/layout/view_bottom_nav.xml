@@ -47,8 +47,8 @@
                 android:layout_width="7dp"
                 android:layout_height="7dp"
                 android:layout_gravity="center"
-                android:layout_marginStart="28dp"
-                android:layout_marginBottom="22dp"
+                android:layout_marginStart="10dp"
+                android:layout_marginBottom="10dp"
                 android:background="@drawable/dot_red"
                 android:visibility="gone" />
         </FrameLayout>
@@ -81,8 +81,8 @@
                 android:layout_width="8dp"
                 android:layout_height="8dp"
                 android:layout_gravity="center"
-                android:layout_marginStart="24dp"
-                android:layout_marginBottom="16dp"
+                android:layout_marginStart="9dp"
+                android:layout_marginBottom="9dp"
                 android:background="@drawable/dot_red"
                 android:visibility="gone" />
         </FrameLayout>
@@ -106,8 +106,8 @@
                 android:layout_width="8dp"
                 android:layout_height="8dp"
                 android:layout_gravity="center"
-                android:layout_marginStart="24dp"
-                android:layout_marginBottom="16dp"
+                android:layout_marginStart="9dp"
+                android:layout_marginBottom="9dp"
                 android:background="@drawable/dot_red"
                 android:visibility="gone" />
         </FrameLayout>
@@ -131,8 +131,8 @@
                 android:layout_width="8dp"
                 android:layout_height="8dp"
                 android:layout_gravity="center"
-                android:layout_marginStart="24dp"
-                android:layout_marginBottom="16dp"
+                android:layout_marginStart="9dp"
+                android:layout_marginBottom="9dp"
                 android:background="@drawable/dot_red"
                 android:visibility="gone" />
         </FrameLayout>
@@ -176,8 +176,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="16dp"
                 android:layout_gravity="center"
-                android:layout_marginStart="16dp"
-                android:layout_marginBottom="12dp"
+                android:layout_marginStart="10dp"
+                android:layout_marginBottom="10dp"
                 android:background="@drawable/badge_bg"
                 android:gravity="center"
                 android:minWidth="16dp"

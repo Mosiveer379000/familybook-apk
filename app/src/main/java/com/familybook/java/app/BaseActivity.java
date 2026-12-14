@@ -51,21 +51,37 @@ public class BaseActivity extends AppCompatActivity {
         setupToolbar();
     }
 
-    /** সব স্ক্রিনে স্ট্যাটাস বার (ব্যাটারি/সময়) লুকানো। দরকার না হলে এই মেথডের ভেতরটা মুছে দিন। */
-    private void hideStatusBar() {
+    /**
+     * স্ট্যাটাস বার সবসময় দেখা যাবে: সময়, নেটওয়ার্ক, ওয়াইফাই, ব্যাটারি ও নোটিফিকেশন প্যানেল।
+     * ডিফল্ট রং: লাইট মোডে সাদা (গাঢ় আইকন), ডার্ক মোডে কালো (সাদা আইকন)।
+     * কোনো স্ক্রিন নিজের রং চাইলে onCreate-এ setStatusBarColor দিলে সেটাই থাকে।
+     */
+    private void showStatusBar() {
         try {
             WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
-            if (c != null) {
-                c.hide(WindowInsetsCompat.Type.statusBars());
-                c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-            }
+            if (c != null) c.show(WindowInsetsCompat.Type.statusBars());
         } catch (Exception ignored) {}
+    }
+
+    @Override
+    protected void onCreate(android.os.Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        try {
+            boolean night = (getResources().getConfiguration().uiMode
+                    & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                    == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+            getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN);
+            getWindow().setStatusBarColor(night ? 0xFF18191A : 0xFFFFFFFF);
+            WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+            if (c != null) c.setAppearanceLightStatusBars(!night);
+        } catch (Exception ignored) {}
+        showStatusBar();
     }
 
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) hideStatusBar();
+        if (hasFocus) showStatusBar();
     }
 
     private void setupToolbar() {

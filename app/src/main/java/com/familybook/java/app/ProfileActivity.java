@@ -69,7 +69,7 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
     private static final boolean SHOW_USERNAME_ON_PROFILE = false;
     private boolean postsEmpty = false;
     private List<Post> allPosts = new ArrayList<>();   // পিন-ক্রমে সব পোস্ট; ট্যাব অনুযায়ী ছেঁকে দেখানো হয়
-    private int curTab = ProfileMedia.TAB_SHORTS;   // সব জায়গা থেকে প্রোফাইল খুললে ডিফল্টে Shorts ট্যাব
+    private int curTab = ProfileMedia.TAB_SHORTS;   // onCreate-এ বসে: নিজের = Shorts, অন্যের = All
     private boolean hasAvatarPhoto = false;
     private ImageView imgVerified;
     private boolean pVerifiedBadge;
@@ -350,6 +350,8 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
         this.fallbackName = getIntent().getStringExtra("name");
         this.viewAs = getIntent().getBooleanExtra("viewAs", false);
         this.isMe = this.uid.equals(Me.uid()) && !this.viewAs;
+        // নিজের প্রোফাইল: Shorts ট্যাব ডিফল্ট; অন্য কারো প্রোফাইল: All ট্যাব ডিফল্ট
+        this.curTab = this.isMe ? ProfileMedia.TAB_SHORTS : ProfileMedia.TAB_ALL;
         setContentView(R.layout.activity_profile);
         if (this.viewAs) addViewAsBar();
         bindBell(findViewById(R.id.bellContainer), findViewById(R.id.tvBadge));
@@ -500,7 +502,7 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
                 }
             });
         }
-        updateTabSelection(this.tabShorts);
+        updateTabSelection(this.isMe ? this.tabShorts : this.tabAll);
         styleVisitorTabs();
         stat(this.tvFollowers, 0, "Follower");
         stat(this.tvFollowing, 0, "Following");

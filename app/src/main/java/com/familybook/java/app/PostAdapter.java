@@ -623,16 +623,28 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.VH> {
         h.name.setText(p.edited ? p.name + " · Edited" : p.name);
         final boolean isShare = p.sharedPostId != null;
         if (isShare) {
-            String who = p.name == null ? "" : p.name;
-            String orig = p.sharedName == null ? "someone" : p.sharedName;
-            SpannableString ss = new SpannableString(who + " shared " + orig + "'s post");
-            ss.setSpan(new StyleSpan(Typeface.NORMAL), who.length(), ss.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            final String who = p.name == null ? "" : p.name;
+            final String orig = p.sharedName == null ? "someone" : p.sharedName;
             // "shared" ও "'s post" কালো নামের সাথে মিশে না যায়: গাঢ় ধূসর (নাইট মোডে হালকা ধূসর)
             int shDark = homeStyle ? col(h.name, R.color.h_text_sub) : 0xFF65676B;
-            int shEnd1 = who.length() + " shared ".length();
-            ss.setSpan(new ForegroundColorSpan(shDark), who.length(), shEnd1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            int tail = ss.length() - "'s post".length();
-            ss.setSpan(new ForegroundColorSpan(shDark), tail, ss.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            SpannableStringBuilder ss = new SpannableStringBuilder();
+            ss.append(who);
+            ss.setSpan(profileLink(p.uid, who), 0, ss.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);          // যে শেয়ার করেছে: তার প্রোফাইল
+            int a1 = ss.length();
+            ss.append(" shared ");
+            ss.setSpan(new StyleSpan(Typeface.NORMAL), a1, ss.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            ss.setSpan(new ForegroundColorSpan(shDark), a1, ss.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            int b1 = ss.length();
+            ss.append(orig);
+            ss.setSpan(new StyleSpan(Typeface.NORMAL), b1, ss.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            ss.setSpan(profileLink(p.sharedUid, orig), b1, ss.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);   // আসল পোস্টার: তার প্রোফাইল
+            int c1 = ss.length();
+            ss.append("'s post");
+            ss.setSpan(new StyleSpan(Typeface.NORMAL), c1, ss.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            ss.setSpan(new ForegroundColorSpan(shDark), c1, ss.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            ss.setSpan(postLink(p.sharedPostId), c1, ss.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);          // "post" লেখায় চাপলে আসল পোস্ট
+            h.name.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
+            h.name.setHighlightColor(0);
             h.name.setText(ss);
         }
 
@@ -707,7 +719,12 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.VH> {
                 h.sharedName.setText(p.sharedName == null ? "" : p.sharedName);
                 h.sharedText.setText(p.sharedText == null ? "" : p.sharedText);
                 h.sharedBox.setVisibility(View.VISIBLE);
-                h.sharedBox.setOnClickListener(v ->
+                // বক্সে চাপলে আসল পোস্ট; বক্সের ভেতরের নামে চাপলে আসল পোস্টারের প্রোফাইল
+                h.sharedBox.setOnClickListener(v -> {
+                    if (p.sharedPostId != null) PostViewActivity.open(v.getContext(), p.sharedPostId, false);
+                    else ProfileActivity.open(v.getContext(), p.sharedUid, p.sharedName);
+                });
+                h.sharedName.setOnClickListener(v ->
                         ProfileActivity.open(v.getContext(), p.sharedUid, p.sharedName));
                 bindSharedVideo(h, p);
             } else {
@@ -1264,6 +1281,14 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.VH> {
     private static android.text.style.ClickableSpan profileLink(final String uid, final String name) {
         return new android.text.style.ClickableSpan() {
             @Override public void onClick(View w) { if (uid != null) ProfileActivity.open(w.getContext(), uid, name); }
+            @Override public void updateDrawState(android.text.TextPaint ds) { ds.setUnderlineText(false); }
+        };
+    }
+
+    /** "…'s post" লেখায় চাপলে আসল (শেয়ার করা) পোস্ট খোলে */
+    private static android.text.style.ClickableSpan postLink(final String postId) {
+        return new android.text.style.ClickableSpan() {
+            @Override public void onClick(View w) { if (postId != null) PostViewActivity.open(w.getContext(), postId, false); }
             @Override public void updateDrawState(android.text.TextPaint ds) { ds.setUnderlineText(false); }
         };
     }
