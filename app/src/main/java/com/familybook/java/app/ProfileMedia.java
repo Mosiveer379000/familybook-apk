@@ -40,7 +40,7 @@ import java.util.List;
  */
 final class ProfileMedia {
 
-    static final int TAB_ALL = 0, TAB_PHOTOS = 1, TAB_POSTS = 2, TAB_SHORTS = 3;
+    static final int TAB_ALL = 0, TAB_PHOTOS = 1, TAB_POSTS = 2, TAB_SHORTS = 3, TAB_VIDEOS = 4;
     static final int FOLDER_PROFILE = 1, FOLDER_COVER = 2, FOLDER_TIMELINE = 3, FOLDER_ALBUMS = 4;
     private static final int MAX_ITEMS = 200;
 

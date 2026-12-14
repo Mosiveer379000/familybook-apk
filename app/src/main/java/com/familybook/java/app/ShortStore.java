@@ -25,6 +25,7 @@ final class ShortStore {
 
     static final class Info {
         String id, uid, thumbKey, videoKey, title;
+        String createdAt;        // আপলোডের সময় (ISO) — FamilyBook ট্যাবে Short ও ভিডিও মেলাতে
         String musicTitle, musicArtist, musicCover, musicUrl;   // আলাদা গান ব্যবহার হলে (না হলে null = অরিজিনাল সাউন্ড)
         int musicStart, musicLen;
         boolean aiLabel;         // AI দিয়ে বানানো ভিডিও (shorts.ai_label)
@@ -53,6 +54,9 @@ final class ShortStore {
             BY_THUMB.put(newThumbKey, i);
         }
     }
+
+    /** লং ভিডিও (posts থেকে আনা): শুধু id দিয়ে ক্যাশে বসে — থাম্বনেইল-ম্যাপে নয়, যাতে ফিডে ভুল করে Short বলে ধরা না হয় */
+    static void registerOnly(Info i) { if (i != null && i.id != null) BY_ID.put(i.id, i); }
 
     static Info byId(String id) { return id == null ? null : BY_ID.get(id); }
 

@@ -76,8 +76,8 @@ public class ShortViewerActivity extends AppCompatActivity implements PostOps.Re
     private boolean tabsOpen = false;
     private final List<TextView> tabViews = new ArrayList<>();
     private final java.util.Map<String, View> tabDots = new java.util.HashMap<>();   // নতুন ভিডিওর ছোট লাল ডট
-    private static final String[] TAB_KEYS = {"your", "followers", "public", "familybook", "trending"};
-    private static final String[] TAB_NAMES = {"Your Shorts", "Followers", "Public", "FamilyBook", "\uD83D\uDD25 Trending"};
+    private static final String[] TAB_KEYS = {"your", "followers", "public", "familybook", "trending", "videos"};
+    private static final String[] TAB_NAMES = {"Your Shorts", "Followers", "Public", "FamilyBook", "\uD83D\uDD25 Trending", "Videos"};
     private static final int TRENDING_MAX = 30;
 
     private static final int ACTION_DP = 46;      // লাইক/কমেন্ট/শেয়ার... বাটনের মাপ
@@ -417,6 +417,28 @@ public class ShortViewerActivity extends AppCompatActivity implements PostOps.Re
             });
             return;
         }
+        if ("videos".equals(tab)) {
+            // Videos = লং ভিডিও (posts থেকে); কে কী দেখবে সেটা পোস্টের প্রাইভেসি ও ফলো অবস্থা অনুযায়ী
+            if (!followLoaded || !followersLoaded) { pendingTab = tab; return; }
+            final Set<String> connectedV = new HashSet<>(following);
+            connectedV.addAll(followersSet);
+            VideoFeed.load(null, 60, got -> {
+                if (isFinishing() || token != tabToken) return;
+                if (got == null) { tvEmpty.setText("Could not load videos"); return; }
+                for (ShortStore.Info x : got) {
+                    String pv = x.post == null ? null : x.post.privacy;
+                    boolean ok = x.uid != null && (x.uid.equals(myUid)
+                            || (pv != null && !PostVisibility.isOnlyMe(pv)
+                                && PostVisibility.ownerAllowed(x.uid, connectedV.contains(x.uid))));
+                    if (ok) list.add(x);
+                }
+                rv.getAdapter().notifyDataSetChanged();
+                tvEmpty.setText("No videos yet");
+                tvEmpty.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);
+                rv.post(this::playCurrent);
+            });
+            return;
+        }
         if (!"your".equals(tab) && !ReelInterest.loaded) {      // Interested / Not interested আগে আনি
             ReelInterest.load(() -> { if (!isFinishing() && token == tabToken) loadTab(tab); });
             return;
@@ -455,7 +477,7 @@ public class ShortViewerActivity extends AppCompatActivity implements PostOps.Re
                     : "or=(user_id.not.in.(" + join(ex) + "),user_id.in.(" + join(interested) + "))";
         }
         final int limit = "familybook".equals(tab) ? 60 : 40;
-        SupabaseRest.call("GET", "/rest/v1/shorts?" + filter + "&status=neq.deleted&select=" + ShortStore.SELECT
+        SupabaseRest.call("GET", "/rest/v1/shorts?" + filter + "&status=neq.deleted&select=" + ShortStore.SELECT + ",created_at"
                 + "&order=created_at.desc&limit=" + limit, null, null, true, r -> {
             if (isFinishing() || token != tabToken) return;
             final List<ShortStore.Info> got = new ArrayList<>();
@@ -464,6 +486,7 @@ public class ShortViewerActivity extends AppCompatActivity implements PostOps.Re
                     JSONArray a = new JSONArray(r.body);
                     for (int i = 0; i < a.length(); i++) {
                         ShortStore.Info s = ShortStore.put(a.getJSONObject(i));
+                        if (s != null) s.createdAt = a.getJSONObject(i).optString("created_at", null);
                         if (s != null && s.videoKey != null) got.add(s);
                     }
                 } catch (Exception ignored) { }
@@ -471,7 +494,11 @@ public class ShortViewerActivity extends AppCompatActivity implements PostOps.Re
                 tvEmpty.setText("Could not load shorts");
                 return;
             }
-            if (got.isEmpty()) { tvEmpty.setText("No shorts yet"); return; }
+            if (got.isEmpty()) {
+                if ("familybook".equals(tab)) { addVideosToFamilybook(token, connected); return; }   // Short নেই, কিন্তু লং ভিডিও থাকতে পারে
+                tvEmpty.setText("No shorts yet");
+                return;
+            }
             final int[] left = {got.size()};
             for (final ShortStore.Info s : got) {
                 ShortStore.loadPost(s, p -> {
@@ -498,6 +525,7 @@ public class ShortViewerActivity extends AppCompatActivity implements PostOps.Re
                         list.addAll(first);
                         list.addAll(rest);
                     }
+                    if ("familybook".equals(tab)) { addVideosToFamilybook(token, connected); return; }   // Short + লং ভিডিও একসাথে
                     rv.getAdapter().notifyDataSetChanged();
                     tvEmpty.setText("No shorts yet");
                     tvEmpty.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);
@@ -507,12 +535,37 @@ public class ShortViewerActivity extends AppCompatActivity implements PostOps.Re
         });
     }
 
+    /** FamilyBook ট্যাব: এখন list-এ থাকা Short-এর সাথে লং ভিডিও যোগ করে নতুন আগে সাজায় */
+    private void addVideosToFamilybook(final int token, final Set<String> connected) {
+        VideoFeed.load(null, 60, vids -> {
+            if (isFinishing() || token != tabToken) return;
+            if (vids != null) {
+                for (ShortStore.Info x : vids) {
+                    String pv = x.post == null ? null : x.post.privacy;
+                    boolean ok = x.uid != null && (x.uid.equals(myUid)
+                            || (pv != null && !PostVisibility.isOnlyMe(pv)
+                                && PostVisibility.ownerAllowed(x.uid, connected.contains(x.uid))));
+                    if (ok) list.add(x);
+                }
+                java.util.Collections.sort(list, (p, q) -> {
+                    String a = p.createdAt == null ? "" : p.createdAt;
+                    String b = q.createdAt == null ? "" : q.createdAt;
+                    return b.compareTo(a);   // নতুন আগে
+                });
+            }
+            rv.getAdapter().notifyDataSetChanged();
+            tvEmpty.setText("No shorts yet");
+            tvEmpty.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);
+            rv.post(this::playCurrent);
+        });
+    }
+
     /** ট্যাব খুললে তার ডট চলে যায় */
     private void markTabSeen(String tab) {
         View d = tabDots.get(tab);
         if (d != null) d.setVisibility(View.GONE);
         updateToggleDot();
-        if ("your".equals(tab) || myUid == null) return;
+        if ("your".equals(tab) || "videos".equals(tab) || myUid == null) return;
         String f = (followLoaded && followersLoaded) ? ShortBadge.filterFor(tab, myUid, following, followersSet)
                 : (("followers".equals(tab) || "public".equals(tab)) ? null : "user_id=neq." + myUid);
         ShortBadge.markTabSeen(this, tab, f);
@@ -524,6 +577,7 @@ public class ShortViewerActivity extends AppCompatActivity implements PostOps.Re
         for (final java.util.Map.Entry<String, View> e : tabDots.entrySet()) {
             final String tab = e.getKey();
             final View dot = e.getValue();
+            if ("videos".equals(tab)) continue;   // লং ভিডিওতে নতুন-ডট নেই
             if (tab.equals(feedTab)) { dot.setVisibility(View.GONE); updateToggleDot(); continue; }
             String f = ShortBadge.filterFor(tab, myUid, following, followersSet);
             ShortBadge.hasNew(this, tab, f, () -> {

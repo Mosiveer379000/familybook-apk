@@ -527,6 +527,11 @@
                         android:text="Shorts" />
 
                     <TextView
+                        android:id="@+id/tabVideos"
+                        style="@style/ProfileTab"
+                        android:text="Videos" />
+
+                    <TextView
                         android:id="@+id/tabPosts"
                         style="@style/ProfileTab"
                         android:text="Status" />

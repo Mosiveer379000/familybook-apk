@@ -227,6 +227,8 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
     private TextView tabPhotos;
     private TextView tabPosts;
     private TextView tabShorts;
+    private TextView tabVideos;
+    private ProfileVideos videos;
     private ProfileShorts shorts;
     private LinearLayout topBox;
     private TextView tvBio;
@@ -421,6 +423,7 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
         this.tabPhotos = (TextView) findViewById(R.id.tabPhotos);
         this.tabPosts = (TextView) findViewById(R.id.tabPosts);
         this.tabShorts = (TextView) findViewById(R.id.tabShorts);
+        this.tabVideos = (TextView) findViewById(R.id.tabVideos);
         this.tabMore = (TextView) findViewById(R.id.tabMore);
         ((View) this.imgCover.getParent()).getLayoutParams().height = (getResources().getDisplayMetrics().widthPixels * 319) / 840;
         this.bdayOverlay = new ProfileBirthdayOverlay(this, this.uid, (View) this.imgCover.getParent(), this::birthdayConfig);
@@ -517,7 +520,7 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
     }
 
     private void updateTabSelection(TextView selectedTab) {
-        TextView[] tabs = {this.tabAll, this.tabPhotos, this.tabShorts, this.tabPosts, this.tabMore};
+        TextView[] tabs = {this.tabAll, this.tabPhotos, this.tabShorts, this.tabVideos, this.tabPosts, this.tabMore};
         for (TextView t : tabs) {
             t.setBackground(null);
             t.setTextColor(pc(R.color.p_sub));
@@ -532,7 +535,7 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
     /** অন্যের প্রোফাইলে ট্যাবগুলো ছোট ও কমপ্যাক্ট (নিজের প্রোফাইল আগের মতই) */
     private void styleVisitorTabs() {
         if (this.isMe) return;
-        TextView[] tabs = {this.tabAll, this.tabPhotos, this.tabShorts, this.tabPosts, this.tabMore};
+        TextView[] tabs = {this.tabAll, this.tabPhotos, this.tabShorts, this.tabVideos, this.tabPosts, this.tabMore};
         for (TextView t : tabs) {
             t.setTextSize(14f);
             t.setPadding(dp(16), dp(7), dp(16), dp(7));
@@ -680,6 +683,7 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
         rv.setAdapter(postAdapter);
         ViewGroup rvParent = (ViewGroup) rv.getParent();
         this.shorts = new ProfileShorts(this, rvParent, rvParent.indexOfChild(rv));
+        this.videos = new ProfileVideos(this, rvParent, rvParent.indexOfChild(rv));
         int rvIdx = rvParent.indexOfChild(rv);
         postActionsRef = postActions;
         if (wishesCard != null) wishesCard.setActions(postActions);
@@ -726,6 +730,13 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
             public void onClick(View view) {
                 updateTabSelection(tabShorts);
                 showTab(ProfileMedia.TAB_SHORTS);
+            }
+        });
+        this.tabVideos.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                updateTabSelection(tabVideos);
+                showTab(ProfileMedia.TAB_VIDEOS);
             }
         });
         this.tabPosts.setOnClickListener(new View.OnClickListener() {
@@ -903,6 +914,7 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
         }
         resumedOnce = true;
         if (bdayOverlay != null) bdayOverlay.onResume();
+        if (videos != null) videos.onResume();   // নতুন ভিডিও আপলোড করে ফিরলে Videos ট্যাব নতুন হয়
         if (wishesCard != null) wishesCard.refresh();
         final RecyclerView prv = (RecyclerView) findViewById(R.id.rvProfilePosts);
         if (adapter != null && prv != null) prv.postDelayed(adapter::autoplayNow, 400);   // ভিউয়ার থেকে ফিরে অটো-প্লে
@@ -1206,9 +1218,13 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
     }
 
 
+    private Runnable stickyUpdate;
+
     /**
-     * All / Photos / Shorts / Status / More ট্যাব বার: নিচে স্ক্রল করলে উপরে গিয়ে স্থির থাকে (Facebook-এর মত)।
-     * আলাদা কপি নয় — আসল ট্যাব বারটাকেই স্ক্রলের সাথে translationY দিয়ে উপরে ধরে রাখা হয়।
+     * All / Photos / Shorts / Status / More ট্যাব বার: নিচে স্ক্রল করলে উপরে (নেভ বারের ঠিক নিচে) এক জায়গায় স্থির থাকে।
+     * আগের translationY পদ্ধতিতে ট্যাব স্ক্রলের সাথে কাঁপত/নড়ত। এখন আসল ট্যাব বারটাকেই (একই View, একই ক্লিক লিসেনার)
+     * স্ক্রল ছাড়ার সময় ScrollView-র বাইরের একটা ওভারলে কন্টেইনারে তুলে নেওয়া হয়; ফিরে এলে আগের জায়গায় নামিয়ে দেওয়া হয়।
+     * জায়গা ফাঁকা না হওয়ার জন্য ভিতরে একই উচ্চতার placeholder বসে।
      */
     private void setupStickyTabs() {
         final android.widget.ScrollView sv = (android.widget.ScrollView) findViewById(R.id.profileScroll);
@@ -1218,10 +1234,11 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
                 ? (View) row.getParent() : row;
         if (!(bar.getParent() instanceof ViewGroup)) return;
         final ViewGroup content = (ViewGroup) bar.getParent();
-        int idx = content.indexOfChild(bar);
-        final View divider = (idx + 1 < content.getChildCount()) ? content.getChildAt(idx + 1) : null;
+        int idx0 = content.indexOfChild(bar);
+        final View divider = (idx0 + 1 < content.getChildCount()) ? content.getChildAt(idx0 + 1) : null;
+        if (!(sv.getParent() instanceof ViewGroup)) return;
 
-        // স্থির অবস্থায় নিচের কনটেন্ট যেন ট্যাবের ফাঁকে দেখা না যায়: margin এর বদলে padding + সাদা ব্যাকগ্রাউন্ড
+        // স্থির অবস্থায় নিচের কনটেন্ট যেন ট্যাবের ফাঁকে দেখা না যায়: margin এর বদলে padding + ব্যাকগ্রাউন্ড
         ViewGroup.LayoutParams raw = bar.getLayoutParams();
         if (raw instanceof ViewGroup.MarginLayoutParams) {
             ViewGroup.MarginLayoutParams mlp = (ViewGroup.MarginLayoutParams) raw;
@@ -1235,34 +1252,94 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
         }
         bar.setBackgroundColor(pc(R.color.p_bg));
 
+        // ScrollView-কে একটা FrameLayout-এ মুড়ে দিই, যাতে তার ওপরে ওভারলে বসানো যায় (XML বদলাতে হয় না)
+        final ViewGroup host = (ViewGroup) sv.getParent();
+        int svIndex = host.indexOfChild(sv);
+        ViewGroup.LayoutParams svLp = sv.getLayoutParams();
+        host.removeView(sv);
+        final FrameLayout wrap = new FrameLayout(this);
+        wrap.setLayoutParams(svLp);
+        sv.setLayoutParams(new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        wrap.addView(sv);
+        host.addView(wrap, svIndex);
+
+        final LinearLayout overlay = new LinearLayout(this);
+        overlay.setOrientation(LinearLayout.VERTICAL);
+        overlay.setBackgroundColor(pc(R.color.p_bg));
+        overlay.setVisibility(View.GONE);
+        overlay.setElevation((float) dp(3));
+        wrap.addView(overlay, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.TOP));
+
+        final View slotBar = new View(this);
+        final View slotDiv = new View(this);
+        final boolean[] pinned = {false};
+        final ViewGroup.LayoutParams barLp = bar.getLayoutParams();
+        final ViewGroup.LayoutParams divLp = divider == null ? null : divider.getLayoutParams();
+
         final Runnable update = new Runnable() {
             @Override
             public void run() {
-                if (bar.getVisibility() == View.GONE) {
-                    bar.setTranslationY(0f);
-                    if (divider != null) divider.setTranslationY(0f);
+                boolean barGone = bar.getVisibility() == View.GONE;
+                if (pinned[0]) {
+                    // ফিরে আসার শর্ত: স্ক্রল placeholder-এর জায়গার উপরে উঠে এলে, বা ট্যাব বার লুকালে
+                    if (barGone || sv.getScrollY() < slotBar.getTop()) {
+                        overlay.removeView(bar);
+                        if (divider != null) overlay.removeView(divider);
+                        int i = content.indexOfChild(slotBar);
+                        content.removeView(slotBar);
+                        if (divider != null) content.removeView(slotDiv);
+                        if (i < 0) i = Math.min(idx0, content.getChildCount());
+                        content.addView(bar, i, barLp);
+                        if (divider != null) content.addView(divider, i + 1, divLp);
+                        overlay.setVisibility(View.GONE);
+                        pinned[0] = false;
+                    }
                     return;
                 }
-                int dy = Math.max(0, sv.getScrollY() - bar.getTop());
-                bar.setTranslationY((float) dy);
-                bar.setElevation(dy > 0 ? (float) dp(2) : 0f);
-                if (divider != null) {
-                    divider.setTranslationY((float) dy);
-                    divider.setElevation(dy > 0 ? (float) dp(2) : 0f);
+                if (barGone || bar.getHeight() <= 0) return;
+                if (sv.getScrollY() >= bar.getTop()) {
+                    int i = content.indexOfChild(bar);
+                    if (i < 0) return;
+                    int bh = bar.getHeight();
+                    int dh = divider == null ? 0 : divider.getHeight();
+                    content.removeView(bar);
+                    ViewGroup.MarginLayoutParams slb = new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT, bh);
+                    content.addView(slotBar, i, slb);
+                    if (divider != null) {
+                        ViewGroup.MarginLayoutParams dm = (ViewGroup.MarginLayoutParams) divLp;
+                        LinearLayout.LayoutParams sld = new LinearLayout.LayoutParams(
+                                ViewGroup.LayoutParams.MATCH_PARENT, dh);
+                        sld.setMargins(dm.leftMargin, dm.topMargin, dm.rightMargin, dm.bottomMargin);
+                        content.removeView(divider);
+                        content.addView(slotDiv, i + 1, sld);
+                    }
+                    overlay.addView(bar, new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                    if (divider != null) {
+                        LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(
+                                ViewGroup.LayoutParams.MATCH_PARENT, dh);
+                        overlay.addView(divider, dl);   // স্থির অবস্থায় নিচে বাড়তি ফাঁক নেই
+                    }
+                    overlay.setVisibility(View.VISIBLE);
+                    pinned[0] = true;
                 }
             }
         };
+        stickyUpdate = update;
         sv.getViewTreeObserver().addOnScrollChangedListener(new android.view.ViewTreeObserver.OnScrollChangedListener() {
             @Override
             public void onScrollChanged() {
                 update.run();
             }
         });
-        // কনটেন্টের উচ্চতা/ট্যাব বদলালে (ট্যাব সুইচ, ডেটা লোড) আবার হিসাব
+        // কনটেন্টের উচ্চতা/ট্যাব বদলালে (ট্যাব সুইচ, ডেটা লোড) আবার হিসাব — লেআউটের ভিতরে নয়, পরে
         content.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
             @Override
             public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
-                update.run();
+                sv.post(update);
             }
         });
     }
@@ -2038,7 +2115,7 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
         // Followers-এর একদম নিচে: হোম পেজের মতোই পোস্ট বক্স (নিজের প্রোফাইলে)।
         // পোস্টের পুরো লজিক NewPostActivity-তে — হোম পেজে যেভাবে চলে এখানেও হুবহু সেভাবেই চলে, নিউজ ফিডেও যায়।
         composerRow = LayoutInflater.from(this).inflate(R.layout.item_profile_composer, homeCard, false);
-        composerRow.setVisibility(this.isMe && curTab != ProfileMedia.TAB_SHORTS ? View.VISIBLE : View.GONE);
+        composerRow.setVisibility(this.isMe && curTab != ProfileMedia.TAB_SHORTS && curTab != ProfileMedia.TAB_VIDEOS ? View.VISIBLE : View.GONE);
         if (this.isMe) {
             AvatarLoader.load((ImageView) composerRow.findViewById(R.id.imgComposerAvatar), Me.uid());
             PostOps.loadMyName(Me.uid(), n -> composerName = n);
@@ -2239,6 +2316,7 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
             tabRow = (View) tabRow.getParent();
         }
         tabRow.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (stickyUpdate != null) stickyUpdate.run();
         // All: Personal details + Pin details + Followers + টাইমলাইন পোস্ট (Profile/Cover photo update সহ)
         // Status: শুধু টেক্সট পোস্ট; Shorts: Shorts; Photos: আলাদা পেজ
         boolean postsTab = curTab == ProfileMedia.TAB_POSTS;
@@ -2250,12 +2328,16 @@ public class ProfileActivity extends BaseActivity implements PostOps.Refreshable
         if (tailBox != null) tailBox.setVisibility(show && listTab ? View.VISIBLE : View.GONE);
         // "Say good or silent." পোস্ট বক্স Shorts ট্যাবে থাকবে না
         if (composerRow != null) {
-            composerRow.setVisibility(this.isMe && curTab != ProfileMedia.TAB_SHORTS ? View.VISIBLE : View.GONE);
+            composerRow.setVisibility(this.isMe && curTab != ProfileMedia.TAB_SHORTS && curTab != ProfileMedia.TAB_VIDEOS ? View.VISIBLE : View.GONE);
         }
         if (detailsBox != null) detailsBox.setVisibility(show && curTab == ProfileMedia.TAB_ALL ? View.VISIBLE : View.GONE);
         if (shorts != null) {
             shorts.setOwner(this.isMe, this.uid);
             shorts.setVisible(show && curTab == ProfileMedia.TAB_SHORTS);
+        }
+        if (videos != null) {
+            videos.setOwner(this.isMe, this.uid);
+            videos.setVisible(show && curTab == ProfileMedia.TAB_VIDEOS);
         }
         tvNoPosts.setVisibility(show && listTab && postsEmpty ? View.VISIBLE : View.GONE);
     }
