@@ -159,7 +159,7 @@ final class ProfileVideos {
     private View newVideoCard(int w) {
         final float r = RADIUS * w / REF_W;
         ImageView card = new ImageView(act);
-        card.setImageResource(R.drawable.bd_new_video_card);
+        card.setImageResource(R.drawable.bg_new_video_card);
         card.setScaleType(ImageView.ScaleType.CENTER_CROP);
         card.setContentDescription("New video");
         card.setOutlineProvider(new ViewOutlineProvider() {
