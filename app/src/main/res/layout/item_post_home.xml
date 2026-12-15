@@ -16,13 +16,35 @@
         android:paddingEnd="4dp"
         android:paddingBottom="6dp">
 
-        <ImageView
-            android:id="@+id/imgAvatar"
-            android:layout_width="46dp"
-            android:layout_height="46dp"
-            android:background="@drawable/bg_h_ring"
-            android:padding="3dp"
-            android:src="@drawable/ic_profile" />
+        <FrameLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content">
+
+            <ImageView
+                android:id="@+id/imgAvatar"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:background="@drawable/bg_h_ring"
+                android:padding="3dp"
+                android:src="@drawable/ic_profile" />
+
+            <!-- Weekly challenge level (L1..L7), shown only after Level 1 is completed -->
+            <TextView
+                android:id="@+id/tvLevel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|end"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:paddingStart="4dp"
+                android:paddingTop="1.5dp"
+                android:paddingEnd="4dp"
+                android:paddingBottom="1.5dp"
+                android:textColor="#FFFFFF"
+                android:textSize="9sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+        </FrameLayout>
 
         <LinearLayout
             android:layout_width="0dp"

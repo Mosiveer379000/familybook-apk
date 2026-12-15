@@ -116,6 +116,7 @@ public class AccountStatusActivity extends AppCompatActivity {
         int profileCode, warnCode;
         String name = "", avatarKey = "";
         boolean badge;
+        int level;   // Weekly challenge-এর সবচেয়ে বড় শেষ করা লেভেল (০ = ব্যাজ নেই)
         JSONArray warnings = new JSONArray();
         JSONArray groups = new JSONArray();
     }
@@ -163,6 +164,18 @@ public class AccountStatusActivity extends AppCompatActivity {
             step(st, gen);
         });
 
+        // Weekly challenge লেভেল: সবচেয়ে বড় COMPLETE হওয়া লেভেল (L1 শেষ না হলে ০ = ব্যাজ নেই; L2 শেষ না হওয়া পর্যন্ত L-1)
+        SupabaseRest.call("GET", "/rest/v1/challenge_progress?user_id=eq." + me + "&select=level&completed_at=not.is.null&order=level.desc&limit=1",
+                null, null, true, r -> {
+            if (r.ok() && r.body != null) {
+                try {
+                    JSONArray a = new JSONArray(r.body);
+                    if (a.length() > 0) st.level = Math.max(0, Math.min(7, a.getJSONObject(0).optInt("level", 0)));
+                } catch (Exception ignored) { }
+            }
+            step(st, gen);
+        });
+
         // যেসব গ্রুপের অ্যাডমিন তুমি (না পেলে খালি তালিকা — পেজ ভাঙে না)
         SettingsCache.get(SettingsCache.statusGroupsPath(me), r -> {
             if (r.ok()) {
@@ -184,7 +197,7 @@ public class AccountStatusActivity extends AppCompatActivity {
 
     private void step(State st, int gen) {
         if (destroyed || gen != loadGen) return;
-        if (++st.got < 3) return;
+        if (++st.got < 4) return;
 
         if (!st.profileOk || !st.warnOk) {
             send("{\"error\":true,\"detail\":\"profile " + st.profileCode + ", warnings " + st.warnCode + "\"}");
@@ -205,6 +218,7 @@ public class AccountStatusActivity extends AppCompatActivity {
                     .put("name", st.name)
                     .put("avatar", avatar)
                     .put("badge", st.badge)
+                    .put("level", st.level)
                     .put("warnings", st.warnings)
                     .put("groups", st.groups)
                     .toString());

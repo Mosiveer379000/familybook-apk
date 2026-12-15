@@ -1762,6 +1762,18 @@ setTimeout(hideFbLoading,2500);
 
       applySelectedVideoInfo();
 
+      // Inside the app: the preview shows the chosen video's real frame, never the demo highway art / demo caption
+      (function () {
+        if (!window.FBVideo) return;
+        var sv = state.selectedVideo;
+        document.getElementById("defaultHighwaySvg").classList.add("hidden");
+        overlayCaptions.classList.add("hidden");
+        if (sv && typeof sv.thumbnail === "string" && sv.thumbnail.indexOf("data:image/jpeg") === 0) {
+          customThumbImg.src = sv.thumbnail;
+          customThumbImg.classList.remove("hidden");
+        }
+      })();
+
       backBtn.addEventListener("click", function () {
         try {
           if (state.selectedVideo) {

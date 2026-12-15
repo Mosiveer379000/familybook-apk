@@ -1,7 +1,13 @@
 package com.familybook.app;
 
 import android.annotation.SuppressLint;
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.provider.MediaStore;
+import android.util.Size;
+import android.content.ContentUris;
 import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -34,7 +40,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.ByteBuffer;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -53,11 +61,14 @@ public class LongVideoActivity extends BaseActivity {
 
     private static final String PICKER_URL = "file:///android_asset/long_video/video_picker.html";
     private static final String SETTINGS_PAGE = "video_settings.html";
-    private static final int REQ_PICK = 71;
+    private static final int REQ_PICK = 71, REQ_PERM = 72;
+    private static final long MIN_MS = 90_000L;
+    private final Map<String, String> thumbCache = new java.util.concurrent.ConcurrentHashMap<>();   // gallery id -> jpeg data URL
+    private int galleryGen;
     private static final long MAX_SEC = 180L, MAX_BYTES = 300L * 1024 * 1024;
 
     private final Handler h = new Handler(Looper.getMainLooper());
-    private final Map<String, Uri> picked = new HashMap<>();   // file name -> content Uri (from the chooser)
+    private final Map<String, Uri> picked = new java.util.concurrent.ConcurrentHashMap<>();   // file name -> content Uri (from the chooser)
     private WebView web;
     private ValueCallback<Uri[]> fileCb;
     private boolean busy, destroyed;
@@ -121,9 +132,94 @@ public class LongVideoActivity extends BaseActivity {
         return p == null ? null : p.substring(p.lastIndexOf('/') + 1);
     }
 
+    // ------------------------------------------------------------------ phone gallery (videos >= 1:30)
+
+    private String videoPerm() {
+        return Build.VERSION.SDK_INT >= 33 ? Manifest.permission.READ_MEDIA_VIDEO : Manifest.permission.READ_EXTERNAL_STORAGE;
+    }
+
+    private void startGallery() {
+        if (destroyed) return;
+        if (checkSelfPermission(videoPerm()) == PackageManager.PERMISSION_GRANTED) { loadGalleryNow(); return; }
+        requestPermissions(new String[]{videoPerm()}, REQ_PERM);
+    }
+
+    @Override public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(req, perms, res);
+        if (req != REQ_PERM || destroyed) return;
+        boolean ok = res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED;
+        if (ok) loadGalleryNow();
+        else {
+            Toast.makeText(this, "Allow video access to see your gallery", Toast.LENGTH_LONG).show();
+            if (web != null) web.evaluateJavascript("window.fbGalleryDenied&&fbGalleryDenied()", null);
+        }
+    }
+
+    private void loadGalleryNow() {
+        final int gen = ++galleryGen;
+        new Thread(() -> {
+            final List<long[]> ids = new ArrayList<>();
+            final JSONArray arr = new JSONArray();
+            Uri base = MediaStore.Video.Media.EXTERNAL_CONTENT_URI;
+            String[] cols = {MediaStore.Video.Media._ID, MediaStore.Video.Media.DISPLAY_NAME,
+                    MediaStore.Video.Media.DURATION, MediaStore.Video.Media.BUCKET_DISPLAY_NAME};
+            try (Cursor c = getContentResolver().query(base, cols,
+                    MediaStore.Video.Media.DURATION + ">=?", new String[]{String.valueOf(MIN_MS)},
+                    MediaStore.Video.Media.DATE_ADDED + " DESC")) {
+                int n = 0;
+                while (c != null && c.moveToNext() && n < 300) {
+                    long id = c.getLong(0);
+                    String name = c.getString(1);
+                    long dur = c.getLong(2);
+                    String album = c.getString(3);
+                    if (name == null || dur < MIN_MS) continue;
+                    Uri u = ContentUris.withAppendedId(base, id);
+                    picked.put(name, u);
+                    JSONObject o = new JSONObject();
+                    o.put("id", "g_" + id);
+                    o.put("name", name);
+                    o.put("album", album == null ? "Gallery" : album);
+                    o.put("duration", dur / 1000.0);
+                    arr.put(o);
+                    ids.add(new long[]{id});
+                    n++;
+                }
+            } catch (Exception ignored) { }
+            final String json = arr.toString();
+            h.post(() -> {
+                if (destroyed || web == null || gen != galleryGen) return;
+                web.evaluateJavascript("window.fbGallery&&fbGallery(" + json + ")", null);
+            });
+            for (long[] i : ids) {
+                if (destroyed || gen != galleryGen) return;
+                final String key = "g_" + i[0];
+                String data;
+                data = thumbCache.get(key);
+                if (data == null) {
+                    try {
+                        Uri u = ContentUris.withAppendedId(base, i[0]);
+                        Bitmap bm;
+                        if (Build.VERSION.SDK_INT >= 29) bm = getContentResolver().loadThumbnail(u, new Size(300, 410), null);
+                        else bm = MediaStore.Video.Thumbnails.getThumbnail(getContentResolver(), i[0], MediaStore.Video.Thumbnails.MINI_KIND, null);
+                        if (bm == null) continue;
+                        ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                        bm.compress(Bitmap.CompressFormat.JPEG, 70, bo);
+                        data = "data:image/jpeg;base64," + Base64.encodeToString(bo.toByteArray(), Base64.NO_WRAP);
+                        thumbCache.put(key, data);
+                    } catch (Throwable e) { continue; }
+                }
+                final String js = "window.fbGalleryThumb&&fbGalleryThumb(" + JSONObject.quote(key) + "," + JSONObject.quote(data) + ")";
+                h.post(() -> { if (!destroyed && web != null && gen == galleryGen) web.evaluateJavascript(js, null); });
+            }
+        }).start();
+    }
+
     // ------------------------------------------------------------------ bridge
 
     private final class Bridge {
+        @JavascriptInterface public void loadGallery() {
+            h.post(() -> startGallery());
+        }
         @JavascriptInterface public void publish(final String json) {
             h.post(() -> startPublish(json));
         }

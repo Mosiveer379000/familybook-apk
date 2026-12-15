@@ -331,13 +331,14 @@ function hideFbLoading(){var e=document.getElementById('fbLoading');if(e)e.class
         const initialData = loadInitialState();
         let galleryVideos = initialData.videos;
         let selectedVideoId = initialData.restoredSelectedId;
+        let galleryLoading = !!window.FBVideo;   // inside the app: wait for the real phone gallery
         let currentTab = 'videos'; // 'videos' | 'albums'
         let activeAlbumFilter = null; // null means all videos ('Recent')
 
         // Persist gallery list in sessionStorage so phone-picked items stay available across Back navigation
         function persistGalleryCache() {
             try {
-                sessionStorage.setItem(GALLERY_CACHE_KEY, JSON.stringify(galleryVideos));
+                sessionStorage.setItem(GALLERY_CACHE_KEY, JSON.stringify(galleryVideos.filter(v => !v.device)));
             } catch (e) {
                 // Ignore storage quota issues for large thumbnails
             }
@@ -418,7 +419,7 @@ function hideFbLoading(){var e=document.getElementById('fbLoading');if(e)e.class
                 return meetsDuration && meetsAlbum;
             });
 
-            if (filtered.length === 0) {
+            if (filtered.length === 0 && !galleryLoading) {
                 emptyState.classList.remove('hidden');
             } else {
                 emptyState.classList.add('hidden');
@@ -716,6 +717,43 @@ function hideFbLoading(){var e=document.getElementById('fbLoading');if(e)e.class
             deviceVideoInput.value = '';
         });
 
+        // ---- Real phone gallery (sent by LongVideoActivity, only videos >= 01:30) ----
+        const thumbCache = {};
+        window.fbGallery = function (list) {
+            galleryLoading = false;
+            loadingIndicator.classList.add('hidden');
+            const dev = (list || []).map(v => ({
+                id: v.id, name: v.name, album: v.album || 'Gallery', duration: v.duration,
+                thumbnail: thumbCache[v.id] || createMockThumbnail('#1f2937', '#111827', '', '#3b82f6'),
+                fileUrl: null, isLocalFile: false, device: true
+            }));
+            const ids = new Set(dev.map(v => v.id));
+            const extra = galleryVideos.filter(v => !v.device && !ids.has(v.id));
+            galleryVideos = [...extra, ...dev];
+            if (currentTab === 'albums') renderAlbums(); else renderVideos();
+        };
+        window.fbGalleryThumb = function (id, url) {
+            thumbCache[id] = url;
+            const v = galleryVideos.find(x => x.id === id);
+            if (v) v.thumbnail = url;
+            const card = document.getElementById('video-card-' + id);
+            const img = card && card.querySelector('img');
+            if (img) img.src = url;
+            if (id === selectedVideoId) syncSelectionToStorage();
+        };
+        window.fbGalleryDenied = function () {
+            galleryLoading = false;
+            loadingIndicator.classList.add('hidden');
+            renderVideos();
+        };
+        function requestDeviceGallery() {
+            if (!window.FBVideo || !window.FBVideo.loadGallery) return;
+            galleryLoading = true;
+            loadingIndicator.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+            window.FBVideo.loadGallery();
+        }
+
         // Tab Click Events
         tabVideos.addEventListener('click', () => {
             activeAlbumFilter = null;
@@ -756,6 +794,7 @@ function hideFbLoading(){var e=document.getElementById('fbLoading');if(e)e.class
             selectedVideoId = refreshed.restoredSelectedId;
             updateNextButtonAndBanner();
             renderVideos();
+            requestDeviceGallery();
         });
 
         // Initial Render & Restore Previous Selection State

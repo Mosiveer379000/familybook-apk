@@ -104,7 +104,8 @@
 <div id="toast" class="toast"></div>
 
 <script>
-var DAY = 86400000;
+var DAY = 86400000, WEEK = 7 * DAY;
+var LOCK = null;   // { n: শেষ করা লেভেল, next: পরের লেভেল, at: কখন খুলবে } — ১ সপ্তাহ শেষ না হলে পরের লেভেল বন্ধ
 var KEY_D = 'fbstatus_dash_v1', KEY_ST = 'fbstatus_stats_v1', KEY_C = 'fbchal_v1';
 var APP = (window.FBDash && typeof FBDash.load === 'function') ? window.FBDash : null;
 var D = null, ST = null, C = null;
@@ -222,20 +223,30 @@ function evalLevel(L) {
   return { res: res, okN: okN, all: okN === res.length };
 }
 function advance() {
-  // সম্পূর্ণ হওয়া লেভেল সেভ করে পরেরটা খোলে (ডাটা না থাকলে কিছুই বদলায় না)
-  var changed = false;
+  // নিয়ম: প্রত্যেকের চ্যালেঞ্জ আলাদা। L1 শুরু হয় Weekly Challenge-এ প্রথম ঢোকার সময় থেকে।
+  // L1 আগে শেষ হলেও ১ সপ্তাহ পূর্ণ না হওয়া পর্যন্ত L2 খোলে না; শেষ না হলে শেষ করা পর্যন্ত L1-ই থাকে।
+  var changed = false, now = Date.now();
+  LOCK = null;
   for (var i = 0; i < LEVELS.length; i++) {
     var L = LEVELS[i];
     if (C.done[L.n]) continue;
-    if (!C.start[L.n]) { C.start[L.n] = Date.now(); changed = true; }
+    if (i === 0) {
+      if (!C.start[L.n]) { C.start[L.n] = now; changed = true; }
+    } else {
+      var P = LEVELS[i - 1];
+      var unlock = Math.max(C.done[P.n] || 0, (C.start[P.n] || 0) + WEEK);
+      if (now < unlock) { LOCK = { n: P.n, next: L.n, at: unlock }; break; }
+      if (!C.start[L.n] || C.start[L.n] < unlock) { C.start[L.n] = unlock; changed = true; }
+    }
     if (!D && !ST) break;
     var e = evalLevel(L);
-    if (e.all) { C.done[L.n] = Date.now(); if (LEVELS[i + 1]) C.start[LEVELS[i + 1].n] = Date.now(); changed = true; }
+    if (e.all) { C.done[L.n] = now; changed = true; }
     else break;
   }
   if (changed) save(KEY_C, C);
 }
 function currentLevel() {
+  if (LOCK) return null;
   for (var i = 0; i < LEVELS.length; i++) if (!C.done[LEVELS[i].n]) return LEVELS[i];
   return null;
 }
@@ -253,22 +264,24 @@ function render() {
     : '<div class="none">no level were completed!</div>';
 
   // Tasks
-  if (!cur) {
+  if (!cur && !LOCK) {
     $('prog-text').textContent = 'Alhamdulillah you\u2019ve completed all levels!';
     $('prog-lv').textContent = '';
     $('prog-bar').style.width = '100%';
     $('tasks').innerHTML = '';
     C.pct = 100; C.level = 7; save(KEY_C, C);
   } else {
-    var e = evalLevel(cur);
+    var shown = LOCK ? LEVELS[LOCK.n - 1] : cur;
+    var e = evalLevel(shown);
+    if (LOCK) e.res.forEach(function (r) { r.c = r.g; r.ok = true; });   // শেষ হওয়া লেভেলের টাস্ক ৭ দিন পর্যন্ত স্ক্রিনে থাকে
     var pct = Math.round(e.res.reduce(function (s, r) { return s + Math.min(r.c / r.g, 1); }, 0) / e.res.length * 100);
     $('prog-text').textContent = 'Alhamdulillah you\u2019ve completed ' + pct + '%';
-    $('prog-lv').textContent = 'Lv-0' + cur.n;
+    $('prog-lv').textContent = 'Lv-0' + shown.n;
     $('prog-bar').style.width = pct + '%';
-    C.pct = pct; C.level = cur.n; save(KEY_C, C);
+    C.pct = pct; C.level = shown.n; save(KEY_C, C);
     $('tasks').innerHTML = e.res.map(function (r, i) {
       var a = r.a, label;
-      if (a.t === 'followers') label = r.c + '/' + r.g + ' followers' + (cur.n === 1 ? '' : '.');
+      if (a.t === 'followers') label = r.c + '/' + r.g + ' followers' + (shown.n === 1 ? '' : '.');
       else label = r.c + '/' + r.g + ' Completed' + (r.ok ? '' : whenText(a));
       return '<div class="task' + (r.ok ? ' finished' : '') + '" onclick="doTask(' + i + ')">' + ICO[a.t] +
         '<div class="t-main"><div class="t-title">' + esc(a.title) + '</div><div class="t-count">' + label + '</div></div>' +
@@ -321,6 +334,10 @@ function openLevel(n) {
   }).join('');
   if (doneAt) {
     html = '<div class="sh-title">Level ' + n + '</div><p class="sh-sub">You\u2019re on fire! You completed level ' + n + ' on ' + fmtLong(doneAt) + '.</p><div class="sh-card">' + rows + '</div>';
+  } else if (LOCK && n >= LOCK.next) {
+    html = '<div class="sh-title">Level ' + n + '</div><p class="sh-sub">Complete your weekly progress to help you reach your goals and level up.</p><div class="sh-card">' + rows + '</div>';
+  } else if (!LOCK && !C.start[n]) {
+    html = '<div class="sh-title">Level ' + n + '</div><p class="sh-sub">Complete your weekly progress to help you reach your goals and level up.</p><div class="sh-card">' + rows + '</div>';
   } else {
     var pct = Math.round(e.res.reduce(function (s, r) { return s + Math.min(r.c / r.g, 1); }, 0) / e.res.length * 100);
     html = '<div class="sh-title">Level ' + n + '</div><p class="sh-sub">Complete your weekly progress to help you reach your goals and level up.</p><div class="sh-card">' + rows + '</div>' +

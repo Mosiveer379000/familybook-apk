@@ -740,6 +740,7 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.VH> {
             HashtagLinker.apply(h.text, p.bgColor == 0 ? col(h.text, R.color.h_link) : 0);
         }
         bindVerified(h, p.uid);
+        LevelBadge.bind(h.level, p.uid);
         bindFollow(h, p, hid);
         if (h.hashtags != null) {
             boolean showTags = !hid && p.hashtags != null && !p.hashtags.isEmpty();
@@ -1361,6 +1362,7 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.VH> {
         View menu;
         ImageView privacy;
         ImageView verified;
+        TextView level;        // Weekly challenge level pill (Home style only)
         TextView followBtn;    // Home ফিডে নামের পাশে ". Follow" (যাকে ফলো করি না তার পোস্টে)
         View sharedBox;
         TextView sharedName;
@@ -1403,6 +1405,7 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.VH> {
             this.avatar = opt(v, "imgAvatar");
             this.privacy = (ImageView) opt(v, "imgPrivacy");
             this.verified = (ImageView) opt(v, "imgVerified");
+            this.level = (TextView) opt(v, "tvLevel");
             this.followBtn = (TextView) opt(v, "btnFollowInline");
             this.sharedBox = opt(v, "sharedBox");
             this.sharedName = (TextView) opt(v, "tvSharedName");

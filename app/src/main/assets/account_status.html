@@ -16,7 +16,8 @@
     @keyframes fadeIn { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
     .spin { animation: spin .9s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
-  </style>
+  .lv-pill{color:#fff;font-weight:800;letter-spacing:.2px;text-shadow:0 1px 1px rgba(0,0,0,.35);line-height:1}
+</style>
 </head>
 <body class="min-h-screen flex justify-center text-[#1c1e21]">
 <div class="w-full max-w-[430px] bg-white min-h-screen shadow-lg relative overflow-x-hidden">
@@ -52,6 +53,7 @@
           <div class="relative w-12 h-12 shrink-0">
             <img class="user-avatar w-12 h-12 rounded-full object-cover border border-gray-200" alt="" />
             <span class="main-dot absolute -bottom-0.5 -right-0.5 w-[18px] h-[18px] border-2 border-white rounded-full flex items-center justify-center"></span>
+            <span class="lv-pill hidden absolute -bottom-0.5 -left-0.5 h-[18px] px-1 border-2 border-white rounded-full items-center justify-center text-[9px]"></span>
           </div>
           <span class="acc-name-text font-semibold text-[15.5px] text-[#1c1e21]"></span>
         </div>
@@ -110,6 +112,7 @@
       <div class="relative w-24 h-24 mb-3">
         <img class="user-avatar w-24 h-24 rounded-full object-cover border-2 border-gray-200" alt="" />
         <span class="main-dot-big absolute bottom-0.5 right-0.5 w-[26px] h-[26px] border-[2.5px] border-white rounded-full flex items-center justify-center"></span>
+        <span class="lv-pill lv-big hidden absolute bottom-0.5 left-0.5 h-[26px] px-2 border-[2.5px] border-white rounded-full items-center justify-center text-[12px]"></span>
       </div>
       <h2 class="acc-name-text text-[22px] font-bold mb-1.5"></h2>
       <p id="prof-summary" class="text-[14px] text-[#65676b] max-w-[340px] leading-snug"></p>
@@ -268,6 +271,24 @@
     document.querySelectorAll('.find-out-more-carousel').forEach(function (el) { el.innerHTML = html; });
   }
 
+  /* ---------- Weekly challenge level (L-1 .. L-7) ---------- */
+  var LV_BG = { 1: '#f57c00', 2: '#8e44ad', 3: 'linear-gradient(90deg,#2ecc40,#c6e31a)', 4: 'linear-gradient(90deg,#e41e3f,#8a8d91)',
+                5: 'linear-gradient(90deg,#31a24c,#1877f2)', 6: 'linear-gradient(90deg,#f9d423,#d4a017)', 7: 'linear-gradient(90deg,#31a24c,#ff8a00)' };
+  function lvLevel() { var n = D && +D.level; return n >= 1 && n <= 7 ? n : 0; }
+  function lvPill(cls) {
+    var n = lvLevel(); if (!n) return '';
+    return '<span class="lv-pill flex rounded-full items-center justify-center ' + cls + '" style="background:' + LV_BG[n] + '">L-' + n + '</span>';
+  }
+  function renderLevel() {
+    var n = lvLevel();
+    document.querySelectorAll('span.lv-pill.hidden, span.lv-pill[data-top]').forEach(function (el) {
+      el.setAttribute('data-top', '1');
+      if (!n) { el.classList.add('hidden'); el.classList.remove('flex'); return; }
+      el.classList.remove('hidden'); el.classList.add('flex');
+      el.style.background = LV_BG[n]; el.textContent = 'L-' + n;
+    });
+  }
+
   /* ---------- managed items ---------- */
   function entities() {
     var st = standing();
@@ -281,7 +302,8 @@
     return '<button type="button" data-ent="' + idx + '" class="w-full flex items-center justify-between py-3 px-1 hover:bg-gray-50 active:bg-gray-100 text-left">' +
       '<div class="flex items-center gap-3 min-w-0"><div class="relative w-12 h-12 shrink-0">' +
       '<img src="' + item.img + '" alt="" class="w-12 h-12 ' + (item.round ? 'rounded-full' : 'rounded-xl') + ' object-cover border border-gray-200" />' +
-      '<span class="absolute -bottom-0.5 -right-0.5 w-[18px] h-[18px] border-2 border-white rounded-full flex items-center justify-center" style="background:' + dotColor(item.status) + '">' + dotHtml(item.status) + '</span></div>' +
+      '<span class="absolute -bottom-0.5 -right-0.5 w-[18px] h-[18px] border-2 border-white rounded-full flex items-center justify-center" style="background:' + dotColor(item.status) + '">' + dotHtml(item.status) + '</span>' +
+      (item.kind === 'profile' ? lvPill('absolute -bottom-0.5 -left-0.5 h-[18px] px-1 border-2 border-white text-[9px]') : '') + '</div>' +
       '<div class="min-w-0"><div class="font-bold text-[15.5px] text-[#1c1e21] truncate">' + esc(item.name) + '</div>' +
       '<div class="text-[12.5px] text-[#65676b] mt-0.5 flex flex-wrap items-center gap-x-2"><span>' + item.role + '</span><span>Health : <strong style="color:' + healthColor(item.health) + '">' + item.health + '%</strong></span></div></div></div>' +
       '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#65676b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><polyline points="9 18 15 12 9 6"></polyline></svg></button>';
@@ -365,6 +387,7 @@
     sa.textContent = 'See all (' + all.length + ')';
     sa.classList.toggle('hidden', all.length <= 2);
 
+    renderLevel();
     renderManage(); renderWarnings(); renderCards();
   }
 
@@ -434,7 +457,7 @@
     return false;
   };
 
-  var SAMPLE = { name: 'Preview User', avatar: '', badge: true, groups: [{ id: '1', name: 'Sample Group' }], warnings: [] };
+  var SAMPLE = { level: 3, name: 'Preview User', avatar: '', badge: true, groups: [{ id: '1', name: 'Sample Group' }], warnings: [] };
 
   try { if (APP) START = APP.start() === 'profile' ? 'profile' : 'account'; } catch (e) { }
   renderCards();
