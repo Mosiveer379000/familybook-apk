@@ -155,41 +155,19 @@ final class ProfileVideos {
         }
     }
 
-    /** "+New video" কার্ড: Shorts কার্ডের মতো গোল কোণ, তবে ভিডিও লোগো */
+    /** "+New video" কার্ড: Shorts-এর "+New short" কার্ডের মতোই হুবহু — শুধু drawable/bd_new_video_card ছবি, গোল কোণসহ (আলাদা আইকন/লেখা নেই) */
     private View newVideoCard(int w) {
         final float r = RADIUS * w / REF_W;
-        LinearLayout card = new LinearLayout(act);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setGravity(Gravity.CENTER);
-        // কার্ডের ব্যাকগ্রাউন্ড: drawable/bd_new_video_card (কোণের গোলতা কার্ডের সাইজ অনুযায়ী এখানে বসে)
-        android.graphics.drawable.Drawable bg = androidx.core.content.ContextCompat
-                .getDrawable(act, R.drawable.bg_new_video_card);
-        if (bg instanceof GradientDrawable) {
-            bg = bg.mutate();
-            ((GradientDrawable) bg).setCornerRadius(r);
-        }
-        card.setBackground(bg);
-        card.setClipToOutline(true);
+        ImageView card = new ImageView(act);
+        card.setImageResource(R.drawable.bd_new_video_card);
+        card.setScaleType(ImageView.ScaleType.CENTER_CROP);
         card.setContentDescription("New video");
-
-        ImageView logo = new ImageView(act);
-        logo.setImageResource(R.drawable.ic_gp_video);
-        logo.setColorFilter(Color.WHITE);
-        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        int ls = Math.round(w * 0.42f);
-        card.addView(logo, new LinearLayout.LayoutParams(ls, ls));
-
-        TextView t = new TextView(act);
-        t.setText("+ New video");
-        t.setTextColor(Color.WHITE);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, w * 0.115f);
-        t.setTypeface(null, Typeface.BOLD);
-        t.setGravity(Gravity.CENTER);
-        t.setSingleLine(true);
-        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-2, -2);
-        tp.topMargin = Math.round(w * 0.06f);
-        card.addView(t, tp);
-
+        card.setOutlineProvider(new ViewOutlineProvider() {
+            @Override public void getOutline(View v, Outline o) {
+                o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), r);
+            }
+        });
+        card.setClipToOutline(true);
         card.setClickable(true);
         card.setOnClickListener(v -> act.startActivity(new Intent(act, LongVideoActivity.class)));
         return card;
