@@ -4,8 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>New video - Video Picker</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
     <!-- Inter Font -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -47,8 +45,21 @@
             text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85), 0 0 6px rgba(0, 0, 0, 0.5);
         }
     </style>
+    <style id="fbLoadingCss">
+        #fbLoading{position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;display:none;align-items:center;justify-content:center;flex-direction:column;background:#242120;color:#d1cecd;font:500 14px sans-serif}
+        #fbLoading.on{display:flex}
+        #fbLoading i{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:#1877f2;animation:fbspin .8s linear infinite;margin-bottom:12px}
+        @keyframes fbspin{to{transform:rotate(360deg)}}
+    </style>
+    <!-- Tailwind styles are pre-built locally (works offline, no CDN) -->
+    <link rel="stylesheet" href="video_picker.css">
 </head>
 <body class="min-h-screen flex flex-col max-w-md mx-auto shadow-2xl bg-[#242120]">
+<div id="fbLoading"><i></i><span>Loading…</span></div>
+<script>
+function showFbLoading(){var e=document.getElementById('fbLoading');if(e)e.className='on';}
+function hideFbLoading(){var e=document.getElementById('fbLoading');if(e)e.className='';}
+</script>
 
     <!-- 1. TOP WHITE NAVIGATION BAR -->
     <header class="sticky top-0 z-30 bg-white text-black px-3.5 h-14 flex items-center justify-between border-b border-gray-200 shadow-sm">
@@ -732,12 +743,14 @@
             persistGalleryCache();
             syncSelectionToStorage();
 
-            // Navigate to video_settings.html
+            // Navigate to video_settings.html (loading overlay until the next page is drawn)
+            showFbLoading();
             window.location.href = 'video_settings.html';
         });
 
         // Handle browser back/forward cache (bfcache) restoration so previously selected video always renders accurately
         window.addEventListener('pageshow', () => {
+            hideFbLoading();
             const refreshed = loadInitialState();
             galleryVideos = refreshed.videos;
             selectedVideoId = refreshed.restoredSelectedId;

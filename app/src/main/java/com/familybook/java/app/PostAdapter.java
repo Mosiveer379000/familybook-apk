@@ -504,7 +504,7 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.VH> {
     public void autoplayNow() {
         RecyclerView rv = rvRef;
         if (rv == null) return;
-        boolean auto = MediaPrefs.canAutoplay(rv.getContext());
+        boolean auto = AutoplayGuard.allowed() && MediaPrefs.canAutoplay(rv.getContext());
         View best = null;
         float bestFrac = 0.55f;
         for (int i = 0; i < rv.getChildCount(); i++) {
@@ -556,6 +556,7 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.VH> {
             if (qi == tapped) idx = ids.size();
             ids.add(qi.id);
         }
+        AutoplayGuard.hold();   // ভিউয়ারে যাওয়ার মুহূর্তে ফিডের autoplay আর শুরু হবে না
         ShortPlayerView.stopAll();
         ShortViewerActivity.open(v.getContext(), ids, idx);
     }

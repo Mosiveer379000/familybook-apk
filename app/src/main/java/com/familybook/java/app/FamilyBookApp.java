@@ -39,6 +39,7 @@ public class FamilyBookApp extends Application {
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             @Override
             public void onActivityResumed(Activity a) {
+                AutoplayGuard.release();   // পেজ ফিরলে ফিডের autoplay আবার চলতে পারে
                 if (a instanceof AppCompatActivity) {
                     UpdateChecker.onResume(a);
                     EmailVerifyGate.check(a);   // Email verify ছাড়া ৩ দিন পার হলে আটকে দেয়
@@ -58,6 +59,7 @@ public class FamilyBookApp extends Application {
             }
             @Override
             public void onActivityPaused(Activity a) {
+                AutoplayGuard.hold();      // অন্য পেজে গেলে ফিডের চলা ভিডিও থামে, আর নিজে চলে না
                 UpdateChecker.onPause(a);
             }
             @Override public void onActivitySaveInstanceState(Activity a, Bundle b) { }

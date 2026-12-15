@@ -161,9 +161,13 @@ final class ProfileVideos {
         LinearLayout card = new LinearLayout(act);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setGravity(Gravity.CENTER);
-        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{0xFF0866FF, 0xFF6CB2FF});
-        bg.setCornerRadius(r);
+        // কার্ডের ব্যাকগ্রাউন্ড: drawable/bd_new_video_card (কোণের গোলতা কার্ডের সাইজ অনুযায়ী এখানে বসে)
+        android.graphics.drawable.Drawable bg = androidx.core.content.ContextCompat
+                .getDrawable(act, R.drawable.bd_new_video_card);
+        if (bg instanceof GradientDrawable) {
+            bg = bg.mutate();
+            ((GradientDrawable) bg).setCornerRadius(r);
+        }
         card.setBackground(bg);
         card.setClipToOutline(true);
         card.setContentDescription("New video");

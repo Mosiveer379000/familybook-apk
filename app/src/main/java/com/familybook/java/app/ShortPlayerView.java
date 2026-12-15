@@ -312,6 +312,11 @@ final class ShortPlayerView extends FrameLayout implements TextureView.SurfaceTe
         active = null;
     }
 
+    /** শুধু ফিডে নিজে-চলা কার্ড থামায় (ফুল-স্ক্রিন ভিউয়ার নয়) — পেজ ছাড়লে AutoplayGuard ডাকে */
+    static void stopFeed() {
+        if (active != null && !active.full) { active.stop(); active = null; }
+    }
+
     void setControlsVisible(boolean show) {
         muteBtn.setVisibility(show && !full ? VISIBLE : GONE);
     }

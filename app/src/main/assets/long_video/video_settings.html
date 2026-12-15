@@ -1231,8 +1231,22 @@
       transform: translateX(-50%) translateY(0);
     }
   </style>
+    <style id="fbLoadingCss">
+        #fbLoading{position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#fff;color:#65676b;font:500 14px sans-serif}
+        #fbLoading.off{display:none}
+        #fbLoading i{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:#1877f2;animation:fbspin .8s linear infinite;margin-bottom:12px}
+        @keyframes fbspin{to{transform:rotate(360deg)}}
+    </style>
 </head>
 <body>
+<div id="fbLoading"><i></i><span>Loading…</span></div>
+<script>
+function showFbLoading(){var e=document.getElementById('fbLoading');if(e)e.className='';}
+function hideFbLoading(){var e=document.getElementById('fbLoading');if(e)e.className='off';}
+window.addEventListener('load',hideFbLoading);
+window.addEventListener('pageshow',hideFbLoading);
+setTimeout(hideFbLoading,2500);
+</script>
   <div class="app-shell">
     <div>
       <!-- 1. Top Header -->
@@ -1759,6 +1773,7 @@
           // Ignore storage write errors
         }
 
+        showFbLoading();
         try {
           window.location.href = "video_picker.html";
           setTimeout(function () {

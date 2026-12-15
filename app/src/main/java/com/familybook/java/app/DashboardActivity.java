@@ -1518,7 +1518,7 @@ public class DashboardActivity extends AppCompatActivity {
             }));
         }
 
-        /** লং ভিডিও (২-৩ মিনিট): ক্যামেরা নয়, পোস্টের গ্যালারি থেকে সরাসরি ভিডিও বাছাই */
+        /** লং ভিডিও (২-৩ মিনিট): Weekly challenge-এর ভিডিও টাস্কে ট্যাপ করলে video_picker.html (WebView) খোলে */
         @JavascriptInterface public void composeVideo() {
             h.post(() -> startActivity(new Intent(DashboardActivity.this, LongVideoActivity.class)));
         }

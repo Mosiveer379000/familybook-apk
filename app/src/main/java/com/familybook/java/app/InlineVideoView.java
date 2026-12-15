@@ -24,6 +24,9 @@ import java.util.concurrent.ConcurrentHashMap;
 final class InlineVideoView extends FrameLayout {
     private static final Map<String, String> URLS = new ConcurrentHashMap<>();   // postId -> প্লে URL
 
+    private static final java.util.Set<InlineVideoView> ALL =
+            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
     private final ImageView thumb;
     private final ImageView playIcon;
     private final VideoView video;
@@ -36,6 +39,7 @@ final class InlineVideoView extends FrameLayout {
     InlineVideoView(Context c) {
         super(c);
         setBackgroundColor(Color.BLACK);
+        ALL.add(this);
         video = new VideoView(c);
         video.setVisibility(INVISIBLE);
         addView(video, new LayoutParams(-1, -1, Gravity.CENTER));
@@ -66,6 +70,7 @@ final class InlineVideoView extends FrameLayout {
             refreshMute();
         });
         setOnClickListener(v -> {
+            AutoplayGuard.hold();   // অন্য পেজে যাওয়ার মুহূর্তে autoplay যেন আবার না চলে
             stop();
             if (postId != null) VideoPlayActivity.open(getContext(), postId);
         });
@@ -82,6 +87,11 @@ final class InlineVideoView extends FrameLayout {
     }
 
     boolean isWanted() { return wanted; }
+
+    /** চলা/লোড হওয়া সব লং ভিডিও কার্ড থামায় (পেজ ছাড়লে) */
+    static void stopAll() {
+        for (InlineVideoView v : new java.util.ArrayList<>(ALL)) if (v.wanted) v.stop();
+    }
 
     void play() {
         if (postId == null || wanted) return;
