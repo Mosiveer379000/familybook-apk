@@ -163,7 +163,7 @@ final class ProfileVideos {
         card.setGravity(Gravity.CENTER);
         // কার্ডের ব্যাকগ্রাউন্ড: drawable/bd_new_video_card (কোণের গোলতা কার্ডের সাইজ অনুযায়ী এখানে বসে)
         android.graphics.drawable.Drawable bg = androidx.core.content.ContextCompat
-                .getDrawable(act, R.drawable.bd_new_video_card);
+                .getDrawable(act, R.drawable.bg_new_video_card);
         if (bg instanceof GradientDrawable) {
             bg = bg.mutate();
             ((GradientDrawable) bg).setCornerRadius(r);
