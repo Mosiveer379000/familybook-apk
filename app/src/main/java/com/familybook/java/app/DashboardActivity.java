@@ -1398,14 +1398,14 @@ public class DashboardActivity extends AppCompatActivity {
     private void loadChallenges() {
         final String me = Me.uid();
         if (me == null) return;
-        get("/rest/v1/challenge_progress?user_id=eq." + me + "&select=level,started_at,completed_at,manual_at&order=level.asc&limit=50", (ok, rows) -> {
+        get("/rest/v1/challenge_progress?user_id=eq." + me + "&select=level,started_at,completed_at,manual_at,tasks_done&order=level.asc&limit=50", (ok, rows) -> {
             JSONArray a = new JSONArray();
             for (int i = 0; i < rows.length(); i++) {
                 JSONObject o = rows.optJSONObject(i);
                 if (o == null) continue;
                 try {
                     a.put(new JSONObject().put("level", o.optInt("level"))
-                            .put("s", ts(o, "started_at")).put("c", ts(o, "completed_at")).put("m", ts(o, "manual_at")));
+                            .put("s", ts(o, "started_at")).put("c", ts(o, "completed_at")).put("m", ts(o, "manual_at")).put("td", o.optInt("tasks_done", 0)));
                 } catch (Exception ignored) { }
             }
             try {
@@ -1416,7 +1416,7 @@ public class DashboardActivity extends AppCompatActivity {
     }
 
     /** একটা লেভেলের শুরু/শেষ/ম্যানুয়াল সময় সেভ (০ = নেই) → JS: window.fbChallengeSaved(level, ok) */
-    private void saveChallenge(final int level, long started, long completed, long manual) {
+    private void saveChallenge(final int level, long started, long completed, long manual, int tasksDone) {
         final String me = Me.uid();
         if (me == null || level < 1 || level > 99) return;
         try {
@@ -1424,6 +1424,7 @@ public class DashboardActivity extends AppCompatActivity {
             row.put("started_at", started > 0 ? isoUtc(started) : JSONObject.NULL);
             row.put("completed_at", completed > 0 ? isoUtc(completed) : JSONObject.NULL);
             row.put("manual_at", manual > 0 ? isoUtc(manual) : JSONObject.NULL);
+            row.put("tasks_done", Math.max(0, tasksDone));
             SupabaseRest.call("POST", "/rest/v1/challenge_progress?on_conflict=user_id,level", row.toString(),
                     "resolution=merge-duplicates,return=minimal", true,
                     r -> js("window.fbChallengeSaved&&fbChallengeSaved(" + level + "," + r.ok() + ")"));
@@ -1443,7 +1444,18 @@ public class DashboardActivity extends AppCompatActivity {
                 try { a = (long) Double.parseDouble(started); } catch (Exception ignored) { }
                 try { b = (long) Double.parseDouble(completed); } catch (Exception ignored) { }
                 try { c = (long) Double.parseDouble(manual); } catch (Exception ignored) { }
-                saveChallenge(level, a, b, c);
+                saveChallenge(level, a, b, c, 0);
+            });
+        }
+
+        /** tasks_done (বিটমাস্ক: বিট i = লেভেলের i-তম টাস্ক পাকা কমপ্লিট) সহ সেভ */
+        @JavascriptInterface public void challengeSave2(final int level, final String started, final String completed, final String manual, final int tasksDone) {
+            h.post(() -> {
+                long a = 0, b = 0, c = 0;
+                try { a = (long) Double.parseDouble(started); } catch (Exception ignored) { }
+                try { b = (long) Double.parseDouble(completed); } catch (Exception ignored) { }
+                try { c = (long) Double.parseDouble(manual); } catch (Exception ignored) { }
+                saveChallenge(level, a, b, c, tasksDone);
             });
         }
 

@@ -217,31 +217,47 @@ function whenText(a) {
 }
 function goalOf(a) { return a.t === 'followers' ? a.goal : 1; }
 function evalLevel(L) {
-  var since = C.start[L.n] || Date.now();
-  var res = L.tasks.map(function (a) { a.lv = L.n; var c = countTask(a, since); return { a: a, c: c, g: goalOf(a), ok: c >= goalOf(a) }; });
+  // সপ্তাহ চলাকালীন: টাস্ক লাইভ গোনা হয় (ডিলিট করলে Incomplete)।
+  // সপ্তাহ শেষ হলে: যে টাস্ক লাইভ ঠিক আছে সেটা ফ্রিজ (tasks_done বিটমাস্ক), ডিলিট হলেও ঠিক থাকে।
+  var st = C.start[L.n], since = st || Date.now();
+  var ended = !!st && Date.now() >= st + WEEK;
+  var frozen = ended ? (C.tasks[L.n] || 0) : 0, mask = frozen;
+  var res = L.tasks.map(function (a, i) {
+    a.lv = L.n;
+    var c = countTask(a, since), g = goalOf(a), live = c >= g;
+    if (live) mask |= (1 << i);
+    var ok = live || !!(frozen & (1 << i));
+    return { a: a, c: ok ? g : c, g: g, ok: ok };
+  });
   var okN = res.filter(function (r) { return r.ok; }).length;
-  return { res: res, okN: okN, all: okN === res.length };
+  return { res: res, okN: okN, all: okN === res.length, ended: ended, mask: ended ? mask : (C.tasks[L.n] || 0) };
 }
 function advance() {
   // নিয়ম: প্রত্যেকের চ্যালেঞ্জ আলাদা। L1 শুরু হয় Weekly Challenge-এ প্রথম ঢোকার সময় থেকে।
-  // L1 আগে শেষ হলেও ১ সপ্তাহ পূর্ণ না হওয়া পর্যন্ত L2 খোলে না; শেষ না হলে শেষ করা পর্যন্ত L1-ই থাকে।
+  // সপ্তাহের মধ্যে সব ঠিক থাকলে লেভেল "কমপ্লিট দেখায়" (completed_at বসে), কিন্তু শর্ত ভাঙলে completed_at আবার null।
+  // সপ্তাহ শেষ + সব ঠিক থাকলে তবেই পাকা কমপ্লিট; পরের লেভেল তখনই খোলে।
   var changed = false, now = Date.now();
+  var ready = !!(D && ST) && (!APP || DB !== null);   // ডাটা পুরো না এলে কিছু নামানো/মুছা হবে না
   LOCK = null;
   for (var i = 0; i < LEVELS.length; i++) {
-    var L = LEVELS[i];
-    if (C.done[L.n]) continue;
+    var L = LEVELS[i], n = L.n;
     if (i === 0) {
-      if (!C.start[L.n]) { C.start[L.n] = now; changed = true; }
+      if (!C.start[n]) { C.start[n] = now; changed = true; }
     } else {
       var P = LEVELS[i - 1];
       var unlock = Math.max(C.done[P.n] || 0, (C.start[P.n] || 0) + WEEK);
-      if (now < unlock) { LOCK = { n: P.n, next: L.n, at: unlock }; break; }
-      if (!C.start[L.n] || C.start[L.n] < unlock) { C.start[L.n] = unlock; changed = true; }
+      if (!C.start[n] || C.start[n] < unlock) { C.start[n] = unlock; changed = true; }
     }
     if (!D && !ST) break;
     var e = evalLevel(L);
-    if (e.all) { C.done[L.n] = now; changed = true; }
-    else break;
+    if (e.ended && ready && e.mask !== (C.tasks[n] || 0)) { C.tasks[n] = e.mask; changed = true; }
+    if (e.all) {
+      if (!C.done[n]) { C.done[n] = now; changed = true; }
+      if (!e.ended) { LOCK = { n: n, next: n + 1, at: C.start[n] + WEEK }; break; }   // কমপ্লিট দেখাও, পরের লেভেল বন্ধ
+    } else {
+      if (C.done[n] && ready) { C.done[n] = 0; changed = true; }   // শর্ত ভেঙেছে → completed_at = null
+      break;
+    }
   }
   if (changed) save(KEY_C, C);
 }
@@ -273,7 +289,6 @@ function render() {
   } else {
     var shown = LOCK ? LEVELS[LOCK.n - 1] : cur;
     var e = evalLevel(shown);
-    if (LOCK) e.res.forEach(function (r) { r.c = r.g; r.ok = true; });   // শেষ হওয়া লেভেলের টাস্ক ৭ দিন পর্যন্ত স্ক্রিনে থাকে
     var pct = Math.round(e.res.reduce(function (s, r) { return s + Math.min(r.c / r.g, 1); }, 0) / e.res.length * 100);
     $('prog-text').textContent = 'Alhamdulillah you\u2019ve completed ' + pct + '%';
     $('prog-lv').textContent = 'Lv-0' + shown.n;
@@ -356,9 +371,10 @@ window.fbChallenges = function (d) {
   if (!d || d.ok === false) return;
   DB = {};
   (d.rows || []).forEach(function (r) {
-    DB[r.level] = { s: r.s || 0, c: r.c || 0, m: r.m || 0 };
+    DB[r.level] = { s: r.s || 0, c: r.c || 0, m: r.m || 0, td: r.td || 0 };
     if (r.s) C.start[r.level] = r.s;
-    if (r.c) C.done[r.level] = r.c;
+    C.done[r.level] = r.c || 0;      // ডাটাবেজই সত্য: null হলে লোকালও মুছবে
+    C.tasks[r.level] = r.td || 0;
     if (r.m) C.manual[r.level] = r.m;
   });
   save(KEY_C, C);
@@ -366,15 +382,18 @@ window.fbChallenges = function (d) {
   syncUp();
 };
 window.fbChallengeSaved = function (level, ok) {
-  if (ok && DB) DB[level] = { s: C.start[level] || 0, c: C.done[level] || 0, m: C.manual[level] || 0 };
+  if (ok && DB) DB[level] = { s: C.start[level] || 0, c: C.done[level] || 0, m: C.manual[level] || 0, td: C.tasks[level] || 0 };
 };
 function syncUp() {
   if (!APP || !APP.challengeSave || DB === null) return;
-  Object.keys(C.start).concat(Object.keys(C.done), Object.keys(C.manual)).filter(function (v, i, a) { return a.indexOf(v) === i; }).forEach(function (k) {
-    var lv = Number(k), cur = DB[lv] || { s: 0, c: 0, m: 0 };
-    var s = C.start[lv] || 0, c = C.done[lv] || 0, m = C.manual[lv] || 0;
-    if (s !== cur.s || c !== cur.c || m !== cur.m) {
-      try { APP.challengeSave(lv, String(s), String(c), String(m)); } catch (e) { }
+  Object.keys(C.start).concat(Object.keys(C.done), Object.keys(C.manual), Object.keys(C.tasks)).filter(function (v, i, a) { return a.indexOf(v) === i; }).forEach(function (k) {
+    var lv = Number(k), cur = DB[lv] || { s: 0, c: 0, m: 0, td: 0 };
+    var s = C.start[lv] || 0, c = C.done[lv] || 0, m = C.manual[lv] || 0, td = C.tasks[lv] || 0;
+    if (s !== cur.s || c !== cur.c || m !== cur.m || td !== cur.td) {
+      try {
+        if (APP.challengeSave2) APP.challengeSave2(lv, String(s), String(c), String(m), td);
+        else APP.challengeSave(lv, String(s), String(c), String(m));
+      } catch (e) { }
     }
   });
 }
@@ -410,8 +429,8 @@ if (location.hash === '#achievements') document.querySelector('.tab[data-tab="ac
 
 // ---------- শুরু ----------
 D = read(KEY_D); ST = read(KEY_ST);
-C = read(KEY_C) || { start: {}, done: {}, manual: {}, pct: 0, level: 1 };
-C.start = C.start || {}; C.done = C.done || {}; C.manual = C.manual || {};
+C = read(KEY_C) || { start: {}, done: {}, manual: {}, tasks: {}, pct: 0, level: 1 };
+C.start = C.start || {}; C.done = C.done || {}; C.manual = C.manual || {}; C.tasks = C.tasks || {};
 render(); syncOffline(); requestData();
 var lastLoad = Date.now();
 // অ্যাপে ফিরে এলে আবার লোড; পোস্ট ব্যাকগ্রাউন্ডে আপলোড হয় বলে পরে আরও দু'বার
